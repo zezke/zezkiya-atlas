@@ -6303,7 +6303,12 @@
     "section": "Decisions on conflicting sources",
     "row": 5
    },
-   "note": "Calculated: fabric factories per clothing factory = 2.4 t/day fabric input ÷ 5 t/day fabric output = 0.48. The PDF's \"2.4\" is tonnes of fabric, not factories."
+   "note": "Calculated: fabric factories per clothing factory = 2.4 t/day fabric input ÷ 5 t/day fabric output = 0.48. The PDF's \"2.4\" is tonnes of fabric, not factories.",
+   "gamefile_check": {
+    "result": "confirms the decision",
+    "file": "docs/game-files/media_soviet/buildings_types/clothing_factory.ini, fabric_factory.ini",
+    "section": "$PRODUCTION, $CONSUMPTION, $WORKERS_NEEDED"
+   }
   },
   {
    "id": "food_factory",
@@ -6321,7 +6326,12 @@
     "section": "Decisions on conflicting sources",
     "row": 6
    },
-   "note": "FactoryGuide_v2.0.xlsx gives 42 → 20, matching the Stats handbook; the user chose the more exact 42.5 → 20.4."
+   "note": "FactoryGuide_v2.0.xlsx gives 42 → 20, matching the Stats handbook; the user chose the more exact 42.5 → 20.4.",
+   "gamefile_check": {
+    "result": "confirms the decision",
+    "file": "docs/game-files/media_soviet/buildings_types/food_factory.ini",
+    "section": "$PRODUCTION, $CONSUMPTION, $WORKERS_NEEDED"
+   }
   },
   {
    "id": "pop_30k_rounding",
@@ -6371,7 +6381,9 @@
     "file": "docs/my-game.md",
     "section": "Decisions on conflicting sources",
     "row": 9
-   }
+   },
+   "superseded_by": "large_well_gamefile",
+   "note": " Superseded 2026-12-01 by row 13: the game files' value is used."
   },
   {
    "id": "coal_mine_rate_gamefile",
@@ -6429,6 +6441,26 @@
     "file": "docs/my-game.md",
     "section": "Decisions on conflicting sources",
     "row": 12
+   }
+  },
+  {
+   "id": "large_well_gamefile",
+   "topic": "water",
+   "question": "Large water well: game config $PRODUCTION water 215 (no per-worker multiplier: the small well has no workers and 70) vs FactoryGuide 205 (decision 9). The Water Management guide also gives 215 m³/day.",
+   "facts": [
+    "water.well_es",
+    "fg.waterbig"
+   ],
+   "gamefile": {
+    "file": "docs/game-files/media_soviet/buildings_types/water_well_big.ini",
+    "section": "$PRODUCTION"
+   },
+   "status": "resolved",
+   "use": "gamefile",
+   "decided_in": {
+    "file": "docs/my-game.md",
+    "section": "Decisions on conflicting sources",
+    "row": 13
    }
   }
  ],

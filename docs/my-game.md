@@ -65,6 +65,16 @@ Starting population: left to Claude. Choice: the smallest option the game offers
 | 10 | Coal mine rate (game files vs FactoryGuide) | Use the game files: 4.2 t per worker × 220 workers = 924 t/day at full staff. Replaces row 8. |
 | 11 | Woodcutting post (game files vs FactoryGuide) | Use the game files: 10 workers × 6.25 wood per worker = 62.5/day |
 | 12 | Bauxite mine (game files vs FactoryGuide) | Use the game files: 45 workers × 0.5 per worker = 22.5/day |
+| 13 | Large water well (game files vs decision 9) | Use the game files: $PRODUCTION water 215 (the Water Management guide's 215 m³/day). Replaces row 9. |
+
+### Pass over decisions 1–9 against the game files (2026-12-01)
+
+- Confirmed by the game files, no change: 5 (clothing 0.015 × 80 = 1.2 from fabric 0.03 × 80 = 2.4;
+  fabric 0.05 × 100 = 5 per factory, so 0.48) and 6 (food 0.12 × 170 = 20.4 from crops 0.25 × 170 = 42.5).
+- Changed by the game files: 8 (row 10) and 9 (row 13).
+- Not in the game files, decision stands: 1 (water per person), 2 (shops), 3 and 4 (distances from
+  homes: configs only flag $POLLUTION_SMALL/MEDIUM/HIGH, with no distances) and 7 (hazardous waste
+  per worker). No citizen or pollution rules are in any .ini in the install.
 
 ## Standing rule (2026-12-01)
 
