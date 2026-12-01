@@ -6,3 +6,5 @@ node_modules/
 docs/*.pdf
 docs/*.xlsx
 docs/game-files/
+# In-game screenshots: not committed
+docs/ingame/*.png

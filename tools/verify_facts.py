@@ -30,7 +30,7 @@ def pages_of(file):
     if file in _cache:
         return _cache[file]
     p = pathlib.Path(file)
-    if p.suffix == ".md":
+    if p.suffix in (".md", ".ini"):  # read directly (docs/*.md, docs/game-files/**/*.ini)
         txt = (ROOT / file).read_text()
         pages = {1: norm(txt)}
     else:

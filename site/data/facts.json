@@ -180,6 +180,14 @@
    "author": "DocMartn & PhilippErbauer",
    "kind": "Spreadsheet — values entered manually by the authors",
    "evidence": "Sheet 'Auto Cost Mode' says prices are 1960 from v0.8.9.12. Mine outputs are formulas with an assumed deposit quality."
+  },
+  {
+   "id": "ingame",
+   "file": "docs/ingame/readings-2026-12-01.md",
+   "title": "In-game readings",
+   "author": "me",
+   "kind": "in-game reading",
+   "evidence": "Read in my game (build 26898154) and told to Claude in chat 2026-12-01."
   }
  ],
  "facts": [
@@ -6421,6 +6429,367 @@
    "quote": [
     "Should you have seasons enabled, you will need to set up heating",
     "infrastructure in preparation for the winter seasons."
+   ]
+  },
+  {
+   "id": "ingame.flats_brick",
+   "topic": "ingame",
+   "subject": "Flats - brick (smallest)",
+   "property": "capacity, electricity, water",
+   "value": {
+    "capacity": 10,
+    "mw": 0.001,
+    "water": 0.05
+   },
+   "unit": "residents; MW; m³/day",
+   "kind": "in-game reading (me)",
+   "source": {
+    "file": "docs/ingame/readings-2026-12-01.md",
+    "section": "Buildings",
+    "page": 1
+   },
+   "quote": [
+    "| 1 | Flats - brick (smallest) | 10 | | 0.001 MW | 0.05 m³/day |"
+   ]
+  },
+  {
+   "id": "ingame.shopping_center",
+   "topic": "ingame",
+   "subject": "Shopping center",
+   "property": "workers, max electricity, max water",
+   "value": {
+    "workers": 45,
+    "mwh_per_day": 5.6,
+    "water": 0.9
+   },
+   "unit": "workers; MWh/day; m³/day",
+   "kind": "in-game reading (me)",
+   "source": {
+    "file": "docs/ingame/readings-2026-12-01.md",
+    "section": "Buildings",
+    "page": 1
+   },
+   "quote": [
+    "| 7 | Shopping center | | 45 | max 5.6 MWh/day | max 0.9 m³/day |"
+   ],
+   "building": "shop_prior"
+  },
+  {
+   "id": "ingame.small_shopping_center",
+   "topic": "ingame",
+   "subject": "Small shopping center",
+   "property": "workers, max electricity, max water",
+   "value": {
+    "workers": 25,
+    "mwh_per_day": 3.0,
+    "water": 0.5
+   },
+   "unit": "workers; MWh/day; m³/day",
+   "kind": "in-game reading (me)",
+   "source": {
+    "file": "docs/ingame/readings-2026-12-01.md",
+    "section": "Buildings",
+    "page": 1
+   },
+   "quote": [
+    "| 8 | Small shopping center | | 25 | max 3.0 MWh/day | max 0.5 m³/day |"
+   ],
+   "building": "shop_lipa"
+  },
+  {
+   "id": "ingame.pub",
+   "topic": "ingame",
+   "subject": "Pub",
+   "property": "workers, max electricity, max water",
+   "value": {
+    "workers": 5,
+    "mwh_per_day": 3.0,
+    "water": 0.1
+   },
+   "unit": "workers; MWh/day; m³/day",
+   "kind": "in-game reading (me)",
+   "source": {
+    "file": "docs/ingame/readings-2026-12-01.md",
+    "section": "Buildings",
+    "page": 1
+   },
+   "quote": [
+    "| 9 | Pub | | 5 | max 3.0 MWh/day | max 0.1 m³/day |"
+   ],
+   "building": "pub"
+  },
+  {
+   "id": "ingame.cinema",
+   "topic": "ingame",
+   "subject": "Cinema",
+   "property": "workers, max electricity, max water",
+   "value": {
+    "workers": 6,
+    "mwh_per_day": 3.0,
+    "water": 0.12
+   },
+   "unit": "workers; MWh/day; m³/day",
+   "kind": "in-game reading (me)",
+   "source": {
+    "file": "docs/ingame/readings-2026-12-01.md",
+    "section": "Buildings",
+    "page": 1
+   },
+   "quote": [
+    "| 10 | Cinema | | 6 | max 3.0 MWh/day | max 0.12 m³/day |"
+   ],
+   "building": "kino_druzba"
+  },
+  {
+   "id": "ingame.sport_hall",
+   "topic": "ingame",
+   "subject": "Sport hall",
+   "property": "workers, max electricity, max water",
+   "value": {
+    "workers": 15,
+    "mwh_per_day": 3.0,
+    "water": 0.3
+   },
+   "unit": "workers; MWh/day; m³/day",
+   "kind": "in-game reading (me)",
+   "source": {
+    "file": "docs/ingame/readings-2026-12-01.md",
+    "section": "Buildings",
+    "page": 1
+   },
+   "quote": [
+    "| 11 | Sport hall | | 15 | max 3.0 MWh/day | max 0.3 m³/day |"
+   ],
+   "building": "cwc/SportHall"
+  },
+  {
+   "id": "ingame.orphanage",
+   "topic": "ingame",
+   "subject": "Orphanage",
+   "property": "workers, max electricity, max water",
+   "value": {
+    "workers": 40,
+    "mwh_per_day": 3.0,
+    "water": 8
+   },
+   "unit": "workers; MWh/day; m³/day",
+   "kind": "in-game reading (me)",
+   "source": {
+    "file": "docs/ingame/readings-2026-12-01.md",
+    "section": "Buildings",
+    "page": 1
+   },
+   "quote": [
+    "| 12 | Orphanage | | 40 | max 3.0 MWh/day | max 8 m³/day |"
+   ],
+   "building": "orphanage"
+  },
+  {
+   "id": "ingame.technical_university",
+   "topic": "ingame",
+   "subject": "Technical university",
+   "property": "workers, max electricity, max water",
+   "value": {
+    "workers": 75,
+    "mwh_per_day": 7.2,
+    "water": 3
+   },
+   "unit": "workers; MWh/day; m³/day",
+   "kind": "in-game reading (me)",
+   "source": {
+    "file": "docs/ingame/readings-2026-12-01.md",
+    "section": "Buildings",
+    "page": 1
+   },
+   "quote": [
+    "| 14 | Technical university | | 75 | max 7.2 MWh/day | max 3 m³/day |"
+   ],
+   "building": "university_technical"
+  },
+  {
+   "id": "ingame.secret_police",
+   "topic": "ingame",
+   "subject": "Secret police",
+   "property": "workers, max electricity, max water",
+   "value": {
+    "workers": 30,
+    "mwh_per_day": 3,
+    "water": 0.6
+   },
+   "unit": "workers; MWh/day; m³/day",
+   "kind": "in-game reading (me)",
+   "source": {
+    "file": "docs/ingame/readings-2026-12-01.md",
+    "section": "Buildings",
+    "page": 1
+   },
+   "quote": [
+    "| 15 | Secret police | | 30 | max 3 MWh/day | max 0.6 m³/day |"
+   ],
+   "building": "secretpolice"
+  },
+  {
+   "id": "ingame.education_simple",
+   "topic": "ingame",
+   "subject": "school, kindergarten",
+   "property": "not read: education simulation is simple",
+   "value": null,
+   "unit": null,
+   "kind": "in-game reading (me)",
+   "source": {
+    "file": "docs/ingame/readings-2026-12-01.md",
+    "section": "Buildings",
+    "page": 1
+   },
+   "quote": [
+    "School, kindergarten (items 4–6): \"simplified education\"."
+   ]
+  },
+  {
+   "id": "ingame.no_hospital_50",
+   "topic": "ingame",
+   "subject": "hospital",
+   "property": "no hospital with 50 workers in my game",
+   "value": 50,
+   "unit": "workers",
+   "kind": "in-game reading (me)",
+   "source": {
+    "file": "docs/ingame/readings-2026-12-01.md",
+    "section": "Buildings",
+    "page": 1
+   },
+   "quote": [
+    "there is no hospital with 50 workers"
+   ]
+  },
+  {
+   "id": "gamefiles.world_size",
+   "topic": "gamefiles",
+   "subject": "map",
+   "property": "world size of every map in the install (incl. Plain with Hills)",
+   "value": {
+    "x": 20000,
+    "z": 20000
+   },
+   "unit": "m",
+   "kind": "game config file",
+   "source": {
+    "file": "docs/game-files/media_soviet/terrain3/script.ini",
+    "section": "$WORLDSIZE",
+    "page": 1
+   },
+   "quote": [
+    "$WORLDSIZE 20000.000000 20000.000000"
+   ],
+   "notes": "Same value in terrain3, terrain4, terrain5, terrain6, terrain_svk and terrainblank."
+  },
+  {
+   "id": "check.service_water",
+   "topic": "ingame",
+   "subject": "service buildings",
+   "property": "max water = 0.02 m³/day × (workers + professors in config)",
+   "value": "7 of 8 match",
+   "unit": "m³/day",
+   "kind": "calculated",
+   "source": {
+    "file": "docs/ingame/readings-2026-12-01.md",
+    "section": "Buildings",
+    "page": 1
+   },
+   "quote": [
+    "| 9 | Pub | | 5 | max 3.0 MWh/day | max 0.1 m³/day |"
+   ],
+   "value_is_derived_from_quote": true,
+   "formula": "0.02 × ($WORKERS_NEEDED + $PROFESORS_NEEDED)",
+   "uses": [
+    "water.worker"
+   ],
+   "derived_rows": [
+    {
+     "building": "shop_prior",
+     "staff_in_config": 45,
+     "calc": 0.9,
+     "ingame": 0.9,
+     "match": true
+    },
+    {
+     "building": "shop_lipa",
+     "staff_in_config": 25,
+     "calc": 0.5,
+     "ingame": 0.5,
+     "match": true
+    },
+    {
+     "building": "pub",
+     "staff_in_config": 5,
+     "calc": 0.1,
+     "ingame": 0.1,
+     "match": true
+    },
+    {
+     "building": "kino_druzba",
+     "staff_in_config": 6,
+     "calc": 0.12,
+     "ingame": 0.12,
+     "match": true
+    },
+    {
+     "building": "cwc/SportHall",
+     "staff_in_config": 15,
+     "calc": 0.3,
+     "ingame": 0.3,
+     "match": true
+    },
+    {
+     "building": "orphanage",
+     "staff_in_config": 40,
+     "calc": 0.8,
+     "ingame": 8,
+     "match": false
+    },
+    {
+     "building": "university_technical",
+     "staff_in_config": 150,
+     "calc": 3.0,
+     "ingame": 3,
+     "match": true
+    },
+    {
+     "building": "secretpolice",
+     "staff_in_config": 30,
+     "calc": 0.6,
+     "ingame": 0.6,
+     "match": true
+    }
+   ]
+  },
+  {
+   "id": "check.residents_tag",
+   "topic": "ingame",
+   "subject": "residential buildings",
+   "property": "$STORAGE RESOURCE_TRANSPORT_PASSANGER n is the number of residents",
+   "value": "1 of 1 match (Flats - brick: config 10, in game 10)",
+   "unit": "residents",
+   "kind": "calculated",
+   "source": {
+    "file": "docs/ingame/readings-2026-12-01.md",
+    "section": "Buildings",
+    "page": 1
+   },
+   "quote": [
+    "| 1 | Flats - brick (smallest) | 10 |"
+   ],
+   "value_is_derived_from_quote": true,
+   "formula": "compare config $STORAGE RESOURCE_TRANSPORT_PASSANGER with in-game capacity",
+   "uses": [
+    "ingame.flats_brick"
+   ],
+   "derived_rows": [
+    {
+     "building": "residental_brick_7",
+     "config": 10,
+     "ingame": 10
+    }
    ]
   }
  ],

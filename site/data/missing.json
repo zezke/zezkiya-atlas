@@ -20,7 +20,7 @@
    "rank": 2,
    "id": "building.capacities",
    "item": "Capacities of residential and service buildings",
-   "detail": "Config tags exist: $STORAGE RESOURCE_TRANSPORT_PASSANGER n on residential buildings and $CITIZEN_ABLE_SERVE on services (wiki page shows them). docs/ does not say what these tags mean (residents? visitors per hour?), so no capacity is used in a calculation yet.",
+   "detail": "Residents: config $STORAGE RESOURCE_TRANSPORT_PASSANGER matches the in-game capacity for Flats - brick (fact check.residents_tag; prefab flats not yet available to check). Services: in-game visitor/patient capacities still not read, so $CITIZEN_ABLE_SERVE has no confirmed meaning.",
    "blocks": [
     "how many of each building a population needs"
    ],
@@ -30,10 +30,11 @@
    "rank": 3,
    "id": "map.layout",
    "item": "Your map",
-   "detail": "Map is 'Flatland with hills' (docs/my-game.md). Still unknown: its size and where the river, hills and Soviet customs house actually are.",
+   "detail": "Map is 20 km × 20 km (fact gamefiles.world_size); deposits, river and hills from in-game screenshots (docs/ingame/readings-2026-12-01.md). Still unknown: which border colour is the Soviet side, and exact positions of the border crossings.",
    "blocks": [
     "overview map positions and real distances to customs/river"
-   ]
+   ],
+   "status": "partly filled"
   },
   {
    "rank": 4,
@@ -48,12 +49,13 @@
    "rank": 5,
    "id": "utility.per_building",
    "item": "Utility use per building",
-   "detail": "Configs give only factors ($ELETRIC_CONSUMPTION_*_FACTOR, $ELETRIC_WITHOUT_*_FACTOR); the base amounts they multiply are not in the files or the guides.",
+   "detail": "Water of service buildings = 0.02 m³/day × (workers + professors), confirmed for 7 of 8 read in game (fact check.service_water; orphanage read as 8 vs 0.8 calculated). Electricity read in game for 9 buildings only (docs/ingame/readings-2026-12-01.md); no rule found for the rest. No factory reading yet.",
    "blocks": [
     "electricity totals",
     "heating plant sizing",
     "per-district utility totals"
-   ]
+   ],
+   "status": "partly filled"
   },
   {
    "rank": 6,
