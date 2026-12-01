@@ -6354,7 +6354,8 @@
     "section": "Decisions on conflicting sources",
     "row": 8
    },
-   "note": "Calculated: output = 220 × 4.3 × quality; 946 t/day at 100%."
+   "note": "Calculated: output = 220 × 4.3 × quality; 946 t/day at 100%. Superseded 2026-12-01 by row 10: the game files' rate is used.",
+   "superseded_by": "coal_mine_rate_gamefile"
   },
   {
    "id": "large_well_output",
@@ -6384,7 +6385,13 @@
     "file": "docs/game-files/media_soviet/buildings_types/coal_mine.ini",
     "section": "$PRODUCTION, $WORKERS_NEEDED"
    },
-   "status": "open"
+   "status": "resolved",
+   "use": "gamefile",
+   "decided_in": {
+    "file": "docs/my-game.md",
+    "section": "Decisions on conflicting sources",
+    "row": 10
+   }
   },
   {
    "id": "woodcutting_workers_gamefile",
@@ -6397,7 +6404,13 @@
     "file": "docs/game-files/media_soviet/buildings_types/woodcutting_post.ini",
     "section": "$PRODUCTION, $WORKERS_NEEDED"
    },
-   "status": "open"
+   "status": "resolved",
+   "use": "gamefile",
+   "decided_in": {
+    "file": "docs/my-game.md",
+    "section": "Decisions on conflicting sources",
+    "row": 11
+   }
   },
   {
    "id": "bauxite_mine_gamefile",
@@ -6410,7 +6423,20 @@
     "file": "docs/game-files/media_soviet/buildings_types/bauxite_mine.ini",
     "section": "$PRODUCTION, $WORKERS_NEEDED"
    },
-   "status": "open"
+   "status": "resolved",
+   "use": "gamefile",
+   "decided_in": {
+    "file": "docs/my-game.md",
+    "section": "Decisions on conflicting sources",
+    "row": 12
+   }
   }
- ]
+ ],
+ "conflict_rule": {
+  "rule": "Game files win over guides; the guide value is kept and shown.",
+  "decided_in": {
+   "file": "docs/my-game.md",
+   "section": "Standing rule (2026-12-01)"
+  }
+ }
 }

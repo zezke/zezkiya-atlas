@@ -62,6 +62,14 @@ Starting population: left to Claude. Choice: the smallest option the game offers
 | 7 | Hazardous waste, 30,000-worker table | Use B: 350 kg/day per 30,000 workers |
 | 8 | Coal mine output | Use FactoryGuide_v2.0.xlsx (220 workers × 4.3 t/worker × deposit quality) |
 | 9 | Large water well output | Use FactoryGuide_v2.0.xlsx: 205 m³/day |
+| 10 | Coal mine rate (game files vs FactoryGuide) | Use the game files: 4.2 t per worker × 220 workers = 924 t/day at full staff. Replaces row 8. |
+| 11 | Woodcutting post (game files vs FactoryGuide) | Use the game files: 10 workers × 6.25 wood per worker = 62.5/day |
+| 12 | Bauxite mine (game files vs FactoryGuide) | Use the game files: 45 workers × 0.5 per worker = 22.5/day |
+
+## Standing rule (2026-12-01)
+
+- When the game files (`docs/game-files/`) disagree with a guide, the game files win. The guide
+  value is kept and shown next to it.
 
 ## Achievements accepted as out of reach for now
 
