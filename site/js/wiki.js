@@ -31,6 +31,8 @@ $("#build").textContent = B.meta.game_build_id;
     Not matching: ${pw.filter(r => !r.match).map(r => `${esc(r.building)} (${esc(r.config)} = ${fmt(r.calc)} vs guide ${fmt(r.factoryguide)})`).join("; ")}.`;
   const uf = F.facts.find(f => f.id === "gamefiles.unit_is_metre");
   if (uf) $("#unitcheck").textContent = uf.derived_rows.map(r => `${r.car} ${r.bbox_length_units} vs ${r.guide_m} m`).join(", ");
+  const sf = F.facts.find(f => f.id === "gamefiles.station_length_check");
+  if (sf) $("#stationcheck").textContent = sf.derived_rows.map(r => `${r.guide_m} m vs ${r.model_long_side_m}`).join(", ");
   const costs = {};
   for (const v of V.vehicles) { const c = first(v.tags, "$COST_RUB"); if (c !== undefined) costs[c] = (costs[c] || 0) + 1; }
   const [topVal, topN] = Object.entries(costs).sort((a, b) => b[1] - a[1])[0];

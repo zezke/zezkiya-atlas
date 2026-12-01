@@ -6218,6 +6218,192 @@
     }
    ],
    "notes": "All five lengths agree within 0.05 m, so game units are metres."
+  },
+  {
+   "id": "stats.rail_station_lengths",
+   "topic": "transport",
+   "subject": "railway cargo and aggregate stations",
+   "property": "station lengths named in the loading-factor table",
+   "value": {
+    "cargo": [
+     54,
+     83,
+     91,
+     156,
+     180,
+     196,
+     208
+    ],
+    "aggregate_loading": [
+     100,
+     32,
+     123
+    ]
+   },
+   "unit": "m",
+   "kind": "guide",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Loading/Unloading Factors - Railway Stations",
+    "page": 37
+   },
+   "quote": [
+    "Cargo Stations (54m, 83m, 91m, 156m)",
+    "Cargo Station (180m)",
+    "Cargo Station (196m)",
+    "Cargo Station (208m)",
+    "Aggregate Loading (100m)",
+    "Aggregate Loading (32m)",
+    "Aggregate Loading (123m)",
+    "Station variants are identified by their listed \"station length\" and number of tracks."
+   ]
+  },
+  {
+   "id": "gamefiles.station_length_check",
+   "topic": "gamefiles",
+   "subject": "building sizes from .bbox files",
+   "property": "rail station lengths match the guide",
+   "value": "all 11 within 1.8 m (model boxes) and 0.9 m (with connection points)",
+   "unit": "m",
+   "kind": "calculated",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Loading/Unloading Factors - Railway Stations",
+    "page": 37
+   },
+   "quote": [
+    "Cargo Station (208m)"
+   ],
+   "value_is_derived_from_quote": true,
+   "formula": "long side = max(width_x, length_z) from buildings.json size (model boxes) and extent_with_connections; diff = long side − guide length. Stations paired by $VEHICLE_LOADING_FACTOR and number of rail connections where the guide gives them.",
+   "uses": [
+    "stats.rail_station_lengths",
+    "gamefiles.unit_is_metre"
+   ],
+   "derived_rows": [
+    {
+     "guide": "Cargo station (54m)",
+     "guide_m": 54,
+     "building": "rail_station_cargo1",
+     "model_long_side_m": 53.1,
+     "with_connections_m": 54.8,
+     "diff_model_m": -0.9,
+     "diff_with_connections_m": 0.8,
+     "loading_factor": null,
+     "rail_connection_tags": 2
+    },
+    {
+     "guide": "Cargo station (83m)",
+     "guide_m": 83,
+     "building": "rail_station_cargo",
+     "model_long_side_m": 81.2,
+     "with_connections_m": 83.0,
+     "diff_model_m": -1.8,
+     "diff_with_connections_m": 0.0,
+     "loading_factor": null,
+     "rail_connection_tags": 4
+    },
+    {
+     "guide": "Cargo station (91m)",
+     "guide_m": 91,
+     "building": "rail_station_cargo2",
+     "model_long_side_m": 91.0,
+     "with_connections_m": 91.8,
+     "diff_model_m": 0.0,
+     "diff_with_connections_m": 0.8,
+     "loading_factor": null,
+     "rail_connection_tags": 8
+    },
+    {
+     "guide": "Cargo station (156m)",
+     "guide_m": 156,
+     "building": "rail_station_cargo3",
+     "model_long_side_m": 155.9,
+     "with_connections_m": 155.9,
+     "diff_model_m": -0.1,
+     "diff_with_connections_m": -0.1,
+     "loading_factor": null,
+     "rail_connection_tags": 4
+    },
+    {
+     "guide": "Cargo station (180m)",
+     "guide_m": 180,
+     "building": "cwc/CargoTrainStation1",
+     "model_long_side_m": 179.5,
+     "with_connections_m": 179.5,
+     "diff_model_m": -0.5,
+     "diff_with_connections_m": -0.5,
+     "loading_factor": 3.0,
+     "rail_connection_tags": 4
+    },
+    {
+     "guide": "Cargo station (196m)",
+     "guide_m": 196,
+     "building": "cwc/CargoTrainStation2",
+     "model_long_side_m": 195.9,
+     "with_connections_m": 196.2,
+     "diff_model_m": -0.1,
+     "diff_with_connections_m": 0.2,
+     "loading_factor": 4.0,
+     "rail_connection_tags": 8
+    },
+    {
+     "guide": "Cargo station (208m)",
+     "guide_m": 208,
+     "building": "cwc/CargoTrainStation3",
+     "model_long_side_m": 208.2,
+     "with_connections_m": 208.9,
+     "diff_model_m": 0.2,
+     "diff_with_connections_m": 0.9,
+     "loading_factor": 5.0,
+     "rail_connection_tags": 12
+    },
+    {
+     "guide": "Aggregate loading (100m)",
+     "guide_m": 100,
+     "building": "rail_station_rumble_loading_v2",
+     "model_long_side_m": 99.7,
+     "with_connections_m": 99.7,
+     "diff_model_m": -0.3,
+     "diff_with_connections_m": -0.3,
+     "loading_factor": 15,
+     "rail_connection_tags": 4
+    },
+    {
+     "guide": "Aggregate loading (32m)",
+     "guide_m": 32,
+     "building": "cwc/AggregateLoading1",
+     "model_long_side_m": 32.2,
+     "with_connections_m": 32.6,
+     "diff_model_m": 0.2,
+     "diff_with_connections_m": 0.6,
+     "loading_factor": 23,
+     "rail_connection_tags": 4
+    },
+    {
+     "guide": "Aggregate loading (123m)",
+     "guide_m": 123,
+     "building": "cwc/AggregateLoading2",
+     "model_long_side_m": 122.5,
+     "with_connections_m": 122.8,
+     "diff_model_m": -0.5,
+     "diff_with_connections_m": -0.2,
+     "loading_factor": 22,
+     "rail_connection_tags": 8
+    },
+    {
+     "guide": "Aggregate loading (123m)",
+     "guide_m": 123,
+     "building": "cwc/AggregateLoading3",
+     "model_long_side_m": 122.5,
+     "with_connections_m": 122.8,
+     "diff_model_m": -0.5,
+     "diff_with_connections_m": -0.2,
+     "loading_factor": 22,
+     "rail_connection_tags": 12
+    }
+   ],
+   "notes": "Track counts also match where the guide gives them: rail connection tags ÷ 2 = 2, 4, 6 tracks for the 180/196/208 m cargo stations; 2, 2, 4, 6 for the aggregate loaders."
   }
  ],
  "conflicts": [
