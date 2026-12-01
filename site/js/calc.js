@@ -43,3 +43,16 @@ export function availableIn(year, from, to) {
   if (typeof from !== "number") return null;
   return year >= from && (typeof to !== "number" || year <= to);
 }
+
+/** Service capacity (visitors, patients, students, orphans) = $CITIZEN_ABLE_SERVE x $WORKERS_NEEDED.
+ *  Evidence: fact check.capacity_rule (10 of 10 buildings read in game). */
+export function serviceCapacity(citizenAbleServe, workers) {
+  if (typeof citizenAbleServe !== "number" || typeof workers !== "number") return null;
+  return citizenAbleServe * workers;
+}
+
+/** Max daily water (m3): residents x 0.045 + staff x 0.02 (facts water.citizen_home, water.worker;
+ *  checked in check.water_home_rule and check.service_water). */
+export function maxWaterPerDay(residents, staff, perResident, perWorker) {
+  return round((residents || 0) * perResident + (staff || 0) * perWorker, 3);
+}

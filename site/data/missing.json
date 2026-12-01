@@ -18,26 +18,16 @@
   },
   {
    "rank": 2,
-   "id": "building.capacities",
-   "item": "Capacities of residential and service buildings",
-   "detail": "Residents: config $STORAGE RESOURCE_TRANSPORT_PASSANGER matches the in-game capacity for Flats - brick (fact check.residents_tag; prefab flats not yet available to check). Services: in-game visitor/patient capacities still not read, so $CITIZEN_ABLE_SERVE has no confirmed meaning.",
-   "blocks": [
-    "how many of each building a population needs"
-   ],
-   "status": "partly filled"
-  },
-  {
-   "rank": 3,
    "id": "map.layout",
    "item": "Your map",
-   "detail": "Map is 20 km × 20 km (fact gamefiles.world_size); deposits, river and hills from in-game screenshots (docs/ingame/readings-2026-12-01.md). Still unknown: which border colour is the Soviet side, and exact positions of the border crossings.",
+   "detail": "20 km × 20 km; red (west, south) = Soviet border, blue (north, east) = western. Deposits, river and hills from screenshots. Still unknown: exact positions of the border crossings.",
    "blocks": [
     "overview map positions and real distances to customs/river"
    ],
    "status": "partly filled"
   },
   {
-   "rank": 4,
+   "rank": 3,
    "id": "ranges.services",
    "item": "Service ranges of road-based services",
    "detail": "Range of fire station, police, hospital ambulances (road), technical office, construction office, distribution office, garbage collection. Known: walking 380–400 m, substations 498 m box, emergency helicopters 3 km, personal cars 2.5 km.",
@@ -46,10 +36,10 @@
    ]
   },
   {
-   "rank": 5,
+   "rank": 4,
    "id": "utility.per_building",
    "item": "Utility use per building",
-   "detail": "Water of service buildings = 0.02 m³/day × (workers + professors), confirmed for 7 of 8 read in game (fact check.service_water; orphanage read as 8 vs 0.8 calculated). Electricity read in game for 9 buildings only (docs/ingame/readings-2026-12-01.md); no rule found for the rest. No factory reading yet.",
+   "detail": "Water: residents × 0.045 + staff × 0.02 m³/day (facts check.water_home_rule, check.service_water). Electricity: read in game for 12 buildings only; no rule found; no factory reading yet.",
    "blocks": [
     "electricity totals",
     "heating plant sizing",
@@ -58,7 +48,7 @@
    "status": "partly filled"
   },
   {
-   "rank": 6,
+   "rank": 5,
    "id": "paths.surfaces",
    "item": "Footpath and road widths and surfaces",
    "detail": "Footpath types (gravel, asphalt, with lamps), their widths and walking speeds; how much 'asphalt with lamps' extends walking distance; road widths.",
@@ -68,7 +58,7 @@
    ]
   },
   {
-   "rank": 7,
+   "rank": 6,
    "id": "ach.mechanics",
    "item": "Mechanics behind several achievements",
    "detail": "Religion/religious sympathy, alcohol addiction mechanics, immigration rules, happiness factors (numbers), nuclear fuel chain recipes (uranium mine → processing → conversion → fabrication), Trabi production inputs, cableway building, airport/heliport requirements, Space Program DLC rocket and satellite chain, campaign missions.",
@@ -77,7 +67,7 @@
    ]
   },
   {
-   "rank": 8,
+   "rank": 7,
    "id": "industry.recipes",
    "item": "Factory recipes and staffing",
    "detail": "Factory configs give $PRODUCTION/$CONSUMPTION per worker per day (checked against FactoryGuide; see buildings.json meta.per_worker_check). Production lines are in the configs too. Remaining gap: what the amounts mean for non-factories (power plants, heating plants).",
@@ -87,7 +77,7 @@
    "status": "partly filled"
   },
   {
-   "rank": 9,
+   "rank": 8,
    "id": "households",
    "item": "Population composition",
    "detail": "Children, students, pensioners per worker. Only population ≈ 1.5 × workers (test average 5,350 / 3,600) is known.",
@@ -96,7 +86,7 @@
    ]
   },
   {
-   "rank": 10,
+   "rank": 9,
    "id": "external.sheets",
    "item": "Spreadsheets referenced but not in docs/",
    "detail": "Pav's Industrial Waste spreadsheet, the seasons-update farm sheet and kromgart's farming guide. (Factory Guide v2.0 is now in docs/.)",
@@ -106,7 +96,7 @@
    ]
   },
   {
-   "rank": 11,
+   "rank": 10,
    "id": "prices",
    "item": "Prices",
    "detail": "Import/export prices and building costs; only a few 1960 vehicle prices appear.",
@@ -121,7 +111,7 @@
    "blocks": [
     "research needed for those buildings (e.g. pollution meters, distribution offices, production lines)"
    ],
-   "rank": 12
+   "rank": 11
   },
   {
    "id": "gamefiles.tag_meanings",
@@ -131,7 +121,7 @@
     "capacities",
     "power and heat totals"
    ],
-   "rank": 13
+   "rank": 12
   },
   {
    "id": "vehicle.price",
@@ -140,7 +130,7 @@
    "blocks": [
     "fleet cost (not planned for now)"
    ],
-   "rank": 14
+   "rank": 13
   },
   {
    "id": "building.menu",
@@ -149,7 +139,17 @@
    "blocks": [
     "a clean 'buildable' list on the wiki"
    ],
-   "rank": 15
+   "rank": 14
+  },
+  {
+   "rank": 15,
+   "id": "building.capacities",
+   "item": "Capacities of residential and service buildings",
+   "detail": "Service capacity = $CITIZEN_ABLE_SERVE × $WORKERS_NEEDED (10 of 10 buildings read in game, fact check.capacity_rule). Residents = $STORAGE RESOURCE_TRANSPORT_PASSANGER (fact check.residents_tag; prefab flats to recheck when available).",
+   "blocks": [
+    "how many of each building a population needs"
+   ],
+   "status": "filled"
   },
   {
    "rank": 16,

@@ -6761,7 +6761,8 @@
      "ingame": 0.6,
      "match": true
     }
-   ]
+   ],
+   "notes": "Orphanage: 8 = 160 orphans × 0.045 + 40 × 0.02 (see check.water_home_rule); the staff-only rule does not apply to buildings where people live."
   },
   {
    "id": "check.residents_tag",
@@ -6790,6 +6791,409 @@
      "config": 10,
      "ingame": 10
     }
+   ]
+  },
+  {
+   "id": "ingame.cap.shop_prior",
+   "topic": "ingame",
+   "subject": "Shopping center",
+   "property": "maximum visitors/patients/students/orphans",
+   "value": 405,
+   "unit": "people",
+   "kind": "in-game reading (me)",
+   "source": {
+    "file": "docs/ingame/readings-2026-12-01.md",
+    "section": "Capacities",
+    "page": 1
+   },
+   "quote": [
+    "| Shopping center | 45 | max 405 visitors |"
+   ],
+   "building": "shop_prior"
+  },
+  {
+   "id": "ingame.cap.shop_lipa",
+   "topic": "ingame",
+   "subject": "Small shopping center",
+   "property": "maximum visitors/patients/students/orphans",
+   "value": 150,
+   "unit": "people",
+   "kind": "in-game reading (me)",
+   "source": {
+    "file": "docs/ingame/readings-2026-12-01.md",
+    "section": "Capacities",
+    "page": 1
+   },
+   "quote": [
+    "| Small shopping center | 25 | max 150 visitors |"
+   ],
+   "building": "shop_lipa"
+  },
+  {
+   "id": "ingame.cap.pub",
+   "topic": "ingame",
+   "subject": "Pub",
+   "property": "maximum visitors/patients/students/orphans",
+   "value": 60,
+   "unit": "people",
+   "kind": "in-game reading (me)",
+   "source": {
+    "file": "docs/ingame/readings-2026-12-01.md",
+    "section": "Capacities",
+    "page": 1
+   },
+   "quote": [
+    "| Pub | 5 | 60 visitors |"
+   ],
+   "building": "pub"
+  },
+  {
+   "id": "ingame.cap.kino_druzba",
+   "topic": "ingame",
+   "subject": "Cinema",
+   "property": "maximum visitors/patients/students/orphans",
+   "value": 150,
+   "unit": "people",
+   "kind": "in-game reading (me)",
+   "source": {
+    "file": "docs/ingame/readings-2026-12-01.md",
+    "section": "Capacities",
+    "page": 1
+   },
+   "quote": [
+    "| Cinema | 6 | 150 visitors |"
+   ],
+   "building": "kino_druzba"
+  },
+  {
+   "id": "ingame.cap.cwc_sporthall",
+   "topic": "ingame",
+   "subject": "Sport hall",
+   "property": "maximum visitors/patients/students/orphans",
+   "value": 135,
+   "unit": "people",
+   "kind": "in-game reading (me)",
+   "source": {
+    "file": "docs/ingame/readings-2026-12-01.md",
+    "section": "Capacities",
+    "page": 1
+   },
+   "quote": [
+    "| Sport hall | 15 | 135 visitors |"
+   ],
+   "building": "cwc/SportHall"
+  },
+  {
+   "id": "ingame.cap.orphanage",
+   "topic": "ingame",
+   "subject": "Orphanage",
+   "property": "maximum visitors/patients/students/orphans",
+   "value": 160,
+   "unit": "people",
+   "kind": "in-game reading (me)",
+   "source": {
+    "file": "docs/ingame/readings-2026-12-01.md",
+    "section": "Capacities",
+    "page": 1
+   },
+   "quote": [
+    "| Orphanage | 40 | 160 visitors |"
+   ],
+   "building": "orphanage"
+  },
+  {
+   "id": "ingame.cap.hospital_v2",
+   "topic": "ingame",
+   "subject": "Hospital",
+   "property": "maximum visitors/patients/students/orphans",
+   "value": 90,
+   "unit": "people",
+   "kind": "in-game reading (me)",
+   "source": {
+    "file": "docs/ingame/readings-2026-12-01.md",
+    "section": "Capacities",
+    "page": 1
+   },
+   "quote": [
+    "| Hospital | 30 | 90 patients |"
+   ],
+   "building": "hospital_v2"
+  },
+  {
+   "id": "ingame.cap.university_technical",
+   "topic": "ingame",
+   "subject": "Technical university",
+   "property": "maximum visitors/patients/students/orphans",
+   "value": 225,
+   "unit": "people",
+   "kind": "in-game reading (me)",
+   "source": {
+    "file": "docs/ingame/readings-2026-12-01.md",
+    "section": "Capacities",
+    "page": 1
+   },
+   "quote": [
+    "| Technical university | 75 | 225 students |"
+   ],
+   "building": "university_technical"
+  },
+  {
+   "id": "ingame.cap.cwc_hospitalbig",
+   "topic": "ingame",
+   "subject": "Hospital",
+   "property": "maximum visitors/patients/students/orphans",
+   "value": 450,
+   "unit": "people",
+   "kind": "in-game reading (me)",
+   "source": {
+    "file": "docs/ingame/readings-2026-12-01.md",
+    "section": "Hospitals",
+    "page": 1
+   },
+   "quote": [
+    "| Hospital (big) | 90, 90 | 450 | 10 MWh | 180 KW | 3.60 m³/day | 2 | 2 | 24 |"
+   ],
+   "building": "cwc/hospitalbig"
+  },
+  {
+   "id": "ingame.cap.cwc_hospitalsmall",
+   "topic": "ingame",
+   "subject": "Small clinic",
+   "property": "maximum visitors/patients/students/orphans",
+   "value": 15,
+   "unit": "people",
+   "kind": "in-game reading (me)",
+   "source": {
+    "file": "docs/ingame/readings-2026-12-01.md",
+    "section": "Hospitals",
+    "page": 1
+   },
+   "quote": [
+    "| Small clinic | 5, 5 | 15 | 3.0 MWh | 50 KW | 0.20 m³/day | 1 | | 1 |"
+   ],
+   "building": "cwc/HospitalSmall"
+  },
+  {
+   "id": "check.capacity_rule",
+   "topic": "ingame",
+   "subject": "service buildings",
+   "property": "capacity = $CITIZEN_ABLE_SERVE × $WORKERS_NEEDED",
+   "value": "10 of 10 match",
+   "unit": "people",
+   "kind": "calculated",
+   "source": {
+    "file": "docs/ingame/readings-2026-12-01.md",
+    "section": "Capacities",
+    "page": 1
+   },
+   "quote": [
+    "| Shopping center | 45 | max 405 visitors |"
+   ],
+   "value_is_derived_from_quote": true,
+   "formula": "$CITIZEN_ABLE_SERVE × $WORKERS_NEEDED",
+   "uses": [
+    "ingame.cap.shop_prior",
+    "ingame.cap.shop_lipa",
+    "ingame.cap.pub",
+    "ingame.cap.kino_druzba",
+    "ingame.cap.cwc_sporthall",
+    "ingame.cap.orphanage",
+    "ingame.cap.hospital_v2",
+    "ingame.cap.university_technical",
+    "ingame.cap.cwc_hospitalbig",
+    "ingame.cap.cwc_hospitalsmall"
+   ],
+   "derived_rows": [
+    {
+     "building": "shop_prior",
+     "citizen_able_serve": 9,
+     "workers": 45,
+     "calc": 405,
+     "ingame": 405,
+     "match": true
+    },
+    {
+     "building": "shop_lipa",
+     "citizen_able_serve": 6,
+     "workers": 25,
+     "calc": 150,
+     "ingame": 150,
+     "match": true
+    },
+    {
+     "building": "pub",
+     "citizen_able_serve": 12,
+     "workers": 5,
+     "calc": 60,
+     "ingame": 60,
+     "match": true
+    },
+    {
+     "building": "kino_druzba",
+     "citizen_able_serve": 25,
+     "workers": 6,
+     "calc": 150,
+     "ingame": 150,
+     "match": true
+    },
+    {
+     "building": "cwc/SportHall",
+     "citizen_able_serve": 9,
+     "workers": 15,
+     "calc": 135,
+     "ingame": 135,
+     "match": true
+    },
+    {
+     "building": "orphanage",
+     "citizen_able_serve": 4,
+     "workers": 40,
+     "calc": 160,
+     "ingame": 160,
+     "match": true
+    },
+    {
+     "building": "hospital_v2",
+     "citizen_able_serve": 3,
+     "workers": 30,
+     "calc": 90,
+     "ingame": 90,
+     "match": true
+    },
+    {
+     "building": "university_technical",
+     "citizen_able_serve": 3,
+     "workers": 75,
+     "calc": 225,
+     "ingame": 225,
+     "match": true
+    },
+    {
+     "building": "cwc/hospitalbig",
+     "citizen_able_serve": 5,
+     "workers": 90,
+     "calc": 450,
+     "ingame": 450,
+     "match": true
+    },
+    {
+     "building": "cwc/HospitalSmall",
+     "citizen_able_serve": 3,
+     "workers": 5,
+     "calc": 15,
+     "ingame": 15,
+     "match": true
+    }
+   ]
+  },
+  {
+   "id": "check.water_home_rule",
+   "topic": "ingame",
+   "subject": "residents and orphans",
+   "property": "max water = 0.045 m³/day per resident (or orphan) + 0.02 per worker",
+   "value": "5 of 5 match",
+   "unit": "m³/day",
+   "kind": "calculated",
+   "source": {
+    "file": "docs/ingame/readings-2026-12-01.md",
+    "section": "Capacities",
+    "page": 1
+   },
+   "quote": [
+    "Brick house water: \"Brick house is indeed 0.45\" (m³/day)."
+   ],
+   "value_is_derived_from_quote": true,
+   "formula": "residents × 0.045 + (workers + professors) × 0.02",
+   "uses": [
+    "water.citizen_home",
+    "water.worker"
+   ],
+   "derived_rows": [
+    {
+     "building": "residental_brick_7",
+     "calc": "10 residents × 0.045 = 0.45",
+     "ingame": 0.45,
+     "match": true
+    },
+    {
+     "building": "orphanage",
+     "calc": "160 orphans × 0.045 + 40 workers × 0.02 = 7.2 + 0.8 = 8.0",
+     "ingame": 8,
+     "match": true
+    },
+    {
+     "building": "cwc/hospitalbig",
+     "calc": "(90 + 90) × 0.02 = 3.6",
+     "ingame": 3.6,
+     "match": true
+    },
+    {
+     "building": "hospital_v2",
+     "calc": "(30 + 30) × 0.02 = 1.2",
+     "ingame": 1.2,
+     "match": true
+    },
+    {
+     "building": "cwc/HospitalSmall",
+     "calc": "(5 + 5) × 0.02 = 0.2",
+     "ingame": 0.2,
+     "match": true
+    }
+   ],
+   "notes": "Hospital patients use no water in these readings (staff only)."
+  },
+  {
+   "id": "ingame.garbage_rates",
+   "topic": "ingame",
+   "subject": "hospitals",
+   "property": "garbage production per worker and per patient",
+   "value": {
+    "per_worker_kg": 0.62,
+    "per_patient_kg": 1.1
+   },
+   "unit": "kg",
+   "kind": "in-game reading (me)",
+   "source": {
+    "file": "docs/ingame/readings-2026-12-01.md",
+    "section": "Hospitals",
+    "page": 1
+   },
+   "quote": [
+    "All three: garbage production per worker 0.62 kg, per patient 1.10 kg."
+   ]
+  },
+  {
+   "id": "ingame.education_simple_rule",
+   "topic": "ingame",
+   "subject": "education",
+   "property": "simple education: no schools or kindergartens; medical and technical universities only",
+   "value": null,
+   "unit": null,
+   "kind": "in-game reading (me)",
+   "source": {
+    "file": "docs/ingame/readings-2026-12-01.md",
+    "section": "Capacities",
+    "page": 1
+   },
+   "quote": [
+    "Simple education means no schools and kindergartens, just medical and technical university"
+   ]
+  },
+  {
+   "id": "ingame.soviet_border",
+   "topic": "ingame",
+   "subject": "map",
+   "property": "red border = Soviet side",
+   "value": null,
+   "unit": null,
+   "kind": "in-game reading (me)",
+   "source": {
+    "file": "docs/ingame/readings-2026-12-01.md",
+    "section": "Capacities",
+    "page": 1
+   },
+   "quote": [
+    "Borders: \"Red = soviet side\"."
    ]
   }
  ],

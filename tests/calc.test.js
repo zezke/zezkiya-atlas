@@ -35,3 +35,17 @@ test("availableIn: $AVAILABLE 1972 2002", () => {
   assert.equal(availableIn(2003, 1972, 2002), false);
   assert.equal(availableIn(1970, undefined, undefined), null);
 });
+import { serviceCapacity, maxWaterPerDay } from "../site/js/calc.js";
+import { readFileSync } from "node:fs";
+const facts = JSON.parse(readFileSync(new URL("../site/data/facts.json", import.meta.url))).facts;
+const fact = id => facts.find(f => f.id === id);
+test("serviceCapacity reproduces every in-game capacity reading", () => {
+  for (const r of fact("check.capacity_rule").derived_rows) assert.equal(serviceCapacity(r.citizen_able_serve, r.workers), r.ingame, r.building);
+  assert.equal(serviceCapacity(undefined, 5), null);
+});
+test("maxWaterPerDay: brick flats 0.45, orphanage 8.0, big hospital 3.6", () => {
+  const home = fact("water.citizen_home").value, work = fact("water.worker").value;
+  assert.equal(maxWaterPerDay(10, 0, home, work), 0.45);
+  assert.equal(maxWaterPerDay(160, 40, home, work), 8);
+  assert.equal(maxWaterPerDay(0, 180, home, work), 3.6);
+});

@@ -43,7 +43,12 @@ Starting population: left to Claude. Choice: the smallest option the game offers
 ## Map
 
 - Map: Flatland with hills.
-- My convention: river in the north, Soviet customs house on the west.
+- Size: 20 km × 20 km (game files, $WORLDSIZE).
+- Orientation (decided 2026-12-01): use the real map with north up. The river runs north to south
+  through the middle, so the earlier "river in the north" convention is dropped.
+- The red border (west and south edges) is the Soviet side; the blue border (north and east) is
+  the western side. The Soviet customs house goes on the west (red) border.
+- Education is simple: no schools or kindergartens, only medical and technical universities.
 
 ## DLC
 
@@ -90,8 +95,9 @@ Starting population: left to Claude. Choice: the smallest option the game offers
 
 Approved as proposed by Claude in chat, with these additions:
 
-- Microdistrict (repeated): homes on footpaths around a service centre (school, kindergarten,
-  shopping centre, pub, cinema, indoor pool or tennis courts), plus an orphanage; hospital and
+- Microdistrict (repeated): homes on footpaths around a service centre (shopping centre, pub,
+  cinema, indoor pool or tennis courts), plus an orphanage; no school or kindergarten
+  (simple education, 2026-12-01); hospital and
   fire station at the edge; passenger stop; water and power substations; garbage stands.
 - Town centre: main passenger station, university, Party headquarters, secret police.
 - Customs and logistics (west), water and sewage (north, river), waste (away from homes),

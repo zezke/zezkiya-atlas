@@ -1,5 +1,5 @@
 // Wiki page: buildings, vehicles and research from site/data/*.json (made by tools/parse_gamefiles.py).
-import { fullStaffPerDay, planBounds, scaleBarLength, availableIn, round } from "./calc.js";
+import { fullStaffPerDay, planBounds, scaleBarLength, availableIn, round, serviceCapacity } from "./calc.js";
 
 const $ = (sel, el = document) => el.querySelector(sel);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -96,6 +96,12 @@ function flows(b, tag) {
     `<li title="$CONSUMPTION_PER_SECOND">${esc(res)} ${fmt(rate)} <span class="sub">$CONSUMPTION_PER_SECOND</span></li>`).join("") : ""}</ul>`;
 }
 const bName = b => b.name || b.id;
+const bCap = b => serviceCapacity(first(b.tags, "$CITIZEN_ABLE_SERVE"), first(b.tags, "$WORKERS_NEEDED"));
+const residents = b => {
+  if (!b.types.includes("TYPE_LIVING")) return null;
+  const s = (b.tags["$STORAGE"] || []).find(a => a[0] === "RESOURCE_TRANSPORT_PASSANGER");
+  return s ? s[1] : null;
+};
 const buildingTypes = [...new Set(B.buildings.flatMap(b => b.types))].sort();
 
 const LAYER = {
@@ -189,6 +195,10 @@ table($("#tab-buildings"), {
     { label: "Workers", tag: "$WORKERS_NEEDED", num: true, sort: b => first(b.tags, "$WORKERS_NEEDED"), html: b => {
       const w = first(b.tags, "$WORKERS_NEEDED"), p = first(b.tags, "$PROFESORS_NEEDED");
       return (w !== undefined ? fmt(w) : none()) + (p !== undefined ? `<span class="sub">+ ${fmt(p)} professors</span>` : ""); } },
+    { label: "Capacity", tag: "$CITIZEN_ABLE_SERVE × workers", num: true, sort: b => bCap(b), html: b => {
+      const c = bCap(b);
+      if (c !== null) return `${fmt(c)}<span class="sub">${fmt(first(b.tags, "$CITIZEN_ABLE_SERVE"))} × ${fmt(first(b.tags, "$WORKERS_NEEDED"))}</span>`;
+      const r = residents(b); return r !== null ? `${fmt(r)}<span class="sub">residents</span>` : none(); } },
     { label: "Needs", tag: "$CONSUMPTION per worker/day", sort: b => (b.tags["$CONSUMPTION"] || [[""]])[0][0], html: b => flows(b, "$CONSUMPTION") },
     { label: "Produces", tag: "$PRODUCTION per worker/day", sort: b => (b.tags["$PRODUCTION"] || [[""]])[0][0], html: b => flows(b, "$PRODUCTION") },
     { label: "Unlocked by research", tag: "research.ini", cls: "hide-sm", sort: b => b.research?.[0]?.name, html: researchCell },
