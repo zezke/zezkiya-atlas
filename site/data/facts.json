@@ -6404,6 +6404,24 @@
     }
    ],
    "notes": "Track counts also match where the guide gives them: rail connection tags ÷ 2 = 2, 4, 6 tracks for the 180/196/208 m cargo stations; 2, 2, 4, 6 for the aggregate loaders."
+  },
+  {
+   "id": "heat.only_with_seasons",
+   "topic": "heating",
+   "subject": "heating network",
+   "property": "needed only when seasons are enabled (seasons are disabled in my game)",
+   "value": null,
+   "unit": null,
+   "kind": "guide",
+   "source": {
+    "file": "docs/Guide __ Workers & Resources_ Soviet Republic Beginner's Guide.pdf",
+    "section": "Heating Network",
+    "page": 6
+   },
+   "quote": [
+    "Should you have seasons enabled, you will need to set up heating",
+    "infrastructure in preparation for the winter seasons."
+   ]
   }
  ],
  "conflicts": [
