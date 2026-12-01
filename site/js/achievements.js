@@ -36,7 +36,7 @@ function calcLine(a) {
 function card(a) {
   const ach = fact.get(a.fact);
   const items = [];
-  if (a.districts.length) items.push(`<dt>Districts</dt><dd>${a.districts.map(id => `<a href="#d-${esc(id)}">${esc(dist.get(id)?.name || id)}</a>`).join(", ")}</dd>`);
+  if (a.districts.length) items.push(`<dt>Districts</dt><dd>${a.districts.map(id => `<a href="districts/${esc(id)}.html">${esc(dist.get(id)?.name || id)}</a>`).join(", ")}</dd>`);
   if (a.buildings.length) items.push(`<dt>Buildings</dt><dd>${a.buildings.map(id => `<a href="wiki.html#buildings" title="${esc(id)}">${esc(bld.get(id)?.name || id)}</a>`).join(", ")}</dd>`);
   if (a.research.length) items.push(`<dt>Research</dt><dd>${a.research.map(id => esc(res.get(id)?.name || id)).join(" → ")}</dd>`);
   if (a.vehicle && veh.get(a.vehicle)) {
@@ -70,6 +70,6 @@ $("#list").addEventListener("change", e => {
 });
 render();
 
-$("#dtable tbody").innerHTML = D.districts.map(d => `<tr id="d-${esc(d.id)}"><td><strong>${esc(d.name)}</strong><span class="sub">${esc(d.id)}</span></td>
+$("#dtable tbody").innerHTML = D.districts.map(d => `<tr id="d-${esc(d.id)}"><td><a href="districts/${esc(d.id)}.html"><strong>${esc(d.name)}</strong></a><span class="sub">${esc(d.id)}</span></td>
   <td>${esc(d.kind)}</td><td class="num">${d.size[0]} × ${d.size[1]}</td><td class="num">${d.instances.length}</td>
   <td class="num">${d.totals.buildings}</td><td class="num">${d.totals.staff_per_shift}</td><td class="num">${d.totals.residents || "—"}</td></tr>`).join("");

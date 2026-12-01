@@ -25,8 +25,8 @@ and where every number comes from.
 |---|---|---|
 | 0 | Read the guides, extract facts, list missing data | Done |
 | 1 | Read the game files: buildings (size, layout, research, inputs, workers), vehicles, research; wiki page | Done |
-| 2 | Design districts and microdistricts (data), placement checks, achievements page | Done, waiting for review |
-| 3 | Build the site: overview map with population slider, district pages, sources, missing data | Planned |
+| 2 | Design districts and microdistricts (data), placement checks, achievements page | Done |
+| 3 | Build the site: overview map with population slider, district pages, sources, missing data | Done, waiting for review |
 | 4 | Tests, screenshot checks, GitHub Pages deploy | Planned |
 
 Building sizes, workers, inputs, research and vehicle stats come from the game's config files
@@ -53,6 +53,7 @@ tools/                scripts (kept out of docs/ and site/)
   parse_gamefiles.py  reads docs/game-files/ into site/data/*.json
   design_districts.py designs the districts, writes site/data/districts.json and runs the placement checks
   achievements.py     writes site/data/achievements.json
+  make_pages.py       writes one page per district (site/districts/<id>.html)
   shots.mjs           screenshots every page (desktop + phone), fails on console errors
 tests/                node:test unit tests for site/js/calc.js
 assets/               full-size originals (not published)
@@ -80,6 +81,7 @@ tools/.venv/bin/python tools/verify_facts.py          # must report 0 problems
 tools/.venv/bin/python tools/parse_gamefiles.py       # after copying new game files
 tools/.venv/bin/python tools/design_districts.py      # districts + placement checks
 tools/.venv/bin/python tools/achievements.py
+tools/.venv/bin/python tools/make_pages.py           # after adding or renaming a district
 npm install && npx playwright install chromium        # once
 npm test && npm run shots                             # unit tests, then screenshots in tools/out/shots/
 ```
@@ -90,13 +92,13 @@ Before changing a value, re-check its source.
 
 ## Viewing the site locally
 
-Only the wiki page exists so far (the rest is Phase 3). Open it with any static file server, e.g.:
+The site is live at <https://zezke.github.io/zezkiya-atlas/>. Locally, open it with any static file server, e.g.:
 
 ```sh
 python3 -m http.server -d site 8000
 ```
 
-and browse to <http://localhost:8000/wiki.html>. No build step, no external libraries.
+and browse to <http://localhost:8000>. No build step, no external libraries.
 
 ## Sources
 

@@ -16,13 +16,21 @@ const server = createServer(async (req, res) => {
 const base = `http://127.0.0.1:${server.address().port}/`;
 await mkdir(OUT, { recursive: true });
 
-const pages = (await readdir(SITE)).filter(f => f.endsWith(".html"));
+const pages = [...(await readdir(SITE)).filter(f => f.endsWith(".html")),
+  ...(await readdir(SITE + "districts")).filter(f => f.endsWith(".html")).map(f => "districts/" + f)];
 // Extra states worth checking: [page, name, action]
 const states = {
   "wiki.html": [
     ["buildings-open", async p => { await p.fill("#tab-buildings [name=q]", "livestock"); await p.click("#tab-buildings tr.row"); await p.waitForSelector("#tab-buildings .plan svg"); await p.locator("#tab-buildings tr.detail").screenshot({ path: `${OUT}wiki-plan-${p.viewportSize().width}.png` }); }],
     ["vehicles", async p => { await p.click(".tabs [data-tab=vehicles]"); }],
     ["research", async p => { await p.click(".tabs [data-tab=research]"); }],
+  ],
+  "index.html": [
+    ["25k", async p => { await p.fill("#pop", "25000"); await p.dispatchEvent("#pop", "input"); }],
+    ["full", async p => { await p.setViewportSize({ width: p.viewportSize().width, height: 2600 }); }],
+  ],
+  "districts/microdistrict.html": [
+    ["hover", async p => { await p.hover("rect.bld >> nth=5"); }],
   ],
   "achievements.html": [
     ["districts", async p => { await p.locator("#districts").scrollIntoViewIfNeeded(); }],
@@ -39,7 +47,7 @@ for (const page of pages) for (const [sz, viewport] of Object.entries(sizes)) {
   p.on("requestfailed", r => { errors++; console.error(`[${page} ${sz}] request failed: ${r.url()}`); });
   p.on("response", r => { if (r.status() >= 400) { errors++; console.error(`[${page} ${sz}] HTTP ${r.status()}: ${r.url()}`); } });
   await p.goto(base + page, { waitUntil: "networkidle" });
-  const stem = page.replace(/\.html$/, "");
+  const stem = page.replace(/\.html$/, "").replace("/", "-");
   await p.screenshot({ path: `${OUT}${stem}-${sz}.png` });
   for (const [name, act] of states[page] || []) {
     await act(p); await p.waitForTimeout(200);

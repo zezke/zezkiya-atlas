@@ -67,3 +67,73 @@ export function plasticFromSeparationPerDay(workers, kgPer1000Workers, recovered
 export function daysToTarget(target, perDay) {
   return perDay > 0 ? Math.ceil(target / perDay) : null;
 }
+
+// ---------------------------------------------------------------- scaling the plan to a population
+// Rules (all shown on the overview page):
+//   microdistricts   = ceil(population / residents per microdistrict)
+//   wells            = ceil(water per day / output of one big well)      (decision 1, decision 13)
+//   water treatment  = ceil(population / citizens one big plant serves)   (water.wtp_big_pop)
+//   sewage treatment = big plants for whole 44,000s, small ones for the rest (water.stp_*_pop)
+//   other districts  = each building: ceil(count in the 50k plan x population / plan population)
+//   one-off districts (centre, customs, export point, airport, transfer) = 1 copy
+
+const ONE_OFF = new Set(["centre", "logistics", "west_export", "airport", "waste_transfer"]);
+
+function sumResidents(d) { return d.buildings.reduce((s, b) => s + (b.residents || 0), 0); }
+
+/** Group a district's buildings by ref: [{ref, name, count, staff, capacity, residents, role}] */
+export function groupBuildings(buildings) {
+  const m = new Map();
+  for (const b of buildings) {
+    const k = b.ref || "unknown:" + b.name;
+    const g = m.get(k) || { ref: b.ref, name: b.name, role: b.role, count: 0, staff: b.staff || 0, capacity: b.capacity || 0, residents: b.residents || 0, unknown: !!b.unknown_size };
+    g.count += 1;
+    m.set(k, g);
+  }
+  return [...m.values()];
+}
+
+/** Scale the 50k plan to `population`. p = {wellOutput, wtpBigPop, stpBigPop, stpSmallPop, waterPer100, popPerWorker, workersPerJob} */
+export function scalePlan(population, districts, p) {
+  const md = districts.find(d => d.id === "microdistrict");
+  const mdRes = sumResidents(md);
+  const planPop = mdRes * md.instances.length;
+  const nMd = population > 0 ? Math.ceil(population / mdRes) : 0;
+  const factor = planPop > 0 ? population / planPop : 0;
+  const housed = nMd * mdRes;
+  const water = housed / 100 * p.waterPer100;
+  const out = [];
+  for (const d of districts) {
+    let groups = groupBuildings(d.buildings);
+    let copies = 1;
+    if (d.id === "microdistrict") copies = nMd;
+    else if (ONE_OFF.has(d.id)) copies = population > 0 ? 1 : 0;
+    else if (d.id === "water") {
+      groups = groups.map(g => g.ref === "water_well_big" ? { ...g, count: Math.ceil(water / p.wellOutput), rule: "wells" }
+        : g.ref === "water_treatment_big" ? { ...g, count: Math.ceil(housed / p.wtpBigPop), rule: "wtp" } : g);
+    } else if (d.id === "sewage") {
+      const big = Math.floor(housed / p.stpBigPop), rest = housed - big * p.stpBigPop;
+      let small = rest > 0 ? Math.ceil(rest / p.stpSmallPop) : 0, bigN = big;
+      if (small > 1) { bigN += 1; small = 0; }
+      groups = groups.map(g => g.ref === "sewage_treatment_big" ? { ...g, count: bigN, rule: "stp" }
+        : g.ref === "sewage_treatment_small" ? { ...g, count: small, rule: "stp" } : g);
+    } else {
+      groups = groups.map(g => ({ ...g, count: population > 0 ? Math.ceil(g.count * factor) : 0, rule: "proportional" }));
+    }
+    if (population <= 0) copies = 0;
+    const staff = groups.reduce((s, g) => s + g.count * g.staff, 0) * copies;
+    out.push({ id: d.id, name: d.name, copies, groups, staff, residents: groups.reduce((s, g) => s + g.count * g.residents, 0) * copies });
+  }
+  const jobs = out.reduce((s, d) => s + d.staff, 0);
+  const workers = housed / p.popPerWorker;
+  const workersNeeded = jobs * p.workersPerJob;
+  return {
+    population, microdistricts: nMd, housed, planPop, factor, water, sewage: water, workers, jobs, workersNeeded,
+    unemploymentPct: workers > 0 ? (workers - workersNeeded) / workers * 100 : null, districts: out,
+  };
+}
+
+/** Daily use per 1,000 workers -> daily total in tonnes. */
+export function perWorkersPerDay(workers, kgPer1000) {
+  return workers / 1000 * kgPer1000 / 1000;
+}

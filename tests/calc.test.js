@@ -56,3 +56,35 @@ test("plastic from separation: 1,000 workers x 12 kg x 60% = 7.2 kg/day", () => 
   assert.equal(daysToTarget(1000, 0.25), 4000);
   assert.equal(daysToTarget(1000, 0), null);
 });
+import { scalePlan, groupBuildings, perWorkersPerDay } from "../site/js/calc.js";
+const districts = JSON.parse(readFileSync(new URL("../site/data/districts.json", import.meta.url))).districts;
+const P = { wellOutput: 215, wtpBigPop: fact("water.wtp_big_pop").value, stpBigPop: fact("water.stp_big_pop").value,
+  stpSmallPop: fact("water.stp_small_pop").value, waterPer100: fact("water.per_100_citizens").value.m3_per_day,
+  popPerWorker: fact("pop.ratio").value.population / fact("pop.ratio").value.workers, workersPerJob: fact("evid.workers_x3").value.factor };
+test("scalePlan at the plan population reproduces districts.json", () => {
+  const D = JSON.parse(readFileSync(new URL("../site/data/districts.json", import.meta.url)));
+  const s = scalePlan(50000, districts, P);
+  assert.equal(s.microdistricts, D.summary.microdistricts);
+  assert.equal(s.housed, D.summary.residents);
+  assert.equal(s.jobs, D.summary.jobs_per_shift);
+  assert.equal(Math.round(s.workers), D.summary.workers);
+});
+test("scalePlan: water, wells and treatment for 50,000", () => {
+  const s = scalePlan(50000, districts, P);
+  const w = s.districts.find(d => d.id === "water").groups;
+  assert.equal(w.find(g => g.ref === "water_well_big").count, Math.ceil(s.housed / 100 / 215));
+  assert.equal(w.find(g => g.ref === "water_treatment_big").count, 2);
+  const sw = s.districts.find(d => d.id === "sewage").groups;
+  assert.equal(sw.find(g => g.ref === "sewage_treatment_big").count, 1);
+  assert.equal(sw.find(g => g.ref === "sewage_treatment_small").count, 1);
+});
+test("scalePlan: zero population builds nothing; small towns get one microdistrict", () => {
+  const z = scalePlan(0, districts, P);
+  assert.equal(z.jobs, 0); assert.equal(z.microdistricts, 0);
+  assert.equal(scalePlan(1000, districts, P).microdistricts, 1);
+});
+test("groupBuildings counts by ref; perWorkersPerDay", () => {
+  const g = groupBuildings([{ ref: "a", name: "A" }, { ref: "a", name: "A" }, { ref: "b", name: "B" }]);
+  assert.deepEqual(g.map(x => [x.ref, x.count]), [["a", 2], ["b", 1]]);
+  assert.equal(perWorkersPerDay(2000, fact("pop.use.food").value), 0.88);
+});
