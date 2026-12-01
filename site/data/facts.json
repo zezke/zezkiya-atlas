@@ -7195,6 +7195,48 @@
    "quote": [
     "Borders: \"Red = soviet side\"."
    ]
+  },
+  {
+   "id": "ingame.food_factory_partial",
+   "topic": "ingame",
+   "subject": "Food factory",
+   "property": "power at 14 of 170 workers, 9% production",
+   "value": {
+    "workers": 14,
+    "production_pct": 9,
+    "mw": 0.017
+   },
+   "unit": "workers; %; MW",
+   "kind": "in-game reading (me)",
+   "source": {
+    "file": "docs/ingame/readings-2026-12-01.md",
+    "section": "Food factory",
+    "page": 1
+   },
+   "quote": [
+    "With 14 workers in the food factory we have a production percentage of 9 and the meter shows 0.017 MW"
+   ],
+   "notes": "Not extrapolated to full staff: no source says power scales linearly with production."
+  },
+  {
+   "id": "ingame.customs_somhasca",
+   "topic": "ingame",
+   "subject": "Soviet customs house 'Somhasca'",
+   "property": "on the south (red) border, about 11–12 km from the west edge, by a railway, a road and power pylons",
+   "value": {
+    "from_west_km_min": 11,
+    "from_west_km_max": 12
+   },
+   "unit": "km",
+   "kind": "in-game screenshot (me)",
+   "source": {
+    "file": "docs/ingame/readings-2026-12-01.md",
+    "section": "Customs house and minimap",
+    "page": 1
+   },
+   "quote": [
+    "roughly in the middle of the south edge (about 11–12 km from the west edge, read off the grid)"
+   ]
   }
  ],
  "conflicts": [
