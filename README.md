@@ -23,13 +23,15 @@ and where every number comes from.
 
 | Phase | What | State |
 |---|---|---|
-| 1 | Read sources, extract facts, list missing data | Done |
-| 2 | Design districts and microdistricts (data), achievements | Next |
+| 0 | Read the guides, extract facts, list missing data | Done |
+| 1 | Read the game files: buildings (size, layout, research, inputs, workers), vehicles; wiki page | Waiting for game files |
+| 2 | Design districts and microdistricts (data), achievements | Planned |
 | 3 | Build the site: overview map with population slider, district pages, sources, missing data | Planned |
 | 4 | Tests, screenshot checks, GitHub Pages deploy | Planned |
 
-Building footprints and capacities are not in any source yet; they will come from the game's
-config files. Until then, plans draw buildings as dashed "unknown size" boxes.
+Building footprints, capacities, research and vehicle stats are not in any guide; Phase 1 reads
+them from the game's config files (copied into `docs/game-files/`, not committed). Until then,
+plans draw buildings as dashed "unknown size" boxes.
 
 ## Layout
 
