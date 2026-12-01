@@ -288,7 +288,8 @@
    "status": "planned",
    "needs": "Make and sell 100 Trabi cars to western countries in one game.",
    "districts": [
-    "light"
+    "light",
+    "west_export"
    ],
    "buildings": [
     "production_vehicle"
@@ -300,11 +301,15 @@
    "vehicle": "personal_trabi",
    "conflicts": [
     {
-     "text": "Selling to the west needs a western (blue: north or east) border crossing; the plan has only Somhasca (Soviet, south).",
+     "text": "The western border is in the north, about 13 km from the vehicle plant: cars go north by rail; the exact crossing is not located yet.",
      "facts": [
-      "ingame.soviet_border"
+      "ingame.western_border_north"
      ],
-     "missing": "map.layout"
+     "missing": "map.western_crossing"
+    },
+    {
+     "text": "The Trabi 601 is only made 1964–1991, so the 100 cars must be sold by 1991.",
+     "facts": []
     },
     {
      "text": "Only new cars sell at the border for full price.",

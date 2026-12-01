@@ -7237,6 +7237,27 @@
    "quote": [
     "roughly in the middle of the south edge (about 11–12 km from the west edge, read off the grid)"
    ]
+  },
+  {
+   "id": "ingame.western_border_north",
+   "topic": "ingame",
+   "subject": "map",
+   "property": "western border crossings are on the north border, near the middle (about 8.5–11 km from the west edge)",
+   "value": {
+    "from_west_km_min": 8.5,
+    "from_west_km_max": 11
+   },
+   "unit": "km",
+   "kind": "in-game reading (me) + screenshot",
+   "source": {
+    "file": "docs/ingame/readings-2026-12-01.md",
+    "section": "Western border",
+    "page": 1
+   },
+   "quote": [
+    "Western borders are at the north.",
+    "(about 8.5–11 km from the west edge,"
+   ]
   }
  ],
  "conflicts": [
@@ -7265,12 +7286,13 @@
     "evid.shop_capacity_50pct"
    ],
    "status": "resolved",
-   "use": "evid.shop_capacity_50pct",
+   "use": "pop.need.shops",
    "decided_in": {
     "file": "docs/my-game.md",
     "section": "Decisions on conflicting sources",
-    "row": 2
-   }
+    "row": 14
+   },
+   "note": "Revised 2026-12-01 (row 14): use Population needs; 50% rule needed 72 shopping centres (27% of the workforce)."
   },
   {
    "id": "incinerator_distance",

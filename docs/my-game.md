@@ -49,6 +49,7 @@ Starting population: left to Claude. Choice: the smallest option the game offers
 - The red border (west and south edges) is the Soviet side; the blue border (north and east) is
   the western side. The Soviet customs house is Somhasca, on the south border about 11–12 km
   from the west edge (decided 2026-12-01: use it instead of a new one on the west border).
+- Western borders are at the north (told by me 2026-12-01); exact crossing not located yet.
 - Education is simple: no schools or kindergartens, only medical and technical universities.
 
 ## DLC
@@ -71,6 +72,7 @@ Starting population: left to Claude. Choice: the smallest option the game offers
 | 10 | Coal mine rate (game files vs FactoryGuide) | Use the game files: 4.2 t per worker × 220 workers = 924 t/day at full staff. Replaces row 8. |
 | 11 | Woodcutting post (game files vs FactoryGuide) | Use the game files: 10 workers × 6.25 wood per worker = 62.5/day |
 | 12 | Bauxite mine (game files vs FactoryGuide) | Use the game files: 45 workers × 0.5 per worker = 22.5/day |
+| 14 | Shop capacity (revisits decision 2) | Use Population needs: 60 visitors per 1,000 workers + 25% reserve. Replaces row 2: the 50% rule needed 72 shopping centres, 27% of the workforce. |
 | 13 | Large water well (game files vs decision 9) | Use the game files: $PRODUCTION water 215 (the Water Management guide's 215 m³/day). Replaces row 9. |
 
 ### Pass over decisions 1–9 against the game files (2026-12-01)

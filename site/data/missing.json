@@ -144,11 +144,12 @@
   {
    "id": "map.western_crossing",
    "item": "Western border crossings",
-   "detail": "Trabi Maker needs cars sold to western countries; the blue (north, east) border crossings and any western customs house are not located yet.",
+   "detail": "Western borders are at the north (told by me). The exact crossing and its customs house are not located; the plan places the western export point at about 10.7 km from the west edge (approximate).",
    "blocks": [
     "Trabi Maker logistics"
    ],
-   "rank": 15
+   "rank": 15,
+   "status": "partly filled"
   },
   {
    "id": "poll.unknown_buildings",

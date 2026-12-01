@@ -26,7 +26,6 @@ def fv(fid, key=None):
 
 # ---------------------------------------------------------------- rules (from facts)
 WALK = min(fv("walk.distance"))                       # 380 m (shortest of 380-400)
-SHOP_SHARE = fv("evid.shop_capacity_50pct") / 100     # decision 2: 50 %
 POP_PER_1000_WORKERS = fv("pop.ratio", "population") / fv("pop.ratio", "workers")  # 1.5
 SUB_HALF = fv("elec.substation_range", "side")        # 249 m to the sides
 WATER_SUB_HALF = fv("water.substation_range", "side")
@@ -39,6 +38,7 @@ NEED = {  # per 1,000 workers (Population needs), with reserve
     "hospital": (fv("pop.need.hospital", "need"), fv("pop.need.hospital", "reserve_pct")),
     "orphanage": (fv("pop.need.orphanage", "need"), fv("pop.need.orphanage", "reserve_pct")),
     "secret_police": (fv("pop.need.secret_police"), 0),
+    "shops": (fv("pop.need.shops", "need"), fv("pop.need.shops", "reserve_pct")),   # decision 2 (revised 2026-12-01)
 }
 STANDOFF = {  # building id -> (metres, fact or decision)
     "incinerator_big": (1800, "poll.standoff.1800 (decision 3: all incinerators)"),
@@ -282,29 +282,31 @@ def microdistrict():
         for ref, x, rot, role in [(PUB, 206, 0, "pub"), (CINEMA, 228, 0, "culture"), (SPORT_SMALL, 264, 90, "sport")]:
             w, h = size(ref, rot)
             placed.append(place(ref, x, y if top else y - h, rot, role))
-    # arms (2,1) (1,2) (3,2) (2,3): two shopping centres each
-    for cx, cy, rot in [(200, 100, 0), (200, 300, 0), (100, 200, 90), (300, 200, 90)]:
-        pack(SHOP, (cx, cy, cx + CELL, cy + CELL), placed, segs, 2, rots=(rot,), role="shop")
+    # north and south arms (2,1) (2,3): one shopping centre each, next to the core edge the corners reach
+    for cx, cy in [(200, 100), (200, 300)]:
+        pack(SHOP, (cx, cy, cx + CELL, cy + CELL), placed, segs, 1, rots=(0,), role="shop")
     # utilities first (two of each substation, sewage tanks), then homes in the 20 residential cells
     for ref, cell in [(ESUB, (1, 1)), (WSUB, (1, 1)), (ESUB, (3, 1)), (WSUB, (3, 1)), (SSUB, (3, 1)),
                       (ESUB, (1, 3)), (WSUB, (1, 3)), (SSUB, (1, 3)), (ESUB, (3, 3)), (WSUB, (3, 3))]:
         x0, y0 = cell[0] * CELL, cell[1] * CELL
         pack(ref, (x0, y0, x0 + CELL, y0 + CELL), placed, segs, 1, rots=(0,), role="utility")
-    core = {(2, 2), (2, 1), (1, 2), (3, 2), (2, 3)}
+    core = {(2, 2)}
     for j in range(5):
         for i in range(5):
             if (i, j) in core:
                 continue
             x0, y0 = i * CELL, j * CELL
             pack(HOME, (x0, y0, x0 + CELL, y0 + CELL), placed, segs, 2, role="home")
+            if (i, j) in ((2, 1), (2, 3)):    # arm cells next to a shop take one more home turned 90 degrees
+                pack(HOME, (x0, y0, x0 + CELL, y0 + CELL), placed, segs, 1, rots=(90,), role="home")
     # two larger sport fields in the spare space of the west and east middle cells (core sets hold small ones)
-    for i, j in [(0, 2), (4, 2)]:
+    for i, j in [(0, 2), (4, 2), (1, 2), (3, 2)]:
         x0, y0 = i * CELL, j * CELL
         pack(SPORT, (x0, y0, x0 + CELL, y0 + CELL), placed, segs, 1, role="sport")
     # service strip along the road (south); bus stop on the footpath at x = 250
     placed.append(place(BUS, 250 + CLEAR + 1, MD_RES + 6, 0, "transit"))
     strip_n, strip_s = (0, MD_RES + 4, MD_W, road_y - 2), (0, road_y + 2, MD_W, MD_H)
-    for ref, box, role in [(HOSP, strip_n, "hospital"), (ORPH, strip_n, "orphanage"),
+    for ref, box, role in [(HOSP, strip_n, "hospital"), (HOSP, strip_n, "hospital"), (ORPH, strip_n, "orphanage"),
                            (FIRE, strip_n, "fire"), (GARB, strip_n, "garbage"), (GARB, strip_n, "garbage"),
                            (HELI, strip_s, "heliport"), (SPOL, strip_s, "secret_police"), (CABLE, strip_s, "cableway"),
                            (ESUB, strip_s, "utility"), (WSUB, strip_s, "utility")]:
@@ -440,7 +442,7 @@ DIST.append(district("waste", "Waste processing", "waste", [
 
 DIST.append(district("food", "Food and farming", "industry", [
     ("farm_large", 2, "farm"), ("field_big", 4, "field"), ("animal_farm", 2, "livestock"), ("slaughterhouse", 1, "meat"),
-    ("food_factory", 1, "food"), ("distillery", 1, "alcohol")], 2400, [12300, 13000],
+    ("food_factory", 2, "food"), ("distillery", 2, "alcohol")], 2400, [12300, 13000],
     [{"out": "food, meat, alcohol", "to": "logistics (C)"}, {"in": "water", "from": "D"}],
     [{"text": "Farmland is not affected by pollution: a filler between industry and homes.", "facts": ["poll.farmland_filler"]}]))
 
@@ -453,8 +455,8 @@ DIST.append(district("materials", "Building materials", "industry", [
      {"text": "Gravel deposits are not on the map screenshots yet; quarry position unknown.", "facts": []}]))
 
 DIST.append(district("heavy", "Heavy industry (east hills)", "industry", [
-    ("coal_mine", 1, "coal"), ("coal_processing", 1, "coal"), ("iron_mine", 1, "iron"), ("iron_processing", 1, "iron"),
-    ("steel_mill_v2", 1, "steel"), ("mechanical_components_factory", 1, "components"), ("powerplant_coal_v2", 1, "power")], 800, [16200, 11300],
+    ("coal_mine", 2, "coal"), ("coal_processing", 1, "coal"), ("iron_mine", 2, "iron"), ("iron_processing", 1, "iron"),
+    ("steel_mill_v2", 2, "steel"), ("mechanical_components_factory", 2, "components"), ("powerplant_coal_v2", 1, "power")], 900, [16200, 11300],
     [{"out": "steel, mechanical components, electricity", "to": "F5, logistics"}],
     [{"text": "On the east-hill coal and iron deposits; iron mine 1,000 m from homes.", "facts": ["poll.standoff.1000"]}]))
 
@@ -465,10 +467,17 @@ DIST.append(district("oil", "Oil and chemicals", "industry", [
 
 DIST.append(district("light", "Light industry and vehicle production", "industry", [
     ("fabric_factory", 1, "fabric"), ("clothing_factory", 1, "clothes"), ("eletronic_components_factory", 1, "components"),
-    ("eletronic_factory", 1, "electronics"), ("production_vehicle", 1, "vehicles")], 700, [CITY_E + 400, 13700],
+    ("eletronic_factory", 2, "electronics"), ("eletronic_components_factory", 1, "components"), ("production_vehicle", 1, "vehicles")], 700, [CITY_E + 400, 13700],
     [{"in": "steel, plastics, mechanical components", "from": "F3, F4"}, {"out": "clothes, electronics, Trabi cars", "to": "logistics (C), export"}],
     [{"text": "Electronics 700 m from homes.", "facts": ["poll.standoff.700"]},
      {"text": "Vehicle production line for Trabi Maker (needs Road Vehicle Production Line research).", "facts": ["ach.trabi"]}]))
+
+DIST.append(district("west_export", "Western export (north border)", "logistics", [
+    ("UNKNOWN:Western customs house|position and model of the north-border crossing not known yet", 1, "customs"),
+    ("rail_station_cargo2", 1, "rail"), ("warehouse_covered_combined", 1, "storage"), ("distribution_office_small", 1, "distribution")], 500, [10700, 2150],
+    [{"in": "new Trabi cars, export goods", "from": "light industry (F5) by rail, about 13 km"}, {"out": "exports", "to": "western countries"}],
+    [{"text": "Western borders are at the north; needed to sell Trabis to western countries (Trabi Maker).", "facts": ["ingame.western_border_north", "ach.trabi"]},
+     {"text": "Only new cars sell at the border for full price.", "facts": ["cars.new_full_price"]}]))
 
 DIST.append(district("airport", "Airport", "transport", [
     ("airport_terminal_small", 1, "terminal"), ("control_tower", 1, "tower"), ("airplaneparking_50", 3, "parking"),
@@ -553,9 +562,10 @@ workers = res / POP_PER_1000_WORKERS
 cap = {}
 for b in M["buildings"]:
     cap[b.get("role")] = cap.get(b.get("role"), 0) + (b.get("capacity") or 0)
-need_shop = res * SHOP_SHARE
-check("cap.shops", "shop capacity for 50% of the population in walking distance (decision 2)", ["evid.shop_capacity_50pct"],
-      "pass" if cap.get("shop", 0) >= need_shop else "fail", f"{cap.get('shop', 0)} visitors for {res} residents (need {need_shop:.0f})", "microdistrict")
+n, reserve = NEED["shops"]
+need_shop = workers / 1000 * n * (1 + reserve / 100)
+check("cap.shops", f"shop capacity (Population needs: {n} per 1,000 workers, +{reserve}% reserve; decision 2 revised)", ["pop.need.shops", "pop.ratio"],
+      "pass" if cap.get("shop", 0) >= need_shop else "fail", f"{cap.get('shop', 0)} visitors for {workers:.0f} workers (need {need_shop:.0f})", "microdistrict")
 for role, key in [("sport", "sport"), ("culture", "culture"), ("hospital", "hospital"), ("orphanage", "orphanage")]:
     n, reserve = NEED[key]
     need = workers / 1000 * n * (1 + reserve / 100)
@@ -604,7 +614,7 @@ for _, b, r in abs_rects(W):
 # 7. commute: workplaces within 2 km of the microdistricts
 city = {"x": MDS[0][0], "y": MDS[0][1], "w": COLS * MD_W, "h": 2 * MD_H}
 for d in DIST[1:]:
-    if d["kind"] in ("industry", "logistics", "waste", "utility", "transport", "civic"):
+    if d["kind"] in ("industry", "logistics", "waste", "utility", "transport", "civic") and any(b.get("staff") for b in d["buildings"]):
         o = d["instances"][0]["origin"]
         gap = rect_gap({"x": o[0], "y": o[1], "w": d["size"][0], "h": d["size"][1]}, city)
         check(f"commute.{d['id']}", "workplaces within 2 km of homes (direct commute)", ["evid.commute_2km"],
@@ -670,6 +680,7 @@ MAP = {
               [10100, 11100], [9200, 12500], [9000, 12800], [10400, 13300], [10300, 14900], [10100, 16500], [11400, 17600], [12000, 20000]],
     "tributary": [[15200, 7600], [13600, 7600], [12300, 8000], [11100, 6600], [10800, 6500], [8400, 6900]],
     "customs": {"name": "Somhasca", "x": 11500, "y": 18000, "fact": "ingame.customs_somhasca"},
+    "western_crossing": {"x": 10700, "y": 2000, "approximate": "8.5–11 km from the west edge", "fact": "ingame.western_border_north"},
     "deposits": {
         "coal": [[4100, 15700, 1800], [16300, 7300, 1400], [16200, 3100, 1200], [8200, 10800, 300], [13000, 10800, 200], [13500, 13600, 200], [9500, 4100, 200], [4300, 4900, 500]],
         "iron": [[3100, 9600, 500], [2500, 5800, 300], [6100, 16200, 1200], [15200, 3100, 400], [16800, 11500, 500], [17800, 13100, 400], [11000, 5400, 300], [11600, 9600, 300], [12200, 15300, 150]],
@@ -684,7 +695,7 @@ meta = {
     "design_choices": [
         {"choice": f"Home: {BLD[HOME]['name']} ({HOME}), {residents(HOME)} residents, {size(HOME)[0]} × {size(HOME)[1]} m", "why": "largest quality of living among the big prefab blocks (game files); needs Brutalism and panel research, so early homes are brick flats", "facts": ["check.residents_tag"]},
         {"choice": f"Microdistrict {MD_W} × {MD_RES} m of homes in 100 m cells, plus a {MD_H - MD_RES} m service strip with a road", "why": "every home within 380 m walk of the services in the middle; diagonal footpaths shorten corner walks", "facts": ["walk.distance", "city.services_centre"]},
-        {"choice": f"Eight shopping centres ({SHOP}) per microdistrict", "why": "decision 2: shop capacity for 50% of the population", "facts": ["evid.shop_capacity_50pct", "check.capacity_rule"]},
+        {"choice": f"Two shopping centres ({SHOP}) per microdistrict, one on each side of the core", "why": "decision 2 (revised): Population needs, 60 visitors per 1,000 workers + 25%; two so every home has one within walking distance", "facts": ["pop.need.shops", "check.capacity_rule"]},
         {"choice": f"Clearance of {CLEAR} m between footprints and path/road centrelines", "why": "path and road widths are not in docs/ (missing: paths.surfaces)", "facts": []},
         {"choice": "Eight microdistricts east of the river near Somhasca, industry in a ring by pollution distance", "why": "start near customs with power, near a river; expand homes only with industry", "facts": ["city.start_near_customs", "evid.expand_with_industry"]},
     ],

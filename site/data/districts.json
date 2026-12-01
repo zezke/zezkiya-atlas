@@ -19,10 +19,10 @@
     ]
    },
    {
-    "choice": "Eight shopping centres (shop_prior) per microdistrict",
-    "why": "decision 2: shop capacity for 50% of the population",
+    "choice": "Two shopping centres (shop_prior) per microdistrict, one on each side of the core",
+    "why": "decision 2 (revised): Population needs, 60 visitors per 1,000 workers + 25%; two so every home has one within walking distance",
     "facts": [
-     "evid.shop_capacity_50pct",
+     "pop.need.shops",
      "check.capacity_rule"
     ]
    },
@@ -164,6 +164,12 @@
    "x": 11500,
    "y": 18000,
    "fact": "ingame.customs_somhasca"
+  },
+  "western_crossing": {
+   "x": 10700,
+   "y": 2000,
+   "approximate": "8.5–11 km from the west edge",
+   "fact": "ingame.western_border_north"
   },
   "deposits": {
    "coal": [
@@ -337,12 +343,12 @@
   }
  },
  "summary": {
-  "residents": 53694,
-  "workers": 35796,
-  "jobs_per_shift": 10303,
-  "workers_needed": 30909,
-  "unemployment_pct": 13.7,
-  "microdistricts": 9,
+  "residents": 50554,
+  "workers": 33703,
+  "jobs_per_shift": 9471,
+  "workers_needed": 28413,
+  "unemployment_pct": 15.7,
+  "microdistricts": 7,
   "formula": {
    "workers": "residents ÷ 1.5 (pop.ratio)",
    "workers_needed": "jobs × 3 (evid.workers_x3)",
@@ -390,35 +396,21 @@
     {
      "id": "md5",
      "origin": [
-      14700,
-      15000
-     ]
-    },
-    {
-     "id": "md6",
-     "origin": [
       12700,
       15640
      ]
     },
     {
-     "id": "md7",
+     "id": "md6",
      "origin": [
       13200,
       15640
      ]
     },
     {
-     "id": "md8",
+     "id": "md7",
      "origin": [
       13700,
-      15640
-     ]
-    },
-    {
-     "id": "md9",
-     "origin": [
-      14200,
       15640
      ]
     }
@@ -749,83 +741,11 @@
     {
      "ref": "shop_prior",
      "name": "Shopping center",
-     "x": 247.6,
-     "y": 106.0,
-     "w": 39.6,
-     "h": 84.3,
-     "rot": 0,
-     "role": "shop",
-     "capacity": 405,
-     "staff": 45
-    },
-    {
-     "ref": "shop_prior",
-     "name": "Shopping center",
      "x": 206.0,
      "y": 306.0,
      "w": 39.6,
      "h": 84.3,
      "rot": 0,
-     "role": "shop",
-     "capacity": 405,
-     "staff": 45
-    },
-    {
-     "ref": "shop_prior",
-     "name": "Shopping center",
-     "x": 247.6,
-     "y": 306.0,
-     "w": 39.6,
-     "h": 84.3,
-     "rot": 0,
-     "role": "shop",
-     "capacity": 405,
-     "staff": 45
-    },
-    {
-     "ref": "shop_prior",
-     "name": "Shopping center",
-     "x": 106.0,
-     "y": 206.0,
-     "w": 84.3,
-     "h": 39.6,
-     "rot": 90,
-     "role": "shop",
-     "capacity": 405,
-     "staff": 45
-    },
-    {
-     "ref": "shop_prior",
-     "name": "Shopping center",
-     "x": 106.0,
-     "y": 248.0,
-     "w": 84.3,
-     "h": 39.6,
-     "rot": 90,
-     "role": "shop",
-     "capacity": 405,
-     "staff": 45
-    },
-    {
-     "ref": "shop_prior",
-     "name": "Shopping center",
-     "x": 306.0,
-     "y": 206.0,
-     "w": 84.3,
-     "h": 39.6,
-     "rot": 90,
-     "role": "shop",
-     "capacity": 405,
-     "staff": 45
-    },
-    {
-     "ref": "shop_prior",
-     "name": "Shopping center",
-     "x": 306.0,
-     "y": 248.0,
-     "w": 84.3,
-     "h": 39.6,
-     "rot": 90,
      "role": "shop",
      "capacity": 405,
      "staff": 45
@@ -1087,6 +1007,28 @@
     {
      "ref": "panelakl4_dlhyC",
      "name": "Flats - prefab ",
+     "x": 248.0,
+     "y": 106.0,
+     "w": 21.3,
+     "h": 54.2,
+     "rot": 90,
+     "role": "home",
+     "residents": 157
+    },
+    {
+     "ref": "panelakl4_dlhyC",
+     "name": "Flats - prefab ",
+     "x": 271.3,
+     "y": 106.0,
+     "w": 21.3,
+     "h": 54.2,
+     "rot": 90,
+     "role": "home",
+     "residents": 157
+    },
+    {
+     "ref": "panelakl4_dlhyC",
+     "name": "Flats - prefab ",
      "x": 340.0,
      "y": 168.0,
      "w": 54.2,
@@ -1132,6 +1074,50 @@
      "ref": "panelakl4_dlhyC",
      "name": "Flats - prefab ",
      "x": 6.0,
+     "y": 230.0,
+     "w": 54.2,
+     "h": 21.3,
+     "rot": 0,
+     "role": "home",
+     "residents": 157
+    },
+    {
+     "ref": "panelakl4_dlhyC",
+     "name": "Flats - prefab ",
+     "x": 106.0,
+     "y": 206.0,
+     "w": 54.2,
+     "h": 21.3,
+     "rot": 0,
+     "role": "home",
+     "residents": 157
+    },
+    {
+     "ref": "panelakl4_dlhyC",
+     "name": "Flats - prefab ",
+     "x": 106.0,
+     "y": 230.0,
+     "w": 54.2,
+     "h": 21.3,
+     "rot": 0,
+     "role": "home",
+     "residents": 157
+    },
+    {
+     "ref": "panelakl4_dlhyC",
+     "name": "Flats - prefab ",
+     "x": 306.0,
+     "y": 206.0,
+     "w": 54.2,
+     "h": 21.3,
+     "rot": 0,
+     "role": "home",
+     "residents": 157
+    },
+    {
+     "ref": "panelakl4_dlhyC",
+     "name": "Flats - prefab ",
+     "x": 306.0,
      "y": 230.0,
      "w": 54.2,
      "h": 21.3,
@@ -1191,6 +1177,28 @@
      "w": 54.2,
      "h": 21.3,
      "rot": 0,
+     "role": "home",
+     "residents": 157
+    },
+    {
+     "ref": "panelakl4_dlhyC",
+     "name": "Flats - prefab ",
+     "x": 248.0,
+     "y": 306.0,
+     "w": 21.3,
+     "h": 54.2,
+     "rot": 90,
+     "role": "home",
+     "residents": 157
+    },
+    {
+     "ref": "panelakl4_dlhyC",
+     "name": "Flats - prefab ",
+     "x": 271.3,
+     "y": 306.0,
+     "w": 21.3,
+     "h": 54.2,
+     "rot": 90,
      "role": "home",
      "residents": 157
     },
@@ -1373,6 +1381,30 @@
      "staff": 6
     },
     {
+     "ref": "cwc/Playground2",
+     "name": "Basketball and volleyball court",
+     "x": 164.0,
+     "y": 206.0,
+     "w": 28.0,
+     "h": 37.0,
+     "rot": 0,
+     "role": "sport",
+     "capacity": 48,
+     "staff": 6
+    },
+    {
+     "ref": "cwc/Playground2",
+     "name": "Basketball and volleyball court",
+     "x": 364.0,
+     "y": 206.0,
+     "w": 28.0,
+     "h": 37.0,
+     "rot": 0,
+     "role": "sport",
+     "capacity": 48,
+     "staff": 6
+    },
+    {
      "ref": "busstop",
      "name": "Bus stop",
      "x": 256.0,
@@ -1395,9 +1427,21 @@
      "staff": 60
     },
     {
+     "ref": "hospital_v2",
+     "name": "Hospital",
+     "x": 40.0,
+     "y": 506.0,
+     "w": 37.1,
+     "h": 50.4,
+     "rot": 0,
+     "role": "hospital",
+     "capacity": 90,
+     "staff": 60
+    },
+    {
      "ref": "orphanage",
      "name": "Orphanage",
-     "x": 40.0,
+     "x": 80.0,
      "y": 506.0,
      "w": 85.1,
      "h": 27.0,
@@ -1409,7 +1453,7 @@
     {
      "ref": "firestation",
      "name": "Fire station",
-     "x": 128.0,
+     "x": 168.0,
      "y": 506.0,
      "w": 43.6,
      "h": 31.4,
@@ -1420,7 +1464,7 @@
     {
      "ref": "bigcontainerstand_big",
      "name": "Stand for big garbage containers (large)",
-     "x": 174.0,
+     "x": 214.0,
      "y": 506.0,
      "w": 23.9,
      "h": 24.3,
@@ -1430,7 +1474,7 @@
     {
      "ref": "bigcontainerstand_big",
      "name": "Stand for big garbage containers (large)",
-     "x": 200.0,
+     "x": 290.0,
      "y": 506.0,
      "w": 23.9,
      "h": 24.3,
@@ -1568,15 +1612,15 @@
     }
    ],
    "totals": {
-    "buildings": 75,
-    "staff_per_shift": 568,
-    "residents": 5966,
+    "buildings": 80,
+    "staff_per_shift": 370,
+    "residents": 7222,
     "capacity_by_role": {
      "pub": 120,
      "culture": 300,
-     "sport": 138,
-     "shop": 3240,
-     "hospital": 90,
+     "sport": 234,
+     "shop": 810,
+     "hospital": 180,
      "orphanage": 160
     }
    }
@@ -2390,7 +2434,7 @@
     {
      "id": "waste_transfer",
      "origin": [
-      15450,
+      14950,
       16450
      ]
     }
@@ -2492,7 +2536,7 @@
     {
      "id": "waste",
      "origin": [
-      17100,
+      16600,
       16300
      ]
     }
@@ -2778,9 +2822,31 @@
      "staff": 170
     },
     {
+     "ref": "food_factory",
+     "name": "Food factory",
+     "x": 1818.9,
+     "y": 10.0,
+     "w": 72.7,
+     "h": 24.8,
+     "rot": 0,
+     "role": "food",
+     "staff": 170
+    },
+    {
      "ref": "distillery",
      "name": "Distillery",
-     "x": 1818.9,
+     "x": 1903.6,
+     "y": 10.0,
+     "w": 33.0,
+     "h": 35.2,
+     "rot": 0,
+     "role": "alcohol",
+     "staff": 100
+    },
+    {
+     "ref": "distillery",
+     "name": "Distillery",
+     "x": 1948.6,
      "y": 10.0,
      "w": 33.0,
      "h": 35.2,
@@ -2837,8 +2903,8 @@
     }
    ],
    "totals": {
-    "buildings": 11,
-    "staff_per_shift": 1420,
+    "buildings": 13,
+    "staff_per_shift": 1690,
     "residents": 0
    }
   },
@@ -2854,7 +2920,7 @@
     {
      "id": "materials",
      "origin": [
-      15550,
+      15050,
       15100
      ]
     }
@@ -3031,8 +3097,8 @@
    "name": "Heavy industry (east hills)",
    "kind": "industry",
    "size": [
-    800,
-    206.7
+    900,
+    304.3
    ],
    "instances": [
     {
@@ -3056,9 +3122,20 @@
      "staff": 220
     },
     {
+     "ref": "coal_mine",
+     "name": "Coal mine",
+     "x": 59.0,
+     "y": 10.0,
+     "w": 37.0,
+     "h": 25.3,
+     "rot": 0,
+     "role": "coal",
+     "staff": 220
+    },
+    {
      "ref": "coal_processing",
      "name": "Coal processing plant",
-     "x": 59.0,
+     "x": 108.0,
      "y": 10.0,
      "w": 77.1,
      "h": 78.7,
@@ -3069,7 +3146,18 @@
     {
      "ref": "iron_mine",
      "name": "Iron mine",
-     "x": 148.1,
+     "x": 197.1,
+     "y": 10.0,
+     "w": 37.0,
+     "h": 25.3,
+     "rot": 0,
+     "role": "iron",
+     "staff": 250
+    },
+    {
+     "ref": "iron_mine",
+     "name": "Iron mine",
+     "x": 246.1,
      "y": 10.0,
      "w": 37.0,
      "h": 25.3,
@@ -3080,7 +3168,7 @@
     {
      "ref": "iron_processing",
      "name": "Iron processing plant",
-     "x": 197.1,
+     "x": 295.1,
      "y": 10.0,
      "w": 77.1,
      "h": 78.7,
@@ -3091,7 +3179,18 @@
     {
      "ref": "steel_mill_v2",
      "name": "Steel mill",
-     "x": 286.2,
+     "x": 384.2,
+     "y": 10.0,
+     "w": 99.8,
+     "h": 174.7,
+     "rot": 0,
+     "role": "steel",
+     "staff": 500
+    },
+    {
+     "ref": "steel_mill_v2",
+     "name": "Steel mill",
+     "x": 496.0,
      "y": 10.0,
      "w": 99.8,
      "h": 174.7,
@@ -3102,7 +3201,18 @@
     {
      "ref": "mechanical_components_factory",
      "name": "Mechanical components factory",
-     "x": 398.0,
+     "x": 607.8,
+     "y": 10.0,
+     "w": 93.0,
+     "h": 65.3,
+     "rot": 0,
+     "role": "components",
+     "staff": 150
+    },
+    {
+     "ref": "mechanical_components_factory",
+     "name": "Mechanical components factory",
+     "x": 712.8,
      "y": 10.0,
      "w": 93.0,
      "h": 65.3,
@@ -3113,8 +3223,8 @@
     {
      "ref": "powerplant_coal_v2",
      "name": "Coal power plant",
-     "x": 503.0,
-     "y": 10.0,
+     "x": 10.0,
+     "y": 196.7,
      "w": 133.5,
      "h": 85.6,
      "rot": 0,
@@ -3131,7 +3241,7 @@
        4.0
       ],
       [
-       800,
+       900,
        4.0
       ]
      ]
@@ -3144,8 +3254,21 @@
        190.7
       ],
       [
-       800,
+       900,
        190.7
+      ]
+     ]
+    },
+    {
+     "surface": "asphalt road",
+     "pts": [
+      [
+       0,
+       288.29999999999995
+      ],
+      [
+       900,
+       288.29999999999995
       ]
      ]
     }
@@ -3166,8 +3289,8 @@
     }
    ],
    "totals": {
-    "buildings": 7,
-    "staff_per_shift": 1185,
+    "buildings": 11,
+    "staff_per_shift": 2305,
     "residents": 0
    }
   },
@@ -3345,7 +3468,7 @@
     {
      "id": "light",
      "origin": [
-      15600,
+      15100,
       13700
      ]
     }
@@ -3396,9 +3519,31 @@
      "staff": 150
     },
     {
+     "ref": "eletronic_factory",
+     "name": "Electronics assembly hall",
+     "x": 308.1,
+     "y": 10.0,
+     "w": 74.7,
+     "h": 54.5,
+     "rot": 0,
+     "role": "electronics",
+     "staff": 150
+    },
+    {
+     "ref": "eletronic_components_factory",
+     "name": "Electrical components factory",
+     "x": 394.8,
+     "y": 10.0,
+     "w": 52.4,
+     "h": 65.3,
+     "rot": 0,
+     "role": "components",
+     "staff": 150
+    },
+    {
      "ref": "production_vehicle",
      "name": "Vehicle production line",
-     "x": 308.1,
+     "x": 459.2,
      "y": 10.0,
      "w": 181.3,
      "h": 106.1,
@@ -3461,8 +3606,129 @@
     }
    ],
    "totals": {
-    "buildings": 5,
-    "staff_per_shift": 980,
+    "buildings": 7,
+    "staff_per_shift": 1280,
+    "residents": 0
+   }
+  },
+  {
+   "id": "west_export",
+   "name": "Western export (north border)",
+   "kind": "logistics",
+   "size": [
+    500,
+    107.5
+   ],
+   "instances": [
+    {
+     "id": "west_export",
+     "origin": [
+      10700,
+      2150
+     ]
+    }
+   ],
+   "buildings": [
+    {
+     "ref": null,
+     "name": "Western customs house",
+     "x": 10.0,
+     "y": 10.0,
+     "w": 60.0,
+     "h": 60.0,
+     "rot": 0,
+     "unknown_size": true,
+     "why": "position and model of the north-border crossing not known yet",
+     "role": "customs"
+    },
+    {
+     "ref": "rail_station_cargo2",
+     "name": "Cargo train station",
+     "x": 82.0,
+     "y": 10.0,
+     "w": 91.0,
+     "h": 56.6,
+     "rot": 0,
+     "role": "rail"
+    },
+    {
+     "ref": "warehouse_covered_combined",
+     "name": "Warehouse",
+     "x": 185.0,
+     "y": 10.0,
+     "w": 30.9,
+     "h": 75.5,
+     "rot": 0,
+     "role": "storage"
+    },
+    {
+     "ref": "distribution_office_small",
+     "name": "Small distribution office ",
+     "x": 227.9,
+     "y": 10.0,
+     "w": 41.5,
+     "h": 50.0,
+     "rot": 0,
+     "role": "distribution"
+    }
+   ],
+   "roads": [
+    {
+     "surface": "asphalt road",
+     "pts": [
+      [
+       0,
+       4.0
+      ],
+      [
+       500,
+       4.0
+      ]
+     ]
+    },
+    {
+     "surface": "asphalt road",
+     "pts": [
+      [
+       0,
+       91.5
+      ],
+      [
+       500,
+       91.5
+      ]
+     ]
+    }
+   ],
+   "paths": [],
+   "flows": [
+    {
+     "in": "new Trabi cars, export goods",
+     "from": "light industry (F5) by rail, about 13 km"
+    },
+    {
+     "out": "exports",
+     "to": "western countries"
+    }
+   ],
+   "notes": [
+    {
+     "text": "Western borders are at the north; needed to sell Trabis to western countries (Trabi Maker).",
+     "facts": [
+      "ingame.western_border_north",
+      "ach.trabi"
+     ]
+    },
+    {
+     "text": "Only new cars sell at the border for full price.",
+     "facts": [
+      "cars.new_full_price"
+     ]
+    }
+   ],
+   "totals": {
+    "buildings": 4,
+    "staff_per_shift": 0,
     "residents": 0
    }
   },
@@ -3478,7 +3744,7 @@
     {
      "id": "airport",
      "origin": [
-      16100,
+      15600,
       17150
      ]
     }
@@ -3813,6 +4079,22 @@
    "district": "light"
   },
   {
+   "id": "overlap.west_export",
+   "rule": "no overlapping footprints; every building inside its district",
+   "facts": [],
+   "status": "pass",
+   "detail": "0 overlaps, 0 outside",
+   "district": "west_export"
+  },
+  {
+   "id": "crossing.west_export",
+   "rule": "no road or footpath through a building",
+   "facts": [],
+   "status": "pass",
+   "detail": "0 buildings crossed",
+   "district": "west_export"
+  },
+  {
    "id": "overlap.airport",
    "rule": "no overlapping footprints; every building inside its district",
    "facts": [],
@@ -3835,7 +4117,7 @@
     "walk.distance"
    ],
    "status": "pass",
-   "detail": "38 homes; worst 278 m; 0 too far",
+   "detail": "46 homes; worst 344 m; 0 too far",
    "district": "microdistrict"
   },
   {
@@ -3845,7 +4127,7 @@
     "walk.distance"
    ],
    "status": "pass",
-   "detail": "38 homes; worst 341 m; 0 too far",
+   "detail": "46 homes; worst 341 m; 0 too far",
    "district": "microdistrict"
   },
   {
@@ -3855,7 +4137,7 @@
     "walk.distance"
    ],
    "status": "pass",
-   "detail": "38 homes; worst 307 m; 0 too far",
+   "detail": "46 homes; worst 307 m; 0 too far",
    "district": "microdistrict"
   },
   {
@@ -3865,7 +4147,7 @@
     "walk.distance"
    ],
    "status": "pass",
-   "detail": "38 homes; worst 370 m; 0 too far",
+   "detail": "46 homes; worst 370 m; 0 too far",
    "district": "microdistrict"
   },
   {
@@ -3881,12 +4163,13 @@
   },
   {
    "id": "cap.shops",
-   "rule": "shop capacity for 50% of the population in walking distance (decision 2)",
+   "rule": "shop capacity (Population needs: 60 per 1,000 workers, +25% reserve; decision 2 revised)",
    "facts": [
-    "evid.shop_capacity_50pct"
+    "pop.need.shops",
+    "pop.ratio"
    ],
    "status": "pass",
-   "detail": "3240 visitors for 5966 residents (need 2983)",
+   "detail": "810 visitors for 4815 workers (need 361)",
    "district": "microdistrict"
   },
   {
@@ -3897,7 +4180,7 @@
     "pop.ratio"
    ],
    "status": "pass",
-   "detail": "138 for 3977 workers (need 119)",
+   "detail": "234 for 4815 workers (need 144)",
    "district": "microdistrict"
   },
   {
@@ -3908,7 +4191,7 @@
     "pop.ratio"
    ],
    "status": "pass",
-   "detail": "300 for 3977 workers (need 99)",
+   "detail": "300 for 4815 workers (need 120)",
    "district": "microdistrict"
   },
   {
@@ -3919,7 +4202,7 @@
     "pop.ratio"
    ],
    "status": "pass",
-   "detail": "90 for 3977 workers (need 80)",
+   "detail": "180 for 4815 workers (need 96)",
    "district": "microdistrict"
   },
   {
@@ -3930,7 +4213,7 @@
     "pop.ratio"
    ],
    "status": "pass",
-   "detail": "160 for 3977 workers (need 124)",
+   "detail": "160 for 4815 workers (need 150)",
    "district": "microdistrict"
   },
   {
@@ -4050,7 +4333,17 @@
     "poll.standoff.1000"
    ],
    "status": "pass",
-   "detail": "3858 m to the nearest home",
+   "detail": "4061 m to the nearest home",
+   "district": "heavy"
+  },
+  {
+   "id": "standoff.heavy.iron_mine",
+   "rule": "Iron mine at least 1000 m from homes",
+   "facts": [
+    "poll.standoff.1000"
+   ],
+   "status": "pass",
+   "detail": "4082 m to the nearest home",
    "district": "heavy"
   },
   {
@@ -4154,6 +4447,26 @@
    "district": "light"
   },
   {
+   "id": "standoff.light.eletronic_factory",
+   "rule": "Electronics assembly hall at least 700 m from homes",
+   "facts": [
+    "poll.standoff.700"
+   ],
+   "status": "pass",
+   "detail": "1449 m to the nearest home",
+   "district": "light"
+  },
+  {
+   "id": "standoff.light.eletronic_components_factory",
+   "rule": "Electrical components factory at least 700 m from homes",
+   "facts": [
+    "poll.standoff.700"
+   ],
+   "status": "pass",
+   "detail": "1487 m to the nearest home",
+   "district": "light"
+  },
+  {
    "id": "standoff.unknown",
    "rule": "pollution distance known for every industrial building",
    "facts": [
@@ -4204,16 +4517,6 @@
    "district": "centre"
   },
   {
-   "id": "commute.logistics",
-   "rule": "workplaces within 2 km of homes (direct commute)",
-   "facts": [
-    "evid.commute_2km"
-   ],
-   "status": "pass",
-   "detail": "1182 m from the city edge",
-   "district": "logistics"
-  },
-  {
    "id": "commute.water",
    "rule": "workplaces within 2 km of homes (direct commute)",
    "facts": [
@@ -4232,16 +4535,6 @@
    "status": "pass",
    "detail": "1800 m from the city edge",
    "district": "sewage"
-  },
-  {
-   "id": "commute.waste_transfer",
-   "rule": "workplaces within 2 km of homes (direct commute)",
-   "facts": [
-    "evid.commute_2km"
-   ],
-   "status": "pass",
-   "detail": "302 m from the city edge",
-   "district": "waste_transfer"
   },
   {
    "id": "commute.waste",
@@ -4280,7 +4573,7 @@
     "evid.commute_2km"
    ],
    "status": "fail",
-   "detail": "3634 m from the city edge",
+   "detail": "3712 m from the city edge",
    "district": "heavy"
   },
   {
@@ -4320,7 +4613,7 @@
     "water.per_100_citizens"
    ],
    "status": "pass",
-   "detail": "3 × 215 = 645 m³/day for 537 m³/day",
+   "detail": "3 × 215 = 645 m³/day for 506 m³/day",
    "district": "water"
   },
   {
@@ -4330,7 +4623,7 @@
     "water.wtp_big_pop"
    ],
    "status": "pass",
-   "detail": "60000 citizens served for 53694",
+   "detail": "60000 citizens served for 50554",
    "district": "water"
   },
   {
@@ -4341,7 +4634,7 @@
     "water.stp_small_pop"
    ],
    "status": "pass",
-   "detail": "60500 citizens served for 53694",
+   "detail": "60500 citizens served for 50554",
    "district": "sewage"
   },
   {
@@ -4363,7 +4656,7 @@
     "pop.ratio"
    ],
    "status": "pass",
-   "detail": "10303 jobs × 3 = 30909 workers needed; 35796 workers; unemployment 13.7%",
+   "detail": "9471 jobs × 3 = 28413 workers needed; 33703 workers; unemployment 15.7%",
    "district": null
   },
   {
@@ -4373,7 +4666,7 @@
     "pop.need.secret_police"
    ],
    "status": "pass",
-   "detail": "300 for 251 needed",
+   "detail": "240 for 236 needed",
    "district": null
   }
  ]
