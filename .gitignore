@@ -1,0 +1,8 @@
+tools/.venv/
+tools/out/
+node_modules/
+.DS_Store
+# Third-party sources: not redistributed (see docs/SOURCES.md)
+docs/*.pdf
+docs/*.xlsx
+docs/game-files/

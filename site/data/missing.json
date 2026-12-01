@@ -1,0 +1,166 @@
+{
+ "meta": {
+  "description": "Everything the atlas needs that docs/ does not contain. Sorted by importance (1 = blocks the plan).",
+  "updated": "2026-12-01"
+ },
+ "missing": [
+  {
+   "rank": 1,
+   "id": "user.settings",
+   "item": "Starting population (left to Claude)",
+   "detail": "All other settings are in docs/my-game.md.",
+   "blocks": []
+  },
+  {
+   "rank": 2,
+   "id": "building.footprints",
+   "item": "Building footprints in metres",
+   "detail": "No source gives the length × width of any building (apartments, shops, schools, hospitals, stations, substations, factories, customs house). Without them every plan is drawn as dashed 'unknown size' boxes and overlap checks cannot run.",
+   "blocks": [
+    "to-scale district plans",
+    "overlap checks",
+    "district dimensions"
+   ]
+  },
+  {
+   "rank": 3,
+   "id": "building.capacities",
+   "item": "Capacities of residential and service buildings",
+   "detail": "Residents per apartment block; visitor capacity of shopping centres, pubs, cinemas, indoor pools, sports halls; places in schools, kindergartens, universities, hospitals, orphanages; police/court/prison capacity; fire station coverage. Only a few are given (Space DLC sports hall 700 visitors, early restaurants 30/45/60, planetarium 120/140, hotel rooms).",
+   "blocks": [
+    "how many of each building a population needs"
+   ]
+  },
+  {
+   "rank": 4,
+   "id": "building.staffing",
+   "item": "Jobs per building",
+   "detail": "Known for 48 production buildings (FactoryGuide_v2.0.xlsx) and heating plants. Missing for all service buildings (shops, schools, hospitals, fire stations, etc.), utilities and transport buildings.",
+   "blocks": [
+    "jobs vs workers balance"
+   ]
+  },
+  {
+   "rank": 5,
+   "id": "map.layout",
+   "item": "Your map",
+   "detail": "Map is 'Flatland with hills' (docs/my-game.md). Still unknown: its size and where the river, hills and Soviet customs house actually are.",
+   "blocks": [
+    "overview map positions and real distances to customs/river"
+   ]
+  },
+  {
+   "rank": 6,
+   "id": "ranges.services",
+   "item": "Service ranges of road-based services",
+   "detail": "Range of fire station, police, hospital ambulances (road), technical office, construction office, distribution office, garbage collection. Known: walking 380–400 m, substations 498 m box, emergency helicopters 3 km, personal cars 2.5 km.",
+   "blocks": [
+    "placement checks for fire/police/medical coverage"
+   ]
+  },
+  {
+   "rank": 7,
+   "id": "utility.per_building",
+   "item": "Utility use per building",
+   "detail": "Electricity (MW / MWh per day), max daily water, and hot-water tank volume (heating) per building type. Only per-person water rates and a few industrial values are known.",
+   "blocks": [
+    "electricity totals",
+    "heating plant sizing",
+    "per-district utility totals"
+   ]
+  },
+  {
+   "rank": 8,
+   "id": "transit.vehicles",
+   "item": "Bus, tram, trolleybus and train passenger stats",
+   "detail": "Capacity and speed of buses, trams, trolleybuses, metro and passenger trains. Formulas for vehicles per line are known but no passenger vehicle capacities except aircraft, helicopters, ferries and cable cars.",
+   "blocks": [
+    "vehicles per commuter line"
+   ]
+  },
+  {
+   "rank": 9,
+   "id": "paths.surfaces",
+   "item": "Footpath and road widths and surfaces",
+   "detail": "Footpath types (gravel, asphalt, with lamps), their widths and walking speeds; how much 'asphalt with lamps' extends walking distance; road widths.",
+   "blocks": [
+    "drawing paths to scale",
+    "walking range per surface"
+   ]
+  },
+  {
+   "rank": 10,
+   "id": "research.tree",
+   "item": "Research tree",
+   "detail": "Only three research names appear (International Air Traffic Regulations, Geological Mapping, waste separation edification, plus Pipeline Pressure). Master of Research needs the full list, costs and prerequisites.",
+   "blocks": [
+    "Master of Research",
+    "research needed by each achievement"
+   ]
+  },
+  {
+   "rank": 11,
+   "id": "ach.mechanics",
+   "item": "Mechanics behind several achievements",
+   "detail": "Religion/religious sympathy, alcohol addiction mechanics, immigration rules, happiness factors (numbers), nuclear fuel chain recipes (uranium mine → processing → conversion → fabrication), Trabi production inputs, cableway building, airport/heliport requirements, Space Program DLC rocket and satellite chain, campaign missions.",
+   "blocks": [
+    "achievement plans for Wrong/Right Communist, Nuclear Manufacturer, Trabi Maker, space achievements, campaigns"
+   ]
+  },
+  {
+   "rank": 12,
+   "id": "industry.recipes",
+   "item": "Factory recipes and staffing",
+   "detail": "FactoryGuide_v2.0.xlsx now gives output, inputs and workers for 48 production buildings (1960 prices, v0.8.9.12). Still missing: vehicle/railway/airplane production lines (needed for Trabi Maker) and building sizes.",
+   "blocks": [
+    "industry district sizing and flows"
+   ]
+  },
+  {
+   "rank": 13,
+   "id": "households",
+   "item": "Population composition",
+   "detail": "Children, students, pensioners per worker. Only population ≈ 1.5 × workers (test average 5,350 / 3,600) is known.",
+   "blocks": [
+    "school/kindergarten demand cross-check"
+   ]
+  },
+  {
+   "rank": 14,
+   "id": "stations.sizes",
+   "item": "Station and terminal sizes",
+   "detail": "Bus stations, rail passenger stations, cargo stations (only station lengths 54–208 m are given), airports, heliports, cableway stations.",
+   "blocks": [
+    "transport hub layout"
+   ]
+  },
+  {
+   "rank": 15,
+   "id": "external.sheets",
+   "item": "Spreadsheets referenced but not in docs/",
+   "detail": "Pav's Industrial Waste spreadsheet, the seasons-update farm sheet and kromgart's farming guide. (Factory Guide v2.0 is now in docs/.)",
+   "blocks": [
+    "factory profits",
+    "per-factory waste"
+   ]
+  },
+  {
+   "rank": 16,
+   "id": "prices",
+   "item": "Prices",
+   "detail": "Import/export prices and building costs; only a few 1960 vehicle prices appear.",
+   "blocks": [
+    "cost totals (not planned for now)"
+   ]
+  },
+  {
+   "rank": 17,
+   "id": "version",
+   "item": "Your game version",
+   "detail": "Sources span v0.8.x (2020) to late 2026; Population needs used v0.9.0.13. Your version decides which values still apply.",
+   "blocks": [
+    "choosing between old and new values"
+   ]
+  }
+ ]
+}

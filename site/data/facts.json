@@ -1,0 +1,6297 @@
+{
+ "meta": {
+  "description": "Every game fact the Republic Atlas uses. Each fact is read from a file in docs/ (or the user's achievements.md) and carries a verbatim quote; tools/verify_facts.py checks the quote and page against the extracted text.",
+  "extracted": "2026-12-01",
+  "conventions": "value is as stated by the source. Units as in the source. 'kind' says what kind of evidence the source itself claims for this number."
+ },
+ "sources": [
+  {
+   "id": "pop",
+   "file": "docs/Population needs.pdf",
+   "title": "Population needs",
+   "author": "BareJag",
+   "posted": "2024-02-18",
+   "kind": "Steam guide — player test",
+   "evidence": "Author's own tests, game v0.9.0.13, hardest settings, everything enabled, Sept 1968–Sept 1969, avg population 5,350 (3,600 workers). Service needs estimated by watching buildings; resource use measured over a year."
+  },
+  {
+   "id": "stats",
+   "file": "docs/Stats and Figures Handbook.pdf",
+   "title": "Stats and Figures Handbook",
+   "author": "Silent_Shadow",
+   "posted": "2024-01-27",
+   "updated": "2026-11-30",
+   "kind": "Steam guide — game config files and player measurement",
+   "evidence": "Mix of .ini config values and in-game measurement; several sections marked WIP by the author."
+  },
+  {
+   "id": "water",
+   "file": "docs/Ultimate Water Management Guide.pdf",
+   "title": "Ultimate Water Management Guide",
+   "author": "Silent_Shadow",
+   "posted": "2024-01-12",
+   "updated": "2026-10-02",
+   "kind": "Steam guide — player measurement and equations"
+  },
+  {
+   "id": "elec",
+   "file": "docs/Ultimate Electrical Guide.pdf",
+   "title": "Ultimate Electrical Guide",
+   "author": "Silent_Shadow",
+   "posted": "2022-07-05",
+   "updated": "2026-07-12",
+   "kind": "Steam guide — player measurement"
+  },
+  {
+   "id": "train",
+   "file": "docs/Ultimate Train Guide.pdf",
+   "title": "Ultimate Train Guide",
+   "author": "Silent_Shadow",
+   "posted": "2023-04-27",
+   "updated": "2026-12-01",
+   "kind": "Steam guide — player measurement"
+  },
+  {
+   "id": "cars",
+   "file": "docs/Guide to Personal Cars.pdf",
+   "title": "Guide to Personal Cars",
+   "author": "Silent_Shadow",
+   "posted": "2022-08-22",
+   "updated": "2026-10-14",
+   "kind": "Steam guide — player measurement"
+  },
+  {
+   "id": "traffic",
+   "file": "docs/The Ultimate Complex Traffic Guide.pdf",
+   "title": "The Ultimate Complex Traffic Guide",
+   "author": "Araxiel",
+   "posted": "2022-05-25",
+   "updated": "2022-06-15",
+   "kind": "Steam guide — traffic sign mechanics (Update #10, 0.8.7.8)"
+  },
+  {
+   "id": "begin",
+   "file": "docs/Guide __ Workers & Resources_ Soviet Republic Beginner's Guide.pdf",
+   "title": "Beginner's Guide",
+   "author": "Antony (Hooded Horse)",
+   "posted": "2024-06-20",
+   "kind": "Steam guide — publisher (Hooded Horse) beginner guide"
+  },
+  {
+   "id": "evid",
+   "file": "docs/Evidence-based guidelines for Success_ a systematic review of available literature.pdf",
+   "title": "Evidence-based guidelines for Success",
+   "author": "terectec",
+   "posted": "2024-06-23",
+   "updated": "2024-07-07",
+   "kind": "Steam guide — graded review of other guides",
+   "evidence": "Each recommendation graded S/R/U (strength) and A/B/C (evidence quality). Recommendation tables are images; transcribed by hand from the PDF pages."
+  },
+  {
+   "id": "city",
+   "file": "docs/Simple Series - City Design Guide.pdf",
+   "title": "Simple Series - City Design Guide",
+   "author": "John Moridin",
+   "posted": "2022-11-27",
+   "updated": "2023-12-27",
+   "kind": "Steam guide — opinionated beginner advice"
+  },
+  {
+   "id": "distr",
+   "file": "docs/Simple Series - Distribution Offices Guide.pdf",
+   "title": "Simple Series - Distribution Offices Guide",
+   "author": "John Moridin",
+   "posted": "2022-12-14",
+   "updated": "2023-01-29",
+   "kind": "Steam guide — opinionated beginner advice"
+  },
+  {
+   "id": "ind",
+   "file": "docs/Simple Series - Industry Guide.pdf",
+   "title": "Simple Series - Industry Guide",
+   "author": "John Moridin",
+   "posted": "2022-12-30",
+   "updated": "2023-12-26",
+   "kind": "Steam guide — opinionated beginner advice"
+  },
+  {
+   "id": "wastess",
+   "file": "docs/Simple Series - Waste Management Guide.pdf",
+   "title": "Simple Series - Waste Management Guide",
+   "author": "John Moridin",
+   "posted": "2024-01-01",
+   "updated": "2025-03-21",
+   "kind": "Steam guide — opinionated beginner advice"
+  },
+  {
+   "id": "iwaste",
+   "file": "docs/Industrial Waste Deep-Dive or How I Learned to Love the Float.pdf",
+   "title": "Industrial Waste Deep-Dive",
+   "author": "Pav",
+   "posted": "2024-11-16",
+   "kind": "Steam guide — game memory reading (CheatEngine) and testing, all difficulty options off except waste"
+  },
+  {
+   "id": "factory",
+   "file": "docs/Factory Profitability Guide.pdf",
+   "title": "Factory Profitability Guide",
+   "author": "DocMartn",
+   "posted": "2023-07-11",
+   "updated": "2024-10-20",
+   "kind": "Steam guide — describes an external spreadsheet (not in docs/), prices from 1960 start, v0.8.9.12"
+  },
+  {
+   "id": "farmpdf",
+   "file": "docs/Farm calculator for dummies.pdf",
+   "title": "Farm calculator for dummies",
+   "author": "MTandi",
+   "posted": "2020-06-14",
+   "updated": "2020-07-11",
+   "kind": "Steam guide — describes a spreadsheet (pre-seasons, 2020)"
+  },
+  {
+   "id": "farmxls",
+   "file": "docs/Farm setup calculator.xlsx",
+   "title": "Farm setup calculator (sheet 'Farm')",
+   "author": "MTandi (per sheet)",
+   "kind": "Spreadsheet — constants and formulas, version not stated"
+  },
+  {
+   "id": "ach",
+   "file": "achievements.md",
+   "title": "W&R: Soviet Republic achievements (20)",
+   "author": "the user",
+   "posted": "2026-12-01",
+   "kind": "User's notes from Steam global achievement list screenshots",
+   "evidence": "Located in the project root, not in docs/."
+  },
+  {
+   "id": "mygame",
+   "file": "docs/my-game.md",
+   "title": "My game: settings, goals, map, DLC",
+   "author": "the user",
+   "posted": "2026-12-01",
+   "kind": "User statement (chat, 2026-12-01)"
+  },
+  {
+   "id": "fguide",
+   "file": "docs/FactoryGuide_v2.0.xlsx",
+   "title": "Factory Guide v2.0 (spreadsheet for the Factory Profitability Guide)",
+   "author": "DocMartn & PhilippErbauer",
+   "kind": "Spreadsheet — values entered manually by the authors",
+   "evidence": "Sheet 'Auto Cost Mode' says prices are 1960 from v0.8.9.12. Mine outputs are formulas with an assumed deposit quality."
+  }
+ ],
+ "facts": [
+  {
+   "id": "my.setting.money",
+   "topic": "my-game",
+   "subject": "setting",
+   "property": "Money amount",
+   "value": "Easy",
+   "kind": "user statement",
+   "source": {
+    "file": "docs/my-game.md",
+    "section": "Game settings",
+    "page": 1
+   },
+   "quote": "| Money amount | Easy |"
+  },
+  {
+   "id": "my.setting.realistic",
+   "topic": "my-game",
+   "subject": "setting",
+   "property": "Realistic mode",
+   "value": "Disabled",
+   "kind": "user statement",
+   "source": {
+    "file": "docs/my-game.md",
+    "section": "Game settings",
+    "page": 1
+   },
+   "quote": "| Realistic mode | Disabled |"
+  },
+  {
+   "id": "my.setting.reaction",
+   "topic": "my-game",
+   "subject": "setting",
+   "property": "Unsatisfied citizens' reaction",
+   "value": "Small",
+   "kind": "user statement",
+   "source": {
+    "file": "docs/my-game.md",
+    "section": "Game settings",
+    "page": 1
+   },
+   "quote": "| Unsatisfied citizens' reaction | Small |"
+  },
+  {
+   "id": "my.setting.energy",
+   "topic": "my-game",
+   "subject": "setting",
+   "property": "Energy management",
+   "value": "Buildings only",
+   "kind": "user statement",
+   "source": {
+    "file": "docs/my-game.md",
+    "section": "Game settings",
+    "page": 1
+   },
+   "quote": "| Energy management | Buildings only |"
+  },
+  {
+   "id": "my.setting.water",
+   "topic": "my-game",
+   "subject": "setting",
+   "property": "Water management",
+   "value": "Enabled",
+   "kind": "user statement",
+   "source": {
+    "file": "docs/my-game.md",
+    "section": "Game settings",
+    "page": 1
+   },
+   "quote": "| Water management | Enabled |"
+  },
+  {
+   "id": "my.setting.waste",
+   "topic": "my-game",
+   "subject": "setting",
+   "property": "Waste management",
+   "value": "Enabled",
+   "kind": "user statement",
+   "source": {
+    "file": "docs/my-game.md",
+    "section": "Game settings",
+    "page": 1
+   },
+   "quote": "| Waste management | Enabled |"
+  },
+  {
+   "id": "my.setting.maintenance",
+   "topic": "my-game",
+   "subject": "setting",
+   "property": "Maintenance",
+   "value": "Disabled",
+   "kind": "user statement",
+   "source": {
+    "file": "docs/my-game.md",
+    "section": "Game settings",
+    "page": 1
+   },
+   "quote": "| Maintenance | Disabled |"
+  },
+  {
+   "id": "my.setting.seasons",
+   "topic": "my-game",
+   "subject": "setting",
+   "property": "Seasons",
+   "value": "Disabled",
+   "kind": "user statement",
+   "source": {
+    "file": "docs/my-game.md",
+    "section": "Game settings",
+    "page": 1
+   },
+   "quote": "| Seasons | Disabled |"
+  },
+  {
+   "id": "my.setting.fires",
+   "topic": "my-game",
+   "subject": "setting",
+   "property": "Building fires",
+   "value": "Normal",
+   "kind": "user statement",
+   "source": {
+    "file": "docs/my-game.md",
+    "section": "Game settings",
+    "page": 1
+   },
+   "quote": "| Building fires | Normal |"
+  },
+  {
+   "id": "my.setting.events",
+   "topic": "my-game",
+   "subject": "setting",
+   "property": "Global events",
+   "value": "Disabled",
+   "kind": "user statement",
+   "source": {
+    "file": "docs/my-game.md",
+    "section": "Game settings",
+    "page": 1
+   },
+   "quote": "| Global events | Disabled |"
+  },
+  {
+   "id": "my.setting.pollution",
+   "topic": "my-game",
+   "subject": "setting",
+   "property": "Pollution",
+   "value": "Enabled",
+   "kind": "user statement",
+   "source": {
+    "file": "docs/my-game.md",
+    "section": "Game settings",
+    "page": 1
+   },
+   "quote": "| Pollution | Enabled |"
+  },
+  {
+   "id": "my.setting.education",
+   "topic": "my-game",
+   "subject": "setting",
+   "property": "Education simulation",
+   "value": "Simple",
+   "kind": "user statement",
+   "source": {
+    "file": "docs/my-game.md",
+    "section": "Game settings",
+    "page": 1
+   },
+   "quote": "| Education simulation | Simple |"
+  },
+  {
+   "id": "my.setting.crime",
+   "topic": "my-game",
+   "subject": "setting",
+   "property": "Crime & justice",
+   "value": "Disabled",
+   "kind": "user statement",
+   "source": {
+    "file": "docs/my-game.md",
+    "section": "Game settings",
+    "page": 1
+   },
+   "quote": "| Crime & justice | Disabled |"
+  },
+  {
+   "id": "my.setting.research",
+   "topic": "my-game",
+   "subject": "setting",
+   "property": "Researches",
+   "value": "Enabled",
+   "kind": "user statement",
+   "source": {
+    "file": "docs/my-game.md",
+    "section": "Game settings",
+    "page": 1
+   },
+   "quote": "| Researches | Enabled |"
+  },
+  {
+   "id": "my.setting.daynight",
+   "topic": "my-game",
+   "subject": "setting",
+   "property": "Night/Day cycle",
+   "value": "Static sun",
+   "kind": "user statement",
+   "source": {
+    "file": "docs/my-game.md",
+    "section": "Game settings",
+    "page": 1
+   },
+   "quote": "| Night/Day cycle | Static sun |"
+  },
+  {
+   "id": "my.setting.vehicles",
+   "topic": "my-game",
+   "subject": "setting",
+   "property": "Vehicles availability",
+   "value": "Lock start according to year",
+   "kind": "user statement",
+   "source": {
+    "file": "docs/my-game.md",
+    "section": "Game settings",
+    "page": 1
+   },
+   "quote": "| Vehicles availability | Lock start according to year |"
+  },
+  {
+   "id": "my.setting.year",
+   "topic": "my-game",
+   "subject": "setting",
+   "property": "Year of start",
+   "value": 1970,
+   "kind": "user statement",
+   "source": {
+    "file": "docs/my-game.md",
+    "section": "Game settings",
+    "page": 1
+   },
+   "quote": "| Year of start | 1970 |"
+  },
+  {
+   "id": "my.setting.traffic",
+   "topic": "my-game",
+   "subject": "setting",
+   "property": "Traffic simulation",
+   "value": "Simple",
+   "kind": "user statement",
+   "source": {
+    "file": "docs/my-game.md",
+    "section": "Game settings",
+    "page": 1
+   },
+   "quote": "| Traffic simulation | Simple |"
+  },
+  {
+   "id": "my.goal.population",
+   "topic": "my-game",
+   "subject": "goal",
+   "property": "target population",
+   "value": 50000,
+   "kind": "user statement",
+   "source": {
+    "file": "docs/my-game.md",
+    "section": "Goals",
+    "page": 1
+   },
+   "quote": "Target population: 50,000 (the Soviet Paradise achievement)."
+  },
+  {
+   "id": "my.map",
+   "topic": "my-game",
+   "subject": "map",
+   "property": "map",
+   "value": "Flatland with hills",
+   "kind": "user statement",
+   "source": {
+    "file": "docs/my-game.md",
+    "section": "Map",
+    "page": 1
+   },
+   "quote": "Map: Flatland with hills."
+  },
+  {
+   "id": "my.dlc",
+   "topic": "my-game",
+   "subject": "DLC",
+   "property": "owned DLC",
+   "value": "none (base game)",
+   "kind": "user statement",
+   "source": {
+    "file": "docs/my-game.md",
+    "section": "DLC",
+    "page": 1
+   },
+   "quote": "Base game only for now. May buy the Space Program DLC later."
+  },
+  {
+   "id": "time.day_seconds",
+   "topic": "time",
+   "subject": "calendar day",
+   "property": "real seconds per calendar day at slow speed",
+   "value": 60,
+   "unit": "s",
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Time in W&R:SR",
+    "page": 5
+   },
+   "quote": "Each calendar day lasts for 60 real life seconds on slow speed"
+  },
+  {
+   "id": "time.mw_to_mwh",
+   "topic": "time",
+   "subject": "energy",
+   "property": "MWh per calendar day per 1 MW",
+   "value": 60,
+   "unit": "MWh/day",
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Time in W&R:SR",
+    "page": 5
+   },
+   "quote": "Basically, 1 MW works out to 60 MWh per calendar day."
+  },
+  {
+   "id": "time.speed_km_per_day",
+   "topic": "time",
+   "subject": "vehicles",
+   "property": "a vehicle at 60 km/h travels 1 km per calendar day",
+   "value": [
+    60,
+    1
+   ],
+   "unit": "km/h → km/day",
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Time in W&R:SR",
+    "page": 6
+   },
+   "quote": "a vehicle going 60 km/hr will travel 1 km per calendar day"
+  },
+  {
+   "id": "time.factory_rates_per_day",
+   "topic": "time",
+   "subject": "factories",
+   "property": "production/consumption figures are per calendar day at 100% production",
+   "value": 100,
+   "unit": "%",
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Time in W&R:SR",
+    "page": 5
+   },
+   "quote": "is what will be produced or consumed each calendar day at 100% production"
+  },
+  {
+   "id": "walk.distance",
+   "topic": "walking",
+   "subject": "citizens",
+   "property": "walking distance",
+   "value": [
+    380,
+    400
+   ],
+   "unit": "m",
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Simple Series - City Design Guide.pdf",
+    "section": "Build Service Buildings in Walking Distance",
+    "page": 1
+   },
+   "quote": "The walking distance is 380m-400m (depending on walking speed)."
+  },
+  {
+   "id": "walk.speed",
+   "topic": "walking",
+   "subject": "citizens",
+   "property": "top walking speed",
+   "value": 40,
+   "unit": "km/h",
+   "kind": "measurement",
+   "notes": "Lower grade paths may be slower.",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Time in W&R:SR",
+    "page": 6
+   },
+   "quote": "up to a blazing speed of around 40 km/hr (lower grade paths may have them go slower)"
+  },
+  {
+   "id": "walk.no_transit_without_walk",
+   "topic": "walking",
+   "subject": "citizens",
+   "property": "without cars, citizens only go to buildings within walking distance of each other",
+   "value": null,
+   "kind": "guide statement",
+   "source": {
+    "file": "docs/Guide __ Workers & Resources_ Soviet Republic Beginner's Guide.pdf",
+    "section": "Public Transportation",
+    "page": 9
+   },
+   "quote": "Without private vehicles, citizens will only go to and from buildings within walking distance of each other."
+  },
+  {
+   "id": "walk.kindergarten",
+   "topic": "walking",
+   "subject": "kindergarten",
+   "property": "must be within walking distance of homes",
+   "value": null,
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Simple Series - City Design Guide.pdf",
+    "section": "Build Service Buildings in Walking Distance",
+    "page": 2
+   },
+   "quote": "Kindergartens must be in the walking distance. 5 year old children won't take the bus!"
+  },
+  {
+   "id": "walk.kindergarten_cars",
+   "topic": "walking",
+   "subject": "kindergarten",
+   "property": "babies from homes outside walking distance are not taken; parents stay home",
+   "value": null,
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Guide to Personal Cars.pdf",
+    "section": "Potential Car Owners",
+    "page": 4
+   },
+   "quote": "Kindergartens cannot take care of babies from homes that are not within walking"
+  },
+  {
+   "id": "walk.walking_no_travel_timer",
+   "topic": "walking",
+   "subject": "citizens",
+   "property": "walking does not increment the travel timer",
+   "value": null,
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Citizen Time Periods/Limits",
+    "page": 7
+   },
+   "quote": "Walking does not increment this timer"
+  },
+  {
+   "id": "road.residential_no_road",
+   "topic": "city",
+   "subject": "residential buildings",
+   "property": "do not require road access; footpaths are faster and smaller",
+   "value": null,
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Simple Series - City Design Guide.pdf",
+    "section": "Not Every Building Requires Road Access",
+    "page": 2
+   },
+   "quote": "Residential buildings do not require road access. People walk faster over pedestrian paths and they take less space than roads"
+  },
+  {
+   "id": "road.footpath_only_services",
+   "topic": "city",
+   "subject": "cinema, indoor pool, school, kindergarten",
+   "property": "need only pedestrian path access",
+   "value": null,
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Simple Series - City Design Guide.pdf",
+    "section": "Not Every Building Requires Road Access",
+    "page": 2
+   },
+   "quote": "The following service buildings also do not require road access, just pedestrian path access. • Cinema • Indoor Pool • School • Kindergarten"
+  },
+  {
+   "id": "city.required_services",
+   "topic": "city",
+   "subject": "residential district",
+   "property": "at least one of each: indoor pool (or tennis courts), cinema, pub, shopping centre, school, kindergarten, hospital, fire station; church not required; university eventually",
+   "value": null,
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Simple Series - City Design Guide.pdf",
+    "section": "Required Service Buildings",
+    "page": 2
+   },
+   "quote": "• Indoor Pool (tennis courts can be used too) • Cinema • Pub • Shopping Centre • School • Kindergarten • Hospital • Fire Station"
+  },
+  {
+   "id": "city.church_optional",
+   "topic": "city",
+   "subject": "church",
+   "property": "not required; complaints can be ignored",
+   "value": null,
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Simple Series - City Design Guide.pdf",
+    "section": "Required Service Buildings",
+    "page": 2
+   },
+   "quote": "Churches are not required. You will get some complaints but they can be ignored."
+  },
+  {
+   "id": "city.university",
+   "topic": "city",
+   "subject": "university",
+   "property": "needed eventually for highly educated workers (schools, hospitals)",
+   "value": null,
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Simple Series - City Design Guide.pdf",
+    "section": "Required Service Buildings",
+    "page": 2
+   },
+   "quote": "you'll also need to build a university eventually"
+  },
+  {
+   "id": "city.services_centre",
+   "topic": "city",
+   "subject": "layout",
+   "property": "services in the middle, surrounded by residential buildings",
+   "value": null,
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Simple Series - City Design Guide.pdf",
+    "section": "Build Service Buildings in Walking Distance",
+    "page": 1
+   },
+   "quote": "Build the service buildings in the middle of the city and surround them with residential buildings."
+  },
+  {
+   "id": "city.transit_first",
+   "topic": "city",
+   "subject": "layout",
+   "property": "design the city around public transport (e.g. a large bus station)",
+   "value": null,
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Simple Series - City Design Guide.pdf",
+    "section": "Design your city around public transport",
+    "page": 1
+   },
+   "quote": "For example, build a large station bus and then build the rest of the city around it."
+  },
+  {
+   "id": "city.starter_set",
+   "topic": "city",
+   "subject": "starter city",
+   "property": "4-6 housing flats, small shopping centre, pub, sports, hospital",
+   "value": [
+    4,
+    6
+   ],
+   "unit": "flats",
+   "kind": "guide advice",
+   "notes": "Written for: realistic off, energy buildings only, water on, waste on, seasons off, education simple, research off, 1960.",
+   "source": {
+    "file": "docs/Guide __ Workers & Resources_ Soviet Republic Beginner's Guide.pdf",
+    "section": "Basic Infrastructure",
+    "page": 4
+   },
+   "quote": "4-6 Housing Flats - Found in For Citizens -> Residential Areas -> Residential."
+  },
+  {
+   "id": "city.start_near_customs",
+   "topic": "city",
+   "subject": "location",
+   "property": "build near an Eastern Bloc customs house with a power connection, and near a river",
+   "value": null,
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Guide __ Workers & Resources_ Soviet Republic Beginner's Guide.pdf",
+    "section": "Basic Infrastructure",
+    "page": 4
+   },
+   "quote": "It's recommended that you build close to an Eastern Bloc custom house with a power connection"
+  },
+  {
+   "id": "evid.microrayon_all_services",
+   "topic": "city",
+   "subject": "microrayon",
+   "property": "every citizen service accessible to all buildings in it (grade S/A)",
+   "value": null,
+   "kind": "graded recommendation S/A",
+   "value_is_derived_from_quote": true,
+   "source": {
+    "file": "docs/Evidence-based guidelines for Success_ a systematic review of available literature.pdf",
+    "section": "6. City Design",
+    "page": 4
+   },
+   "quote": "Recommendation 6:",
+   "notes": "Table row is an image: 'Each city microrayon (district) should have every citizen service accessible to all buildings in it'. Quote anchors the section; row transcribed by hand.",
+   "quote_note": "Quote anchors the section heading only; the recommendation row is an image and was transcribed by hand from the rendered page."
+  },
+  {
+   "id": "evid.expand_with_industry",
+   "topic": "city",
+   "subject": "residential growth",
+   "property": "expand residential only with industry; avoid districts next to industry (pollution) (S/A)",
+   "value": null,
+   "kind": "graded recommendation S/A",
+   "source": {
+    "file": "docs/Evidence-based guidelines for Success_ a systematic review of available literature.pdf",
+    "section": "6. City Design",
+    "page": 4
+   },
+   "quote": "Recommendation 6:",
+   "notes": "Image row: 'Only expand residential areas in accordance with industry expansion; avoid building districts next to industry due to pollution'.",
+   "quote_note": "Quote anchors the section heading only; the recommendation row is an image and was transcribed by hand from the rendered page."
+  },
+  {
+   "id": "evid.asphalt_lamp_paths",
+   "topic": "city",
+   "subject": "footpaths",
+   "property": "prefer asphalt footpaths with lamps to increase walking distance (S/A)",
+   "value": null,
+   "kind": "graded recommendation S/A",
+   "source": {
+    "file": "docs/Evidence-based guidelines for Success_ a systematic review of available literature.pdf",
+    "section": "6. City Design",
+    "page": 4
+   },
+   "quote": "Recommendation 6:",
+   "notes": "Image row: 'Prefer asphalt w/lamps footpaths to increase walking distance'. No source in docs/ gives the distance gain.",
+   "quote_note": "Quote anchors the section heading only; the recommendation row is an image and was transcribed by hand from the rendered page."
+  },
+  {
+   "id": "evid.services_near_stations",
+   "topic": "city",
+   "subject": "services",
+   "property": "place services in range of passenger stations; internal buses between service centres in larger cities (S/A)",
+   "value": null,
+   "kind": "graded recommendation S/A",
+   "source": {
+    "file": "docs/Evidence-based guidelines for Success_ a systematic review of available literature.pdf",
+    "section": "6. City Design",
+    "page": 4
+   },
+   "quote": "Recommendation 6:",
+   "quote_note": "Quote anchors the section heading only; the recommendation row is an image and was transcribed by hand from the rendered page."
+  },
+  {
+   "id": "evid.industry_stands_residential",
+   "topic": "waste",
+   "subject": "garbage stands",
+   "property": "consider industry (big) garbage stands in residential areas (S/A)",
+   "value": null,
+   "kind": "graded recommendation S/A",
+   "source": {
+    "file": "docs/Evidence-based guidelines for Success_ a systematic review of available literature.pdf",
+    "section": "6. City Design",
+    "page": 4
+   },
+   "quote": "Recommendation 6:",
+   "quote_note": "Quote anchors the section heading only; the recommendation row is an image and was transcribed by hand from the rendered page."
+  },
+  {
+   "id": "evid.footpaths_to_station",
+   "topic": "city",
+   "subject": "commute",
+   "property": "prefer footpaths to roads for residence–station commute (S/A)",
+   "value": null,
+   "kind": "graded recommendation S/A",
+   "source": {
+    "file": "docs/Evidence-based guidelines for Success_ a systematic review of available literature.pdf",
+    "section": "6. City Design",
+    "page": 4
+   },
+   "quote": "Recommendation 6:",
+   "quote_note": "Quote anchors the section heading only; the recommendation row is an image and was transcribed by hand from the rendered page."
+  },
+  {
+   "id": "evid.heating_workers",
+   "topic": "heating",
+   "subject": "heating plants",
+   "property": "always a constant source of workers and resources (S/A)",
+   "value": null,
+   "kind": "graded recommendation S/A",
+   "source": {
+    "file": "docs/Evidence-based guidelines for Success_ a systematic review of available literature.pdf",
+    "section": "6. City Design",
+    "page": 4
+   },
+   "quote": "Recommendation 6:",
+   "quote_note": "Quote anchors the section heading only; the recommendation row is an image and was transcribed by hand from the rendered page."
+  },
+  {
+   "id": "evid.underpasses",
+   "topic": "city",
+   "subject": "pedestrian underpasses",
+   "property": "consider a web of underpasses between residential and service centres (R/A)",
+   "value": null,
+   "kind": "graded recommendation R/A",
+   "source": {
+    "file": "docs/Evidence-based guidelines for Success_ a systematic review of available literature.pdf",
+    "section": "6. City Design",
+    "page": 4
+   },
+   "quote": "Recommendation 6:",
+   "quote_note": "Quote anchors the section heading only; the recommendation row is an image and was transcribed by hand from the rendered page."
+  },
+  {
+   "id": "evid.water_quality",
+   "topic": "water",
+   "subject": "drinking water",
+   "property": "do not allow quality below 97% (A/A)",
+   "value": 97,
+   "unit": "%",
+   "kind": "graded recommendation A/A",
+   "value_is_derived_from_quote": true,
+   "source": {
+    "file": "docs/Evidence-based guidelines for Success_ a systematic review of available literature.pdf",
+    "section": "6. City Design",
+    "page": 4
+   },
+   "quote": "Recommendation 6:",
+   "quote_note": "Quote anchors the section heading only; the recommendation row is an image and was transcribed by hand from the rendered page."
+  },
+  {
+   "id": "evid.shop_capacity_50pct",
+   "topic": "services",
+   "subject": "shops",
+   "property": "plan shop maximum capacity for 50% of real population in walking distance (R/B)",
+   "value": 50,
+   "unit": "% of population",
+   "kind": "graded recommendation R/B",
+   "value_is_derived_from_quote": true,
+   "conflict": "shops",
+   "source": {
+    "file": "docs/Evidence-based guidelines for Success_ a systematic review of available literature.pdf",
+    "section": "6. City Design",
+    "page": 4
+   },
+   "quote": "Recommendation 6:",
+   "quote_note": "Quote anchors the section heading only; the recommendation row is an image and was transcribed by hand from the rendered page."
+  },
+  {
+   "id": "evid.workers_x3",
+   "topic": "jobs",
+   "subject": "workplaces",
+   "property": "multiply workforce by 3 for every workplace, plus 15–20% (S/A)",
+   "value": {
+    "factor": 3,
+    "extra_min": 15,
+    "extra_max": 20
+   },
+   "unit": "workers per job, %",
+   "kind": "graded recommendation S/A",
+   "value_is_derived_from_quote": true,
+   "source": {
+    "file": "docs/Evidence-based guidelines for Success_ a systematic review of available literature.pdf",
+    "section": "4. Economy & Production",
+    "page": 3
+   },
+   "quote": "Recommendation 4:",
+   "quote_note": "Quote anchors the section heading only; the recommendation row is an image and was transcribed by hand from the rendered page."
+  },
+  {
+   "id": "evid.unemployment_band",
+   "topic": "jobs",
+   "subject": "unemployment",
+   "property": "avoid below 5% (R/A) and above 20% (A/A)",
+   "value": {
+    "min": 5,
+    "max": 20
+   },
+   "unit": "%",
+   "kind": "graded recommendation",
+   "value_is_derived_from_quote": true,
+   "source": {
+    "file": "docs/Evidence-based guidelines for Success_ a systematic review of available literature.pdf",
+    "section": "4. Economy & Production",
+    "page": 3
+   },
+   "quote": "Recommendation 4:",
+   "quote_note": "Quote anchors the section heading only; the recommendation row is an image and was transcribed by hand from the rendered page."
+  },
+  {
+   "id": "evid.happiness_loyalty",
+   "topic": "citizens",
+   "subject": "happiness/loyalty",
+   "property": "keep happiness above 80% and loyalty above 60% (S/B)",
+   "value": {
+    "happiness": 80,
+    "loyalty": 60
+   },
+   "unit": "%",
+   "kind": "graded recommendation S/B",
+   "value_is_derived_from_quote": true,
+   "source": {
+    "file": "docs/Evidence-based guidelines for Success_ a systematic review of available literature.pdf",
+    "section": "4. Economy & Production",
+    "page": 3
+   },
+   "quote": "Recommendation 4:",
+   "quote_note": "Quote anchors the section heading only; the recommendation row is an image and was transcribed by hand from the rendered page."
+  },
+  {
+   "id": "evid.efficiency_minus",
+   "topic": "industry",
+   "subject": "planning",
+   "property": "subtract 20–30% from theoretical maximum output (R/A)",
+   "value": {
+    "min": 20,
+    "max": 30
+   },
+   "unit": "%",
+   "kind": "graded recommendation R/A",
+   "value_is_derived_from_quote": true,
+   "source": {
+    "file": "docs/Evidence-based guidelines for Success_ a systematic review of available literature.pdf",
+    "section": "4. Economy & Production",
+    "page": 3
+   },
+   "quote": "Recommendation 4:",
+   "quote_note": "Quote anchors the section heading only; the recommendation row is an image and was transcribed by hand from the rendered page."
+  },
+  {
+   "id": "evid.ore_plants_near_mine",
+   "topic": "industry",
+   "subject": "ore processing",
+   "property": "build raw-ore processing plants very close to extraction, connected by conveyor (S/A)",
+   "value": null,
+   "kind": "graded recommendation S/A",
+   "source": {
+    "file": "docs/Evidence-based guidelines for Success_ a systematic review of available literature.pdf",
+    "section": "4. Economy & Production",
+    "page": 3
+   },
+   "quote": "Recommendation 4:",
+   "quote_note": "Quote anchors the section heading only; the recommendation row is an image and was transcribed by hand from the rendered page."
+  },
+  {
+   "id": "evid.commute_2km",
+   "topic": "transport",
+   "subject": "worker commute",
+   "property": "direct commute without transfers; avoid trips longer than 2 km (S/A)",
+   "value": 2,
+   "unit": "km",
+   "kind": "graded recommendation S/A",
+   "value_is_derived_from_quote": true,
+   "source": {
+    "file": "docs/Evidence-based guidelines for Success_ a systematic review of available literature.pdf",
+    "section": "5. Logistics",
+    "page": 4
+   },
+   "quote": "Recommendation 5:",
+   "quote_note": "Quote anchors the section heading only; the recommendation row is an image and was transcribed by hand from the rendered page."
+  },
+  {
+   "id": "evid.warehouse_periphery",
+   "topic": "logistics",
+   "subject": "shop supply",
+   "property": "large warehouse on city periphery supplied by train, then trucks via distribution office to shops (S/A)",
+   "value": null,
+   "kind": "graded recommendation S/A",
+   "source": {
+    "file": "docs/Evidence-based guidelines for Success_ a systematic review of available literature.pdf",
+    "section": "5. Logistics",
+    "page": 4
+   },
+   "quote": "Recommendation 5:",
+   "quote_note": "Quote anchors the section heading only; the recommendation row is an image and was transcribed by hand from the rendered page."
+  },
+  {
+   "id": "evid.trucks_last_mile",
+   "topic": "logistics",
+   "subject": "trucks",
+   "property": "use trucks only at the tip of distribution; trains/conveyors/ships otherwise (S/A)",
+   "value": null,
+   "kind": "graded recommendation S/A",
+   "source": {
+    "file": "docs/Evidence-based guidelines for Success_ a systematic review of available literature.pdf",
+    "section": "5. Logistics",
+    "page": 4
+   },
+   "quote": "Recommendation 5:",
+   "quote_note": "Quote anchors the section heading only; the recommendation row is an image and was transcribed by hand from the rendered page."
+  },
+  {
+   "id": "evid.do_at_customs",
+   "topic": "logistics",
+   "subject": "customs",
+   "property": "distribution offices next to customs to buy and move inputs to central hubs (S/A)",
+   "value": null,
+   "kind": "graded recommendation S/A",
+   "source": {
+    "file": "docs/Evidence-based guidelines for Success_ a systematic review of available literature.pdf",
+    "section": "5. Logistics",
+    "page": 4
+   },
+   "quote": "Recommendation 5:",
+   "quote_note": "Quote anchors the section heading only; the recommendation row is an image and was transcribed by hand from the rendered page."
+  },
+  {
+   "id": "evid.double_track",
+   "topic": "rail",
+   "subject": "rail",
+   "property": "always prefer double track; one-way loops for high-throughput stations (S/A)",
+   "value": null,
+   "kind": "graded recommendation S/A",
+   "source": {
+    "file": "docs/Evidence-based guidelines for Success_ a systematic review of available literature.pdf",
+    "section": "5. Logistics",
+    "page": 4
+   },
+   "quote": "Recommendation 5:",
+   "quote_note": "Quote anchors the section heading only; the recommendation row is an image and was transcribed by hand from the rendered page."
+  },
+  {
+   "id": "evid.no_single_substation",
+   "topic": "electricity",
+   "subject": "substations",
+   "property": "using single substations for city/residential areas is unadvisable (U/A)",
+   "value": null,
+   "kind": "graded recommendation U/A",
+   "source": {
+    "file": "docs/Evidence-based guidelines for Success_ a systematic review of available literature.pdf",
+    "section": "3. Energy Production",
+    "page": 2
+   },
+   "quote": "Recommendation 3:",
+   "quote_note": "Quote anchors the section heading only; the recommendation row is an image and was transcribed by hand from the rendered page."
+  },
+  {
+   "id": "pop.test_version",
+   "topic": "population",
+   "subject": "test parameters",
+   "property": "game version of the per-population tests",
+   "value": "0.9.0.13",
+   "kind": "player test",
+   "source": {
+    "file": "docs/Population needs.pdf",
+    "section": "Test parameters",
+    "page": 1
+   },
+   "quote": "version 0.9.0.13 Hardest settings, everything enabled."
+  },
+  {
+   "id": "pop.test_population",
+   "topic": "population",
+   "subject": "test parameters",
+   "property": "average total population and workers in test",
+   "value": {
+    "total": 5350,
+    "workers": 3600
+   },
+   "kind": "player test",
+   "source": {
+    "file": "docs/Population needs.pdf",
+    "section": "Resouces used tests",
+    "page": 2
+   },
+   "quote": "Average population, workers 3600 Average population, total 5350"
+  },
+  {
+   "id": "pop.ratio",
+   "topic": "population",
+   "subject": "population per worker",
+   "property": "estimated population for 1,000 workers",
+   "value": {
+    "workers": 1000,
+    "population": 1500
+   },
+   "kind": "player test",
+   "source": {
+    "file": "docs/Population needs.pdf",
+    "section": "Public service needed by population",
+    "page": 2
+   },
+   "quote": "Public service needed by population Workers 1000 Estimated population 1500"
+  },
+  {
+   "id": "pop.need.sport",
+   "topic": "services",
+   "subject": "sport",
+   "property": "visitors needed per 1,000 workers",
+   "value": 30,
+   "unit": "visitors",
+   "kind": "player test (estimate)",
+   "notes": "Only facilities not affected by temperature.",
+   "source": {
+    "file": "docs/Population needs.pdf",
+    "section": "Public service needed by population",
+    "page": 2
+   },
+   "quote": "Sport 30 Visitors Only used facilities not affected by temperature"
+  },
+  {
+   "id": "pop.need.culture",
+   "topic": "services",
+   "subject": "culture",
+   "property": "visitors needed per 1,000 workers",
+   "value": 25,
+   "unit": "visitors",
+   "kind": "player test (estimate)",
+   "source": {
+    "file": "docs/Population needs.pdf",
+    "section": "Public service needed by population",
+    "page": 2
+   },
+   "quote": "Culture 25 Visitors"
+  },
+  {
+   "id": "pop.need.hospital",
+   "topic": "services",
+   "subject": "hospital",
+   "property": "patients per 1,000 workers; reserve +100%",
+   "value": {
+    "need": 10,
+    "reserve_pct": 100
+   },
+   "unit": "patients",
+   "kind": "player test (estimate)",
+   "source": {
+    "file": "docs/Population needs.pdf",
+    "section": "Public service needed by population",
+    "page": 2
+   },
+   "quote": "Hospitals 10 Patients +100 %"
+  },
+  {
+   "id": "pop.need.shops",
+   "topic": "services",
+   "subject": "shops",
+   "property": "visitors per 1,000 workers; reserve +25%",
+   "value": {
+    "need": 60,
+    "reserve_pct": 25
+   },
+   "unit": "visitors",
+   "kind": "player test (estimate)",
+   "conflict": "shops",
+   "source": {
+    "file": "docs/Population needs.pdf",
+    "section": "Public service needed by population",
+    "page": 2
+   },
+   "quote": "Shops 60 Visitors +25 % Critical infrastructure"
+  },
+  {
+   "id": "pop.need.orphanage",
+   "topic": "services",
+   "subject": "orphanage",
+   "property": "orphans per 1,000 workers; reserve +25%",
+   "value": {
+    "need": 25,
+    "reserve_pct": 25
+   },
+   "unit": "orphans",
+   "kind": "player test (estimate)",
+   "source": {
+    "file": "docs/Population needs.pdf",
+    "section": "Public service needed by population",
+    "page": 2
+   },
+   "quote": "Orphanages 25 Orphans +25 % Might be too low"
+  },
+  {
+   "id": "pop.need.kindergarten",
+   "topic": "services",
+   "subject": "kindergarten",
+   "property": "children per 1,000 workers",
+   "value": 50,
+   "unit": "children",
+   "kind": "player test (estimate)",
+   "source": {
+    "file": "docs/Population needs.pdf",
+    "section": "Public service needed by population",
+    "page": 2
+   },
+   "quote": "Kindergarten 50 Children Might be too low durring baby-booms"
+  },
+  {
+   "id": "pop.need.school",
+   "topic": "services",
+   "subject": "school",
+   "property": "students per 1,000 workers; reserve +25%",
+   "value": {
+    "need": 30,
+    "reserve_pct": 25
+   },
+   "unit": "students",
+   "kind": "player test (estimate)",
+   "source": {
+    "file": "docs/Population needs.pdf",
+    "section": "Public service needed by population",
+    "page": 2
+   },
+   "quote": "Schools 30 Students +25 % Needs more cappacity when importing workers"
+  },
+  {
+   "id": "pop.need.police",
+   "topic": "services",
+   "subject": "police",
+   "property": "police per 1,000 workers",
+   "value": 3,
+   "unit": "police",
+   "kind": "player test (estimate)",
+   "source": {
+    "file": "docs/Population needs.pdf",
+    "section": "Public service needed by population",
+    "page": 2
+   },
+   "quote": "Police 3 Polices"
+  },
+  {
+   "id": "pop.need.court",
+   "topic": "services",
+   "subject": "courthouse",
+   "property": "judges per 1,000 workers",
+   "value": 1.5,
+   "unit": "judges",
+   "kind": "player test (estimate)",
+   "source": {
+    "file": "docs/Population needs.pdf",
+    "section": "Public service needed by population",
+    "page": 2
+   },
+   "quote": "Courthouse 1,5 Judges"
+  },
+  {
+   "id": "pop.need.prison",
+   "topic": "services",
+   "subject": "prison",
+   "property": "cells per 1,000 workers; reserve +50%",
+   "value": {
+    "need": 10,
+    "reserve_pct": 50
+   },
+   "unit": "cells",
+   "kind": "player test (estimate)",
+   "source": {
+    "file": "docs/Population needs.pdf",
+    "section": "Public service needed by population",
+    "page": 2
+   },
+   "quote": "Prison 10 Prison cells +50 %"
+  },
+  {
+   "id": "pop.need.secret_police",
+   "topic": "services",
+   "subject": "secret police",
+   "property": "police per 1,000 workers",
+   "value": 7,
+   "unit": "police",
+   "kind": "player test (estimate)",
+   "source": {
+    "file": "docs/Population needs.pdf",
+    "section": "Public service needed by population",
+    "page": 2
+   },
+   "quote": "Secret Police 7 Polices Depends on distance to travel"
+  },
+  {
+   "id": "pop.need.university",
+   "topic": "services",
+   "subject": "university, car shops",
+   "property": "not tested",
+   "value": null,
+   "kind": "player test",
+   "source": {
+    "file": "docs/Population needs.pdf",
+    "section": "Public service needed by population",
+    "page": 2
+   },
+   "quote": "University Not tested, varies greatly depending on your needs"
+  },
+  {
+   "id": "pop.service_workers",
+   "topic": "jobs",
+   "subject": "public service",
+   "property": "workers for public service per 1,000 workers",
+   "value": 110,
+   "unit": "workers",
+   "kind": "player test",
+   "source": {
+    "file": "docs/Population needs.pdf",
+    "section": "Resouces needed by population",
+    "page": 3
+   },
+   "quote": "Workers for public service 110 Workers"
+  },
+  {
+   "id": "pop.use.food",
+   "topic": "consumption",
+   "subject": "food",
+   "property": "per 1,000 workers",
+   "value": 440,
+   "unit": "kg/day",
+   "kind": "player test (year of data)",
+   "source": {
+    "file": "docs/Population needs.pdf",
+    "section": "Resouces needed by population",
+    "page": 3
+   },
+   "quote": "Food 440 kg/day Keep enough reserves"
+  },
+  {
+   "id": "pop.use.meat",
+   "topic": "consumption",
+   "subject": "meat",
+   "property": "per 1,000 workers",
+   "value": 100,
+   "unit": "kg/day",
+   "kind": "player test (year of data)",
+   "source": {
+    "file": "docs/Population needs.pdf",
+    "section": "Resouces needed by population",
+    "page": 3
+   },
+   "quote": "Meat 100 kg/day"
+  },
+  {
+   "id": "pop.use.clothes",
+   "topic": "consumption",
+   "subject": "clothes",
+   "property": "per 1,000 workers",
+   "value": 14,
+   "unit": "kg/day",
+   "kind": "player test (year of data)",
+   "source": {
+    "file": "docs/Population needs.pdf",
+    "section": "Resouces needed by population",
+    "page": 3
+   },
+   "quote": "Clothes 14 kg/day"
+  },
+  {
+   "id": "pop.use.electronics",
+   "topic": "consumption",
+   "subject": "electronics",
+   "property": "per 1,000 workers",
+   "value": 27,
+   "unit": "kg/day",
+   "kind": "player test (year of data)",
+   "source": {
+    "file": "docs/Population needs.pdf",
+    "section": "Resouces needed by population",
+    "page": 3
+   },
+   "quote": "Electronics 27 kg/day"
+  },
+  {
+   "id": "pop.use.alcohol",
+   "topic": "consumption",
+   "subject": "alcohol",
+   "property": "per 1,000 workers (test had 18% alcoholism)",
+   "value": 49,
+   "unit": "kg/day",
+   "kind": "player test (year of data)",
+   "source": {
+    "file": "docs/Population needs.pdf",
+    "section": "Resouces needed by population",
+    "page": 3
+   },
+   "quote": "Alcohol 49 kg/day Might vary, depends on alcohol preferences."
+  },
+  {
+   "id": "pop.use.water",
+   "topic": "consumption",
+   "subject": "fresh water",
+   "property": "per 1,000 workers; reserve +50%",
+   "value": {
+    "need": 12,
+    "reserve_pct": 50
+   },
+   "unit": "m3/day",
+   "kind": "player test (year of data)",
+   "conflict": "water_per_capita",
+   "source": {
+    "file": "docs/Population needs.pdf",
+    "section": "Resouces needed by population",
+    "page": 3
+   },
+   "quote": "Fresh water 12 m3/day +50 %"
+  },
+  {
+   "id": "pop.waste.all",
+   "topic": "waste",
+   "subject": "all waste (excl. hazardous)",
+   "property": "per 1,000 workers",
+   "value": 265,
+   "unit": "kg/day",
+   "kind": "player test (year of data)",
+   "source": {
+    "file": "docs/Population needs.pdf",
+    "section": "Waste production",
+    "page": 3
+   },
+   "quote": "All waste 265 kg/day Hazardous waste excluded"
+  },
+  {
+   "id": "pop.waste.metal",
+   "topic": "waste",
+   "subject": "metal waste",
+   "property": "per 1,000 workers",
+   "value": 9,
+   "unit": "kg/day",
+   "kind": "player test",
+   "source": {
+    "file": "docs/Population needs.pdf",
+    "section": "Waste production",
+    "page": 3
+   },
+   "quote": "Metal waste 9 kg/day"
+  },
+  {
+   "id": "pop.waste.plastic",
+   "topic": "waste",
+   "subject": "plastic waste",
+   "property": "per 1,000 workers",
+   "value": 12,
+   "unit": "kg/day",
+   "kind": "player test",
+   "source": {
+    "file": "docs/Population needs.pdf",
+    "section": "Waste production",
+    "page": 3
+   },
+   "quote": "Plastic waste 12 kg/day"
+  },
+  {
+   "id": "pop.waste.bio",
+   "topic": "waste",
+   "subject": "biological waste",
+   "property": "per 1,000 workers",
+   "value": 68,
+   "unit": "kg/day",
+   "kind": "player test",
+   "source": {
+    "file": "docs/Population needs.pdf",
+    "section": "Waste production",
+    "page": 3
+   },
+   "quote": "Biological waste 68 kg/day"
+  },
+  {
+   "id": "pop.waste.mixed",
+   "topic": "waste",
+   "subject": "mixed waste",
+   "property": "per 1,000 workers",
+   "value": 175,
+   "unit": "kg/day",
+   "kind": "player test",
+   "source": {
+    "file": "docs/Population needs.pdf",
+    "section": "Waste production",
+    "page": 3
+   },
+   "quote": "Mixed waste 175 kg/day"
+  },
+  {
+   "id": "pop.waste.hazardous",
+   "topic": "waste",
+   "subject": "hazardous waste",
+   "property": "per 1,000 workers (only at hospitals)",
+   "value": 12,
+   "unit": "kg/day",
+   "kind": "player test",
+   "conflict": "pop_30k_rounding",
+   "source": {
+    "file": "docs/Population needs.pdf",
+    "section": "Waste production",
+    "page": 3
+   },
+   "quote": "Hazardous waste 12 kg/day Only produced at hospitals"
+  },
+  {
+   "id": "pop.waste.hazardous_30k",
+   "topic": "waste",
+   "subject": "hazardous waste",
+   "property": "per 30,000 workers (30× the 1,000-worker value would be 360)",
+   "value": 350,
+   "unit": "kg/day",
+   "kind": "player test",
+   "conflict": "pop_30k_rounding",
+   "source": {
+    "file": "docs/Population needs.pdf",
+    "section": "Waste production (30,000 workers)",
+    "page": 4
+   },
+   "quote": "Hazardous waste 350 kg/day"
+  },
+  {
+   "id": "pop.wastewater",
+   "topic": "water",
+   "subject": "waste water",
+   "property": "same amount as fresh water consumed",
+   "value": null,
+   "kind": "player test",
+   "source": {
+    "file": "docs/Population needs.pdf",
+    "section": "Waste production",
+    "page": 3
+   },
+   "quote": "Waste water Same amount as fresh water consumed"
+  },
+  {
+   "id": "jobs.three_per_job",
+   "topic": "jobs",
+   "subject": "staffing",
+   "property": "plan 3 workers per job for constant staffing",
+   "value": 3,
+   "unit": "workers/job",
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Citizen Time Periods/Limits",
+    "page": 7
+   },
+   "quote": "which means you can usually plan to have 3 workers per job for constant staffing"
+  },
+  {
+   "id": "jobs.wait_one_day",
+   "topic": "transport",
+   "subject": "stations",
+   "property": "citizens wait one calendar day at a station before giving up",
+   "value": null,
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Citizen Time Periods/Limits",
+    "page": 6
+   },
+   "quote": "Citizens will always wait one \"calendar day\" at a station before giving up"
+  },
+  {
+   "id": "jobs.travel_5h",
+   "topic": "transport",
+   "subject": "commute",
+   "property": "more than 5 'hours' (~450 s at slow speed) of travel upsets citizens",
+   "value": {
+    "hours": 5,
+    "seconds": 450
+   },
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Citizen Time Periods/Limits",
+    "page": 6
+   },
+   "quote": "If citizens spend more than \"5 hours\" (roughly 450 IRL seconds at slow speed), they will get upset"
+  },
+  {
+   "id": "transit.vehicles_formula",
+   "topic": "transport",
+   "subject": "public transit",
+   "property": "minimum vehicles N = 3600 × D / (S × i); D circuit km, S km/h, i interval s",
+   "value": 3600,
+   "kind": "formula",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Estimating the Vehicles Needed",
+    "page": 5
+   },
+   "quote": "N = 3600 × D / ( S × i ), where:"
+  },
+  {
+   "id": "transit.interval_start",
+   "topic": "transport",
+   "subject": "public transit",
+   "property": "start interval 40 s; avoid intervals above 55 s",
+   "value": {
+    "start": 40,
+    "max": 55
+   },
+   "unit": "s",
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Estimating the Vehicles Needed",
+    "page": 5
+   },
+   "quote": "I recommend starting with an interval of 40 seconds, so you have room to adjust in either direction. Avoid intervals above 55 seconds"
+  },
+  {
+   "id": "transit.capacity_fraction",
+   "topic": "transport",
+   "subject": "public transit",
+   "property": "vehicle capacity about 1/3 or 1/4 of the jobs the line serves",
+   "value": [
+    3,
+    4
+   ],
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Estimating the Vehicles Needed",
+    "page": 5
+   },
+   "quote": "Start by selecting a vehicle with a capacity equal to about 1/3 or 1/4 of the jobs you want the line to serve."
+  },
+  {
+   "id": "cargo.vehicles_formula",
+   "topic": "logistics",
+   "subject": "cargo lines",
+   "property": "minimum vehicles N = 60 × T × D / (S × C); T t/day, D circuit km, S km/h, C t",
+   "value": 60,
+   "kind": "formula",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Estimating the Vehicles Needed",
+    "page": 4
+   },
+   "quote": "N = 60 × T × D / ( S × C ), where:"
+  },
+  {
+   "id": "heating.bus_line",
+   "topic": "heating",
+   "subject": "heating plant bus line",
+   "property": "replace ~1/3 of staff at a time; start at 45 s interval",
+   "value": {
+    "fraction": 3,
+    "interval_s": 45
+   },
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Heating Plant Bus Line",
+    "page": 31
+   },
+   "quote": "Replace only a fraction of the staff at a time (aim for 1/3 at a time). • Deliver workers at regular intervals (aim for 45 seconds to start with)."
+  },
+  {
+   "id": "water.citizen_home",
+   "topic": "water",
+   "subject": "citizen at home",
+   "property": "pressurized water use",
+   "value": 0.045,
+   "unit": "m3/day",
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Ultimate Water Management Guide.pdf",
+    "section": "Citizen Water Usage Rates",
+    "page": 7
+   },
+   "quote": "Citizens use 0.045 m³/day each while in their homes"
+  },
+  {
+   "id": "water.worker",
+   "topic": "water",
+   "subject": "worker at workplace",
+   "property": "pressurized water use",
+   "value": 0.02,
+   "unit": "m3/day",
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Ultimate Water Management Guide.pdf",
+    "section": "Citizen Water Usage Rates",
+    "page": 7
+   },
+   "quote": "Workers consume 0.02 m³/day each when at a workplace."
+  },
+  {
+   "id": "water.tourist",
+   "topic": "water",
+   "subject": "tourist at hotel",
+   "property": "water use",
+   "value": 0.367,
+   "unit": "m3/day",
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Ultimate Water Management Guide.pdf",
+    "section": "Citizen Water Usage Rates",
+    "page": 7
+   },
+   "quote": "Tourists seem to use about 0.367 m³/day each at their hotel."
+  },
+  {
+   "id": "water.visitors_none",
+   "topic": "water",
+   "subject": "service visitors, students, babies",
+   "property": "do not consume water",
+   "value": null,
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Ultimate Water Management Guide.pdf",
+    "section": "Citizen Water Usage Rates",
+    "page": 7
+   },
+   "quote": "Citizens and tourists who visit service buildings do not seem to consume water at all."
+  },
+  {
+   "id": "water.unpressurized",
+   "topic": "water",
+   "subject": "unpressurized supply",
+   "property": "residents use 5%, workers 10% of pressurized rate",
+   "value": {
+    "residents": 5,
+    "workers": 10
+   },
+   "unit": "%",
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Ultimate Water Management Guide.pdf",
+    "section": "Citizen Water Usage Rates",
+    "page": 8
+   },
+   "quote": [
+    "Residents (at home) 5%",
+    "Workers (in workplace) 10%"
+   ]
+  },
+  {
+   "id": "water.per_100_citizens",
+   "topic": "water",
+   "subject": "citizens",
+   "property": "about 100 citizens use 1 m3 per day (and make 1 m3 sewage)",
+   "value": {
+    "citizens": 100,
+    "m3_per_day": 1
+   },
+   "kind": "measurement (average)",
+   "conflict": "water_per_capita",
+   "source": {
+    "file": "docs/Ultimate Water Management Guide.pdf",
+    "section": "Citizen Water Usage Rates",
+    "page": 8
+   },
+   "quote": "you should expect about 100 citizens to use 1 m³ per day"
+  },
+  {
+   "id": "water.plan_fraction",
+   "topic": "water",
+   "subject": "residences",
+   "property": "assume ≥1/3 of max daily consumption is used; design to sustain 2/3 for a while",
+   "value": {
+    "use_fraction": "1/3",
+    "design_fraction": "2/3"
+   },
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Ultimate Water Management Guide.pdf",
+    "section": "Citizen Water Usage Rates",
+    "page": 7
+   },
+   "quote": "assume that at least a third of the \"Maximum daily water consumption\" listed for an apartment building or hotel will be used at any time"
+  },
+  {
+   "id": "water.wtp_small_pop",
+   "topic": "water",
+   "subject": "water treatment plant (small)",
+   "property": "citizens served",
+   "value": 12000,
+   "unit": "citizens",
+   "kind": "calculated by source (100 citizens/m3)",
+   "source": {
+    "file": "docs/Ultimate Water Management Guide.pdf",
+    "section": "Citizen Water Usage Rates",
+    "page": 9
+   },
+   "quote": "Water Treatment Plant (small) ~12,000 citizens"
+  },
+  {
+   "id": "water.wtp_big_pop",
+   "topic": "water",
+   "subject": "water treatment plant (big)",
+   "property": "citizens served",
+   "value": 30000,
+   "unit": "citizens",
+   "kind": "calculated by source",
+   "source": {
+    "file": "docs/Ultimate Water Management Guide.pdf",
+    "section": "Citizen Water Usage Rates",
+    "page": 9
+   },
+   "quote": "Water Treatment Plant (big) ~30,000 citizens"
+  },
+  {
+   "id": "water.stp_small_pop",
+   "topic": "water",
+   "subject": "sewage treatment plant (small)",
+   "property": "citizens served",
+   "value": 16500,
+   "unit": "citizens",
+   "kind": "calculated by source",
+   "source": {
+    "file": "docs/Ultimate Water Management Guide.pdf",
+    "section": "Citizen Water Usage Rates",
+    "page": 9
+   },
+   "quote": "Sewage Treatment Plant (small) ~16,500 citizens"
+  },
+  {
+   "id": "water.stp_big_pop",
+   "topic": "water",
+   "subject": "sewage treatment plant (big)",
+   "property": "citizens served",
+   "value": 44000,
+   "unit": "citizens",
+   "kind": "calculated by source",
+   "source": {
+    "file": "docs/Ultimate Water Management Guide.pdf",
+    "section": "Citizen Water Usage Rates",
+    "page": 9
+   },
+   "quote": "Sewage Treatment Plant (big) ~44,000 citizens"
+  },
+  {
+   "id": "water.outlet_pop",
+   "topic": "water",
+   "subject": "sewage outlet",
+   "property": "citizens served (three large pipes at max flow)",
+   "value": 50700,
+   "unit": "citizens",
+   "kind": "calculated by source",
+   "source": {
+    "file": "docs/Ultimate Water Management Guide.pdf",
+    "section": "Citizen Water Usage Rates",
+    "page": 9
+   },
+   "quote": "Sewage outlet ~50,700 citizens"
+  },
+  {
+   "id": "water.wtp_small_flow",
+   "topic": "water",
+   "subject": "water treatment plant (small)",
+   "property": "max processed flow; pollutants removed",
+   "value": {
+    "flow": 120,
+    "pollutants": 13
+   },
+   "unit": "m3/day",
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Ultimate Water Management Guide.pdf",
+    "section": "Treatment Plants",
+    "page": 14
+   },
+   "quote": "because it can only process 13 m³ of pollutants per day. This would also limit its water outflow to about 68 m³/day instead of its maximum flow rate of 120 m³ of processed water per day."
+  },
+  {
+   "id": "water.wtp_big_flow",
+   "topic": "water",
+   "subject": "water treatment plant (big)",
+   "property": "max processed flow; pollutants removed",
+   "value": {
+    "flow": 300,
+    "pollutants": 30
+   },
+   "unit": "m3/day",
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Ultimate Water Management Guide.pdf",
+    "section": "Treatment Plants",
+    "page": 15
+   },
+   "quote": "A big water treatment plant can process 300 m³ of water a day, but only remove 30 m³ of pollutants a day"
+  },
+  {
+   "id": "water.stp_big_flow",
+   "topic": "water",
+   "subject": "sewage treatment plant (big)",
+   "property": "max processed flow; pollutants removed",
+   "value": {
+    "flow": 440,
+    "pollutants": 220
+   },
+   "unit": "m3/day",
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Ultimate Water Management Guide.pdf",
+    "section": "Treatment Plants",
+    "page": 15
+   },
+   "quote": "A big sewage treatment plant can process up to 440 m³ of sewage a day, but only remove 220 m³ of pollutants per day"
+  },
+  {
+   "id": "water.quality_min",
+   "topic": "water",
+   "subject": "drinking water",
+   "property": "below 97% affects health; ideal 99%",
+   "value": {
+    "min": 97,
+    "ideal": 99
+   },
+   "unit": "%",
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Ultimate Water Management Guide.pdf",
+    "section": "Citizen Water Needs",
+    "page": 6
+   },
+   "quote": "Do not deliver less than 97% unless you want to reduce your population size, and ideally you would supply 99% quality water"
+  },
+  {
+   "id": "water.no_water_penalty",
+   "topic": "water",
+   "subject": "workplaces without drinking water",
+   "property": "factories −50% output; services −70% visitor capacity; power/heating plants −50%",
+   "value": {
+    "factory": 50,
+    "service": 70,
+    "plant": 50
+   },
+   "unit": "%",
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Ultimate Water Management Guide.pdf",
+    "section": "Citizen Water Needs",
+    "page": 7
+   },
+   "quote": "Service buildings' visitor capacities are reduced by 70%. • Power plant and heating plant capacities and outputs are reduced by 50%."
+  },
+  {
+   "id": "water.well_quality",
+   "topic": "water",
+   "subject": "water well",
+   "property": "~95% quality in unpolluted areas; buildings within ~200 m degrade it to ~78%",
+   "value": {
+    "quality": 95,
+    "radius_m": 200,
+    "min": 78
+   },
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Ultimate Water Management Guide.pdf",
+    "section": "Sourcing Water",
+    "page": 16
+   },
+   "quote": [
+    "All buildings within ~200m degrade a well's quality, even farm fields, other wells, and itself.",
+    "Produces high quality (~95%) water in undeveloped, unpolluted areas.",
+    "reduce a well's water quality to as little as ~78%"
+   ]
+  },
+  {
+   "id": "water.surface_inlet",
+   "topic": "water",
+   "subject": "surface inlet",
+   "property": "~77% quality; rated 150 m3/day, ~128 m3/day through one pipe",
+   "value": {
+    "quality": 77,
+    "rated": 150,
+    "single_pipe": 128
+   },
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Ultimate Water Management Guide.pdf",
+    "section": "Sourcing Water",
+    "page": 16
+   },
+   "quote": [
+    "Despite being rated for 150 m³/day, a single pipe limits its output to ~128 m³/day.",
+    "Produce decent quality (77%) water in pristine areas"
+   ]
+  },
+  {
+   "id": "water.well_es",
+   "topic": "water",
+   "subject": "water well (Early Start vs large base)",
+   "property": "output",
+   "value": {
+    "es": 180,
+    "base_large": 215
+   },
+   "unit": "m3/day",
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Ultimate Water Management Guide.pdf",
+    "section": "Early Start DLC - New Buildings",
+    "page": 20
+   },
+   "quote": "Produces only 180 m³/day of water compared to 215 m³/day."
+  },
+  {
+   "id": "water.storage",
+   "topic": "water",
+   "subject": "water storage",
+   "property": "small tower 70, big tower 300, ground reservoir 500",
+   "value": {
+    "small_tower": 70,
+    "big_tower": 300,
+    "reservoir": 500
+   },
+   "unit": "m3",
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Ultimate Water Management Guide.pdf",
+    "section": "Miscellaneous Water Components",
+    "page": 32
+   },
+   "quote": "a 70 m³ small water tower, a 300 m³ big water tower, and a 500 m³ ground reservoir"
+  },
+  {
+   "id": "water.substation_tank",
+   "topic": "water",
+   "subject": "water substation",
+   "property": "holds 20 m3",
+   "value": 20,
+   "unit": "m3",
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Ultimate Water Management Guide.pdf",
+    "section": "Water Substations",
+    "page": 31
+   },
+   "quote": "Water substations hold 20 m³ that can be distributed to all buildings within range."
+  },
+  {
+   "id": "water.substation_range",
+   "topic": "ranges",
+   "subject": "water substation",
+   "property": "range: square box aligned to F1 grid, 498 m × 498 m, 249 m to sides, 352 m to corners",
+   "value": {
+    "box": 498,
+    "side": 249,
+    "corner": 352
+   },
+   "unit": "m",
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Ultimate Water Management Guide.pdf",
+    "section": "Water Substations",
+    "page": 31
+   },
+   "quote": "The range a substation covers is a 498m × 498m box aligned to the f1 grid, with the substation at the center, 249m from the sides, and 352m from the corners"
+  },
+  {
+   "id": "water.sewage_substation_range",
+   "topic": "ranges",
+   "subject": "sewage substation",
+   "property": "range box: 249 m to sides, 353 m to corners",
+   "value": {
+    "side": 249,
+    "corner": 353
+   },
+   "unit": "m",
+   "kind": "measurement",
+   "notes": "Water/electric substations: 352 m to corners; geometry of a 498 m box gives 352.1 m.",
+   "source": {
+    "file": "docs/Ultimate Water Management Guide.pdf",
+    "section": "Sewage Collection Components",
+    "page": 33
+   },
+   "quote": "with the sides 249m and the corners 353m from the sewage substation"
+  },
+  {
+   "id": "water.substations_first_placed",
+   "topic": "water",
+   "subject": "substations",
+   "property": "buildings draw first from substations placed first; place the first ones in the centre",
+   "value": null,
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Ultimate Water Management Guide.pdf",
+    "section": "Planning Water & Sewage Networks",
+    "page": 27
+   },
+   "quote": "you should place the first few substations in the center of a town or city district"
+  },
+  {
+   "id": "water.pipe_segment",
+   "topic": "water",
+   "subject": "water/sewage pipe",
+   "property": "max segment air distance",
+   "value": 5603,
+   "unit": "m",
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Ultimate Water Management Guide.pdf",
+    "section": "Water Pipes",
+    "page": 30
+   },
+   "quote": "Pipe segments can only be built out to 5,603 meters away"
+  },
+  {
+   "id": "water.pumps",
+   "topic": "water",
+   "subject": "pumps",
+   "property": "modern small +6 bar, large +12 bar",
+   "value": {
+    "small": 6,
+    "large": 12
+   },
+   "unit": "bar",
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Ultimate Water Management Guide.pdf",
+    "section": "Miscellaneous Water Components",
+    "page": 33
+   },
+   "quote": "Modern Small pump - Can add 6 Bar of pressure to pipes. • Modern Large pump - Can add 12 Bar"
+  },
+  {
+   "id": "water.sewage_station_limit",
+   "topic": "water",
+   "subject": "sewage loading/unloading station",
+   "property": "limits flow per connected pipe",
+   "value": 15,
+   "unit": "m3/day",
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Ultimate Water Management Guide.pdf",
+    "section": "Sewage Collection Components",
+    "page": 34
+   },
+   "quote": "will limit the amount of sewage that can flow through them to 15 m³/day per connected pipe"
+  },
+  {
+   "id": "water.citizen_sewage_pollution",
+   "topic": "water",
+   "subject": "citizen sewage",
+   "property": "pollution %",
+   "value": 52,
+   "unit": "%",
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Ultimate Water Management Guide.pdf",
+    "section": "Sewage Creation and Disposal",
+    "page": 18
+   },
+   "quote": "Sewage from citizens is always created with a pollution % of 52%"
+  },
+  {
+   "id": "water.untreated_700m",
+   "topic": "pollution",
+   "subject": "untreated sewage discharge",
+   "property": "70 m3/day at 52% exposes all land within 700 m to severe pollution",
+   "value": {
+    "flow": 70,
+    "pct": 52,
+    "radius_m": 700
+   },
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Ultimate Water Management Guide.pdf",
+    "section": "Sewage Creation and Disposal",
+    "page": 19
+   },
+   "quote": "Normally dumping just 70 m³/day of sewage with a 52% pollution percentage will expose all the land within 700m to severe pollution"
+  },
+  {
+   "id": "water.discharge_1km",
+   "topic": "pollution",
+   "subject": "sewage discharge",
+   "property": "usually dump at least a km away",
+   "value": null,
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Ultimate Water Management Guide.pdf",
+    "section": "Sewage Creation and Disposal",
+    "page": 19
+   },
+   "quote": "So usually you will simply want to dump your sewage at least a km away"
+  },
+  {
+   "id": "water.food_factory",
+   "topic": "industry",
+   "subject": "food factory",
+   "property": "8.5 t water per 20 t food",
+   "value": {
+    "water": 8.5,
+    "food": 20
+   },
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Ultimate Water Management Guide.pdf",
+    "section": "Industrial Water Usage",
+    "page": 10
+   },
+   "quote": "every 20 tons of food made by a vanilla food factory will require 8.5 tons of water"
+  },
+  {
+   "id": "water.fabric_factory",
+   "topic": "industry",
+   "subject": "fabric factory",
+   "property": "2 m3/day drinking + 11 m3/day industrial = 13",
+   "value": {
+    "drinking": 2,
+    "industrial": 11,
+    "total": 13
+   },
+   "unit": "m3/day",
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Ultimate Water Management Guide.pdf",
+    "section": "Estimating Factory Water Usage",
+    "page": 12
+   },
+   "quote": "the fabric factory uses 2 m³/day of drinking water and 11 m³/day of water for industrial processes; in total, it uses 13 m³ of water a day."
+  },
+  {
+   "id": "water.livestock",
+   "topic": "industry",
+   "subject": "livestock",
+   "property": "water per tonne of livestock stored",
+   "value": 0.05,
+   "unit": "m3/day per t",
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Ultimate Water Management Guide.pdf",
+    "section": "Industrial Water Usage",
+    "page": 11
+   },
+   "quote": "One ton of livestock will require about 0.05 m³/day of water"
+  },
+  {
+   "id": "water.customs_quality",
+   "topic": "water",
+   "subject": "customs house water",
+   "property": "quality of water bought at customs",
+   "value": 99,
+   "unit": "%",
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Ultimate Water Management Guide.pdf",
+    "section": "Sourcing Water",
+    "page": 17
+   },
+   "quote": "All water bought at customs houses will have a water quality of 99%"
+  },
+  {
+   "id": "elec.substation_range",
+   "topic": "ranges",
+   "subject": "electric substation",
+   "property": "range box aligned to F1 grid: corners 352 m, sides 249 m",
+   "value": {
+    "side": 249,
+    "corner": 352
+   },
+   "unit": "m",
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Ultimate Electrical Guide.pdf",
+    "section": "Grid Components - Substations",
+    "page": 6
+   },
+   "quote": "This range is a box aligned to the (F1) wire frame grid with the corners 352m, and sides 249m, from the substation"
+  },
+  {
+   "id": "elec.substation_capacity",
+   "topic": "electricity",
+   "subject": "electric substation",
+   "property": "rated 2.5 MW; largest medium-voltage line carries 2.35 MW",
+   "value": {
+    "rated": 2.5,
+    "line": 2.35
+   },
+   "unit": "MW",
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Ultimate Electrical Guide.pdf",
+    "section": "Grid Components - Substations",
+    "page": 7
+   },
+   "quote": "while substations say they can handle 2.5 MW, the largest medium voltage line can only handle 2.35 MW"
+  },
+  {
+   "id": "elec.foreign_connection",
+   "topic": "electricity",
+   "subject": "foreign power connection",
+   "property": "buy or sell up to 18 MW (19 overloaded)",
+   "value": {
+    "max": 18,
+    "overload": 19
+   },
+   "unit": "MW",
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Ultimate Electrical Guide.pdf",
+    "section": "Grid Components - Power Sources",
+    "page": 6
+   },
+   "quote": "The foreign power connections are used to buy/sell up to 18 MW of electricity (19 MW if overloaded)"
+  },
+  {
+   "id": "elec.node_limits",
+   "topic": "electricity",
+   "subject": "nodes",
+   "property": "max 19 MW per node; max 22 nodes in a chain",
+   "value": {
+    "mw": 19,
+    "nodes": 22
+   },
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Ultimate Electrical Guide.pdf",
+    "section": "⚡ Cheat Sheet ⚡",
+    "page": 23
+   },
+   "quote": "Maximum of 19 MW of power per node. • Maximum of 22 nodes"
+  },
+  {
+   "id": "elec.night_load",
+   "topic": "electricity",
+   "subject": "night load",
+   "property": "~20 kW extra per building at night; residential about doubles",
+   "value": 20,
+   "unit": "kW",
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Ultimate Electrical Guide.pdf",
+    "section": "Grid Stability - Night Loading",
+    "page": 22
+   },
+   "quote": "Generally each building may experience 20 kW of extra loading, while residential buildings will about double in power."
+  },
+  {
+   "id": "elec.street_lamps",
+   "topic": "electricity",
+   "subject": "street lamps",
+   "property": "~0.02 kW per metre of road",
+   "value": 0.02,
+   "unit": "kW/m",
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Ultimate Electrical Guide.pdf",
+    "section": "Grid Stability - Night Loading",
+    "page": 22
+   },
+   "quote": "Street lamps will use roughly ~0.02kW per meter"
+  },
+  {
+   "id": "elec.tower_spacing",
+   "topic": "electricity",
+   "subject": "power line towers",
+   "property": "no more than 416 m apart; cables ~5 km max",
+   "value": {
+    "tower_m": 416,
+    "cable_km": 5
+   },
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Segment Distance Limits (WIP)",
+    "page": 29
+   },
+   "quote": "Electric wiring - No overall limit, except individual towers cannot be more than 416m apart. Electric cables - ~5 km max."
+  },
+  {
+   "id": "heat.gj_volume",
+   "topic": "heating",
+   "subject": "heat",
+   "property": "each GJ/day supports up to 5 m3 hot-water tank volume (default biome)",
+   "value": 5,
+   "unit": "m3 per GJ/day",
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Heating Guidelines (WIP)",
+    "page": 29
+   },
+   "quote": "each GJ/ day of heat production can support up to 5 m³ of \"hot water tank\" volume"
+  },
+  {
+   "id": "heat.small7",
+   "topic": "heating",
+   "subject": "small heating plant (7 workers)",
+   "property": "GJ/day; supported volume; internal tank",
+   "value": {
+    "workers": 7,
+    "gj": 42,
+    "volume": 210,
+    "tank": 450
+   },
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Heating Guidelines (WIP)",
+    "page": 29
+   },
+   "quote": "Small Heating plant (7 workers) 42 210 m³ 450 m³"
+  },
+  {
+   "id": "heat.large30",
+   "topic": "heating",
+   "subject": "large heating plant (30 workers)",
+   "property": "GJ/day; supported volume; internal tank",
+   "value": {
+    "workers": 30,
+    "gj": 210,
+    "volume": 1050,
+    "tank": 1050
+   },
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Heating Guidelines (WIP)",
+    "page": 30
+   },
+   "quote": "Large Heating plant (30 workers) 210 1050 m³ 1050 m³"
+  },
+  {
+   "id": "heat.incinerator15",
+   "topic": "heating",
+   "subject": "incinerator heating plant (15 workers)",
+   "property": "theoretical 135 GJ/day (expect ~60); 675 m3 (~300)",
+   "value": {
+    "workers": 15,
+    "gj": 135,
+    "gj_expected": 60,
+    "volume": 675,
+    "volume_expected": 300
+   },
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Heating Guidelines (WIP)",
+    "page": 30
+   },
+   "quote": "Incinerator Heating plant (15 workers) 135* (60) 675* m³ (300 m³)"
+  },
+  {
+   "id": "heat.load_limit",
+   "topic": "heating",
+   "subject": "heating plants",
+   "property": "avoid loading beyond 85–90% of rated output",
+   "value": {
+    "min": 85,
+    "max": 90
+   },
+   "unit": "%",
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Heating Guidelines (WIP)",
+    "page": 30
+   },
+   "quote": "try to avoid loading your heating plants beyond 85 to 90% of their rated heat output"
+  },
+  {
+   "id": "heat.needs",
+   "topic": "heating",
+   "subject": "heating plants",
+   "property": "need electricity, drinking water, coal or waste, workers",
+   "value": null,
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Heating Guidelines (WIP)",
+    "page": 30
+   },
+   "quote": "Heating plants require a few things to work, namely electricity and drinking water, enough coal or waste to burn, and a reliable supply of workers."
+  },
+  {
+   "id": "heat.pollution_range",
+   "topic": "pollution",
+   "subject": "heating plants",
+   "property": "waste heating plants pollute to 1.5 km; large heating plant ~0.8 km",
+   "value": {
+    "waste_km": 1.5,
+    "large_km": 0.8
+   },
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Heating from Waste (WIP)",
+    "page": 32
+   },
+   "quote": "Waste heating plants pollute as far as 1.5 km (compared to the large heating plant's ~0.8 km.)"
+  },
+  {
+   "id": "heat.snowplow",
+   "topic": "transport",
+   "subject": "snowplows",
+   "property": "~300–400 m of road plowed per day (20–25 km/h)",
+   "value": {
+    "min": 300,
+    "max": 400
+   },
+   "unit": "m/day",
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Heating Plant Bus Line",
+    "page": 31
+   },
+   "quote": "which translates into about 300m to 400m of road plowed per day"
+  },
+  {
+   "id": "poll.standoff.300",
+   "topic": "pollution",
+   "subject": "standoff",
+   "property": "300 m for < 3 t/year (sawmill, gravel quarry)",
+   "value": {
+    "m": 300,
+    "t_year": 3
+   },
+   "kind": "guide advice (measured from building centres)",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Pollution Summary and Ranges",
+    "page": 48
+   },
+   "quote": "300m < 3 tons/year Sawmill, gravel quarry"
+  },
+  {
+   "id": "poll.standoff.500a",
+   "topic": "pollution",
+   "subject": "standoff",
+   "property": "500 m for ≤ 4 t/year constant (pumpjack)",
+   "value": {
+    "m": 500,
+    "t_year": 4
+   },
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Pollution Summary and Ranges",
+    "page": 48
+   },
+   "quote": "500m ≤ 4 tons/year, constant operation Pumpjack"
+  },
+  {
+   "id": "poll.standoff.500b",
+   "topic": "pollution",
+   "subject": "standoff",
+   "property": "500 m for < 10 t/year seasonal (small heating plant)",
+   "value": {
+    "m": 500,
+    "t_year": 10
+   },
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Pollution Summary and Ranges",
+    "page": 48
+   },
+   "quote": "500m < 10 tons/year, seasonal operation Small heating plant"
+  },
+  {
+   "id": "poll.standoff.700",
+   "topic": "pollution",
+   "subject": "standoff",
+   "property": "700 m for < 10 t/year constant (electronic factory)",
+   "value": {
+    "m": 700,
+    "t_year": 10
+   },
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Pollution Summary and Ranges",
+    "page": 48
+   },
+   "quote": "700m < 10 tons/year, constant operation Electronic factory"
+  },
+  {
+   "id": "poll.standoff.800",
+   "topic": "pollution",
+   "subject": "standoff",
+   "property": "800 m for > 10 t/year seasonal (large heating plant)",
+   "value": {
+    "m": 800,
+    "t_year": 10
+   },
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Pollution Summary and Ranges",
+    "page": 48
+   },
+   "quote": "800m > 10 tons/year, seasonal operation Large heating plant"
+  },
+  {
+   "id": "poll.standoff.1000",
+   "topic": "pollution",
+   "subject": "standoff",
+   "property": "1000 m for > 10 t/year constant (iron mine)",
+   "value": {
+    "m": 1000,
+    "t_year": 10
+   },
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Pollution Summary and Ranges",
+    "page": 48
+   },
+   "quote": "1000m > 10 tons/year, constant operation Iron mine"
+  },
+  {
+   "id": "poll.standoff.1250",
+   "topic": "pollution",
+   "subject": "standoff",
+   "property": "1250 m for clusters of 10+ t/year or a 30+ t/year source (chemicals complex, oil refinery)",
+   "value": {
+    "m": 1250,
+    "t_year": 30
+   },
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Pollution Summary and Ranges",
+    "page": 48
+   },
+   "quote": "1250m Tight clusters of 10+ tons/year sources or a 30+ tons/year single point source Chemicals Complex, Oil Refinery"
+  },
+  {
+   "id": "poll.standoff.1500",
+   "topic": "pollution",
+   "subject": "standoff",
+   "property": "1500 m for 40–50 t/year constant (aircraft factory)",
+   "value": {
+    "m": 1500,
+    "t_min": 40,
+    "t_max": 50
+   },
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Pollution Summary and Ranges",
+    "page": 48
+   },
+   "quote": "1500m 40 to 50 tons/year, constant operation Aircraft factory"
+  },
+  {
+   "id": "poll.standoff.1800",
+   "topic": "pollution",
+   "subject": "standoff",
+   "property": "1800 m for 70+ t/year constant (large incinerator)",
+   "value": {
+    "m": 1800,
+    "t_year": 70
+   },
+   "kind": "guide advice",
+   "conflict": "incinerator_distance",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Pollution Summary and Ranges",
+    "page": 48
+   },
+   "quote": "1800m 70+ tons/year, constant operation Large Incinerator"
+  },
+  {
+   "id": "poll.reduce_10pct",
+   "topic": "pollution",
+   "subject": "standoff",
+   "property": "range can be cut 10% if 1–2% exposure is acceptable (not recommended)",
+   "value": 10,
+   "unit": "%",
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Pollution Summary and Ranges",
+    "page": 48
+   },
+   "quote": "If you're fine with 1% or 2% pollution exposure, then you can reduce the range by 10%"
+  },
+  {
+   "id": "poll.tourism_extra",
+   "topic": "pollution",
+   "subject": "tourist buildings",
+   "property": "may need an extra 200–400 m",
+   "value": {
+    "min": 200,
+    "max": 400
+   },
+   "unit": "m",
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Pollution Summary and Ranges",
+    "page": 48
+   },
+   "quote": "Most tourist buildings may need an additional 200 to 400 meters"
+  },
+  {
+   "id": "poll.hazard_incinerator",
+   "topic": "pollution",
+   "subject": "hazardous dumps/transfer stations and all incinerators",
+   "property": "at least 1.5 km from residences",
+   "value": 1.5,
+   "unit": "km",
+   "kind": "guide advice",
+   "conflict": "incinerator_distance",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Pollution Summary and Ranges",
+    "page": 48
+   },
+   "quote": "Dumps or waste transfer stations with hazardous waste and all incinerators should always have at least 1.5 km between them and residences."
+  },
+  {
+   "id": "poll.ash_bio_dumps",
+   "topic": "pollution",
+   "subject": "ash/bio-waste dumps",
+   "property": "fine at 500 m from residences; closer than 300 m not recommended",
+   "value": {
+    "ok": 500,
+    "min": 300
+   },
+   "unit": "m",
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Pollution Summary and Ranges",
+    "page": 48
+   },
+   "quote": "Ash and biowaste can decay in dumps within 500m of residences without issue, but closer than 300m is not recommended."
+  },
+  {
+   "id": "poll.farmland_filler",
+   "topic": "pollution",
+   "subject": "farmland",
+   "property": "not affected by pollution; good filler between industry and residences",
+   "value": null,
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Pollution Summary and Ranges",
+    "page": 47
+   },
+   "quote": "Farmland does not seem to be affected by pollution, so it makes good filler for the land between industries and residences."
+  },
+  {
+   "id": "poll.where_health",
+   "topic": "pollution",
+   "subject": "citizen health",
+   "property": "only living in polluted areas affects health (homes, prisons, orphanages, dorms)",
+   "value": null,
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Pollution Summary and Ranges",
+    "page": 47
+   },
+   "quote": "Citizen health is only affected by living in polluted areas, which includes prisons, orphanages, dorms"
+  },
+  {
+   "id": "poll.vehicles_none",
+   "topic": "pollution",
+   "subject": "vehicles, trees",
+   "property": "vehicles do not pollute; trees do not absorb pollution",
+   "value": null,
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Pollution Summary and Ranges",
+    "page": 47
+   },
+   "quote": "Vehicles do not create pollution, and trees do not limit nor absorb pollution."
+  },
+  {
+   "id": "poll.nuclear_waste",
+   "topic": "pollution",
+   "subject": "nuclear waste",
+   "property": "radiation matters above 40 t stored or 25 t dumped",
+   "value": {
+    "stored": 40,
+    "dumped": 25
+   },
+   "unit": "t",
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Radiation and Nuclear Waste",
+    "page": 48
+   },
+   "quote": "You have to be storing over 40 tons of nuclear waste or dump over 25 tons of it"
+  },
+  {
+   "id": "waste.transfer_200m",
+   "topic": "waste",
+   "subject": "garbage transfer station",
+   "property": "keep at least 200 m from residential city",
+   "value": 200,
+   "unit": "m",
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Simple Series - Waste Management Guide.pdf",
+    "section": "Early game setup",
+    "page": 2
+   },
+   "quote": "Keep the garbage transfer station at least 200m from your residential city."
+  },
+  {
+   "id": "waste.hazard_dump_500m",
+   "topic": "waste",
+   "subject": "hazardous waste dump",
+   "property": "at least 500 m from residential; probably in industrial area (~1 km away)",
+   "value": {
+    "min": 500,
+    "industrial_km": 1
+   },
+   "kind": "guide advice",
+   "conflict": "hazard_dump_distance",
+   "source": {
+    "file": "docs/Simple Series - Waste Management Guide.pdf",
+    "section": "Early game setup",
+    "page": 2
+   },
+   "quote": "Keep the hazardous waste dump at least 500m away from your residential city. Probably just put it in your industrial area (so 1km away)."
+  },
+  {
+   "id": "waste.incinerator_distance",
+   "topic": "waste",
+   "subject": "incinerator",
+   "property": "1.5 km from residential if burning hazardous waste, otherwise 1 km",
+   "value": {
+    "hazard_km": 1.5,
+    "other_km": 1
+   },
+   "kind": "guide advice",
+   "conflict": "incinerator_distance",
+   "source": {
+    "file": "docs/Simple Series - Waste Management Guide.pdf",
+    "section": "Mid game setup",
+    "page": 2
+   },
+   "quote": "If you burn hazardous waste, you should keep the incinerator 1.5km from residential areas. Otherwise, 1km is good enough."
+  },
+  {
+   "id": "waste.local_2km",
+   "topic": "waste",
+   "subject": "sorting and incineration",
+   "property": "done locally, within 2 km",
+   "value": 2,
+   "unit": "km",
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Simple Series - Waste Management Guide.pdf",
+    "section": "Late game setup",
+    "page": 3
+   },
+   "quote": "Sorting and incineration should be done locally (within 2km)."
+  },
+  {
+   "id": "waste.big_truck",
+   "topic": "waste",
+   "subject": "big garbage truck",
+   "property": "picks up 6.5 t; only from industry stands and industrial buildings",
+   "value": 6.5,
+   "unit": "t",
+   "kind": "guide statement",
+   "source": {
+    "file": "docs/Simple Series - Waste Management Guide.pdf",
+    "section": "Consider using industry (big) garbage stands",
+    "page": 1
+   },
+   "quote": "garbage trucks will be able to pick up 6.5t of waste at a time"
+  },
+  {
+   "id": "waste.stand_compare",
+   "topic": "waste",
+   "subject": "garbage stands",
+   "property": "small industrial stand ≈ size of large residential stand but holds 50 t more; cannot be on footpaths",
+   "value": 50,
+   "unit": "t",
+   "kind": "guide statement",
+   "source": {
+    "file": "docs/Simple Series - Waste Management Guide.pdf",
+    "section": "Consider using industry (big) garbage stands",
+    "page": 1
+   },
+   "quote": "the industry one holds 50t more of waste"
+  },
+  {
+   "id": "waste.stand_on_paths",
+   "topic": "waste",
+   "subject": "industrial garbage stands",
+   "property": "cannot be built on pedestrian paths",
+   "value": null,
+   "kind": "guide statement",
+   "source": {
+    "file": "docs/Simple Series - Waste Management Guide.pdf",
+    "section": "Consider using industry (big) garbage stands",
+    "page": 1
+   },
+   "quote": "The only downside is that you can't build them on pedestrian paths."
+  },
+  {
+   "id": "waste.small_trucks",
+   "topic": "waste",
+   "subject": "small garbage trucks",
+   "property": "only residential stands, residential and service buildings",
+   "value": null,
+   "kind": "guide statement",
+   "source": {
+    "file": "docs/Simple Series - Waste Management Guide.pdf",
+    "section": "Residential garbage stands vs industrial garbage stands",
+    "page": 1
+   },
+   "quote": "Small garbage trucks can only pick up from residential garbage stands, residential buildings and service buildings."
+  },
+  {
+   "id": "waste.builtin_bins",
+   "topic": "waste",
+   "subject": "built-in building bins",
+   "property": "hold only 0.12 t; any bin holds up to 200% before overflowing into pollution",
+   "value": {
+    "builtin_t": 0.12,
+    "overflow_pct": 200
+   },
+   "kind": "memory reading",
+   "source": {
+    "file": "docs/Industrial Waste Deep-Dive or How I Learned to Love the Float.pdf",
+    "section": "1.3 Special cases",
+    "page": 2
+   },
+   "quote": [
+    "built-in bins can only hold 0.12t and will quickly overflow",
+    "any garbage bin (either built-in or separate) can hold 200% of its listed capacity"
+   ]
+  },
+  {
+   "id": "waste.worker_garbage",
+   "topic": "waste",
+   "subject": "workers",
+   "property": "garbage per worker per shift: 0.60 kg industry (0.43 kg extraction)",
+   "value": {
+    "industry": 0.6,
+    "extraction": 0.43
+   },
+   "unit": "kg",
+   "kind": "memory reading",
+   "source": {
+    "file": "docs/Industrial Waste Deep-Dive or How I Learned to Love the Float.pdf",
+    "section": "1.2 Workers",
+    "page": 2
+   },
+   "quote": "For industrial buildings you will mostly see 0.60kg with a few 0.43kgs"
+  },
+  {
+   "id": "waste.production_rule",
+   "topic": "waste",
+   "subject": "factories",
+   "property": "production waste ≈ (input − output) × 5% for most factories",
+   "value": 5,
+   "unit": "%",
+   "kind": "memory reading",
+   "source": {
+    "file": "docs/Industrial Waste Deep-Dive or How I Learned to Love the Float.pdf",
+    "section": "3.2 Where do the numbers come from",
+    "page": 4
+   },
+   "quote": "for most factories production waste is equal to (input - output) x 5%"
+  },
+  {
+   "id": "waste.extraction_rule",
+   "topic": "waste",
+   "subject": "mines",
+   "property": "extraction waste = 1.75% of output",
+   "value": 1.75,
+   "unit": "%",
+   "kind": "memory reading",
+   "source": {
+    "file": "docs/Industrial Waste Deep-Dive or How I Learned to Love the Float.pdf",
+    "section": "3.2 Where do the numbers come from",
+    "page": 4
+   },
+   "quote": "generate waste equal to 1.75% of their output"
+  },
+  {
+   "id": "waste.separation",
+   "topic": "waste",
+   "subject": "separation plants",
+   "property": "throughput mixed waste: general 50, scrap 30, aluminium 20 t/day",
+   "value": {
+    "general": 50,
+    "scrap": 30,
+    "aluminium": 20
+   },
+   "unit": "t/day",
+   "kind": "config",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Waste Conversion Rates",
+    "page": 40
+   },
+   "quote": [
+    "General 50 tons/day 65% 60% 87% 85% Scrap 30 tons/day",
+    "Aluminum 20 tons/day"
+   ]
+  },
+  {
+   "id": "waste.separation_general_pct",
+   "topic": "waste",
+   "subject": "general separation plant",
+   "property": "extracts construction 65%, plastic 60%, metal 87%, aluminium 85%",
+   "value": {
+    "construction": 65,
+    "plastic": 60,
+    "metal": 87,
+    "aluminium": 85
+   },
+   "unit": "%",
+   "kind": "config",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Waste Conversion Rates",
+    "page": 40
+   },
+   "quote": "General 50 tons/day 65% 60% 87% 85%"
+  },
+  {
+   "id": "waste.incineration_pct",
+   "topic": "waste",
+   "subject": "incinerators",
+   "property": "destroyed %: biological 70, fertilizer 30, burnable 100, plastic 80, hazardous 50, other 80",
+   "value": {
+    "bio": 70,
+    "fert": 30,
+    "burn": 100,
+    "plastic": 80,
+    "haz": 50,
+    "other": 80
+   },
+   "unit": "%",
+   "kind": "config",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Waste Conversion Rates",
+    "page": 41
+   },
+   "quote": "Percentage Destroyed 70% 30% 100% 80% 50% 80%"
+  },
+  {
+   "id": "waste.dumps",
+   "topic": "waste",
+   "subject": "dumps",
+   "property": "small 80 t, medium 270 t, railway 450 t",
+   "value": {
+    "small": 80,
+    "medium": 270,
+    "railway": 450
+   },
+   "unit": "t",
+   "kind": "memory reading",
+   "source": {
+    "file": "docs/Industrial Waste Deep-Dive or How I Learned to Love the Float.pdf",
+    "section": "4.2 Livestock waste, composting, and dispersing ash",
+    "page": 5
+   },
+   "quote": "I have used the small dump (80t), medium dump (270t), and the railway dump (450t)"
+  },
+  {
+   "id": "waste.compost",
+   "topic": "waste",
+   "subject": "bio waste in dumps",
+   "property": "fertilizer per tick y = 0.0802x + 0.0492 (x = capacity/1000 t); railway dump 0.51 t/day, five small 1.67 t/day",
+   "value": {
+    "a": 0.0802,
+    "b": 0.0492
+   },
+   "kind": "memory reading",
+   "source": {
+    "file": "docs/Industrial Waste Deep-Dive or How I Learned to Love the Float.pdf",
+    "section": "4.2 Livestock waste, composting, and dispersing ash",
+    "page": 5
+   },
+   "quote": "y = 0.0802x + 0.0492"
+  },
+  {
+   "id": "waste.ash_dispersal",
+   "topic": "waste",
+   "subject": "ash in dumps",
+   "property": "at 10 m/s wind: 80 t dump 0.197, 270 t 0.311, 450 t 0.659 t/day",
+   "value": {
+    "d80": 0.197,
+    "d270": 0.311,
+    "d450": 0.659
+   },
+   "unit": "t/day",
+   "kind": "memory reading (approximation)",
+   "source": {
+    "file": "docs/Industrial Waste Deep-Dive or How I Learned to Love the Float.pdf",
+    "section": "4.2 Livestock waste, composting, and dispersing ash",
+    "page": 6
+   },
+   "quote": "each dump will disperse around 0.197t, 0.311t, and 0.659t per day respectively"
+  },
+  {
+   "id": "waste.mines_transfer",
+   "topic": "waste",
+   "subject": "coal and iron mines",
+   "property": "produce a lot of waste; attach a garbage transfer station via factory connection",
+   "value": null,
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Simple Series - Waste Management Guide.pdf",
+    "section": "Coal mines, iron mines and waste",
+    "page": 3
+   },
+   "quote": "It is best to attach a garbage transfer station directly to coal and iron mines (via the factory connection)"
+  },
+  {
+   "id": "waste.hospital_hazard",
+   "topic": "waste",
+   "subject": "hospitals and clinics",
+   "property": "need containers nearby for hazardous waste",
+   "value": null,
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Simple Series - Waste Management Guide.pdf",
+    "section": "Waste sorting in Garbage Stands",
+    "page": 2
+   },
+   "quote": "For hospitals and clinics you need to configure a few containers nearby to hold the hazardous waste"
+  },
+  {
+   "id": "waste.sorting_research",
+   "topic": "research",
+   "subject": "residential waste sorting",
+   "property": "needs 'waste separation edification' research for bio/metal/aluminium/plastic containers",
+   "value": null,
+   "kind": "guide statement",
+   "source": {
+    "file": "docs/Simple Series - Waste Management Guide.pdf",
+    "section": "Waste sorting in Garbage Stands",
+    "page": 2
+   },
+   "quote": "Once \"waste separation edification\" has been researched, then you should set containers for biological waste"
+  },
+  {
+   "id": "waste.plastic_oil",
+   "topic": "waste",
+   "subject": "plastic waste",
+   "property": "each tonne recycled saves ~0.953 t of oil",
+   "value": 0.953,
+   "unit": "t oil",
+   "kind": "calculation by source",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Waste Conversion Rates",
+    "page": 41
+   },
+   "quote": "Each ton of plastic waste recycled and used in industry saves about 0.953 tons of oil"
+  },
+  {
+   "id": "waste.truck_rmn",
+   "topic": "vehicles",
+   "subject": "Rmn 12-215 bin truck",
+   "property": "speed km/h; capacity t",
+   "value": {
+    "speed": 95,
+    "capacity": 10
+   },
+   "kind": "config",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Waste Trucks",
+    "page": 8
+   },
+   "quote": "Rmn 12-215 95 10 950"
+  },
+  {
+   "id": "dist.food_factory_storage",
+   "topic": "logistics",
+   "subject": "food factory / warehouse",
+   "property": "food factory holds 25 t food; warehouse holds 650 t covered goods",
+   "value": {
+    "factory": 25,
+    "warehouse": 650
+   },
+   "unit": "t",
+   "kind": "guide statement",
+   "source": {
+    "file": "docs/Simple Series - Distribution Offices Guide.pdf",
+    "section": "Source % and destination % examples",
+    "page": 1
+   },
+   "quote": "A food factory holds 25t of food while a warehouse holds 650t of any covered good."
+  },
+  {
+   "id": "dist.storage_to_storage",
+   "topic": "logistics",
+   "subject": "long distance",
+   "property": "long distance should be storage to storage; last mile with smaller trucks",
+   "value": null,
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Simple Series - Distribution Offices Guide.pdf",
+    "section": "Long distance should be storage to storage",
+    "page": 1
+   },
+   "quote": "If you build a storage outside of the city then the distribution office will be sending full trucks 90% of the way there."
+  },
+  {
+   "id": "dist.shop_warehouse_split",
+   "topic": "logistics",
+   "subject": "shop warehouse",
+   "property": "limit 25% each for food, clothing, electronics, alcohol",
+   "value": 25,
+   "unit": "%",
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Simple Series - Distribution Offices Guide.pdf",
+    "section": "If you want storages to hold multiple items",
+    "page": 1
+   },
+   "quote": "you should set the warehouse limits at 25% for each of food, clothing, electronics and alcohol"
+  },
+  {
+   "id": "dist.rail_do",
+   "topic": "logistics",
+   "subject": "rail distribution office",
+   "property": "works only on storages connected directly to the station (not via conveyor)",
+   "value": null,
+   "kind": "guide statement",
+   "source": {
+    "file": "docs/Simple Series - Distribution Offices Guide.pdf",
+    "section": "Train Distribution Offices",
+    "page": 2
+   },
+   "quote": "Distribution offices work by looking at the storage buildings connected directly to the station."
+  },
+  {
+   "id": "storage.grain_silo",
+   "topic": "logistics",
+   "subject": "grain silo",
+   "property": "800 t of crops (generic tonnage 1000, crops density 80%)",
+   "value": {
+    "crops": 800,
+    "generic": 1000,
+    "density": 80
+   },
+   "kind": "config",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Generic Tonnage & Density",
+    "page": 1
+   },
+   "quote": "the 800 ton grain silo has a generic tonnage of 1000 tons, but since crops have a density stat of 80%, only 800 tons of crops can be stored there"
+  },
+  {
+   "id": "density.covered",
+   "topic": "logistics",
+   "subject": "covered goods density",
+   "property": "food 50%, clothes 50%, alcohol 50%, electronics 35%",
+   "value": {
+    "food": 50,
+    "clothes": 50,
+    "alcohol": 50,
+    "electronics": 35
+   },
+   "unit": "%",
+   "kind": "config",
+   "value_is_derived_from_quote": true,
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Resource Stats",
+    "page": 1
+   },
+   "quote": "Alcohol 50% Covered-Hull",
+   "notes": "Clothes 50%, Food 50%, Electronics 35%, Meat 50% (refrigerated) from the same table (page 2)."
+  },
+  {
+   "id": "ind.first_clothing",
+   "topic": "industry",
+   "subject": "first industry",
+   "property": "clothing: farms → 1 fabric factory → 2 clothing factories",
+   "value": [
+    1,
+    2
+   ],
+   "kind": "guide advice",
+   "conflict": "fabric_per_clothing",
+   "source": {
+    "file": "docs/Simple Series - Industry Guide.pdf",
+    "section": "What should be your first industry?",
+    "page": 1
+   },
+   "quote": "Farms (crops) => 1x fabric factory => 2x clothing factory."
+  },
+  {
+   "id": "factory.clothing_chain",
+   "topic": "industry",
+   "subject": "clothing chain",
+   "property": "145.8 workers: 1 clothing factory + 2.4 fabric factories",
+   "value": {
+    "workers": 145.8,
+    "fabric": 2.4
+   },
+   "kind": "spreadsheet (not in docs/)",
+   "conflict": "fabric_per_clothing",
+   "source": {
+    "file": "docs/Factory Profitability Guide.pdf",
+    "section": "Profit for production chain",
+    "page": 2
+   },
+   "quote": "145.8 workers to run the whole production chain consisting of • one clothing factory • 2.4 fabric factories to supply the clothing factory on full load"
+  },
+  {
+   "id": "ind.refinery",
+   "topic": "industry",
+   "subject": "oil refinery",
+   "property": "max 125 t fuel and 75 t bitumen per day",
+   "value": {
+    "fuel": 125,
+    "bitumen": 75
+   },
+   "unit": "t/day",
+   "kind": "guide statement",
+   "source": {
+    "file": "docs/Simple Series - Industry Guide.pdf",
+    "section": "Oil Refinery",
+    "page": 2
+   },
+   "quote": "Oil refineries have a maximum production rate of 125t of fuel and 75t of bitumen."
+  },
+  {
+   "id": "ind.refinery_oil_workers",
+   "topic": "industry",
+   "subject": "oil refinery",
+   "property": "consumes max 250 t oil; 500 workers; pumpjack max 7 t oil at 100%",
+   "value": {
+    "oil": 250,
+    "workers": 500,
+    "pumpjack": 7
+   },
+   "kind": "author comment",
+   "source": {
+    "file": "docs/Simple Series - Industry Guide.pdf",
+    "section": "Comments",
+    "page": 5
+   },
+   "quote": "A oil refinery consumes a maximum of 250t of oil. A pump jack produces a maximum of 7t of oil on a 100% area.",
+   "value_is_derived_from_quote": true,
+   "notes": "500 people: 'Because you need 500 people for a fuel refinery' (page 4)."
+  },
+  {
+   "id": "ind.steel_mill",
+   "topic": "industry",
+   "subject": "steel mill",
+   "property": "needs 375 t coal and 200 t iron per day",
+   "value": {
+    "coal": 375,
+    "iron": 200
+   },
+   "unit": "t/day",
+   "kind": "guide statement",
+   "source": {
+    "file": "docs/Simple Series - Industry Guide.pdf",
+    "section": "Steel Mill",
+    "page": 2
+   },
+   "quote": "A fully running steel mill requires 375t of coal and 200t of iron."
+  },
+  {
+   "id": "ind.iron_processing",
+   "topic": "industry",
+   "subject": "iron processing plant",
+   "property": "105 t iron from 225 t iron ore",
+   "value": {
+    "iron": 105,
+    "ore": 225
+   },
+   "unit": "t/day",
+   "kind": "guide statement",
+   "source": {
+    "file": "docs/Simple Series - Industry Guide.pdf",
+    "section": "Steel Mill",
+    "page": 2
+   },
+   "quote": "An iron processing plant creates 105t of iron from 225t of iron ore."
+  },
+  {
+   "id": "ind.coal_processing",
+   "topic": "industry",
+   "subject": "coal processing plant",
+   "property": "120 t coal from 210 t coal ore",
+   "value": {
+    "coal": 120,
+    "ore": 210
+   },
+   "unit": "t/day",
+   "kind": "guide statement",
+   "source": {
+    "file": "docs/Simple Series - Industry Guide.pdf",
+    "section": "Steel Mill",
+    "page": 2
+   },
+   "quote": "A coal processing plant creates 120t of coal from 210t of coal ore."
+  },
+  {
+   "id": "ind.mines_100pct",
+   "topic": "industry",
+   "subject": "mines at 100% quality",
+   "property": "iron mine 1000 t ore; coal mine 924 t ore per day",
+   "value": {
+    "iron": 1000,
+    "coal": 924
+   },
+   "unit": "t/day",
+   "kind": "guide statement",
+   "source": {
+    "file": "docs/Simple Series - Industry Guide.pdf",
+    "section": "Steel Mill",
+    "page": 2
+   },
+   "quote": "A 100% quality iron mine creates 1000t of iron ore. • A coal processing plant creates 120t of coal from 210t of coal ore. • A 100% quality coal mine creates 924t of coal ore."
+  },
+  {
+   "id": "ind.steel_chain",
+   "topic": "industry",
+   "subject": "steel chain",
+   "property": "1 steel mill: 3.2 coal processing, 2 iron processing, 69% coal mine, 45% iron mine",
+   "value": {
+    "coal_plants": 3.2,
+    "iron_plants": 2,
+    "coal_mine_pct": 69,
+    "iron_mine_pct": 45
+   },
+   "kind": "guide calculation",
+   "notes": "375/120 = 3.125 coal plants; the guide's layout uses ×4.",
+   "source": {
+    "file": "docs/Simple Series - Industry Guide.pdf",
+    "section": "Steel Mill",
+    "page": 2
+   },
+   "quote": "So for 1 steel mill, you need 3.2 coal processing plants, 2 iron processing plants, 1 69% quality coal mine and 1 45% quality iron mine."
+  },
+  {
+   "id": "ind.storage_needed",
+   "topic": "industry",
+   "subject": "industrial buildings",
+   "property": "should almost always have storage for inputs and outputs",
+   "value": null,
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Simple Series - Industry Guide.pdf",
+    "section": "Industrial buildings should almost always have storage",
+    "page": 1
+   },
+   "quote": "Industrial buildings should almost always have storage for inputs and outputs"
+  },
+  {
+   "id": "ind.farms_no_workers",
+   "topic": "industry",
+   "subject": "farms, gravel and bauxite mines",
+   "property": "no workers needed with machines",
+   "value": null,
+   "kind": "guide statement",
+   "source": {
+    "file": "docs/Simple Series - Industry Guide.pdf",
+    "section": "Farms don't need workers",
+    "page": 2
+   },
+   "quote": "If you use sowers and harvesters from the farm buildings, you don't need workers at all. It is the same for gravel and bauxite mines."
+  },
+  {
+   "id": "ind.food_factory_stats",
+   "topic": "industry",
+   "subject": "food factory",
+   "property": "42 t crops → 20 t food per day",
+   "value": {
+    "crops": 42,
+    "food": 20
+   },
+   "unit": "t/day",
+   "kind": "guide statement",
+   "conflict": "food_factory",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Farming Figures",
+    "page": 44
+   },
+   "quote": [
+    "the food factory needs 42 tons of crops per day at full production",
+    "instead of the full 20 tons of food"
+   ]
+  },
+  {
+   "id": "ind.food_factory_pav",
+   "topic": "industry",
+   "subject": "food factory",
+   "property": "42.5 t crops (+8.5 t water) → 20.4 t food",
+   "value": {
+    "crops": 42.5,
+    "water": 8.5,
+    "food": 20.4
+   },
+   "unit": "t/day",
+   "kind": "author comment (memory reading)",
+   "conflict": "food_factory",
+   "source": {
+    "file": "docs/Industrial Waste Deep-Dive or How I Learned to Love the Float.pdf",
+    "section": "Comments",
+    "page": 7
+   },
+   "quote": "(42.5t crops + 8.5t water - 20.4t food) x 5% = 1.530t"
+  },
+  {
+   "id": "ind.electronics_hall",
+   "topic": "industry",
+   "subject": "electronics assembly hall",
+   "property": "1960: 4.50 t electronics/day; 2060: 1.35 t",
+   "value": {
+    "y1960": 4.5,
+    "y2060": 1.35
+   },
+   "unit": "t/day",
+   "kind": "memory reading",
+   "source": {
+    "file": "docs/Industrial Waste Deep-Dive or How I Learned to Love the Float.pdf",
+    "section": "4.1 Electrical components and electronics factories",
+    "page": 5
+   },
+   "quote": [
+    "A 1960 electronics assembly hall would produce 4.50t of electronics and 0.66t of waste",
+    "2060 electronics assembly hall would produce 1.35t of electronics"
+   ]
+  },
+  {
+   "id": "ind.electronics_decay",
+   "topic": "industry",
+   "subject": "electronics factory",
+   "property": "Production = 1 − (Year − 1960)/110, min 30%; Materials = 1 + (Year − 1960)/100, max 200%",
+   "value": {
+    "prod_div": 110,
+    "mat_div": 100
+   },
+   "kind": "config (ini)",
+   "source": {
+    "file": "docs/Industrial Waste Deep-Dive or How I Learned to Love the Float.pdf",
+    "section": "4.1 Electrical components and electronics factories",
+    "page": 5
+   },
+   "quote": [
+    "Production = 1 - (Year - 1960) / 110 ; min 30% [2037]",
+    "Materials = 1 + (Year - 1960) / 100 ; max 200% [2060]"
+   ]
+  },
+  {
+   "id": "ind.conveyor_600",
+   "topic": "industry",
+   "subject": "conveyor engines",
+   "property": "move up to 600 t/day",
+   "value": 600,
+   "unit": "t/day",
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Deposit Quality & Yields",
+    "page": 46
+   },
+   "quote": "the base game conveyor engines can only move up to 600 tons a day"
+  },
+  {
+   "id": "ind.conveyor_segment",
+   "topic": "industry",
+   "subject": "conveyors",
+   "property": "segment no longer than ~240 m",
+   "value": 240,
+   "unit": "m",
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Segment Distance Limits (WIP)",
+    "page": 29
+   },
+   "quote": "Aggregate/Dry-bulk Conveyors - No longer than ~240m."
+  },
+  {
+   "id": "ind.small_quarry",
+   "topic": "industry",
+   "subject": "small gravel quarry",
+   "property": "max ~50 t/day (truck loading limit)",
+   "value": 50,
+   "unit": "t/day",
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Deposit Quality & Yields",
+    "page": 46
+   },
+   "quote": "can only produce up to ~50 tons/day"
+  },
+  {
+   "id": "ind.maintenance",
+   "topic": "industry",
+   "subject": "maintenance",
+   "property": "machinery wear can reach 20% and building wear 50% before effects",
+   "value": {
+    "machinery": 20,
+    "building": 50
+   },
+   "unit": "%",
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Building Maintenance (WIP)",
+    "page": 42
+   },
+   "quote": "Machinery wear and tear can reach 20% before efficiency is affected. Building wear and tear can reach 50% before productivity is affected"
+  },
+  {
+   "id": "farm.yield_seasons",
+   "topic": "farming",
+   "subject": "fields (seasons on)",
+   "property": "~62 t crops per ha per year at 100% fertility",
+   "value": 62,
+   "unit": "t/ha/yr",
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Farming Figures",
+    "page": 44
+   },
+   "quote": "With seasons enabled, one ha of fields at 100% fertility produces ~62 tons of crops a year."
+  },
+  {
+   "id": "farm.yield_noseasons",
+   "topic": "farming",
+   "subject": "fields (seasons off)",
+   "property": "~25 t per ha per harvest, multiple harvests a year",
+   "value": 25,
+   "unit": "t/ha/harvest",
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Farming Figures",
+    "page": 44
+   },
+   "quote": "With seasons disabled, one ha of fields at 100% fertility produces ~25 tons of crops per harvest"
+  },
+  {
+   "id": "farm.harvest_method",
+   "topic": "farming",
+   "subject": "harvesting",
+   "property": "machines 100% of yield, workers 60%",
+   "value": {
+    "machines": 100,
+    "workers": 60
+   },
+   "unit": "%",
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Farming Figures",
+    "page": 44
+   },
+   "quote": "Harvesting with machines gets 100% of the yield, while harvesting with workers only gets 60% of the yield."
+  },
+  {
+   "id": "farm.fertility_caps",
+   "topic": "farming",
+   "subject": "fertility",
+   "property": "cap 100% without fertilizer, 150% with one type, 200% with both",
+   "value": {
+    "none": 100,
+    "one": 150,
+    "both": 200
+   },
+   "unit": "%",
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Farming Figures",
+    "page": 44
+   },
+   "quote": "Field fertility is capped at 100% with no fertilizer applied, 150% if one type is applied, and 200% if both fertilizers are applied"
+  },
+  {
+   "id": "farm.area_formula",
+   "topic": "farming",
+   "subject": "area needed",
+   "property": "A = I × 365 / (F × Y); example food factory 164.84 ha",
+   "value": {
+    "days": 365,
+    "example_ha": 164.84
+   },
+   "kind": "formula",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Farming Figures",
+    "page": 44
+   },
+   "quote": "A = (42 tons/day) × 365 days / (150% × 62 tons/ha) = 164.84 ha"
+  },
+  {
+   "id": "farm.field_sizes",
+   "topic": "farming",
+   "subject": "vanilla fields",
+   "property": "small 0.39 ha, medium 1.57 ha, big 4.81 ha",
+   "value": {
+    "small": 0.39,
+    "medium": 1.57,
+    "big": 4.81
+   },
+   "unit": "ha",
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Farming Figures",
+    "page": 44
+   },
+   "quote": "This would require 105 medium fields (1.57 ha each), 34.27 big fields (4.81 ha each) or 423 small fields (0.39 ha each)."
+  },
+  {
+   "id": "farm.siberia",
+   "topic": "farming",
+   "subject": "Siberian biome (DLC)",
+   "property": "yields reduced to 33–35%",
+   "value": {
+    "min": 33,
+    "max": 35
+   },
+   "unit": "%",
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Farming Figures",
+    "page": 44
+   },
+   "quote": "Farming in the Siberian biome (DLC) seems to reduce yields to 33% or 35%."
+  },
+  {
+   "id": "farm.xls_constants",
+   "topic": "farming",
+   "subject": "farm calculator constants",
+   "property": "field growth 53 days; sowing factor 77 ha/level; harvesting factor 250 ha/level; yield 25 t/ha",
+   "value": {
+    "growth_days": 53,
+    "sowing": 77,
+    "harvest": 250,
+    "yield": 25
+   },
+   "kind": "spreadsheet constant",
+   "source": {
+    "file": "docs/Farm setup calculator.xlsx",
+    "section": "Farm!M5:N8",
+    "page": "Farm (values)"
+   },
+   "quote": [
+    "M5 Field growth time (days) N5 53.0",
+    "M6 Sowing factor (Ha/level) N6 77.0",
+    "M7 Harvesting factor (Ha/level) N7 250.0",
+    "M8 Field yield (tons/Ha) N8 25.0"
+   ]
+  },
+  {
+   "id": "road.speeds",
+   "topic": "roads",
+   "subject": "road speed limits (normal)",
+   "property": "dirt 35, gravel 60, panel 80, brick 80, asphalt 110 km/h",
+   "value": {
+    "dirt": 35,
+    "gravel": 60,
+    "panel": 80,
+    "brick": 80,
+    "asphalt": 110
+   },
+   "unit": "km/h",
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Road Speeds",
+    "page": 21
+   },
+   "quote": "Asphalt 110 82.5 110 38.5 29 Slow to build and expensive.",
+   "value_is_derived_from_quote": true,
+   "notes": "Dirt 35 (mud 8 in rain), gravel 60, panel 80, brick 80 (Early Start DLC), asphalt 110; lamps/trolley raise panel/brick to 85 and remove the night penalty (need power)."
+  },
+  {
+   "id": "road.min_radius",
+   "topic": "roads",
+   "subject": "curves",
+   "property": "shortest normal curve radius ~16.87 m",
+   "value": 16.87,
+   "unit": "m",
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Curves and Corners",
+    "page": 22
+   },
+   "quote": "~16.87m is the shortest radius of a curve you can normally make"
+  },
+  {
+   "id": "road.segment",
+   "topic": "roads",
+   "subject": "segment limits",
+   "property": "roads 8 km max; rail 3 km; road tunnels ≥80 m; rail tunnels ≥75 m",
+   "value": {
+    "road_km": 8,
+    "rail_km": 3,
+    "road_tunnel": 80,
+    "rail_tunnel": 75
+   },
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Segment Distance Limits (WIP)",
+    "page": 29
+   },
+   "quote": "Roads - 8 km max (including bridges and tunnels). Road tunnels - Must be at least 80m long. Railway tracks - 3 km max (including bridges and tunnels). Railway tunnels - Must be at least 75m long."
+  },
+  {
+   "id": "road.bridge_clearance",
+   "topic": "roads",
+   "subject": "bridges",
+   "property": "roads and railways need ~8 m clearance (15 m for electric rail)",
+   "value": {
+    "road": 8,
+    "electric_rail": 15
+   },
+   "unit": "m",
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Bridge Basics",
+    "page": 25
+   },
+   "quote": [
+    "Roads and Railways need about 8m between the ground and the bridge.",
+    "This can be avoided with about 15m of clearance"
+   ]
+  },
+  {
+   "id": "cars.range",
+   "topic": "transport",
+   "subject": "personal cars",
+   "property": "range 2.5 km parking-to-parking (7.5 km with a trick)",
+   "value": {
+    "range": 2.5,
+    "trick": 7.5
+   },
+   "unit": "km",
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Guide to Personal Cars.pdf",
+    "section": "Why Bother? - Disadvantages",
+    "page": 2
+   },
+   "quote": [
+    "Personal cars have a somewhat limited range of 2.5 km from its residential parking lot to other parking lots",
+    "there is a way to reliably get car owners to drive to 7.5 km away"
+   ]
+  },
+  {
+   "id": "cars.gas_station",
+   "topic": "transport",
+   "subject": "personal cars",
+   "property": "gas station within 2 km",
+   "value": 2,
+   "unit": "km",
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Guide to Personal Cars.pdf",
+    "section": "A Car Owner's Day",
+    "page": 3
+   },
+   "quote": "Is a gas station within 2 km from the end of the road segment?"
+  },
+  {
+   "id": "cars.trabi_speed",
+   "topic": "vehicles",
+   "subject": "Trabi 601",
+   "property": "top speed",
+   "value": 80,
+   "unit": "km/h",
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Curves and Corners",
+    "page": 22
+   },
+   "quote": "a trabi 601 car (top speed of 80 kph)"
+  },
+  {
+   "id": "cars.new_full_price",
+   "topic": "transport",
+   "subject": "new cars",
+   "property": "made at vehicle production lines; only new cars sell at the border for full price",
+   "value": null,
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Guide to Personal Cars.pdf",
+    "section": "New vs. Old Cars",
+    "page": 2
+   },
+   "quote": "New cars are made at your vehicle production lines, and are the only cars that can be sold at the border for full price"
+  },
+  {
+   "id": "cars.old_70",
+   "topic": "transport",
+   "subject": "old cars",
+   "property": "sell for 70% of a new car",
+   "value": 70,
+   "unit": "%",
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Guide to Personal Cars.pdf",
+    "section": "New vs. Old Cars",
+    "page": 2
+   },
+   "quote": "Old cars can be sold, but only at for 70% of what a new car is worth"
+  },
+  {
+   "id": "air.research",
+   "topic": "research",
+   "subject": "aircraft beyond borders",
+   "property": "with research on, needs 'International Air Traffic Regulations' to send aircraft Beyond the Borders on a line",
+   "value": null,
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Small Airplanes",
+    "page": 9
+   },
+   "quote": "If research is enabled, then you will have to research the International Air Traffic Regulations tech before sending aircraft to Beyond the Borders on a line."
+  },
+  {
+   "id": "air.dirt_runway",
+   "topic": "transport",
+   "subject": "airplanes",
+   "property": "below 10 t empty weight can use dirt runways without ATC; paved runways need an ATC tower",
+   "value": 10,
+   "unit": "t",
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Small Airplanes",
+    "page": 8
+   },
+   "quote": "Airplanes that weigh less than 10 tons can land on and take off from dirt runways without an ATC tower, but all aircraft need an ATC tower to use paved runways or taxiways."
+  },
+  {
+   "id": "air.takeoff",
+   "topic": "transport",
+   "subject": "airplanes",
+   "property": "takeoff distance = minimum runway length; length limits pad size",
+   "value": null,
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Small Airplanes",
+    "page": 8
+   },
+   "quote": "Takeoff distance - This is the minimum runway length needed to take off and land."
+  },
+  {
+   "id": "air.an2",
+   "topic": "vehicles",
+   "subject": "AN-2",
+   "property": "3.4 t, 12 m, takeoff 250 m, 12 riders / 1.5 t, 258 km/h",
+   "value": {
+    "weight": 3.4,
+    "length": 12,
+    "takeoff": 250,
+    "riders": 12,
+    "tons": 1.5,
+    "speed": 258
+   },
+   "kind": "config",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Small Airplanes",
+    "page": 9
+   },
+   "quote": "AN-2 3.4 12m 250m 12 riders, 1.5 tons 258"
+  },
+  {
+   "id": "air.il18",
+   "topic": "vehicles",
+   "subject": "IL-18",
+   "property": "34.5 t, 36 m, takeoff 650 m, 92 riders, 625 km/h",
+   "value": {
+    "weight": 34.5,
+    "length": 36,
+    "takeoff": 650,
+    "riders": 92,
+    "speed": 625
+   },
+   "kind": "config",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Large Airplanes",
+    "page": 11
+   },
+   "quote": "IL-18 34.5 36m 650m 92 riders, 7.9 tons 625"
+  },
+  {
+   "id": "heli.any_pad",
+   "topic": "transport",
+   "subject": "helicopters",
+   "property": "can use any aircraft pad, including airplane pads",
+   "value": null,
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Helicopters",
+    "page": 11
+   },
+   "quote": "Unlike planes, helicopters can make use of any aircraft pad, including airplane pads."
+  },
+  {
+   "id": "heli.mi8",
+   "topic": "vehicles",
+   "subject": "Mi-8",
+   "property": "225 km/h, 22 riders",
+   "value": {
+    "speed": 225,
+    "riders": 22
+   },
+   "kind": "config",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Helicopters",
+    "page": 12
+   },
+   "quote": "Mi-8 225 22 riders"
+  },
+  {
+   "id": "heli.mi4",
+   "topic": "vehicles",
+   "subject": "Mi-4",
+   "property": "185 km/h, 12 riders",
+   "value": {
+    "speed": 185,
+    "riders": 12
+   },
+   "kind": "config",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Helicopters",
+    "page": 12
+   },
+   "quote": "Mi-4 185 12 riders"
+  },
+  {
+   "id": "heli.emergency_range",
+   "topic": "ranges",
+   "subject": "emergency helicopters",
+   "property": "cover buildings up to 3 km from the fire station or hospital centre",
+   "value": 3,
+   "unit": "km",
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Helicopter Emergency Services",
+    "page": 12
+   },
+   "quote": "The range they can cover buildings up to is 3 km from the center of the fire station or hospital (not from the pad)."
+  },
+  {
+   "id": "heli.water_source",
+   "topic": "ranges",
+   "subject": "firefighting helicopters",
+   "property": "need water within ~2.5 km",
+   "value": 2.5,
+   "unit": "km",
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Helicopter Emergency Services",
+    "page": 12
+   },
+   "quote": "Fire fighting helicopters also need a viable source of water within ~2.5 km"
+  },
+  {
+   "id": "cable.throughput",
+   "topic": "transport",
+   "subject": "cableways",
+   "property": "throughput ≈ 12.5 × cable-car capacity per day (12-rider cars ~120/day, 4-rider ~50/day)",
+   "value": {
+    "factor": 12.5,
+    "c12": 120,
+    "c4": 50
+   },
+   "kind": "measurement (WIP)",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Cableways (WIP)",
+    "page": 29
+   },
+   "quote": [
+    "A decent estimate for cableway throughput is 12.5 times whatever the capacity of the cable cars is",
+    "the 12 rider cable cars can only move about 120 riders per day",
+    "the 4 rider cable cars can move 50 riders per day"
+   ]
+  },
+  {
+   "id": "veh.skd706",
+   "topic": "vehicles",
+   "subject": "Skd-706 RTTN flatbed",
+   "property": "62 km/h, 13 t",
+   "value": {
+    "speed": 62,
+    "capacity": 13
+   },
+   "kind": "config",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Throughput",
+    "page": 3
+   },
+   "quote": "travel at 62 km/hr and carry 13 tons"
+  },
+  {
+   "id": "space.restaurant",
+   "topic": "space",
+   "subject": "Space DLC restaurant / Sputnik cafe / sports hall / planetarium",
+   "property": "unlocked by Sputnik 1",
+   "value": 1,
+   "kind": "config",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Attractions Stats - Hotels & Shops",
+    "page": 33
+   },
+   "quote": "Restaurant (space) (50 Visitors) Food & Meat 3.00 0.80 +0.20 0.20 +0.30 +1.70 0.75 Space DLC Sputnik 1 Unlocks"
+  },
+  {
+   "id": "attr.outdoor_temps",
+   "topic": "services",
+   "subject": "outdoor leisure",
+   "property": "outdoor pool closes below 15 °C, beach below 21 °C, carousels below 8 °C, zoo below 10 °C",
+   "value": {
+    "pool": 15,
+    "beach": 21,
+    "carousel": 8,
+    "zoo": 10
+   },
+   "unit": "°C",
+   "kind": "config",
+   "value_is_derived_from_quote": true,
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Attractions Stats - More Activities",
+    "page": 35
+   },
+   "quote": "Satisfies sports, closes below 15ºC"
+  },
+  {
+   "id": "attr.sports_hall_bug",
+   "topic": "services",
+   "subject": "sports halls",
+   "property": "satisfy sports; attraction type cannot replace leisure needs (bug?)",
+   "value": null,
+   "kind": "config",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Attractions Stats - More Activities",
+    "page": 35
+   },
+   "quote": "Due to a bug(?), citizens cannot use this building's attraction type to replace leisure needs."
+  },
+  {
+   "id": "settings.list",
+   "topic": "settings",
+   "subject": "game setup options",
+   "property": "population, money, realistic mode, citizen reaction, energy, water, waste, maintenance, seasons, fires, global events, pollution, education, crime, traffic, research, night/day, vehicle availability, start year",
+   "value": null,
+   "kind": "guide statement",
+   "source": {
+    "file": "docs/Guide __ Workers & Resources_ Soviet Republic Beginner's Guide.pdf",
+    "section": "Game Setup",
+    "page": 2
+   },
+   "quote": "Selecting from the Overall Difficulty options at the top of the menu will set you up with default options"
+  },
+  {
+   "id": "settings.education_complex",
+   "topic": "settings",
+   "subject": "education simulation",
+   "property": "complex: children must be taught; parents of under-6s can only work if children are in kindergarten",
+   "value": 6,
+   "unit": "years",
+   "kind": "guide statement",
+   "source": {
+    "file": "docs/Guide __ Workers & Resources_ Soviet Republic Beginner's Guide.pdf",
+    "section": "Game Setup",
+    "page": 2
+   },
+   "quote": "parents with children under age 6 can only work if children are in kindergarten"
+  },
+  {
+   "id": "settings.crime",
+   "topic": "settings",
+   "subject": "crime & justice",
+   "property": "when enabled, police, courts and prisons are necessary",
+   "value": null,
+   "kind": "guide statement",
+   "source": {
+    "file": "docs/Guide __ Workers & Resources_ Soviet Republic Beginner's Guide.pdf",
+    "section": "Game Setup",
+    "page": 2
+   },
+   "quote": "When enabled, crime will occur, and a justice system (police, courts, and prisons) will be necessary."
+  },
+  {
+   "id": "settings.realistic",
+   "topic": "settings",
+   "subject": "realistic mode",
+   "property": "materials must be on-site before construction",
+   "value": null,
+   "kind": "guide statement",
+   "source": {
+    "file": "docs/Guide __ Workers & Resources_ Soviet Republic Beginner's Guide.pdf",
+    "section": "Game Setup",
+    "page": 2
+   },
+   "quote": "With Realistic Mode enabled, materials must be on-site before construction begins."
+  },
+  {
+   "id": "settings.research_resources",
+   "topic": "research",
+   "subject": "resource deposits",
+   "property": "with research on, 'Geological Mapping' is needed to see deposits on the minimap",
+   "value": null,
+   "kind": "guide statement",
+   "source": {
+    "file": "docs/Guide __ Workers & Resources_ Soviet Republic Beginner's Guide.pdf",
+    "section": "Resource Production & Refinement",
+    "page": 7
+   },
+   "quote": "you would need Geological Mapping researched at a University"
+  },
+  {
+   "id": "infra.water_chain",
+   "topic": "water",
+   "subject": "basic water chain",
+   "property": "well → pumping station → water tower → water substation",
+   "value": null,
+   "kind": "guide statement",
+   "source": {
+    "file": "docs/Guide __ Workers & Resources_ Soviet Republic Beginner's Guide.pdf",
+    "section": "Basic Infrastructure",
+    "page": 5
+   },
+   "quote": "Water Well -> Water Pumping Station -> Water Tower -> Water Substation"
+  },
+  {
+   "id": "infra.power_chain",
+   "topic": "electricity",
+   "subject": "basic power chain",
+   "property": "foreign HV → transformer → MV wires → substation",
+   "value": null,
+   "kind": "guide statement",
+   "source": {
+    "file": "docs/Guide __ Workers & Resources_ Soviet Republic Beginner's Guide.pdf",
+    "section": "Basic Infrastructure",
+    "page": 5
+   },
+   "quote": "Build a Power Transformer connecting the foreign high-voltage output to your city"
+  },
+  {
+   "id": "infra.sewage_chain",
+   "topic": "water",
+   "subject": "basic sewage chain",
+   "property": "sewage tank (substation) → sewage pipes → discharge at water's edge",
+   "value": null,
+   "kind": "guide statement",
+   "source": {
+    "file": "docs/Guide __ Workers & Resources_ Soviet Republic Beginner's Guide.pdf",
+    "section": "Basic Infrastructure",
+    "page": 5
+   },
+   "quote": "Build a Sewage Discharge on the water's edge"
+  },
+  {
+   "id": "ach.count",
+   "topic": "achievements",
+   "subject": "achievements",
+   "property": "20 achievements listed (3 Space Program DLC, added 14 Nov 2026)",
+   "value": 20,
+   "kind": "user notes",
+   "source": {
+    "file": "achievements.md",
+    "section": "title",
+    "page": 1
+   },
+   "quote": "# W&R: Soviet Republic achievements (20)"
+  },
+  {
+   "id": "ach.soviet_society",
+   "topic": "achievements",
+   "subject": "Soviet Society",
+   "property": "25,000 citizens, ≥70% average happiness, no immigrants invited in last 2 years",
+   "value": {
+    "pop": 25000,
+    "happiness": 70,
+    "years": 2
+   },
+   "kind": "user notes",
+   "source": {
+    "file": "achievements.md",
+    "section": "table",
+    "page": 1
+   },
+   "quote": "Achieve a population of 25,000 citizens with at least 70% average happiness without inviting immigrants in the last 2 years."
+  },
+  {
+   "id": "ach.soviet_paradise",
+   "topic": "achievements",
+   "subject": "Soviet Paradise",
+   "property": "50,000 citizens, ≥80% average happiness, no immigrants invited in last 2 years",
+   "value": {
+    "pop": 50000,
+    "happiness": 80,
+    "years": 2
+   },
+   "kind": "user notes",
+   "source": {
+    "file": "achievements.md",
+    "section": "table",
+    "page": 1
+   },
+   "quote": "Achieve a population of 50,000 citizens with at least 80% average happiness without inviting immigrants in the last 2 years."
+  },
+  {
+   "id": "ach.expert",
+   "topic": "achievements",
+   "subject": "Soviet Republic Expert",
+   "property": "30,000 citizens on hardest difficulty, no immigrants invited in last 10 years",
+   "value": {
+    "pop": 30000,
+    "years": 10
+   },
+   "kind": "user notes",
+   "source": {
+    "file": "achievements.md",
+    "section": "table",
+    "page": 1
+   },
+   "quote": "Achieve a population of 30,000 citizens on the hardest difficulty, without inviting immigrants in the last 10 years."
+  },
+  {
+   "id": "ach.wrong_communist",
+   "topic": "achievements",
+   "subject": "Wrong Communist",
+   "property": "≥80% religious sympathy with ≥20,000 citizens",
+   "value": {
+    "pct": 80,
+    "pop": 20000
+   },
+   "kind": "user notes",
+   "source": {
+    "file": "achievements.md",
+    "section": "table",
+    "page": 1
+   },
+   "quote": "Achieve at least 80% religious sympathy with at least 20,000 citizens."
+  },
+  {
+   "id": "ach.right_communist",
+   "topic": "achievements",
+   "subject": "Right Communist",
+   "property": "≥80% alcohol addiction with ≥10,000 citizens",
+   "value": {
+    "pct": 80,
+    "pop": 10000
+   },
+   "kind": "user notes",
+   "source": {
+    "file": "achievements.md",
+    "section": "table",
+    "page": 1
+   },
+   "quote": "Achieve at least 80% alcohol addiction with at least 10,000 citizens."
+  },
+  {
+   "id": "ach.waste_incinerator",
+   "topic": "achievements",
+   "subject": "Waste Incinerator",
+   "property": "1,000 t ash from incinerators in one game",
+   "value": 1000,
+   "unit": "t",
+   "kind": "user notes",
+   "source": {
+    "file": "achievements.md",
+    "section": "table",
+    "page": 1
+   },
+   "quote": "Produce at least 1,000 tons of ash in incinerators (in a single game)."
+  },
+  {
+   "id": "ach.nature_lover",
+   "topic": "achievements",
+   "subject": "Nature Lover",
+   "property": "1,000 t plastic waste from separation in one game",
+   "value": 1000,
+   "unit": "t",
+   "kind": "user notes",
+   "source": {
+    "file": "achievements.md",
+    "section": "table",
+    "page": 1
+   },
+   "quote": "Produce at least 1,000 tons of plastic waste from separation (in a single game)."
+  },
+  {
+   "id": "ach.nuclear",
+   "topic": "achievements",
+   "subject": "Nuclear Manufacturer",
+   "property": "10 t nuclear fuel in realistic mode",
+   "value": 10,
+   "unit": "t",
+   "kind": "user notes",
+   "source": {
+    "file": "achievements.md",
+    "section": "table",
+    "page": 1
+   },
+   "quote": "Produce 10 tons of nuclear fuel in realistic mode."
+  },
+  {
+   "id": "ach.trabi",
+   "topic": "achievements",
+   "subject": "Trabi Maker",
+   "property": "manufacture and sell 100 Trabi cars to the west in one game",
+   "value": 100,
+   "unit": "cars",
+   "kind": "user notes",
+   "source": {
+    "file": "achievements.md",
+    "section": "table",
+    "page": 1
+   },
+   "quote": "Manufacture and sell 100 Trabi personal cars to western countries (in a single game)."
+  },
+  {
+   "id": "ach.airways",
+   "topic": "achievements",
+   "subject": "Soviet Airways",
+   "property": "operate 5 airplanes to western or eastern countries",
+   "value": 5,
+   "unit": "airplanes",
+   "kind": "user notes",
+   "source": {
+    "file": "achievements.md",
+    "section": "table",
+    "page": 1
+   },
+   "quote": "Operate 5 airplanes to western or eastern countries."
+  },
+  {
+   "id": "ach.vip",
+   "topic": "achievements",
+   "subject": "Very Important Soviets",
+   "property": "operate 5 domestic passenger helicopter lines",
+   "value": 5,
+   "unit": "lines",
+   "kind": "user notes",
+   "source": {
+    "file": "achievements.md",
+    "section": "table",
+    "page": 1
+   },
+   "quote": "Operate 5 domestic passenger helicopter lines."
+  },
+  {
+   "id": "ach.cableway",
+   "topic": "achievements",
+   "subject": "Cableway Lover",
+   "property": "operate at least 10 working cableways in one game",
+   "value": 10,
+   "unit": "cableways",
+   "kind": "user notes",
+   "source": {
+    "file": "achievements.md",
+    "section": "table",
+    "page": 1
+   },
+   "quote": "Operate at least 10 working cableways in one game."
+  },
+  {
+   "id": "ach.disciple",
+   "topic": "achievements",
+   "subject": "Disciple of Planned Economy",
+   "property": "play one game for at least 2 game years",
+   "value": 2,
+   "unit": "years",
+   "kind": "user notes",
+   "source": {
+    "file": "achievements.md",
+    "section": "table",
+    "page": 1
+   },
+   "quote": "Play any single game for at least 2 game years."
+  },
+  {
+   "id": "ach.research",
+   "topic": "achievements",
+   "subject": "Master of Research",
+   "property": "complete all possible researches in one game",
+   "value": null,
+   "kind": "user notes",
+   "source": {
+    "file": "achievements.md",
+    "section": "table",
+    "page": 1
+   },
+   "quote": "Complete all possible researches (in a single game)."
+  },
+  {
+   "id": "ach.campaigns",
+   "topic": "achievements",
+   "subject": "Republic Founder / Revolutionary of the Republic",
+   "property": "complete all missions of the first / second campaign",
+   "value": null,
+   "kind": "user notes",
+   "source": {
+    "file": "achievements.md",
+    "section": "table",
+    "page": 1
+   },
+   "quote": "Complete all missions from the second campaign."
+  },
+  {
+   "id": "ach.space",
+   "topic": "achievements",
+   "subject": "Laika in Orbit / MIR Space Station / Spy on America",
+   "property": "Space Program DLC: Sputnik II to LEO; all MIR modules; US-K-Oko satellite to geostationary orbit over the Gulf of Mexico",
+   "value": null,
+   "kind": "user notes",
+   "source": {
+    "file": "achievements.md",
+    "section": "table",
+    "page": 1
+   },
+   "quote": "Reach Low Earth Orbit with the Sputnik II rocket."
+  },
+  {
+   "id": "ach.dlc_dates",
+   "topic": "achievements",
+   "subject": "Space Program DLC",
+   "property": "achievements added 14 Nov 2026; DLC released 23 Nov 2026",
+   "value": {
+    "added": 14,
+    "released": 23
+   },
+   "kind": "user notes",
+   "source": {
+    "file": "achievements.md",
+    "section": "note",
+    "page": 1
+   },
+   "quote": "The three achievements added on 14 Nov 2026 belong to the Space Program DLC (released 23 Nov 2026)."
+  },
+  {
+   "id": "fg.power_for_export",
+   "topic": "industry",
+   "subject": "Power_for_export",
+   "property": "recipe per day at 100% production: output, workers, inputs, max waste",
+   "value": {
+    "produces": "Power_for_export",
+    "output": 432,
+    "workers_educated": 6.171428571428572,
+    "workers_graduated": 0,
+    "waste_max": 0.33,
+    "inputs": {
+     "Coal": 7.405714285714286
+    }
+   },
+   "unit": "per day (sheet has no unit row; power unit not stated)",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!A4:Q4",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "A4 Power_for_export B4 Power_for_export C4 432",
+    "I4 6.171428571428572 J4 0",
+    "Q4 0.33",
+    "D4 Coal E4 Auto F4 import G4 7.405714285714286"
+   ],
+   "notes": "Output is a formula in the sheet: =18*24*1"
+  },
+  {
+   "id": "fg.power",
+   "topic": "industry",
+   "subject": "Power",
+   "property": "recipe per day at 100% production: output, workers, inputs, max waste",
+   "value": {
+    "produces": "Power",
+    "output": 1400,
+    "workers_educated": 20,
+    "workers_graduated": 0,
+    "waste_max": 0.33,
+    "inputs": {
+     "Coal": 24
+    }
+   },
+   "unit": "per day (sheet has no unit row; power unit not stated)",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!A5:Q5",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "A5 Power B5 Power C5 1400",
+    "I5 20 J5 0",
+    "Q5 0.33",
+    "D5 Coal E5 Auto F5 import G5 24"
+   ],
+   "notes": "Output is a formula in the sheet: =1400"
+  },
+  {
+   "id": "fg.concrete_plant",
+   "topic": "industry",
+   "subject": "Concrete Plant",
+   "property": "recipe per day at 100% production: output, workers, inputs, max waste",
+   "value": {
+    "produces": "Concrete",
+    "output": 175,
+    "workers_educated": 5,
+    "workers_graduated": 0,
+    "waste_max": 2.21,
+    "inputs": {
+     "Power": 12,
+     "Water": 85,
+     "Cement": 30,
+     "Gravel": 135
+    }
+   },
+   "unit": "per day (sheet has no unit row; power unit not stated)",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!A6:Q6",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "A6 Concrete B6 Concrete Plant C6 175",
+    "I6 5 J6 0",
+    "Q6 2.21",
+    "D6 Power E6 Auto F6 import G6 12",
+    "D7 Water E7 Auto F7 import G7 85",
+    "D8 Cement E8 Auto F8 import G8 30",
+    "D9 Gravel E9 Auto F9 import G9 135"
+   ]
+  },
+  {
+   "id": "fg.asphalt_plant",
+   "topic": "industry",
+   "subject": "Asphalt Plant",
+   "property": "recipe per day at 100% production: output, workers, inputs, max waste",
+   "value": {
+    "produces": "Asphalt",
+    "output": 145,
+    "workers_educated": 5,
+    "workers_graduated": 0,
+    "waste_max": null,
+    "inputs": {
+     "Power": 15,
+     "Bitumen": 20,
+     "Gravel": 125
+    }
+   },
+   "unit": "per day (sheet has no unit row; power unit not stated)",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!A10:Q10",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "A10 Asphalt B10 Asphalt Plant C10 145",
+    "I10 5 J10 0",
+    "D10 Power E10 Auto F10 import G10 15",
+    "D11 Bitumen E11 Auto F11 import G11 20",
+    "D12 Gravel E12 Auto F12 import G12 125"
+   ]
+  },
+  {
+   "id": "fg.pumpjack",
+   "topic": "industry",
+   "subject": "Pumpjack",
+   "property": "recipe per day at 100% production: output, workers, inputs, max waste",
+   "value": {
+    "produces": "Oil",
+    "output": 7,
+    "workers_educated": 0,
+    "workers_graduated": 0,
+    "waste_max": 0,
+    "inputs": {
+     "Power": 3.9
+    }
+   },
+   "unit": "per day (sheet has no unit row; power unit not stated)",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!A13:Q13",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "A13 Oil B13 Pumpjack C13 7",
+    "I13 0 J13 0",
+    "Q13 0",
+    "D13 Power E13 Auto F13 import G13 3.9"
+   ]
+  },
+  {
+   "id": "fg.farm",
+   "topic": "industry",
+   "subject": "Farm",
+   "property": "recipe per day at 100% production: output, workers, inputs, max waste",
+   "value": {
+    "produces": "Crops",
+    "output": 0.821917808219178,
+    "workers_educated": 0,
+    "workers_graduated": 0,
+    "waste_max": null,
+    "inputs": {
+     "Power": 0.0001
+    }
+   },
+   "unit": "per day (sheet has no unit row; power unit not stated)",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!A14:Q14",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "A14 Crops B14 Farm C14 0.821917808219178",
+    "I14 0 J14 0",
+    "D14 Power E14 Auto F14 import G14 0.0001"
+   ],
+   "notes": "Output is a formula in the sheet: =300/365"
+  },
+  {
+   "id": "fg.coal_mine",
+   "topic": "industry",
+   "subject": "Coal mine",
+   "property": "recipe per day at 100% production: output, workers, inputs, max waste",
+   "value": {
+    "produces": "Coal_ore",
+    "output": 378.40000000000003,
+    "workers_educated": 220,
+    "workers_graduated": 0,
+    "waste_max": 16.17,
+    "inputs": {
+     "Power": 0
+    }
+   },
+   "unit": "per day (sheet has no unit row; power unit not stated)",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!A15:Q15",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "A15 Coal_ore B15 Coal mine C15 378.40000000000003",
+    "I15 220 J15 0",
+    "Q15 16.17",
+    "D15 Power E15 Auto F15 import G15 0"
+   ],
+   "notes": "Output is a formula in the sheet: =220*4.3*0.4"
+  },
+  {
+   "id": "fg.coal_ore_proecessing_plant",
+   "topic": "industry",
+   "subject": "Coal_ore proecessing plant",
+   "property": "recipe per day at 100% production: output, workers, inputs, max waste",
+   "value": {
+    "produces": "Coal",
+    "output": 119.75,
+    "workers_educated": 15,
+    "workers_graduated": 0,
+    "waste_max": 5.25,
+    "inputs": {
+     "Power": 0,
+     "Coal_ore": 210
+    }
+   },
+   "unit": "per day (sheet has no unit row; power unit not stated)",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!A16:Q16",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "A16 Coal B16 Coal_ore proecessing plant C16 119.75",
+    "I16 15 J16 0",
+    "Q16 5.25",
+    "D16 Power E16 Auto F16 import G16 0",
+    "D17 Coal_ore E17 Auto F17 import G17 210"
+   ],
+   "notes": "Output is a formula in the sheet: =120-0.25"
+  },
+  {
+   "id": "fg.gravel_quarry_small",
+   "topic": "industry",
+   "subject": "Gravel quarry Small",
+   "property": "recipe per day at 100% production: output, workers, inputs, max waste",
+   "value": {
+    "produces": "Quarried_stone",
+    "output": 140,
+    "workers_educated": 0,
+    "workers_graduated": 0,
+    "waste_max": 2.45,
+    "inputs": {
+     "Power": 0.2
+    }
+   },
+   "unit": "per day (sheet has no unit row; power unit not stated)",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!A18:Q18",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "A18 Quarried_stone B18 Gravel quarry Small C18 140",
+    "I18 0 J18 0",
+    "Q18 2.45",
+    "D18 Power E18 Auto F18 import G18 0.2"
+   ],
+   "notes": "Output is a formula in the sheet: =40*3.5"
+  },
+  {
+   "id": "fg.gravel_quarry_big",
+   "topic": "industry",
+   "subject": "Gravel quarry Big",
+   "property": "recipe per day at 100% production: output, workers, inputs, max waste",
+   "value": {
+    "produces": "Quarried_stone",
+    "output": 350,
+    "workers_educated": 0,
+    "workers_graduated": 0,
+    "waste_max": 6.13,
+    "inputs": {
+     "Power": 0.2
+    }
+   },
+   "unit": "per day (sheet has no unit row; power unit not stated)",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!A19:Q19",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "A19 Quarried_stone B19 Gravel quarry Big C19 350",
+    "I19 0 J19 0",
+    "Q19 6.13",
+    "D19 Power E19 Auto F19 import G19 0.2"
+   ],
+   "notes": "Output is a formula in the sheet: =100*3.5"
+  },
+  {
+   "id": "fg.gravel_big",
+   "topic": "industry",
+   "subject": "Gravel Big",
+   "property": "recipe per day at 100% production: output, workers, inputs, max waste",
+   "value": {
+    "produces": "Gravel",
+    "output": 82,
+    "workers_educated": 15,
+    "workers_graduated": 0,
+    "waste_max": 3.08,
+    "inputs": {
+     "Power": 24,
+     "Quarried_stone": 120
+    }
+   },
+   "unit": "per day (sheet has no unit row; power unit not stated)",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!A20:Q20",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "A20 Gravel B20 Gravel Big C20 82",
+    "I20 15 J20 0",
+    "Q20 3.08",
+    "D20 Power E20 Auto F20 import G20 24",
+    "D21 Quarried_stone E21 Auto F21 import G21 120"
+   ]
+  },
+  {
+   "id": "fg.gravel_small",
+   "topic": "industry",
+   "subject": "Gravel Small",
+   "property": "recipe per day at 100% production: output, workers, inputs, max waste",
+   "value": {
+    "produces": "Gravel",
+    "output": 27,
+    "workers_educated": 5,
+    "workers_graduated": 0,
+    "waste_max": 1.08,
+    "inputs": {
+     "Power": 9,
+     "Quarried_stone": 40
+    }
+   },
+   "unit": "per day (sheet has no unit row; power unit not stated)",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!A22:Q22",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "A22 Gravel B22 Gravel Small C22 27",
+    "I22 5 J22 0",
+    "Q22 1.08",
+    "D22 Power E22 Auto F22 import G22 9",
+    "D23 Quarried_stone E23 Auto F23 import G23 40"
+   ]
+  },
+  {
+   "id": "fg.prefab_panels",
+   "topic": "industry",
+   "subject": "Prefab_panels",
+   "property": "recipe per day at 100% production: output, workers, inputs, max waste",
+   "value": {
+    "produces": "Prefab_panels",
+    "output": 71,
+    "workers_educated": 65,
+    "workers_graduated": 0,
+    "waste_max": 0.46,
+    "inputs": {
+     "Power": 9.8,
+     "Cement": 6,
+     "Gravel": 65
+    }
+   },
+   "unit": "per day (sheet has no unit row; power unit not stated)",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!A24:Q24",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "A24 Prefab_panels B24 Prefab_panels C24 71",
+    "I24 65 J24 0",
+    "Q24 0.46",
+    "D24 Power E24 Auto F24 import G24 9.8",
+    "D25 Cement E25 Auto F25 import G25 6",
+    "D26 Gravel E26 Auto F26 import G26 65"
+   ]
+  },
+  {
+   "id": "fg.cement_planet_small",
+   "topic": "industry",
+   "subject": "Cement planet Small",
+   "property": "recipe per day at 100% production: output, workers, inputs, max waste",
+   "value": {
+    "produces": "Cement",
+    "output": 81,
+    "workers_educated": 30,
+    "workers_graduated": 0,
+    "waste_max": 7.19,
+    "inputs": {
+     "Power": 6,
+     "Gravel": 210,
+     "Coal": 22
+    }
+   },
+   "unit": "per day (sheet has no unit row; power unit not stated)",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!A27:Q27",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "A27 Cement B27 Cement planet Small C27 81",
+    "I27 30 J27 0",
+    "Q27 7.19",
+    "D27 Power E27 Auto F27 import G27 6",
+    "D28 Gravel E28 Auto F28 import G28 210",
+    "D29 Coal E29 Auto F29 import G29 22"
+   ]
+  },
+  {
+   "id": "fg.cement_planet_big",
+   "topic": "industry",
+   "subject": "Cement planet Big",
+   "property": "recipe per day at 100% production: output, workers, inputs, max waste",
+   "value": {
+    "produces": "Cement",
+    "output": 108,
+    "workers_educated": 40,
+    "workers_graduated": 0,
+    "waste_max": 7.48,
+    "inputs": {
+     "Power": 5.1,
+     "Gravel": 240,
+     "Coal": 28
+    }
+   },
+   "unit": "per day (sheet has no unit row; power unit not stated)",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!A30:Q30",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "A30 Cement B30 Cement planet Big C30 108",
+    "I30 40 J30 0",
+    "Q30 7.48",
+    "D30 Power E30 Auto F30 import G30 5.1",
+    "D31 Gravel E31 Auto F31 import G31 240",
+    "D32 Coal E32 Auto F32 import G32 28"
+   ]
+  },
+  {
+   "id": "fg.brick_factory",
+   "topic": "industry",
+   "subject": "Brick factory",
+   "property": "recipe per day at 100% production: output, workers, inputs, max waste",
+   "value": {
+    "produces": "Bricks",
+    "output": 51,
+    "workers_educated": 75,
+    "workers_graduated": 0,
+    "waste_max": 0.04,
+    "inputs": {
+     "Power": 3,
+     "Coal": 33
+    }
+   },
+   "unit": "per day (sheet has no unit row; power unit not stated)",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!A33:Q33",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "A33 Bricks B33 Brick factory C33 51",
+    "I33 75 J33 0",
+    "Q33 0.04",
+    "D33 Power E33 Auto F33 import G33 3",
+    "D34 Coal E34 Auto F34 import G34 33"
+   ]
+  },
+  {
+   "id": "fg.woodcutting_post",
+   "topic": "industry",
+   "subject": "Woodcutting post",
+   "property": "recipe per day at 100% production: output, workers, inputs, max waste",
+   "value": {
+    "produces": "Wood",
+    "output": 6.3,
+    "workers_educated": 1,
+    "workers_graduated": 0,
+    "waste_max": null,
+    "inputs": {
+     "Power": 7.2
+    }
+   },
+   "unit": "per day (sheet has no unit row; power unit not stated)",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!A35:Q35",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "A35 Wood B35 Woodcutting post C35 6.3",
+    "I35 1 J35 0",
+    "D35 Power E35 Auto F35 import G35 7.2"
+   ]
+  },
+  {
+   "id": "fg.sawmill",
+   "topic": "industry",
+   "subject": "Sawmill",
+   "property": "recipe per day at 100% production: output, workers, inputs, max waste",
+   "value": {
+    "produces": "Boards",
+    "output": 140,
+    "workers_educated": 20,
+    "workers_graduated": 0,
+    "waste_max": 2.08,
+    "inputs": {
+     "Power": 1.6,
+     "Wood": 180
+    }
+   },
+   "unit": "per day (sheet has no unit row; power unit not stated)",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!A36:Q36",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "A36 Boards B36 Sawmill C36 140",
+    "I36 20 J36 0",
+    "Q36 2.08",
+    "D36 Power E36 Auto F36 import G36 1.6",
+    "D37 Wood E37 Auto F37 import G37 180"
+   ]
+  },
+  {
+   "id": "fg.field_big",
+   "topic": "industry",
+   "subject": "Field_Big",
+   "property": "recipe per day at 100% production: output, workers, inputs, max waste",
+   "value": {
+    "produces": "Crops",
+    "output": 0.821917808219178,
+    "workers_educated": 0,
+    "workers_graduated": 0,
+    "waste_max": null,
+    "inputs": {}
+   },
+   "unit": "per day (sheet has no unit row; power unit not stated)",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!A38:Q38",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "A38 Crops B38 Field_Big C38 0.821917808219178",
+    "I38 0 J38 0"
+   ],
+   "notes": "Output is a formula in the sheet: =300/365"
+  },
+  {
+   "id": "fg.food_factory",
+   "topic": "industry",
+   "subject": "Food factory",
+   "property": "recipe per day at 100% production: output, workers, inputs, max waste",
+   "value": {
+    "produces": "Food",
+    "output": 20,
+    "workers_educated": 170,
+    "workers_graduated": 0,
+    "waste_max": 1.53,
+    "inputs": {
+     "Power": 7.6,
+     "Water": 8.5,
+     "Crops": 42
+    }
+   },
+   "unit": "per day (sheet has no unit row; power unit not stated)",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!A39:Q39",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "A39 Food B39 Food factory C39 20",
+    "I39 170 J39 0",
+    "Q39 1.53",
+    "D39 Power E39 Auto F39 import G39 7.6",
+    "D40 Water E40 Auto F40 import G40 8.5",
+    "D41 Crops E41 Auto F41 import G41 42"
+   ]
+  },
+  {
+   "id": "fg.distillery",
+   "topic": "industry",
+   "subject": "Distillery",
+   "property": "recipe per day at 100% production: output, workers, inputs, max waste",
+   "value": {
+    "produces": "Alcohol",
+    "output": 6,
+    "workers_educated": 100,
+    "workers_graduated": 0,
+    "waste_max": 2.93,
+    "inputs": {
+     "Power": 10,
+     "Water": 13,
+     "Crops": 30
+    }
+   },
+   "unit": "per day (sheet has no unit row; power unit not stated)",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!A42:Q42",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "A42 Alcohol B42 Distillery C42 6",
+    "I42 100 J42 0",
+    "Q42 2.93",
+    "D42 Power E42 Auto F42 import G42 10",
+    "D43 Water E43 Auto F43 import G43 13",
+    "D44 Crops E44 Auto F44 import G44 30"
+   ]
+  },
+  {
+   "id": "fg.livestock_farm",
+   "topic": "industry",
+   "subject": "Livestock farm",
+   "property": "recipe per day at 100% production: output, workers, inputs, max waste",
+   "value": {
+    "produces": "Livestock",
+    "output": 10,
+    "workers_educated": 50,
+    "workers_graduated": 0,
+    "waste_max": 1.13,
+    "inputs": {
+     "Power": 3,
+     "Water": 12,
+     "Crops": 20
+    }
+   },
+   "unit": "per day (sheet has no unit row; power unit not stated)",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!A45:Q45",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "A45 Livestock B45 Livestock farm C45 10",
+    "I45 50 J45 0",
+    "Q45 1.13",
+    "D45 Power E45 Auto F45 import G45 3",
+    "D46 Water E46 Auto F46 import G46 12",
+    "D47 Crops E47 Auto F47 import G47 20"
+   ]
+  },
+  {
+   "id": "fg.slaughterhouse",
+   "topic": "industry",
+   "subject": "Slaughterhouse",
+   "property": "recipe per day at 100% production: output, workers, inputs, max waste",
+   "value": {
+    "produces": "Meat",
+    "output": 60,
+    "workers_educated": 50,
+    "workers_graduated": 0,
+    "waste_max": 4.5,
+    "inputs": {
+     "Power": 3.4,
+     "Livestock": 150
+    }
+   },
+   "unit": "per day (sheet has no unit row; power unit not stated)",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!A48:Q48",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "A48 Meat B48 Slaughterhouse C48 60",
+    "I48 50 J48 0",
+    "Q48 4.5",
+    "D48 Power E48 Auto F48 import G48 3.4",
+    "D49 Livestock E49 Auto F49 import G49 150"
+   ]
+  },
+  {
+   "id": "fg.fabric_factory",
+   "topic": "industry",
+   "subject": "Fabric factory",
+   "property": "recipe per day at 100% production: output, workers, inputs, max waste",
+   "value": {
+    "produces": "Fabric",
+    "output": 5,
+    "workers_educated": 100,
+    "workers_graduated": 0,
+    "waste_max": 1.87,
+    "inputs": {
+     "Power": 10,
+     "Water": 11,
+     "Crops": 20,
+     "Chemicals": 0.5
+    }
+   },
+   "unit": "per day (sheet has no unit row; power unit not stated)",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!A50:Q50",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "A50 Fabric B50 Fabric factory C50 5",
+    "I50 100 J50 0",
+    "Q50 1.87",
+    "D50 Power E50 Auto F50 import G50 10",
+    "D51 Water E51 Auto F51 import G51 11",
+    "D52 Crops E52 Auto F52 import G52 20",
+    "D53 Chemicals E53 Auto F53 import G53 0.5"
+   ]
+  },
+  {
+   "id": "fg.clothig_factory",
+   "topic": "industry",
+   "subject": "Clothig factory",
+   "property": "recipe per day at 100% production: output, workers, inputs, max waste",
+   "value": {
+    "produces": "Clothes",
+    "output": 1.2,
+    "workers_educated": 80,
+    "workers_graduated": 0,
+    "waste_max": 0.03,
+    "inputs": {
+     "Power": 3.6,
+     "Fabric": 2.4
+    }
+   },
+   "unit": "per day (sheet has no unit row; power unit not stated)",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!A54:Q54",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "A54 Clothes B54 Clothig factory C54 1.2",
+    "I54 80 J54 0",
+    "Q54 0.03",
+    "D54 Power E54 Auto F54 import G54 3.6",
+    "D55 Fabric E55 Auto F55 import G55 2.4"
+   ]
+  },
+  {
+   "id": "fg.syntetic_fertilizer_factory",
+   "topic": "industry",
+   "subject": "Syntetic fertilizer factory",
+   "property": "recipe per day at 100% production: output, workers, inputs, max waste",
+   "value": {
+    "produces": "Liquid_fertilizer",
+    "output": 17,
+    "workers_educated": 25,
+    "workers_graduated": 0,
+    "waste_max": 0.19,
+    "inputs": {
+     "Power": 9.8,
+     "Water": 15,
+     "Chemicals": 0.31
+    }
+   },
+   "unit": "per day (sheet has no unit row; power unit not stated)",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!A56:Q56",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "A56 Liquid_fertilizer B56 Syntetic fertilizer factory C56 17",
+    "I56 25 J56 0",
+    "Q56 0.19",
+    "D56 Power E56 Auto F56 import G56 9.8",
+    "D57 Water E57 Auto F57 import G57 15",
+    "D58 Chemicals E58 Auto F58 import G58 0.31"
+   ]
+  },
+  {
+   "id": "fg.iron_mine",
+   "topic": "industry",
+   "subject": "Iron mine",
+   "property": "recipe per day at 100% production: output, workers, inputs, max waste",
+   "value": {
+    "produces": "Iron_ore",
+    "output": 700,
+    "workers_educated": 250,
+    "workers_graduated": 0,
+    "waste_max": 17.5,
+    "inputs": {
+     "Power": 11
+    }
+   },
+   "unit": "per day (sheet has no unit row; power unit not stated)",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!A59:Q59",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "A59 Iron_ore B59 Iron mine C59 700",
+    "I59 250 J59 0",
+    "Q59 17.5",
+    "D59 Power E59 Auto F59 import G59 11"
+   ],
+   "notes": "Output is a formula in the sheet: =4*I59*0.7"
+  },
+  {
+   "id": "fg.iron_ore_processing_plant",
+   "topic": "industry",
+   "subject": "Iron_ore processing plant",
+   "property": "recipe per day at 100% production: output, workers, inputs, max waste",
+   "value": {
+    "produces": "Iron",
+    "output": 105,
+    "workers_educated": 15,
+    "workers_graduated": 0,
+    "waste_max": 6.84,
+    "inputs": {
+     "Power": 16,
+     "Iron_ore": 225
+    }
+   },
+   "unit": "per day (sheet has no unit row; power unit not stated)",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!A60:Q60",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "A60 Iron B60 Iron_ore processing plant C60 105",
+    "I60 15 J60 0",
+    "Q60 6.84",
+    "D60 Power E60 Auto F60 import G60 16",
+    "D61 Iron_ore E61 Auto F61 import G61 225"
+   ]
+  },
+  {
+   "id": "fg.steel_mill",
+   "topic": "industry",
+   "subject": "Steel mill",
+   "property": "recipe per day at 100% production: output, workers, inputs, max waste",
+   "value": {
+    "produces": "Steel",
+    "output": 43,
+    "workers_educated": 500,
+    "workers_graduated": 0,
+    "waste_max": 11.67,
+    "inputs": {
+     "Power": 33,
+     "Iron": 200,
+     "Coal": 375
+    }
+   },
+   "unit": "per day (sheet has no unit row; power unit not stated)",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!A62:Q62",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "A62 Steel B62 Steel mill C62 43",
+    "I62 500 J62 0",
+    "Q62 11.67",
+    "D62 Power E62 Auto F62 import G62 33",
+    "D63 Iron E63 Auto F63 import G63 200",
+    "D64 Coal E64 Auto F64 import G64 375"
+   ]
+  },
+  {
+   "id": "fg.mechanic_components_factory",
+   "topic": "industry",
+   "subject": "Mechanic_Components factory",
+   "property": "recipe per day at 100% production: output, workers, inputs, max waste",
+   "value": {
+    "produces": "Mechanic_Components",
+    "output": 15,
+    "workers_educated": 150,
+    "workers_graduated": 0,
+    "waste_max": 0.38,
+    "inputs": {
+     "Power": 8.1,
+     "Steel": 22
+    }
+   },
+   "unit": "per day (sheet has no unit row; power unit not stated)",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!A65:Q65",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "A65 Mechanic_Components B65 Mechanic_Components factory C65 15",
+    "I65 150 J65 0",
+    "Q65 0.38",
+    "D65 Power E65 Auto F65 import G65 8.1",
+    "D66 Steel E66 Auto F66 import G66 22"
+   ]
+  },
+  {
+   "id": "fg.oil_rafinery_bitumen",
+   "topic": "industry",
+   "subject": "Oil rafinery (Bitumen)",
+   "property": "recipe per day at 100% production: output, workers, inputs, max waste",
+   "value": {
+    "produces": "Bitumen",
+    "output": 75,
+    "workers_educated": 187.5,
+    "workers_graduated": 0,
+    "waste_max": 1.17375,
+    "inputs": {
+     "Power": 4.5,
+     "Oil": 93.75
+    }
+   },
+   "unit": "per day (sheet has no unit row; power unit not stated)",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!A67:Q67",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "A67 Bitumen B67 Oil rafinery (Bitumen) C67 75",
+    "I67 187.5 J67 0",
+    "Q67 1.17375",
+    "D67 Power E67 Auto F67 import G67 4.5",
+    "D68 Oil E68 Auto F68 import G68 93.75"
+   ]
+  },
+  {
+   "id": "fg.oil_rafinery_fuel",
+   "topic": "industry",
+   "subject": "Oil rafinery (Fuel)",
+   "property": "recipe per day at 100% production: output, workers, inputs, max waste",
+   "value": {
+    "produces": "Fuel",
+    "output": 125,
+    "workers_educated": 312.5,
+    "workers_graduated": 0,
+    "waste_max": 1.9562499999999998,
+    "inputs": {
+     "Power": 7.5,
+     "Oil": 156.25
+    }
+   },
+   "unit": "per day (sheet has no unit row; power unit not stated)",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!A69:Q69",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "A69 Fuel B69 Oil rafinery (Fuel) C69 125",
+    "I69 312.5 J69 0",
+    "Q69 1.9562499999999998",
+    "D69 Power E69 Auto F69 import G69 7.5",
+    "D70 Oil E70 Auto F70 import G70 156.25"
+   ]
+  },
+  {
+   "id": "fg.chemical_plant_small",
+   "topic": "industry",
+   "subject": "Chemical plant small",
+   "property": "recipe per day at 100% production: output, workers, inputs, max waste",
+   "value": {
+    "produces": "Chemicals",
+    "output": 0.81,
+    "workers_educated": 60,
+    "workers_graduated": 0,
+    "waste_max": 1.37,
+    "inputs": {
+     "Power": 14,
+     "Water": 10,
+     "Oil": 1.2,
+     "Gravel": 0.72,
+     "Wood": 0.84,
+     "Crops": 0.78
+    }
+   },
+   "unit": "per day (sheet has no unit row; power unit not stated)",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!A71:Q71",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "A71 Chemicals B71 Chemical plant small C71 0.81",
+    "I71 60 J71 0",
+    "Q71 1.37",
+    "D71 Power E71 Auto F71 import G71 14",
+    "D72 Water E72 Auto F72 import G72 10",
+    "D73 Oil E73 Auto F73 import G73 1.2",
+    "D74 Gravel E74 Auto F74 import G74 0.72",
+    "D75 Wood E75 Auto F75 import G75 0.84",
+    "D76 Crops E76 Auto F76 import G76 0.78"
+   ]
+  },
+  {
+   "id": "fg.chemical_plant_big",
+   "topic": "industry",
+   "subject": "Chemical plant big",
+   "property": "recipe per day at 100% production: output, workers, inputs, max waste",
+   "value": {
+    "produces": "Chemicals",
+    "output": 9.4,
+    "workers_educated": 700,
+    "workers_graduated": 0,
+    "waste_max": 15.94,
+    "inputs": {
+     "Power": 168,
+     "Water": 119,
+     "Oil": 14,
+     "Gravel": 8.4,
+     "Wood": 9.8,
+     "Crops": 9.1
+    }
+   },
+   "unit": "per day (sheet has no unit row; power unit not stated)",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!A77:Q77",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "A77 Chemicals B77 Chemical plant big C77 9.4",
+    "I77 700 J77 0",
+    "Q77 15.94",
+    "D77 Power E77 Auto F77 import G77 168",
+    "D78 Water E78 Auto F78 import G78 119",
+    "D79 Oil E79 Auto F79 import G79 14",
+    "D80 Gravel E80 Auto F80 import G80 8.4",
+    "D81 Wood E81 Auto F81 import G81 9.8",
+    "D82 Crops E82 Auto F82 import G82 9.1"
+   ]
+  },
+  {
+   "id": "fg.plastic_factory",
+   "topic": "industry",
+   "subject": "Plastic factory",
+   "property": "recipe per day at 100% production: output, workers, inputs, max waste",
+   "value": {
+    "produces": "Plastics",
+    "output": 6.6,
+    "workers_educated": 60,
+    "workers_graduated": 0,
+    "waste_max": 1.95,
+    "inputs": {
+     "Power": 15,
+     "Chemicals": 3,
+     "Oil": 27
+    }
+   },
+   "unit": "per day (sheet has no unit row; power unit not stated)",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!A83:Q83",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "A83 Plastics B83 Plastic factory C83 6.6",
+    "I83 60 J83 0",
+    "Q83 1.95",
+    "D83 Power E83 Auto F83 import G83 15",
+    "D84 Chemicals E84 Auto F84 import G84 3",
+    "D85 Oil E85 Auto F85 import G85 27"
+   ]
+  },
+  {
+   "id": "fg.explosives_factory",
+   "topic": "industry",
+   "subject": "Explosives factory",
+   "property": "recipe per day at 100% production: output, workers, inputs, max waste",
+   "value": {
+    "produces": "Explosives",
+    "output": 1.1,
+    "workers_educated": 75,
+    "workers_graduated": 0,
+    "waste_max": 0.06,
+    "inputs": {
+     "Power": 3,
+     "Chemicals": 0.75,
+     "Wood": 1.5,
+     "Gravel": 2.3
+    }
+   },
+   "unit": "per day (sheet has no unit row; power unit not stated)",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!A86:Q86",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "A86 Explosives B86 Explosives factory C86 1.1",
+    "I86 75 J86 0",
+    "Q86 0.06",
+    "D86 Power E86 Auto F86 import G86 3",
+    "D87 Chemicals E87 Auto F87 import G87 0.75",
+    "D88 Wood E88 Auto F88 import G88 1.5",
+    "D89 Gravel E89 Auto F89 import G89 2.3"
+   ]
+  },
+  {
+   "id": "fg.electrical_components_factory",
+   "topic": "industry",
+   "subject": "Electrical Components factory",
+   "property": "recipe per day at 100% production: output, workers, inputs, max waste",
+   "value": {
+    "produces": "Electro_Components",
+    "output": 3.8,
+    "workers_educated": 150,
+    "workers_graduated": 0,
+    "waste_max": 0.05,
+    "inputs": {
+     "Power": 6.3,
+     "Plastics": 1.5,
+     "Chemicals": 1.2,
+     "Steel": 1.5
+    }
+   },
+   "unit": "per day (sheet has no unit row; power unit not stated)",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!A90:Q90",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "A90 Electro_Components B90 Electrical Components factory C90 3.8",
+    "I90 150 J90 0",
+    "Q90 0.05",
+    "D90 Power E90 Auto F90 import G90 6.3",
+    "D91 Plastics E91 Auto F91 import G91 1.5",
+    "D92 Chemicals E92 Auto F92 import G92 1.2",
+    "D93 Steel E93 Auto F93 import G93 1.5"
+   ]
+  },
+  {
+   "id": "fg.electronics_assembly_hall",
+   "topic": "industry",
+   "subject": "Electronics assembly hall",
+   "property": "recipe per day at 100% production: output, workers, inputs, max waste",
+   "value": {
+    "produces": "Electronics",
+    "output": 4.5,
+    "workers_educated": 150,
+    "workers_graduated": 0,
+    "waste_max": 0.07,
+    "inputs": {
+     "Power": 5.4,
+     "Electro_Components": 1.5,
+     "Plastics": 2.3,
+     "Mechanic_Components": 1.5
+    }
+   },
+   "unit": "per day (sheet has no unit row; power unit not stated)",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!A94:Q94",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "A94 Electronics B94 Electronics assembly hall C94 4.5",
+    "I94 150 J94 0",
+    "Q94 0.07",
+    "D94 Power E94 Auto F94 import G94 5.4",
+    "D95 Electro_Components E95 Auto F95 import G95 1.5",
+    "D96 Plastics E96 Auto F96 import G96 2.3",
+    "D97 Mechanic_Components E97 Auto F97 import G97 1.5"
+   ]
+  },
+  {
+   "id": "fg.uran_mine",
+   "topic": "industry",
+   "subject": "Uran mine",
+   "property": "recipe per day at 100% production: output, workers, inputs, max waste",
+   "value": {
+    "produces": "Uran_Ore",
+    "output": 75,
+    "workers_educated": 100,
+    "workers_graduated": 0,
+    "waste_max": 1.31,
+    "inputs": {
+     "Power": 4.5
+    }
+   },
+   "unit": "per day (sheet has no unit row; power unit not stated)",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!A98:Q98",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "A98 Uran_Ore B98 Uran mine C98 75",
+    "I98 100 J98 0",
+    "Q98 1.31",
+    "D98 Power E98 Auto F98 import G98 4.5"
+   ],
+   "notes": "Output is a formula in the sheet: =0.75 * I98"
+  },
+  {
+   "id": "fg.uranium_proecessing_plant",
+   "topic": "industry",
+   "subject": "Uranium proecessing plant",
+   "property": "recipe per day at 100% production: output, workers, inputs, max waste",
+   "value": {
+    "produces": "Uranium_oxide",
+    "output": 1.7,
+    "workers_educated": 60,
+    "workers_graduated": 15,
+    "waste_max": 3.51,
+    "inputs": {
+     "Power": 36,
+     "Uran_Ore": 36
+    }
+   },
+   "unit": "per day (sheet has no unit row; power unit not stated)",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!A99:Q99",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "A99 Uranium_oxide B99 Uranium proecessing plant C99 1.7",
+    "I99 60 J99 15",
+    "Q99 3.51",
+    "D99 Power E99 Auto F99 import G99 36",
+    "D100 Uran_Ore E100 Auto F100 import G100 36"
+   ]
+  },
+  {
+   "id": "fg.uranium_conversion_plant",
+   "topic": "industry",
+   "subject": "Uranium conversion plant",
+   "property": "recipe per day at 100% production: output, workers, inputs, max waste",
+   "value": {
+    "produces": "UF6",
+    "output": 0.96,
+    "workers_educated": 80,
+    "workers_graduated": 40,
+    "waste_max": 0.63,
+    "inputs": {
+     "Power": 48,
+     "Uranium_oxide": 2,
+     "Chemicals": 0.21
+    }
+   },
+   "unit": "per day (sheet has no unit row; power unit not stated)",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!A101:Q101",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "A101 UF6 B101 Uranium conversion plant C101 0.96",
+    "I101 80 J101 40",
+    "Q101 0.63",
+    "D101 Power E101 Auto F101 import G101 48",
+    "D102 Uranium_oxide E102 Auto F102 import G102 2",
+    "D103 Chemicals E103 Auto F103 import G103 0.21"
+   ]
+  },
+  {
+   "id": "fg.nuclear_fuel_fabrication",
+   "topic": "industry",
+   "subject": "Nuclear_fuel fabrication",
+   "property": "recipe per day at 100% production: output, workers, inputs, max waste",
+   "value": {
+    "produces": "Nuclear_fuel",
+    "output": 0.095,
+    "workers_educated": 50,
+    "workers_graduated": 70,
+    "waste_max": 2.15,
+    "inputs": {
+     "Power": 42,
+     "UF6": 0.4,
+     "Chemicals": 0.75
+    }
+   },
+   "unit": "per day (sheet has no unit row; power unit not stated)",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!A104:Q104",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "A104 Nuclear_fuel B104 Nuclear_fuel fabrication C104 0.095",
+    "I104 50 J104 70",
+    "Q104 2.15",
+    "D104 Power E104 Auto F104 import G104 42",
+    "D105 UF6 E105 Auto F105 import G105 0.4",
+    "D106 Chemicals E106 Auto F106 import G106 0.75"
+   ]
+  },
+  {
+   "id": "fg.bauxite_mine",
+   "topic": "industry",
+   "subject": "Bauxite mine",
+   "property": "recipe per day at 100% production: output, workers, inputs, max waste",
+   "value": {
+    "produces": "Raw_bauxite",
+    "output": 35,
+    "workers_educated": 0,
+    "workers_graduated": 0,
+    "waste_max": 0.39,
+    "inputs": {
+     "Power": 4.3
+    }
+   },
+   "unit": "per day (sheet has no unit row; power unit not stated)",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!A107:Q107",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "A107 Raw_bauxite B107 Bauxite mine C107 35",
+    "I107 0 J107 0",
+    "Q107 0.39",
+    "D107 Power E107 Auto F107 import G107 4.3"
+   ]
+  },
+  {
+   "id": "fg.bauxite_proecessing_plant",
+   "topic": "industry",
+   "subject": "Bauxite proecessing plant",
+   "property": "recipe per day at 100% production: output, workers, inputs, max waste",
+   "value": {
+    "produces": "Bauxite",
+    "output": 75,
+    "workers_educated": 25,
+    "workers_graduated": 0,
+    "waste_max": 2.5,
+    "inputs": {
+     "Power": 3,
+     "Raw_bauxite": 125
+    }
+   },
+   "unit": "per day (sheet has no unit row; power unit not stated)",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!A108:Q108",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "A108 Bauxite B108 Bauxite proecessing plant C108 75",
+    "I108 25 J108 0",
+    "Q108 2.5",
+    "D108 Power E108 Auto F108 import G108 3",
+    "D109 Raw_bauxite E109 Auto F109 import G109 125"
+   ]
+  },
+  {
+   "id": "fg.alumima_plant",
+   "topic": "industry",
+   "subject": "Alumima plant",
+   "property": "recipe per day at 100% production: output, workers, inputs, max waste",
+   "value": {
+    "produces": "Aluminium_oxide",
+    "output": 33,
+    "workers_educated": 370,
+    "workers_graduated": 0,
+    "waste_max": 4.2,
+    "inputs": {
+     "Power": 17,
+     "Water": 29,
+     "Bauxite": 77,
+     "Coal": 29,
+     "Chemicals": 2.6
+    }
+   },
+   "unit": "per day (sheet has no unit row; power unit not stated)",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!A110:Q110",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "A110 Aluminium_oxide B110 Alumima plant C110 33",
+    "I110 370 J110 0",
+    "Q110 4.2",
+    "D110 Power E110 Auto F110 import G110 17",
+    "D111 Water E111 Auto F111 import G111 29",
+    "D112 Bauxite E112 Auto F112 import G112 77",
+    "D113 Coal E113 Auto F113 import G113 29",
+    "D114 Chemicals E114 Auto F114 import G114 2.6"
+   ]
+  },
+  {
+   "id": "fg.aluminium_plant",
+   "topic": "industry",
+   "subject": "Aluminium plant",
+   "property": "recipe per day at 100% production: output, workers, inputs, max waste",
+   "value": {
+    "produces": "Aluminium",
+    "output": 30,
+    "workers_educated": 350,
+    "workers_graduated": 0,
+    "waste_max": 8.28,
+    "inputs": {
+     "Power": 141,
+     "Aluminium_oxide": 52,
+     "Chemicals": 2.5
+    }
+   },
+   "unit": "per day (sheet has no unit row; power unit not stated)",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!A115:Q115",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "A115 Aluminium B115 Aluminium plant C115 30",
+    "I115 350 J115 0",
+    "Q115 8.28",
+    "D115 Power E115 Auto F115 import G115 141",
+    "D116 Aluminium_oxide E116 Auto F116 import G116 52",
+    "D117 Chemicals E117 Auto F117 import G117 2.5"
+   ]
+  },
+  {
+   "id": "fg.watersmall",
+   "topic": "industry",
+   "subject": "WaterSmall",
+   "property": "recipe per day at 100% production: output, workers, inputs, max waste",
+   "value": {
+    "produces": "Water",
+    "output": 70,
+    "workers_educated": 0,
+    "workers_graduated": 0,
+    "waste_max": 0,
+    "inputs": {
+     "Power": 2.1
+    }
+   },
+   "unit": "per day (sheet has no unit row; power unit not stated)",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!A118:Q118",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "A118 Water B118 WaterSmall C118 70",
+    "I118 0 J118 0",
+    "Q118 0",
+    "D118 Power E118 Auto F118 import G118 2.1"
+   ]
+  },
+  {
+   "id": "fg.waterbig",
+   "topic": "industry",
+   "subject": "WaterBig",
+   "property": "recipe per day at 100% production: output, workers, inputs, max waste",
+   "value": {
+    "produces": "Water",
+    "output": 205,
+    "workers_educated": 7,
+    "workers_graduated": 0,
+    "waste_max": 0,
+    "inputs": {
+     "Power": 5.7
+    }
+   },
+   "unit": "per day (sheet has no unit row; power unit not stated)",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!A119:Q119",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "A119 Water B119 WaterBig C119 205",
+    "I119 7 J119 0",
+    "Q119 0",
+    "D119 Power E119 Auto F119 import G119 5.7"
+   ]
+  }
+ ],
+ "conflicts": [
+  {
+   "id": "water_per_capita",
+   "topic": "water",
+   "question": "Citizen water use: 12 m³/day per 1,000 workers (≈1,500 people, i.e. 0.8 m³ per 100 people) vs ≈1 m³ per 100 citizens.",
+   "facts": [
+    "pop.use.water",
+    "water.per_100_citizens"
+   ],
+   "status": "resolved",
+   "use": "water.per_100_citizens",
+   "decided_in": {
+    "file": "docs/my-game.md",
+    "section": "Decisions on conflicting sources",
+    "row": 1
+   }
+  },
+  {
+   "id": "shops",
+   "topic": "services",
+   "question": "Shop capacity: 60 visitors per 1,000 workers (+25%) vs plan maximum capacity for 50% of the real population in walking distance. These measure different things but give very different building counts.",
+   "facts": [
+    "pop.need.shops",
+    "evid.shop_capacity_50pct"
+   ],
+   "status": "resolved",
+   "use": "evid.shop_capacity_50pct",
+   "decided_in": {
+    "file": "docs/my-game.md",
+    "section": "Decisions on conflicting sources",
+    "row": 2
+   }
+  },
+  {
+   "id": "incinerator_distance",
+   "topic": "pollution",
+   "question": "Incinerator distance from homes: 1 km (not burning hazardous) / 1.5 km (hazardous) vs all incinerators ≥1.5 km, and 1,800 m for a large incinerator.",
+   "facts": [
+    "waste.incinerator_distance",
+    "poll.hazard_incinerator",
+    "poll.standoff.1800"
+   ],
+   "status": "resolved",
+   "use": "poll.standoff.1800",
+   "decided_in": {
+    "file": "docs/my-game.md",
+    "section": "Decisions on conflicting sources",
+    "row": 3
+   },
+   "note": "1,800 m applied to every incinerator."
+  },
+  {
+   "id": "hazard_dump_distance",
+   "topic": "pollution",
+   "question": "Hazardous waste dump distance: ≥500 m (Simple Series) vs ≥1.5 km (Stats handbook).",
+   "facts": [
+    "waste.hazard_dump_500m",
+    "poll.hazard_incinerator"
+   ],
+   "status": "resolved",
+   "use": "poll.hazard_incinerator",
+   "decided_in": {
+    "file": "docs/my-game.md",
+    "section": "Decisions on conflicting sources",
+    "row": 4
+   }
+  },
+  {
+   "id": "fabric_per_clothing",
+   "topic": "industry",
+   "question": "Fabric factories per clothing factory: 1 fabric → 2 clothing vs 2.4 fabric per 1 clothing.",
+   "facts": [
+    "ind.first_clothing",
+    "factory.clothing_chain",
+    "fg.fabric_factory"
+   ],
+   "status": "resolved",
+   "use": "fg.clothig_factory",
+   "decided_in": {
+    "file": "docs/my-game.md",
+    "section": "Decisions on conflicting sources",
+    "row": 5
+   },
+   "note": "Calculated: fabric factories per clothing factory = 2.4 t/day fabric input ÷ 5 t/day fabric output = 0.48. The PDF's \"2.4\" is tonnes of fabric, not factories."
+  },
+  {
+   "id": "food_factory",
+   "topic": "industry",
+   "question": "Food factory: 42 t crops → 20 t food vs 42.5 t crops → 20.4 t food.",
+   "facts": [
+    "ind.food_factory_stats",
+    "ind.food_factory_pav",
+    "fg.food_factory"
+   ],
+   "status": "resolved",
+   "use": "ind.food_factory_pav",
+   "decided_in": {
+    "file": "docs/my-game.md",
+    "section": "Decisions on conflicting sources",
+    "row": 6
+   },
+   "note": "FactoryGuide_v2.0.xlsx gives 42 → 20, matching the Stats handbook; the user chose the more exact 42.5 → 20.4."
+  },
+  {
+   "id": "pop_30k_rounding",
+   "topic": "waste",
+   "question": "Population needs 30,000-worker table: hazardous 350 kg/day vs 30 × 12 = 360 kg/day from the 1,000-worker table.",
+   "facts": [
+    "pop.waste.hazardous",
+    "pop.waste.hazardous_30k"
+   ],
+   "status": "resolved",
+   "use": "pop.waste.hazardous_30k",
+   "decided_in": {
+    "file": "docs/my-game.md",
+    "section": "Decisions on conflicting sources",
+    "row": 7
+   }
+  },
+  {
+   "id": "coal_mine_output",
+   "topic": "industry",
+   "question": "Coal mine at 100% quality: 924 t/day ore (Simple Series Industry Guide) vs 220 workers × 4.3 t/worker = 946 t/day (FactoryGuide_v2.0.xlsx formula =220*4.3*0.4 at 40% quality).",
+   "facts": [
+    "ind.mines_100pct",
+    "fg.coal_mine"
+   ],
+   "status": "resolved",
+   "use": "fg.coal_mine",
+   "decided_in": {
+    "file": "docs/my-game.md",
+    "section": "Decisions on conflicting sources",
+    "row": 8
+   },
+   "note": "Calculated: output = 220 × 4.3 × quality; 946 t/day at 100%."
+  },
+  {
+   "id": "large_well_output",
+   "topic": "water",
+   "question": "Large base-game water well: 215 m³/day (Water Management guide) vs 205 (FactoryGuide_v2.0.xlsx 'WaterBig').",
+   "facts": [
+    "water.well_es",
+    "fg.waterbig"
+   ],
+   "status": "resolved",
+   "use": "fg.waterbig",
+   "decided_in": {
+    "file": "docs/my-game.md",
+    "section": "Decisions on conflicting sources",
+    "row": 9
+   }
+  }
+ ]
+}
