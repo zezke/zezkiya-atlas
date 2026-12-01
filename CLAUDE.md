@@ -15,7 +15,7 @@ built as a static HTML site and hosted on GitHub Pages.
 
 ## Map conventions (my requirements)
 - North is up, as on my map. The river runs as on the map (north to south). The Soviet customs
-  house is on the west (red, Soviet) border.
+  house is Somhasca, on the south (red, Soviet) border.
 - 1 SVG unit = 1 metre in every drawing. Every drawing has a scale bar and a north arrow.
 - Every district and microdistrict shows its measurements, its roads and footpaths as laid
   in the game, and the capacities of its buildings (stores, hospitals, warehouses, etc.).

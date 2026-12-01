@@ -47,7 +47,8 @@ Starting population: left to Claude. Choice: the smallest option the game offers
 - Orientation (decided 2026-12-01): use the real map with north up. The river runs north to south
   through the middle, so the earlier "river in the north" convention is dropped.
 - The red border (west and south edges) is the Soviet side; the blue border (north and east) is
-  the western side. The Soviet customs house goes on the west (red) border.
+  the western side. The Soviet customs house is Somhasca, on the south border about 11–12 km
+  from the west edge (decided 2026-12-01: use it instead of a new one on the west border).
 - Education is simple: no schools or kindergartens, only medical and technical universities.
 
 ## DLC
@@ -100,6 +101,6 @@ Approved as proposed by Claude in chat, with these additions:
   (simple education, 2026-12-01); hospital and
   fire station at the edge; passenger stop; water and power substations; garbage stands.
 - Town centre: main passenger station, university, Party headquarters, secret police.
-- Customs and logistics (west), water and sewage (north, river), waste (away from homes),
+- Customs and logistics (south, at Somhasca), water and sewage (north, river), waste (away from homes),
   industry clusters by pollution standoff, achievement add-ons (airport, heliports, cableways).
 - Car shops: optional (Population needs: "Not tested"); only if personal cars are used.
