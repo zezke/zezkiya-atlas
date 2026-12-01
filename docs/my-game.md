@@ -101,6 +101,6 @@ Approved as proposed by Claude in chat, with these additions:
   (simple education, 2026-12-01); hospital and
   fire station at the edge; passenger stop; water and power substations; garbage stands.
 - Town centre: main passenger station, university, Party headquarters, secret police.
-- Customs and logistics (south, at Somhasca), water and sewage (north, river), waste (away from homes),
+- Customs and logistics (south, at Somhasca), water and sewage (by the river), waste (away from homes),
   industry clusters by pollution standoff, achievement add-ons (airport, heliports, cableways).
 - Car shops: optional (Population needs: "Not tested"); only if personal cars are used.
