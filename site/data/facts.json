@@ -6139,6 +6139,85 @@
     "Q119 0",
     "D119 Power E119 Auto F119 import G119 5.7"
    ]
+  },
+  {
+   "id": "cars.length",
+   "topic": "transport",
+   "subject": "personal cars",
+   "property": "car lengths",
+   "value": {
+    "F 126p": 3,
+    "Trabi 601": 3.5,
+    "F 125p": 3.9,
+    "Beat 1200": 4,
+    "VZ 2101": 4
+   },
+   "unit": "m",
+   "kind": "guide (from the game's 'List of vehicles and buildings' tab)",
+   "source": {
+    "file": "docs/Guide to Personal Cars.pdf",
+    "section": "Length and Width",
+    "page": 22
+   },
+   "quote": [
+    "The F 126p is the shortest car at 3m, followed by the Trabi 601s at 3.5m,",
+    "the F 125p at 3.9m, and then the Beat 1200 and VZ 2101 at 4m."
+   ]
+  },
+  {
+   "id": "gamefiles.unit_is_metre",
+   "topic": "gamefiles",
+   "subject": "game config/model coordinates",
+   "property": "1 game unit = 1 m",
+   "value": "1 unit = 1 m",
+   "unit": "m per unit",
+   "kind": "calculated",
+   "source": {
+    "file": "docs/Guide to Personal Cars.pdf",
+    "section": "Length and Width",
+    "page": 22
+   },
+   "quote": [
+    "The F 126p is the shortest car at 3m"
+   ],
+   "value_is_derived_from_quote": true,
+   "formula": "bbox length = max z − min z of each car's bbox.bin (6 floats: min x y z, max x y z); compare with the guide's length in m",
+   "uses": [
+    "cars.length"
+   ],
+   "derived_rows": [
+    {
+     "car": "F 126p",
+     "guide_m": 3,
+     "bbox_length_units": 3.03,
+     "bbox_file": "docs/game-files/media_soviet/vehicles/personal_f126/bbox.bin"
+    },
+    {
+     "car": "Trabi 601",
+     "guide_m": 3.5,
+     "bbox_length_units": 3.5,
+     "bbox_file": "docs/game-files/media_soviet/vehicles/personal_trabi/bbox.bin"
+    },
+    {
+     "car": "F 125p",
+     "guide_m": 3.9,
+     "bbox_length_units": 3.85,
+     "bbox_file": "docs/game-files/media_soviet/vehicles/personal_f125/bbox.bin"
+    },
+    {
+     "car": "Beat 1200",
+     "guide_m": 4,
+     "bbox_length_units": 4.04,
+     "bbox_file": "docs/game-files/media_soviet/vehicles/personal_b1200/bbox.bin"
+    },
+    {
+     "car": "VZ 2101",
+     "guide_m": 4,
+     "bbox_length_units": 4.05,
+     "bbox_file": "docs/game-files/media_soviet/vehicles/personal_vz2101/bbox.bin"
+    }
+   ],
+   "notes": "All five lengths agree within 0.05 m, so game units are metres."
   }
  ],
  "conflicts": [
@@ -6292,6 +6371,46 @@
     "section": "Decisions on conflicting sources",
     "row": 9
    }
+  },
+  {
+   "id": "coal_mine_rate_gamefile",
+   "topic": "industry",
+   "question": "Coal mine: game config gives $PRODUCTION rawcoal 4.2 per worker × $WORKERS_NEEDED 220 = 924 t/day at full staff (same as the Simple Series Industry Guide's 924 t/day). FactoryGuide_v2.0.xlsx, chosen in decision 8, uses 4.3 t/worker.",
+   "facts": [
+    "fg.coal_mine",
+    "ind.mines_100pct"
+   ],
+   "gamefile": {
+    "file": "docs/game-files/media_soviet/buildings_types/coal_mine.ini",
+    "section": "$PRODUCTION, $WORKERS_NEEDED"
+   },
+   "status": "open"
+  },
+  {
+   "id": "woodcutting_workers_gamefile",
+   "topic": "industry",
+   "question": "Woodcutting post: game config gives $WORKERS_NEEDED 10 and $PRODUCTION wood 6.25 per worker (62.5/day at full staff). FactoryGuide lists 1 worker and 6.3 output.",
+   "facts": [
+    "fg.woodcutting_post"
+   ],
+   "gamefile": {
+    "file": "docs/game-files/media_soviet/buildings_types/woodcutting_post.ini",
+    "section": "$PRODUCTION, $WORKERS_NEEDED"
+   },
+   "status": "open"
+  },
+  {
+   "id": "bauxite_mine_gamefile",
+   "topic": "industry",
+   "question": "Bauxite mine: game config gives $PRODUCTION rawbauxite 0.5 per worker × 45 workers = 22.5/day at full staff. FactoryGuide gives 35 output and no workers.",
+   "facts": [
+    "fg.bauxite_mine"
+   ],
+   "gamefile": {
+    "file": "docs/game-files/media_soviet/buildings_types/bauxite_mine.ini",
+    "section": "$PRODUCTION, $WORKERS_NEEDED"
+   },
+   "status": "open"
   }
  ]
 }

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wiki — Zezkiya Republic Atlas</title>
+<link rel="stylesheet" href="css/atlas.css">
+</head>
+<body>
+<header class="site-head"><div class="inner">
+  <a class="brand" href="wiki.html">ZEZKIYA <span>REPUBLIC ATLAS</span></a>
+  <nav><a href="wiki.html" aria-current="page">Wiki</a></nav>
+</div></header>
+<main>
+  <h1>Wiki: buildings, vehicles and research</h1>
+  <p class="lede">Read straight from the game's config files (game build <span id="build">…</span>).
+    Each value shows the config tag it comes from; open a row for the full tag list, the source file and a plan of the building.</p>
+  <details class="notes" id="notes" open>
+    <summary><strong>How to read the numbers</strong></summary>
+    <ul>
+      <li><strong>Sizes are in metres.</strong> They span the model's part boxes in the building's <code>.bbox</code> file. Game units are metres: car bounding boxes match the car lengths in the Guide to Personal Cars (fact <code>gamefiles.unit_is_metre</code>; <span id="unitcheck"></span>).</li>
+      <li><strong>Factory inputs and outputs</strong> are written in the config as amounts per worker per day. "Full staff" multiplies the amount by <code>$WORKERS_NEEDED</code>. <span id="pwcheck"></span></li>
+      <li><strong>Research.</strong> A building is linked to research when the research names it by product, by product and input, by style or by building name. Some research unlocks a numeric building-type code (e.g. <code>$UNLOCK_BUILDING_TYPE 36</code>). The table of those codes is not in the game's text files, so those unlocks appear only on the Research tab, with the game's own description.</li>
+      <li><strong>Vehicle cost.</strong> <code>$COST_RUB</code> / <code>$COST_USD</code> are shown as written, but <span id="costshare">many vehicles share one value</span>, so they are not the price you pay in the game. How the game turns them into a price is not in the files or the guides, so it is listed as missing data.</li>
+    </ul>
+  </details>
+  <div class="tabs" role="tablist">
+    <button role="tab" data-tab="buildings" aria-selected="true">Buildings</button>
+    <button role="tab" data-tab="vehicles" aria-selected="false">Vehicles</button>
+    <button role="tab" data-tab="research" aria-selected="false">Research</button>
+  </div>
+  <section id="tab-buildings" role="tabpanel"></section>
+  <section id="tab-vehicles" role="tabpanel" hidden></section>
+  <section id="tab-research" role="tabpanel" hidden></section>
+</main>
+<footer>Data: <code>site/data/buildings.json</code>, <code>layouts.json</code>, <code>vehicles.json</code>, <code>research.json</code>, made by <code>tools/parse_gamefiles.py</code> from <code>docs/game-files/</code>.</footer>
+<script type="module" src="js/wiki.js"></script>
+</body>
+</html>

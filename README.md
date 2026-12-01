@@ -24,14 +24,13 @@ and where every number comes from.
 | Phase | What | State |
 |---|---|---|
 | 0 | Read the guides, extract facts, list missing data | Done |
-| 1 | Read the game files: buildings (size, layout, research, inputs, workers), vehicles; wiki page | Waiting for game files |
+| 1 | Read the game files: buildings (size, layout, research, inputs, workers), vehicles, research; wiki page | Done, waiting for review |
 | 2 | Design districts and microdistricts (data), achievements | Planned |
 | 3 | Build the site: overview map with population slider, district pages, sources, missing data | Planned |
 | 4 | Tests, screenshot checks, GitHub Pages deploy | Planned |
 
-Building footprints, capacities, research and vehicle stats are not in any guide; Phase 1 reads
-them from the game's config files (copied into `docs/game-files/`, not committed). Until then,
-plans draw buildings as dashed "unknown size" boxes.
+Building sizes, workers, inputs, research and vehicle stats come from the game's config files
+(copied into `docs/game-files/`, not committed) and are shown on the wiki page (`site/wiki.html`).
 
 ## Layout
 
@@ -42,10 +41,16 @@ docs/                 source material (never published)
 site/                 the published website
   data/facts.json     every fact, with source, quote and page; plus resolved conflicts
   data/missing.json   open data gaps, ranked by importance
+  data/buildings.json, layouts.json, vehicles.json, research.json   read from the game files
+  wiki.html           buildings, vehicles and research, with a plan of every building
+  js/calc.js          all maths (tested in tests/)
 tools/                scripts (kept out of docs/ and site/)
   extract.py          pulls text out of every PDF and spreadsheet in docs/
   verify_facts.py     checks every fact's quote and numbers against the extracted text
   import_factoryguide.py  imports factory recipes from FactoryGuide_v2.0.xlsx
+  parse_gamefiles.py  reads docs/game-files/ into site/data/*.json
+  shots.mjs           screenshots every page (desktop + phone), fails on console errors
+tests/                node:test unit tests for site/js/calc.js
 assets/               full-size originals (not published)
   banner-full.jpg     banner at 3584 × 1184 px; site/img/banner.jpg is the 1800 px web copy
 achievements.md       the game's 20 achievements (from Steam)
@@ -68,6 +73,9 @@ tools/.venv/bin/python tools/extract.py               # re-extract text into too
 tools/.venv/bin/python tools/import_factoryguide.py   # only if the factory sheet changed
 tools/.venv/bin/python tools/verify_facts.py --fix    # record page numbers
 tools/.venv/bin/python tools/verify_facts.py          # must report 0 problems
+tools/.venv/bin/python tools/parse_gamefiles.py       # after copying new game files
+npm install && npx playwright install chromium        # once
+npm test && npm run shots                             # unit tests, then screenshots in tools/out/shots/
 ```
 
 To add a fact, add an entry to `site/data/facts.json` with a `source` and a verbatim `quote`
@@ -76,13 +84,13 @@ Before changing a value, re-check its source.
 
 ## Viewing the site locally
 
-The site isn't built yet (Phase 3). Once it is, open it with any static file server, e.g.:
+Only the wiki page exists so far (the rest is Phase 3). Open it with any static file server, e.g.:
 
 ```sh
 python3 -m http.server -d site 8000
 ```
 
-and browse to <http://localhost:8000>. No build step, no external libraries.
+and browse to <http://localhost:8000/wiki.html>. No build step, no external libraries.
 
 ## Sources
 

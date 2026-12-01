@@ -1,0 +1,12 @@
+{
+  "name": "zezkiya-atlas",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/",
+    "shots": "node tools/shots.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.65.1"
+  }
+}

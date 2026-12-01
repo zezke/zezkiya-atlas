@@ -29,5 +29,21 @@ printed to PDF on 2026-12-01. Search the game's Steam Community guide section fo
 Committed sources written by me: `docs/my-game.md` (settings, goals, decisions) and
 `achievements.md` (Steam achievement list).
 
-Game config files, once copied from the Windows install, go in `docs/game-files/` and are not
-committed either; only the values taken from them are.
+## Game files
+
+`docs/game-files/` holds files copied from my game install (Steam build 26898154), with the
+install's folder structure. They are not committed; only the values taken from them are
+(`site/data/buildings.json`, `layouts.json`, `vehicles.json`, `research.json`).
+`tools/parse_gamefiles.py` reads them.
+
+| Path under docs/game-files/ | What it holds |
+|---|---|
+| media_soviet/sovietEnglish.btf | English string table: names and descriptions by numeric id |
+| media_soviet/buildings_types/*.ini, *.bbox | Building configs and model part boxes |
+| media_soviet/cwc/buildings/*/building.ini, building.bbox | Buildings in the game's cwc folder |
+| media_soviet/{vehicles,trains,airplanes,ships,helicopters,cabins,containers}/*/script.ini, bbox.bin | Vehicle configs and boxes |
+| media_soviet/cwc/vehicles/*/script.ini, bbox.bin | Vehicles in the cwc folder |
+| media_soviet/research/research.ini | Research tree |
+
+To refresh after a game update: copy the same files again (on Mac: `rsync` with the include list in
+`tools/parse_gamefiles.py`'s docstring), then run the parser.

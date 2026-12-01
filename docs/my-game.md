@@ -31,6 +31,11 @@ Source: told to Claude by me in chat on 2026-12-01.
 
 Starting population: left to Claude. Choice: the smallest option the game offers. The atlas plans the 50,000 end state and its build order starts from an empty map, so this setting changes no number in the atlas. (docs/ does not list the option values.)
 
+## Game version
+
+- Steam build ID: 26898154 (told to Claude in chat on 2026-12-01).
+- Game files: copied from my install into `docs/game-files/` (not committed).
+
 ## Goals
 
 - Target population: 50,000 (the Soviet Paradise achievement).
