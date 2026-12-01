@@ -24,6 +24,9 @@ const states = {
     ["vehicles", async p => { await p.click(".tabs [data-tab=vehicles]"); }],
     ["research", async p => { await p.click(".tabs [data-tab=research]"); }],
   ],
+  "achievements.html": [
+    ["districts", async p => { await p.locator("#districts").scrollIntoViewIfNeeded(); }],
+  ],
 };
 const sizes = { desktop: { width: 1366, height: 900 }, phone: { width: 390, height: 844 } };
 const browser = await chromium.launch();

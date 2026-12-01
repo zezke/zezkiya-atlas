@@ -24,8 +24,8 @@ and where every number comes from.
 | Phase | What | State |
 |---|---|---|
 | 0 | Read the guides, extract facts, list missing data | Done |
-| 1 | Read the game files: buildings (size, layout, research, inputs, workers), vehicles, research; wiki page | Done, waiting for review |
-| 2 | Design districts and microdistricts (data), achievements | Planned |
+| 1 | Read the game files: buildings (size, layout, research, inputs, workers), vehicles, research; wiki page | Done |
+| 2 | Design districts and microdistricts (data), placement checks, achievements page | Done, waiting for review |
 | 3 | Build the site: overview map with population slider, district pages, sources, missing data | Planned |
 | 4 | Tests, screenshot checks, GitHub Pages deploy | Planned |
 
@@ -43,12 +43,16 @@ site/                 the published website
   data/missing.json   open data gaps, ranked by importance
   data/buildings.json, layouts.json, vehicles.json, research.json   read from the game files
   wiki.html           buildings, vehicles and research, with a plan of every building
+  achievements.html   the 20 achievements: allowed or not, what they need, conflicts
+  data/districts.json, achievements.json   the district design and achievement analysis
   js/calc.js          all maths (tested in tests/)
 tools/                scripts (kept out of docs/ and site/)
   extract.py          pulls text out of every PDF and spreadsheet in docs/
   verify_facts.py     checks every fact's quote and numbers against the extracted text
   import_factoryguide.py  imports factory recipes from FactoryGuide_v2.0.xlsx
   parse_gamefiles.py  reads docs/game-files/ into site/data/*.json
+  design_districts.py designs the districts, writes site/data/districts.json and runs the placement checks
+  achievements.py     writes site/data/achievements.json
   shots.mjs           screenshots every page (desktop + phone), fails on console errors
 tests/                node:test unit tests for site/js/calc.js
 assets/               full-size originals (not published)
@@ -74,6 +78,8 @@ tools/.venv/bin/python tools/import_factoryguide.py   # only if the factory shee
 tools/.venv/bin/python tools/verify_facts.py --fix    # record page numbers
 tools/.venv/bin/python tools/verify_facts.py          # must report 0 problems
 tools/.venv/bin/python tools/parse_gamefiles.py       # after copying new game files
+tools/.venv/bin/python tools/design_districts.py      # districts + placement checks
+tools/.venv/bin/python tools/achievements.py
 npm install && npx playwright install chromium        # once
 npm test && npm run shots                             # unit tests, then screenshots in tools/out/shots/
 ```

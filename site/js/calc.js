@@ -56,3 +56,14 @@ export function serviceCapacity(citizenAbleServe, workers) {
 export function maxWaterPerDay(residents, staff, perResident, perWorker) {
   return round((residents || 0) * perResident + (staff || 0) * perWorker, 3);
 }
+
+/** Plastic recovered by separation per day (t): workers/1000 x kg per 1,000 workers x share recovered.
+ *  Facts: pop.waste.plastic (kg/day per 1,000 workers), waste.separation_general_pct (plastic %). */
+export function plasticFromSeparationPerDay(workers, kgPer1000Workers, recoveredPct) {
+  return (workers / 1000) * kgPer1000Workers * (recoveredPct / 100) / 1000;
+}
+
+/** Days to reach a target amount at a constant daily rate. */
+export function daysToTarget(target, perDay) {
+  return perDay > 0 ? Math.ceil(target / perDay) : null;
+}

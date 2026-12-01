@@ -1,0 +1,4380 @@
+{
+ "meta": {
+  "description": "Districts of the People's Republic of Zezkiya, made by tools/design_districts.py.",
+  "coordinates": "metres; district-local x east, y south from the NW corner; map x from the west edge, y from the north edge",
+  "design_choices": [
+   {
+    "choice": "Home: Flats - prefab  (panelakl4_dlhyC), 157 residents, 54.2 × 21.3 m",
+    "why": "largest quality of living among the big prefab blocks (game files); needs Brutalism and panel research, so early homes are brick flats",
+    "facts": [
+     "check.residents_tag"
+    ]
+   },
+   {
+    "choice": "Microdistrict 500 × 500 m of homes in 100 m cells, plus a 140 m service strip with a road",
+    "why": "every home within 380 m walk of the services in the middle; diagonal footpaths shorten corner walks",
+    "facts": [
+     "walk.distance",
+     "city.services_centre"
+    ]
+   },
+   {
+    "choice": "Eight shopping centres (shop_prior) per microdistrict",
+    "why": "decision 2: shop capacity for 50% of the population",
+    "facts": [
+     "evid.shop_capacity_50pct",
+     "check.capacity_rule"
+    ]
+   },
+   {
+    "choice": "Clearance of 5.0 m between footprints and path/road centrelines",
+    "why": "path and road widths are not in docs/ (missing: paths.surfaces)",
+    "facts": []
+   },
+   {
+    "choice": "Eight microdistricts east of the river near Somhasca, industry in a ring by pollution distance",
+    "why": "start near customs with power, near a river; expand homes only with industry",
+    "facts": [
+     "city.start_near_customs",
+     "evid.expand_with_industry"
+    ]
+   }
+  ]
+ },
+ "map": {
+  "size": [
+   20000,
+   20000
+  ],
+  "size_fact": "gamefiles.world_size",
+  "traced_from": "docs/ingame/map-*.png and minimap.png (screenshots, not committed); positions traced by Claude, about ±300 m",
+  "border": {
+   "x0": 2000,
+   "y0": 2000,
+   "x1": 18000,
+   "y1": 18000,
+   "soviet": [
+    "west",
+    "south"
+   ],
+   "western": [
+    "north",
+    "east"
+   ],
+   "fact": "ingame.soviet_border"
+  },
+  "river": [
+   [
+    10100,
+    100
+   ],
+   [
+    9600,
+    2200
+   ],
+   [
+    7900,
+    3300
+   ],
+   [
+    6300,
+    3300
+   ],
+   [
+    7100,
+    4900
+   ],
+   [
+    8200,
+    6300
+   ],
+   [
+    8400,
+    7300
+   ],
+   [
+    8900,
+    8500
+   ],
+   [
+    9800,
+    10100
+   ],
+   [
+    10100,
+    11100
+   ],
+   [
+    9200,
+    12500
+   ],
+   [
+    9000,
+    12800
+   ],
+   [
+    10400,
+    13300
+   ],
+   [
+    10300,
+    14900
+   ],
+   [
+    10100,
+    16500
+   ],
+   [
+    11400,
+    17600
+   ],
+   [
+    12000,
+    20000
+   ]
+  ],
+  "tributary": [
+   [
+    15200,
+    7600
+   ],
+   [
+    13600,
+    7600
+   ],
+   [
+    12300,
+    8000
+   ],
+   [
+    11100,
+    6600
+   ],
+   [
+    10800,
+    6500
+   ],
+   [
+    8400,
+    6900
+   ]
+  ],
+  "customs": {
+   "name": "Somhasca",
+   "x": 11500,
+   "y": 18000,
+   "fact": "ingame.customs_somhasca"
+  },
+  "deposits": {
+   "coal": [
+    [
+     4100,
+     15700,
+     1800
+    ],
+    [
+     16300,
+     7300,
+     1400
+    ],
+    [
+     16200,
+     3100,
+     1200
+    ],
+    [
+     8200,
+     10800,
+     300
+    ],
+    [
+     13000,
+     10800,
+     200
+    ],
+    [
+     13500,
+     13600,
+     200
+    ],
+    [
+     9500,
+     4100,
+     200
+    ],
+    [
+     4300,
+     4900,
+     500
+    ]
+   ],
+   "iron": [
+    [
+     3100,
+     9600,
+     500
+    ],
+    [
+     2500,
+     5800,
+     300
+    ],
+    [
+     6100,
+     16200,
+     1200
+    ],
+    [
+     15200,
+     3100,
+     400
+    ],
+    [
+     16800,
+     11500,
+     500
+    ],
+    [
+     17800,
+     13100,
+     400
+    ],
+    [
+     11000,
+     5400,
+     300
+    ],
+    [
+     11600,
+     9600,
+     300
+    ],
+    [
+     12200,
+     15300,
+     150
+    ]
+   ],
+   "oil": [
+    [
+     8800,
+     5600,
+     600
+    ],
+    [
+     9100,
+     9600,
+     400
+    ],
+    [
+     10600,
+     10300,
+     300
+    ],
+    [
+     11100,
+     13500,
+     300
+    ],
+    [
+     14200,
+     5600,
+     300
+    ],
+    [
+     7100,
+     8600,
+     300
+    ],
+    [
+     13200,
+     11400,
+     300
+    ]
+   ],
+   "bauxite": [
+    [
+     6900,
+     5000,
+     300
+    ],
+    [
+     13100,
+     4300,
+     300
+    ],
+    [
+     15500,
+     6300,
+     200
+    ],
+    [
+     14700,
+     9100,
+     300
+    ],
+    [
+     5900,
+     9400,
+     300
+    ],
+    [
+     11500,
+     13300,
+     300
+    ],
+    [
+     14700,
+     14800,
+     200
+    ],
+    [
+     5900,
+     16000,
+     300
+    ]
+   ]
+  }
+ },
+ "summary": {
+  "residents": 53694,
+  "workers": 35796,
+  "jobs_per_shift": 10303,
+  "workers_needed": 30909,
+  "unemployment_pct": 13.7,
+  "microdistricts": 9,
+  "formula": {
+   "workers": "residents ÷ 1.5 (pop.ratio)",
+   "workers_needed": "jobs × 3 (evid.workers_x3)",
+   "unemployment": "(workers − workers_needed) ÷ workers"
+  }
+ },
+ "districts": [
+  {
+   "id": "microdistrict",
+   "name": "Microdistrict",
+   "kind": "residential",
+   "size": [
+    500,
+    640
+   ],
+   "instances": [
+    {
+     "id": "md1",
+     "origin": [
+      12700,
+      15000
+     ]
+    },
+    {
+     "id": "md2",
+     "origin": [
+      13200,
+      15000
+     ]
+    },
+    {
+     "id": "md3",
+     "origin": [
+      13700,
+      15000
+     ]
+    },
+    {
+     "id": "md4",
+     "origin": [
+      14200,
+      15000
+     ]
+    },
+    {
+     "id": "md5",
+     "origin": [
+      14700,
+      15000
+     ]
+    },
+    {
+     "id": "md6",
+     "origin": [
+      12700,
+      15640
+     ]
+    },
+    {
+     "id": "md7",
+     "origin": [
+      13200,
+      15640
+     ]
+    },
+    {
+     "id": "md8",
+     "origin": [
+      13700,
+      15640
+     ]
+    },
+    {
+     "id": "md9",
+     "origin": [
+      14200,
+      15640
+     ]
+    }
+   ],
+   "paths": [
+    {
+     "surface": "asphalt footpath with lamps",
+     "pts": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       500
+      ]
+     ]
+    },
+    {
+     "surface": "asphalt footpath with lamps",
+     "pts": [
+      [
+       0,
+       0
+      ],
+      [
+       500,
+       0
+      ]
+     ]
+    },
+    {
+     "surface": "asphalt footpath with lamps",
+     "pts": [
+      [
+       100,
+       0
+      ],
+      [
+       100,
+       500
+      ]
+     ]
+    },
+    {
+     "surface": "asphalt footpath with lamps",
+     "pts": [
+      [
+       0,
+       100
+      ],
+      [
+       500,
+       100
+      ]
+     ]
+    },
+    {
+     "surface": "asphalt footpath with lamps",
+     "pts": [
+      [
+       200,
+       0
+      ],
+      [
+       200,
+       500
+      ]
+     ]
+    },
+    {
+     "surface": "asphalt footpath with lamps",
+     "pts": [
+      [
+       0,
+       200
+      ],
+      [
+       500,
+       200
+      ]
+     ]
+    },
+    {
+     "surface": "asphalt footpath with lamps",
+     "pts": [
+      [
+       300,
+       0
+      ],
+      [
+       300,
+       500
+      ]
+     ]
+    },
+    {
+     "surface": "asphalt footpath with lamps",
+     "pts": [
+      [
+       0,
+       300
+      ],
+      [
+       500,
+       300
+      ]
+     ]
+    },
+    {
+     "surface": "asphalt footpath with lamps",
+     "pts": [
+      [
+       400,
+       0
+      ],
+      [
+       400,
+       500
+      ]
+     ]
+    },
+    {
+     "surface": "asphalt footpath with lamps",
+     "pts": [
+      [
+       0,
+       400
+      ],
+      [
+       500,
+       400
+      ]
+     ]
+    },
+    {
+     "surface": "asphalt footpath with lamps",
+     "pts": [
+      [
+       500,
+       0
+      ],
+      [
+       500,
+       500
+      ]
+     ]
+    },
+    {
+     "surface": "asphalt footpath with lamps",
+     "pts": [
+      [
+       0,
+       500
+      ],
+      [
+       500,
+       500
+      ]
+     ]
+    },
+    {
+     "surface": "asphalt footpath with lamps",
+     "pts": [
+      [
+       0,
+       0
+      ],
+      [
+       200,
+       200
+      ]
+     ]
+    },
+    {
+     "surface": "asphalt footpath with lamps",
+     "pts": [
+      [
+       500,
+       0
+      ],
+      [
+       300,
+       200
+      ]
+     ]
+    },
+    {
+     "surface": "asphalt footpath with lamps",
+     "pts": [
+      [
+       500,
+       500
+      ],
+      [
+       300,
+       300
+      ]
+     ]
+    },
+    {
+     "surface": "asphalt footpath with lamps",
+     "pts": [
+      [
+       0,
+       500
+      ],
+      [
+       200,
+       300
+      ]
+     ]
+    },
+    {
+     "surface": "asphalt footpath with lamps",
+     "pts": [
+      [
+       250,
+       500
+      ],
+      [
+       250,
+       572
+      ]
+     ]
+    }
+   ],
+   "roads": [
+    {
+     "surface": "asphalt road",
+     "pts": [
+      [
+       0,
+       575
+      ],
+      [
+       500,
+       575
+      ]
+     ]
+    }
+   ],
+   "buildings": [
+    {
+     "ref": "pub",
+     "name": "Pub",
+     "x": 206,
+     "y": 205,
+     "w": 19.6,
+     "h": 21.2,
+     "rot": 0,
+     "role": "pub",
+     "capacity": 60,
+     "staff": 5
+    },
+    {
+     "ref": "cwc/amphitheatre",
+     "name": "Amphitheatre",
+     "x": 228,
+     "y": 205,
+     "w": 33.8,
+     "h": 43.1,
+     "rot": 0,
+     "role": "culture",
+     "capacity": 150,
+     "staff": 5
+    },
+    {
+     "ref": "cwc/Playground1",
+     "name": "Basketball and volleyball court",
+     "x": 264,
+     "y": 205,
+     "w": 15.0,
+     "h": 28.0,
+     "rot": 90,
+     "role": "sport",
+     "capacity": 21,
+     "staff": 3
+    },
+    {
+     "ref": "pub",
+     "name": "Pub",
+     "x": 206,
+     "y": 273.8,
+     "w": 19.6,
+     "h": 21.2,
+     "rot": 0,
+     "role": "pub",
+     "capacity": 60,
+     "staff": 5
+    },
+    {
+     "ref": "cwc/amphitheatre",
+     "name": "Amphitheatre",
+     "x": 228,
+     "y": 251.9,
+     "w": 33.8,
+     "h": 43.1,
+     "rot": 0,
+     "role": "culture",
+     "capacity": 150,
+     "staff": 5
+    },
+    {
+     "ref": "cwc/Playground1",
+     "name": "Basketball and volleyball court",
+     "x": 264,
+     "y": 267.0,
+     "w": 15.0,
+     "h": 28.0,
+     "rot": 90,
+     "role": "sport",
+     "capacity": 21,
+     "staff": 3
+    },
+    {
+     "ref": "shop_prior",
+     "name": "Shopping center",
+     "x": 206.0,
+     "y": 106.0,
+     "w": 39.6,
+     "h": 84.3,
+     "rot": 0,
+     "role": "shop",
+     "capacity": 405,
+     "staff": 45
+    },
+    {
+     "ref": "shop_prior",
+     "name": "Shopping center",
+     "x": 247.6,
+     "y": 106.0,
+     "w": 39.6,
+     "h": 84.3,
+     "rot": 0,
+     "role": "shop",
+     "capacity": 405,
+     "staff": 45
+    },
+    {
+     "ref": "shop_prior",
+     "name": "Shopping center",
+     "x": 206.0,
+     "y": 306.0,
+     "w": 39.6,
+     "h": 84.3,
+     "rot": 0,
+     "role": "shop",
+     "capacity": 405,
+     "staff": 45
+    },
+    {
+     "ref": "shop_prior",
+     "name": "Shopping center",
+     "x": 247.6,
+     "y": 306.0,
+     "w": 39.6,
+     "h": 84.3,
+     "rot": 0,
+     "role": "shop",
+     "capacity": 405,
+     "staff": 45
+    },
+    {
+     "ref": "shop_prior",
+     "name": "Shopping center",
+     "x": 106.0,
+     "y": 206.0,
+     "w": 84.3,
+     "h": 39.6,
+     "rot": 90,
+     "role": "shop",
+     "capacity": 405,
+     "staff": 45
+    },
+    {
+     "ref": "shop_prior",
+     "name": "Shopping center",
+     "x": 106.0,
+     "y": 248.0,
+     "w": 84.3,
+     "h": 39.6,
+     "rot": 90,
+     "role": "shop",
+     "capacity": 405,
+     "staff": 45
+    },
+    {
+     "ref": "shop_prior",
+     "name": "Shopping center",
+     "x": 306.0,
+     "y": 206.0,
+     "w": 84.3,
+     "h": 39.6,
+     "rot": 90,
+     "role": "shop",
+     "capacity": 405,
+     "staff": 45
+    },
+    {
+     "ref": "shop_prior",
+     "name": "Shopping center",
+     "x": 306.0,
+     "y": 248.0,
+     "w": 84.3,
+     "h": 39.6,
+     "rot": 90,
+     "role": "shop",
+     "capacity": 405,
+     "staff": 45
+    },
+    {
+     "ref": "eletric_substation",
+     "name": "Electric substation",
+     "x": 120.0,
+     "y": 106.0,
+     "w": 8.6,
+     "h": 5.9,
+     "rot": 0,
+     "role": "utility"
+    },
+    {
+     "ref": "water_substation",
+     "name": "Water substation",
+     "x": 132.0,
+     "y": 106.0,
+     "w": 4.7,
+     "h": 5.1,
+     "rot": 0,
+     "role": "utility"
+    },
+    {
+     "ref": "eletric_substation",
+     "name": "Electric substation",
+     "x": 306.0,
+     "y": 106.0,
+     "w": 8.6,
+     "h": 5.9,
+     "rot": 0,
+     "role": "utility"
+    },
+    {
+     "ref": "water_substation",
+     "name": "Water substation",
+     "x": 318.0,
+     "y": 106.0,
+     "w": 4.7,
+     "h": 5.1,
+     "rot": 0,
+     "role": "utility"
+    },
+    {
+     "ref": "sewage_substation",
+     "name": "Sewage tank",
+     "x": 326.0,
+     "y": 106.0,
+     "w": 5.5,
+     "h": 4.8,
+     "rot": 0,
+     "role": "utility"
+    },
+    {
+     "ref": "eletric_substation",
+     "name": "Electric substation",
+     "x": 106.0,
+     "y": 306.0,
+     "w": 8.6,
+     "h": 5.9,
+     "rot": 0,
+     "role": "utility"
+    },
+    {
+     "ref": "water_substation",
+     "name": "Water substation",
+     "x": 118.0,
+     "y": 306.0,
+     "w": 4.7,
+     "h": 5.1,
+     "rot": 0,
+     "role": "utility"
+    },
+    {
+     "ref": "sewage_substation",
+     "name": "Sewage tank",
+     "x": 126.0,
+     "y": 306.0,
+     "w": 5.5,
+     "h": 4.8,
+     "rot": 0,
+     "role": "utility"
+    },
+    {
+     "ref": "eletric_substation",
+     "name": "Electric substation",
+     "x": 320.0,
+     "y": 306.0,
+     "w": 8.6,
+     "h": 5.9,
+     "rot": 0,
+     "role": "utility"
+    },
+    {
+     "ref": "water_substation",
+     "name": "Water substation",
+     "x": 332.0,
+     "y": 306.0,
+     "w": 4.7,
+     "h": 5.1,
+     "rot": 0,
+     "role": "utility"
+    },
+    {
+     "ref": "panelakl4_dlhyC",
+     "name": "Flats - prefab ",
+     "x": 36.0,
+     "y": 6.0,
+     "w": 54.2,
+     "h": 21.3,
+     "rot": 0,
+     "role": "home",
+     "residents": 157
+    },
+    {
+     "ref": "panelakl4_dlhyC",
+     "name": "Flats - prefab ",
+     "x": 6.0,
+     "y": 68.0,
+     "w": 54.2,
+     "h": 21.3,
+     "rot": 0,
+     "role": "home",
+     "residents": 157
+    },
+    {
+     "ref": "panelakl4_dlhyC",
+     "name": "Flats - prefab ",
+     "x": 106.0,
+     "y": 6.0,
+     "w": 54.2,
+     "h": 21.3,
+     "rot": 0,
+     "role": "home",
+     "residents": 157
+    },
+    {
+     "ref": "panelakl4_dlhyC",
+     "name": "Flats - prefab ",
+     "x": 106.0,
+     "y": 30.0,
+     "w": 54.2,
+     "h": 21.3,
+     "rot": 0,
+     "role": "home",
+     "residents": 157
+    },
+    {
+     "ref": "panelakl4_dlhyC",
+     "name": "Flats - prefab ",
+     "x": 206.0,
+     "y": 6.0,
+     "w": 54.2,
+     "h": 21.3,
+     "rot": 0,
+     "role": "home",
+     "residents": 157
+    },
+    {
+     "ref": "panelakl4_dlhyC",
+     "name": "Flats - prefab ",
+     "x": 206.0,
+     "y": 30.0,
+     "w": 54.2,
+     "h": 21.3,
+     "rot": 0,
+     "role": "home",
+     "residents": 157
+    },
+    {
+     "ref": "panelakl4_dlhyC",
+     "name": "Flats - prefab ",
+     "x": 306.0,
+     "y": 6.0,
+     "w": 54.2,
+     "h": 21.3,
+     "rot": 0,
+     "role": "home",
+     "residents": 157
+    },
+    {
+     "ref": "panelakl4_dlhyC",
+     "name": "Flats - prefab ",
+     "x": 306.0,
+     "y": 30.0,
+     "w": 54.2,
+     "h": 21.3,
+     "rot": 0,
+     "role": "home",
+     "residents": 157
+    },
+    {
+     "ref": "panelakl4_dlhyC",
+     "name": "Flats - prefab ",
+     "x": 406.0,
+     "y": 6.0,
+     "w": 54.2,
+     "h": 21.3,
+     "rot": 0,
+     "role": "home",
+     "residents": 157
+    },
+    {
+     "ref": "panelakl4_dlhyC",
+     "name": "Flats - prefab ",
+     "x": 440.0,
+     "y": 68.0,
+     "w": 54.2,
+     "h": 21.3,
+     "rot": 0,
+     "role": "home",
+     "residents": 157
+    },
+    {
+     "ref": "panelakl4_dlhyC",
+     "name": "Flats - prefab ",
+     "x": 6.0,
+     "y": 106.0,
+     "w": 54.2,
+     "h": 21.3,
+     "rot": 0,
+     "role": "home",
+     "residents": 157
+    },
+    {
+     "ref": "panelakl4_dlhyC",
+     "name": "Flats - prefab ",
+     "x": 6.0,
+     "y": 130.0,
+     "w": 54.2,
+     "h": 21.3,
+     "rot": 0,
+     "role": "home",
+     "residents": 157
+    },
+    {
+     "ref": "panelakl4_dlhyC",
+     "name": "Flats - prefab ",
+     "x": 140.0,
+     "y": 106.0,
+     "w": 54.2,
+     "h": 21.3,
+     "rot": 0,
+     "role": "home",
+     "residents": 157
+    },
+    {
+     "ref": "panelakl4_dlhyC",
+     "name": "Flats - prefab ",
+     "x": 106.0,
+     "y": 168.0,
+     "w": 54.2,
+     "h": 21.3,
+     "rot": 0,
+     "role": "home",
+     "residents": 157
+    },
+    {
+     "ref": "panelakl4_dlhyC",
+     "name": "Flats - prefab ",
+     "x": 340.0,
+     "y": 168.0,
+     "w": 54.2,
+     "h": 21.3,
+     "rot": 0,
+     "role": "home",
+     "residents": 157
+    },
+    {
+     "ref": "panelakl4_dlhyC",
+     "name": "Flats - prefab ",
+     "x": 406.0,
+     "y": 106.0,
+     "w": 54.2,
+     "h": 21.3,
+     "rot": 0,
+     "role": "home",
+     "residents": 157
+    },
+    {
+     "ref": "panelakl4_dlhyC",
+     "name": "Flats - prefab ",
+     "x": 406.0,
+     "y": 130.0,
+     "w": 54.2,
+     "h": 21.3,
+     "rot": 0,
+     "role": "home",
+     "residents": 157
+    },
+    {
+     "ref": "panelakl4_dlhyC",
+     "name": "Flats - prefab ",
+     "x": 6.0,
+     "y": 206.0,
+     "w": 54.2,
+     "h": 21.3,
+     "rot": 0,
+     "role": "home",
+     "residents": 157
+    },
+    {
+     "ref": "panelakl4_dlhyC",
+     "name": "Flats - prefab ",
+     "x": 6.0,
+     "y": 230.0,
+     "w": 54.2,
+     "h": 21.3,
+     "rot": 0,
+     "role": "home",
+     "residents": 157
+    },
+    {
+     "ref": "panelakl4_dlhyC",
+     "name": "Flats - prefab ",
+     "x": 406.0,
+     "y": 206.0,
+     "w": 54.2,
+     "h": 21.3,
+     "rot": 0,
+     "role": "home",
+     "residents": 157
+    },
+    {
+     "ref": "panelakl4_dlhyC",
+     "name": "Flats - prefab ",
+     "x": 406.0,
+     "y": 230.0,
+     "w": 54.2,
+     "h": 21.3,
+     "rot": 0,
+     "role": "home",
+     "residents": 157
+    },
+    {
+     "ref": "panelakl4_dlhyC",
+     "name": "Flats - prefab ",
+     "x": 6.0,
+     "y": 306.0,
+     "w": 54.2,
+     "h": 21.3,
+     "rot": 0,
+     "role": "home",
+     "residents": 157
+    },
+    {
+     "ref": "panelakl4_dlhyC",
+     "name": "Flats - prefab ",
+     "x": 6.0,
+     "y": 330.0,
+     "w": 54.2,
+     "h": 21.3,
+     "rot": 0,
+     "role": "home",
+     "residents": 157
+    },
+    {
+     "ref": "panelakl4_dlhyC",
+     "name": "Flats - prefab ",
+     "x": 140.0,
+     "y": 368.0,
+     "w": 54.2,
+     "h": 21.3,
+     "rot": 0,
+     "role": "home",
+     "residents": 157
+    },
+    {
+     "ref": "panelakl4_dlhyC",
+     "name": "Flats - prefab ",
+     "x": 340.0,
+     "y": 306.0,
+     "w": 54.2,
+     "h": 21.3,
+     "rot": 0,
+     "role": "home",
+     "residents": 157
+    },
+    {
+     "ref": "panelakl4_dlhyC",
+     "name": "Flats - prefab ",
+     "x": 306.0,
+     "y": 368.0,
+     "w": 54.2,
+     "h": 21.3,
+     "rot": 0,
+     "role": "home",
+     "residents": 157
+    },
+    {
+     "ref": "panelakl4_dlhyC",
+     "name": "Flats - prefab ",
+     "x": 406.0,
+     "y": 306.0,
+     "w": 54.2,
+     "h": 21.3,
+     "rot": 0,
+     "role": "home",
+     "residents": 157
+    },
+    {
+     "ref": "panelakl4_dlhyC",
+     "name": "Flats - prefab ",
+     "x": 406.0,
+     "y": 330.0,
+     "w": 54.2,
+     "h": 21.3,
+     "rot": 0,
+     "role": "home",
+     "residents": 157
+    },
+    {
+     "ref": "panelakl4_dlhyC",
+     "name": "Flats - prefab ",
+     "x": 6.0,
+     "y": 406.0,
+     "w": 54.2,
+     "h": 21.3,
+     "rot": 0,
+     "role": "home",
+     "residents": 157
+    },
+    {
+     "ref": "panelakl4_dlhyC",
+     "name": "Flats - prefab ",
+     "x": 40.0,
+     "y": 468.0,
+     "w": 54.2,
+     "h": 21.3,
+     "rot": 0,
+     "role": "home",
+     "residents": 157
+    },
+    {
+     "ref": "panelakl4_dlhyC",
+     "name": "Flats - prefab ",
+     "x": 106.0,
+     "y": 406.0,
+     "w": 54.2,
+     "h": 21.3,
+     "rot": 0,
+     "role": "home",
+     "residents": 157
+    },
+    {
+     "ref": "panelakl4_dlhyC",
+     "name": "Flats - prefab ",
+     "x": 106.0,
+     "y": 430.0,
+     "w": 54.2,
+     "h": 21.3,
+     "rot": 0,
+     "role": "home",
+     "residents": 157
+    },
+    {
+     "ref": "panelakl4_dlhyC",
+     "name": "Flats - prefab ",
+     "x": 206.0,
+     "y": 406.0,
+     "w": 54.2,
+     "h": 21.3,
+     "rot": 0,
+     "role": "home",
+     "residents": 157
+    },
+    {
+     "ref": "panelakl4_dlhyC",
+     "name": "Flats - prefab ",
+     "x": 206.0,
+     "y": 430.0,
+     "w": 54.2,
+     "h": 21.3,
+     "rot": 0,
+     "role": "home",
+     "residents": 157
+    },
+    {
+     "ref": "panelakl4_dlhyC",
+     "name": "Flats - prefab ",
+     "x": 306.0,
+     "y": 406.0,
+     "w": 54.2,
+     "h": 21.3,
+     "rot": 0,
+     "role": "home",
+     "residents": 157
+    },
+    {
+     "ref": "panelakl4_dlhyC",
+     "name": "Flats - prefab ",
+     "x": 306.0,
+     "y": 430.0,
+     "w": 54.2,
+     "h": 21.3,
+     "rot": 0,
+     "role": "home",
+     "residents": 157
+    },
+    {
+     "ref": "panelakl4_dlhyC",
+     "name": "Flats - prefab ",
+     "x": 436.0,
+     "y": 406.0,
+     "w": 54.2,
+     "h": 21.3,
+     "rot": 0,
+     "role": "home",
+     "residents": 157
+    },
+    {
+     "ref": "panelakl4_dlhyC",
+     "name": "Flats - prefab ",
+     "x": 406.0,
+     "y": 468.0,
+     "w": 54.2,
+     "h": 21.3,
+     "rot": 0,
+     "role": "home",
+     "residents": 157
+    },
+    {
+     "ref": "cwc/Playground2",
+     "name": "Basketball and volleyball court",
+     "x": 64.0,
+     "y": 206.0,
+     "w": 28.0,
+     "h": 37.0,
+     "rot": 0,
+     "role": "sport",
+     "capacity": 48,
+     "staff": 6
+    },
+    {
+     "ref": "cwc/Playground2",
+     "name": "Basketball and volleyball court",
+     "x": 464.0,
+     "y": 206.0,
+     "w": 28.0,
+     "h": 37.0,
+     "rot": 0,
+     "role": "sport",
+     "capacity": 48,
+     "staff": 6
+    },
+    {
+     "ref": "busstop",
+     "name": "Bus stop",
+     "x": 256.0,
+     "y": 506,
+     "w": 32.0,
+     "h": 20.4,
+     "rot": 0,
+     "role": "transit"
+    },
+    {
+     "ref": "hospital_v2",
+     "name": "Hospital",
+     "x": 0,
+     "y": 506.0,
+     "w": 37.1,
+     "h": 50.4,
+     "rot": 0,
+     "role": "hospital",
+     "capacity": 90,
+     "staff": 60
+    },
+    {
+     "ref": "orphanage",
+     "name": "Orphanage",
+     "x": 40.0,
+     "y": 506.0,
+     "w": 85.1,
+     "h": 27.0,
+     "rot": 90,
+     "role": "orphanage",
+     "capacity": 160,
+     "staff": 40
+    },
+    {
+     "ref": "firestation",
+     "name": "Fire station",
+     "x": 128.0,
+     "y": 506.0,
+     "w": 43.6,
+     "h": 31.4,
+     "rot": 0,
+     "role": "fire",
+     "staff": 40
+    },
+    {
+     "ref": "bigcontainerstand_big",
+     "name": "Stand for big garbage containers (large)",
+     "x": 174.0,
+     "y": 506.0,
+     "w": 23.9,
+     "h": 24.3,
+     "rot": 0,
+     "role": "garbage"
+    },
+    {
+     "ref": "bigcontainerstand_big",
+     "name": "Stand for big garbage containers (large)",
+     "x": 200.0,
+     "y": 506.0,
+     "w": 23.9,
+     "h": 24.3,
+     "rot": 0,
+     "role": "garbage"
+    },
+    {
+     "ref": "passengerheliport",
+     "name": "Heliport passenger platform",
+     "x": 0,
+     "y": 581.0,
+     "w": 62.6,
+     "h": 55.6,
+     "rot": 0,
+     "role": "heliport"
+    },
+    {
+     "ref": "secretpolice",
+     "name": "Secret police",
+     "x": 66.0,
+     "y": 581.0,
+     "w": 69.2,
+     "h": 41.1,
+     "rot": 0,
+     "role": "secret_police",
+     "staff": 30
+    },
+    {
+     "ref": "cableway_station_small",
+     "name": "Small cableway station",
+     "x": 138.0,
+     "y": 581.0,
+     "w": 25.7,
+     "h": 26.1,
+     "rot": 0,
+     "role": "cableway"
+    },
+    {
+     "ref": "eletric_substation",
+     "name": "Electric substation",
+     "x": 166.0,
+     "y": 581.0,
+     "w": 8.6,
+     "h": 5.9,
+     "rot": 0,
+     "role": "utility"
+    },
+    {
+     "ref": "water_substation",
+     "name": "Water substation",
+     "x": 178.0,
+     "y": 581.0,
+     "w": 4.7,
+     "h": 5.1,
+     "rot": 0,
+     "role": "utility"
+    }
+   ],
+   "dropped": [],
+   "flows": [
+    {
+     "in": "food, meat, clothes, electronics, alcohol",
+     "from": "logistics (C) by truck to the shops"
+    },
+    {
+     "in": "water",
+     "from": "water (D)"
+    },
+    {
+     "in": "electricity",
+     "from": "customs transformer (C) and coal power plant (F3)"
+    },
+    {
+     "out": "sewage",
+     "to": "sewage treatment (D)"
+    },
+    {
+     "out": "garbage",
+     "to": "waste transfer (E1)"
+    },
+    {
+     "out": "workers",
+     "to": "all workplaces (bus, train)"
+    }
+   ],
+   "notes": [
+    {
+     "text": "Services in the middle, homes around them, all within walking distance.",
+     "facts": [
+      "city.services_centre",
+      "walk.distance",
+      "evid.microrayon_all_services"
+     ]
+    },
+    {
+     "text": "Homes on footpaths only; the road runs along the service strip.",
+     "facts": [
+      "road.residential_no_road",
+      "road.footpath_only_services"
+     ]
+    },
+    {
+     "text": "Footpaths are asphalt with lamps.",
+     "facts": [
+      "evid.asphalt_lamp_paths"
+     ]
+    },
+    {
+     "text": "Two electric and two water substations (never a single one).",
+     "facts": [
+      "evid.no_single_substation",
+      "elec.substation_range",
+      "water.substation_range"
+     ]
+    },
+    {
+     "text": "Big garbage stands by the road (big trucks cannot use footpaths).",
+     "facts": [
+      "evid.industry_stands_residential",
+      "waste.stand_on_paths"
+     ]
+    },
+    {
+     "text": "No school or kindergarten: education is simple.",
+     "facts": [
+      "ingame.education_simple_rule"
+     ]
+    },
+    {
+     "text": "Heliport for the domestic helicopter lines (Very Important Soviets) and a cableway station (Cableway Lover).",
+     "facts": [
+      "ach.vip",
+      "ach.cableway"
+     ]
+    }
+   ],
+   "totals": {
+    "buildings": 75,
+    "staff_per_shift": 568,
+    "residents": 5966,
+    "capacity_by_role": {
+     "pub": 120,
+     "culture": 300,
+     "sport": 138,
+     "shop": 3240,
+     "hospital": 90,
+     "orphanage": 160
+    }
+   }
+  },
+  {
+   "id": "centre",
+   "name": "Town centre",
+   "kind": "civic",
+   "size": [
+    700,
+    284.6
+   ],
+   "instances": [
+    {
+     "id": "centre",
+     "origin": [
+      12000,
+      15000
+     ]
+    }
+   ],
+   "buildings": [
+    {
+     "ref": "cwc/rail_station_passenger_big",
+     "name": "Train platform",
+     "x": 10.0,
+     "y": 10.0,
+     "w": 159.9,
+     "h": 36.2,
+     "rot": 0,
+     "role": "transit"
+    },
+    {
+     "ref": "cwc/BusStationLarge",
+     "name": "Bus platform",
+     "x": 181.9,
+     "y": 10.0,
+     "w": 48.4,
+     "h": 69.2,
+     "rot": 0,
+     "role": "transit"
+    },
+    {
+     "ref": "bus_endstation_big",
+     "name": "Bus end station (large)",
+     "x": 242.3,
+     "y": 10.0,
+     "w": 40.0,
+     "h": 55.1,
+     "rot": 0,
+     "role": "transit"
+    },
+    {
+     "ref": "road_depo_big",
+     "name": "Road vehicles depot",
+     "x": 294.3,
+     "y": 10.0,
+     "w": 62.8,
+     "h": 43.4,
+     "rot": 0,
+     "role": "transit"
+    },
+    {
+     "ref": "university_technical",
+     "name": "Technical university",
+     "x": 369.1,
+     "y": 10.0,
+     "w": 155.3,
+     "h": 41.1,
+     "rot": 0,
+     "role": "education",
+     "capacity": 225,
+     "staff": 150
+    },
+    {
+     "ref": "university_medical",
+     "name": "Medical university",
+     "x": 536.4,
+     "y": 10.0,
+     "w": 116.8,
+     "h": 104.7,
+     "rot": 0,
+     "role": "education",
+     "capacity": 225,
+     "staff": 150
+    },
+    {
+     "ref": "university_soviet_v2",
+     "name": "Headquarters of the Communist Party ",
+     "x": 10.0,
+     "y": 126.7,
+     "w": 104.4,
+     "h": 135.9,
+     "rot": 0,
+     "role": "party",
+     "capacity": 420,
+     "staff": 140
+    },
+    {
+     "ref": "secretpolice",
+     "name": "Secret police",
+     "x": 126.4,
+     "y": 126.7,
+     "w": 69.2,
+     "h": 41.1,
+     "rot": 0,
+     "role": "secret_police",
+     "staff": 30
+    },
+    {
+     "ref": "cableway_station_small",
+     "name": "Small cableway station",
+     "x": 207.6,
+     "y": 126.7,
+     "w": 25.7,
+     "h": 26.1,
+     "rot": 0,
+     "role": "cableway"
+    },
+    {
+     "ref": "cardealer",
+     "name": "Car dealer",
+     "x": 245.3,
+     "y": 126.7,
+     "w": 40.0,
+     "h": 31.9,
+     "rot": 0,
+     "role": "car_shop (optional)",
+     "staff": 15
+    },
+    {
+     "ref": "eletric_substation",
+     "name": "Electric substation",
+     "x": 297.3,
+     "y": 126.7,
+     "w": 8.6,
+     "h": 5.9,
+     "rot": 0,
+     "role": "utility"
+    },
+    {
+     "ref": "eletric_substation",
+     "name": "Electric substation",
+     "x": 317.9,
+     "y": 126.7,
+     "w": 8.6,
+     "h": 5.9,
+     "rot": 0,
+     "role": "utility"
+    },
+    {
+     "ref": "water_substation",
+     "name": "Water substation",
+     "x": 338.5,
+     "y": 126.7,
+     "w": 4.7,
+     "h": 5.1,
+     "rot": 0,
+     "role": "utility"
+    },
+    {
+     "ref": "water_substation",
+     "name": "Water substation",
+     "x": 355.2,
+     "y": 126.7,
+     "w": 4.7,
+     "h": 5.1,
+     "rot": 0,
+     "role": "utility"
+    }
+   ],
+   "roads": [
+    {
+     "surface": "asphalt road",
+     "pts": [
+      [
+       0,
+       4.0
+      ],
+      [
+       700,
+       4.0
+      ]
+     ]
+    },
+    {
+     "surface": "asphalt road",
+     "pts": [
+      [
+       0,
+       120.7
+      ],
+      [
+       700,
+       120.7
+      ]
+     ]
+    },
+    {
+     "surface": "asphalt road",
+     "pts": [
+      [
+       0,
+       268.6
+      ],
+      [
+       700,
+       268.6
+      ]
+     ]
+    }
+   ],
+   "paths": [],
+   "flows": [
+    {
+     "in": "workers and students",
+     "from": "microdistricts (footpaths, buses)"
+    },
+    {
+     "out": "highly educated workers",
+     "to": "hospitals, universities"
+    }
+   ],
+   "notes": [
+    {
+     "text": "Main passenger station; the city is built around it.",
+     "facts": [
+      "city.transit_first"
+     ]
+    },
+    {
+     "text": "Universities for highly educated workers (only universities with simple education).",
+     "facts": [
+      "city.university",
+      "ingame.education_simple_rule"
+     ]
+    },
+    {
+     "text": "Party headquarters (a Soviet-type university in the game files) and secret police (7 per 1,000 workers).",
+     "facts": [
+      "pop.need.secret_police"
+     ]
+    },
+    {
+     "text": "Car dealer is optional: Population needs says car shops are not tested.",
+     "facts": [
+      "pop.need.shops"
+     ]
+    }
+   ],
+   "totals": {
+    "buildings": 14,
+    "staff_per_shift": 485,
+    "residents": 0,
+    "capacity_by_role": {
+     "education": 450,
+     "party": 420
+    }
+   }
+  },
+  {
+   "id": "logistics",
+   "name": "Customs and logistics (Somhasca)",
+   "kind": "logistics",
+   "size": [
+    900,
+    186.1
+   ],
+   "instances": [
+    {
+     "id": "logistics",
+     "origin": [
+      11000,
+      17150
+     ]
+    }
+   ],
+   "buildings": [
+    {
+     "ref": null,
+     "name": "Somhasca customs house (existing)",
+     "x": 10.0,
+     "y": 10.0,
+     "w": 60.0,
+     "h": 60.0,
+     "rot": 0,
+     "unknown_size": true,
+     "why": "which customs model it is is not known",
+     "role": "customs"
+    },
+    {
+     "ref": "eletric_transformator",
+     "name": "Power transformer",
+     "x": 82.0,
+     "y": 10.0,
+     "w": 23.3,
+     "h": 53.5,
+     "rot": 0,
+     "role": "power"
+    },
+    {
+     "ref": "distribution_office_medium",
+     "name": "Medium distribution office ",
+     "x": 117.3,
+     "y": 10.0,
+     "w": 63.2,
+     "h": 81.3,
+     "rot": 0,
+     "role": "distribution"
+    },
+    {
+     "ref": "distribution_office_medium",
+     "name": "Medium distribution office ",
+     "x": 192.5,
+     "y": 10.0,
+     "w": 63.2,
+     "h": 81.3,
+     "rot": 0,
+     "role": "distribution"
+    },
+    {
+     "ref": "distribution_office_rail",
+     "name": "Train distribution office",
+     "x": 267.7,
+     "y": 10.0,
+     "w": 154.6,
+     "h": 65.1,
+     "rot": 0,
+     "role": "distribution"
+    },
+    {
+     "ref": "warehouse_covered_combined",
+     "name": "Warehouse",
+     "x": 434.3,
+     "y": 10.0,
+     "w": 30.9,
+     "h": 75.5,
+     "rot": 0,
+     "role": "storage"
+    },
+    {
+     "ref": "warehouse_covered_combined",
+     "name": "Warehouse",
+     "x": 477.2,
+     "y": 10.0,
+     "w": 30.9,
+     "h": 75.5,
+     "rot": 0,
+     "role": "storage"
+    },
+    {
+     "ref": "warehouse_covered_combined",
+     "name": "Warehouse",
+     "x": 520.1,
+     "y": 10.0,
+     "w": 30.9,
+     "h": 75.5,
+     "rot": 0,
+     "role": "storage"
+    },
+    {
+     "ref": "warehouse_covered_combined",
+     "name": "Warehouse",
+     "x": 563.0,
+     "y": 10.0,
+     "w": 30.9,
+     "h": 75.5,
+     "rot": 0,
+     "role": "storage"
+    },
+    {
+     "ref": "warehouse_open_combined_big",
+     "name": "Open storage (medium)",
+     "x": 605.9,
+     "y": 10.0,
+     "w": 81.5,
+     "h": 40.7,
+     "rot": 0,
+     "role": "storage"
+    },
+    {
+     "ref": "warehouse_open_combined_big",
+     "name": "Open storage (medium)",
+     "x": 699.4,
+     "y": 10.0,
+     "w": 81.5,
+     "h": 40.7,
+     "rot": 0,
+     "role": "storage"
+    },
+    {
+     "ref": "rail_station_cargo2",
+     "name": "Cargo train station",
+     "x": 792.9,
+     "y": 10.0,
+     "w": 91.0,
+     "h": 56.6,
+     "rot": 0,
+     "role": "rail"
+    },
+    {
+     "ref": "construction_office3",
+     "name": "Construction office",
+     "x": 10.0,
+     "y": 103.3,
+     "w": 53.3,
+     "h": 60.8,
+     "rot": 0,
+     "role": "construction"
+    },
+    {
+     "ref": "construction_office3",
+     "name": "Construction office",
+     "x": 75.3,
+     "y": 103.3,
+     "w": 53.3,
+     "h": 60.8,
+     "rot": 0,
+     "role": "construction"
+    },
+    {
+     "ref": "technical_services",
+     "name": "Technical services",
+     "x": 140.6,
+     "y": 103.3,
+     "w": 59.7,
+     "h": 56.9,
+     "rot": 0,
+     "role": "technical"
+    }
+   ],
+   "roads": [
+    {
+     "surface": "asphalt road",
+     "pts": [
+      [
+       0,
+       4.0
+      ],
+      [
+       900,
+       4.0
+      ]
+     ]
+    },
+    {
+     "surface": "asphalt road",
+     "pts": [
+      [
+       0,
+       97.3
+      ],
+      [
+       900,
+       97.3
+      ]
+     ]
+    },
+    {
+     "surface": "asphalt road",
+     "pts": [
+      [
+       0,
+       170.1
+      ],
+      [
+       900,
+       170.1
+      ]
+     ]
+    }
+   ],
+   "paths": [],
+   "flows": [
+    {
+     "in": "imports (rubles)",
+     "from": "Somhasca customs"
+    },
+    {
+     "out": "consumer goods",
+     "to": "microdistrict shops (trucks)"
+    },
+    {
+     "in": "factory goods",
+     "from": "F1, F3, F4, F5 (rail)"
+    },
+    {
+     "out": "exports",
+     "to": "Somhasca customs"
+    }
+   ],
+   "notes": [
+    {
+     "text": "Distribution offices next to customs.",
+     "facts": [
+      "evid.do_at_customs"
+     ]
+    },
+    {
+     "text": "Large warehouse on the city edge, fed by train; trucks only for the last mile.",
+     "facts": [
+      "evid.warehouse_periphery",
+      "evid.trucks_last_mile",
+      "dist.storage_to_storage"
+     ]
+    },
+    {
+     "text": "Foreign power: transformer -> medium-voltage lines -> substations (max 18 MW from abroad).",
+     "facts": [
+      "infra.power_chain",
+      "elec.foreign_connection"
+     ]
+    },
+    {
+     "text": "Somhasca: the existing Soviet customs house on the south border.",
+     "facts": [
+      "ingame.customs_somhasca"
+     ]
+    }
+   ],
+   "totals": {
+    "buildings": 15,
+    "staff_per_shift": 0,
+    "residents": 0
+   }
+  },
+  {
+   "id": "water",
+   "name": "Water supply",
+   "kind": "utility",
+   "size": [
+    1200,
+    80.8
+   ],
+   "instances": [
+    {
+     "id": "water",
+     "origin": [
+      12900,
+      14150
+     ]
+    }
+   ],
+   "buildings": [
+    {
+     "ref": "water_well_big",
+     "name": "Big water well",
+     "x": 10.0,
+     "y": 10.0,
+     "w": 14.7,
+     "h": 25.7,
+     "rot": 0,
+     "role": "well",
+     "staff": 7
+    },
+    {
+     "ref": "water_well_big",
+     "name": "Big water well",
+     "x": 244.7,
+     "y": 10.0,
+     "w": 14.7,
+     "h": 25.7,
+     "rot": 0,
+     "role": "well",
+     "staff": 7
+    },
+    {
+     "ref": "water_well_big",
+     "name": "Big water well",
+     "x": 479.4,
+     "y": 10.0,
+     "w": 14.7,
+     "h": 25.7,
+     "rot": 0,
+     "role": "well",
+     "staff": 7
+    },
+    {
+     "ref": "water_pumping_station_big",
+     "name": "Big water-pumping station",
+     "x": 714.0999999999999,
+     "y": 10.0,
+     "w": 6.0,
+     "h": 7.5,
+     "rot": 0,
+     "role": "pump"
+    },
+    {
+     "ref": "water_treatment_big",
+     "name": "Water treatment (big)",
+     "x": 760.0999999999999,
+     "y": 10.0,
+     "w": 46.8,
+     "h": 48.8,
+     "rot": 0,
+     "role": "treatment",
+     "staff": 10
+    },
+    {
+     "ref": "water_treatment_big",
+     "name": "Water treatment (big)",
+     "x": 846.8999999999999,
+     "y": 10.0,
+     "w": 46.8,
+     "h": 48.8,
+     "rot": 0,
+     "role": "treatment",
+     "staff": 10
+    },
+    {
+     "ref": "water_reservoir_big",
+     "name": "Big water tower",
+     "x": 933.6999999999998,
+     "y": 10.0,
+     "w": 21.6,
+     "h": 21.6,
+     "rot": 0,
+     "role": "storage"
+    },
+    {
+     "ref": "water_reservoir_big",
+     "name": "Big water tower",
+     "x": 995.2999999999998,
+     "y": 10.0,
+     "w": 21.6,
+     "h": 21.6,
+     "rot": 0,
+     "role": "storage"
+    }
+   ],
+   "roads": [
+    {
+     "surface": "asphalt road",
+     "pts": [
+      [
+       0,
+       4.0
+      ],
+      [
+       1200,
+       4.0
+      ]
+     ]
+    },
+    {
+     "surface": "asphalt road",
+     "pts": [
+      [
+       0,
+       64.8
+      ],
+      [
+       1200,
+       64.8
+      ]
+     ]
+    }
+   ],
+   "paths": [],
+   "flows": [
+    {
+     "in": "chemicals",
+     "from": "F4"
+    },
+    {
+     "out": "drinking water",
+     "to": "all districts"
+    }
+   ],
+   "notes": [
+    {
+     "text": "Wells -> pumping station -> water tower -> substations.",
+     "facts": [
+      "infra.water_chain"
+     ]
+    },
+    {
+     "text": "Wells give ~95% water, below the 97% minimum, so it is treated.",
+     "facts": [
+      "water.well_quality",
+      "evid.water_quality"
+     ]
+    },
+    {
+     "text": "Wells kept 200 m from other buildings.",
+     "facts": [
+      "water.well_quality"
+     ]
+    }
+   ],
+   "totals": {
+    "buildings": 8,
+    "staff_per_shift": 41,
+    "residents": 0
+   }
+  },
+  {
+   "id": "sewage",
+   "name": "Sewage",
+   "kind": "utility",
+   "size": [
+    400,
+    182.8
+   ],
+   "instances": [
+    {
+     "id": "sewage",
+     "origin": [
+      10500,
+      16300
+     ]
+    }
+   ],
+   "buildings": [
+    {
+     "ref": "sewage_treatment_big",
+     "name": "Sewage treatment (big)",
+     "x": 10.0,
+     "y": 10.0,
+     "w": 192.0,
+     "h": 150.8,
+     "rot": 0,
+     "role": "treatment",
+     "staff": 20
+    },
+    {
+     "ref": "sewage_treatment_small",
+     "name": "Sewage treatment (small)",
+     "x": 214.0,
+     "y": 10.0,
+     "w": 92.5,
+     "h": 72.2,
+     "rot": 0,
+     "role": "treatment",
+     "staff": 10
+    },
+    {
+     "ref": "sewage_discharge",
+     "name": "Sewage discharge",
+     "x": 318.5,
+     "y": 10.0,
+     "w": 14.7,
+     "h": 26.8,
+     "rot": 0,
+     "role": "discharge"
+    }
+   ],
+   "roads": [
+    {
+     "surface": "asphalt road",
+     "pts": [
+      [
+       0,
+       4.0
+      ],
+      [
+       400,
+       4.0
+      ]
+     ]
+    },
+    {
+     "surface": "asphalt road",
+     "pts": [
+      [
+       0,
+       166.8
+      ],
+      [
+       400,
+       166.8
+      ]
+     ]
+    }
+   ],
+   "paths": [],
+   "flows": [
+    {
+     "in": "sewage",
+     "from": "microdistricts, centre"
+    },
+    {
+     "out": "treated water",
+     "to": "river"
+    }
+   ],
+   "notes": [
+    {
+     "text": "Sewage treated and discharged into the river, downstream (south) of the city.",
+     "facts": [
+      "infra.sewage_chain",
+      "water.discharge_1km"
+     ]
+    }
+   ],
+   "totals": {
+    "buildings": 3,
+    "staff_per_shift": 30,
+    "residents": 0
+   }
+  },
+  {
+   "id": "waste_transfer",
+   "name": "Waste transfer",
+   "kind": "waste",
+   "size": [
+    200,
+    74.6
+   ],
+   "instances": [
+    {
+     "id": "waste_transfer",
+     "origin": [
+      15450,
+      16450
+     ]
+    }
+   ],
+   "buildings": [
+    {
+     "ref": "containerstorage_big",
+     "name": "Transfer for big garbage containers (large)",
+     "x": 10.0,
+     "y": 10.0,
+     "w": 33.4,
+     "h": 27.7,
+     "rot": 0,
+     "role": "transfer"
+    },
+    {
+     "ref": "containerstorage_big",
+     "name": "Transfer for big garbage containers (large)",
+     "x": 55.4,
+     "y": 10.0,
+     "w": 33.4,
+     "h": 27.7,
+     "rot": 0,
+     "role": "transfer"
+    },
+    {
+     "ref": "technical_services_small",
+     "name": "Technical services",
+     "x": 100.8,
+     "y": 10.0,
+     "w": 41.5,
+     "h": 42.6,
+     "rot": 0,
+     "role": "technical"
+    }
+   ],
+   "roads": [
+    {
+     "surface": "asphalt road",
+     "pts": [
+      [
+       0,
+       4.0
+      ],
+      [
+       200,
+       4.0
+      ]
+     ]
+    },
+    {
+     "surface": "asphalt road",
+     "pts": [
+      [
+       0,
+       58.6
+      ],
+      [
+       200,
+       58.6
+      ]
+     ]
+    }
+   ],
+   "paths": [],
+   "flows": [
+    {
+     "in": "garbage",
+     "from": "microdistrict stands"
+    },
+    {
+     "out": "garbage",
+     "to": "waste processing (E2)"
+    }
+   ],
+   "notes": [
+    {
+     "text": "Transfer station at least 200 m from homes.",
+     "facts": [
+      "waste.transfer_200m"
+     ]
+    }
+   ],
+   "totals": {
+    "buildings": 3,
+    "staff_per_shift": 0,
+    "residents": 0
+   }
+  },
+  {
+   "id": "waste",
+   "name": "Waste processing",
+   "kind": "waste",
+   "size": [
+    600,
+    97.6
+   ],
+   "instances": [
+    {
+     "id": "waste",
+     "origin": [
+      17100,
+      16300
+     ]
+    }
+   ],
+   "buildings": [
+    {
+     "ref": "waste_generalseparation",
+     "name": "General separation",
+     "x": 10.0,
+     "y": 10.0,
+     "w": 72.3,
+     "h": 43.2,
+     "rot": 0,
+     "role": "separation",
+     "staff": 50
+    },
+    {
+     "ref": "waste_generalseparation",
+     "name": "General separation",
+     "x": 94.3,
+     "y": 10.0,
+     "w": 72.3,
+     "h": 43.2,
+     "rot": 0,
+     "role": "separation",
+     "staff": 50
+    },
+    {
+     "ref": "waste_plasticrecycling",
+     "name": "Plastic recycling plant",
+     "x": 178.6,
+     "y": 10.0,
+     "w": 56.9,
+     "h": 35.0,
+     "rot": 0,
+     "role": "recycling",
+     "staff": 20
+    },
+    {
+     "ref": "waste_steelrecycling",
+     "name": "Steel recycling plant",
+     "x": 247.5,
+     "y": 10.0,
+     "w": 43.2,
+     "h": 60.0,
+     "rot": 0,
+     "role": "recycling",
+     "staff": 30
+    },
+    {
+     "ref": "incinerator_big",
+     "name": "Incinerator (large)",
+     "x": 302.7,
+     "y": 10.0,
+     "w": 81.5,
+     "h": 65.6,
+     "rot": 0,
+     "role": "incinerator",
+     "staff": 25
+    },
+    {
+     "ref": "waste_storage_basic_big",
+     "name": "Dump (medium)",
+     "x": 396.2,
+     "y": 10.0,
+     "w": 34.6,
+     "h": 34.9,
+     "rot": 0,
+     "role": "ash dump"
+    },
+    {
+     "ref": "waste_storage_basic_big",
+     "name": "Dump (medium)",
+     "x": 442.8,
+     "y": 10.0,
+     "w": 34.6,
+     "h": 34.9,
+     "rot": 0,
+     "role": "ash dump"
+    },
+    {
+     "ref": null,
+     "name": "Hazardous waste dump",
+     "x": 489.40000000000003,
+     "y": 10.0,
+     "w": 60.0,
+     "h": 60.0,
+     "rot": 0,
+     "unknown_size": true,
+     "why": "no building for hazardous waste storage identified in the files",
+     "role": "hazard dump"
+    }
+   ],
+   "roads": [
+    {
+     "surface": "asphalt road",
+     "pts": [
+      [
+       0,
+       4.0
+      ],
+      [
+       600,
+       4.0
+      ]
+     ]
+    },
+    {
+     "surface": "asphalt road",
+     "pts": [
+      [
+       0,
+       81.6
+      ],
+      [
+       600,
+       81.6
+      ]
+     ]
+    }
+   ],
+   "paths": [],
+   "flows": [
+    {
+     "in": "garbage",
+     "from": "waste transfer (E1)"
+    },
+    {
+     "out": "plastics, steel",
+     "to": "F4, F5"
+    },
+    {
+     "out": "ash",
+     "to": "ash dump"
+    }
+   ],
+   "notes": [
+    {
+     "text": "Separation for Nature Lover (1,000 t plastic) and an incinerator for Waste Incinerator (1,000 t ash).",
+     "facts": [
+      "ach.nature_lover",
+      "ach.waste_incinerator"
+     ]
+    },
+    {
+     "text": "Incinerator 1,800 m and hazardous dump 1.5 km from homes (decisions 3 and 4).",
+     "facts": [
+      "poll.standoff.1800",
+      "poll.hazard_incinerator"
+     ]
+    }
+   ],
+   "totals": {
+    "buildings": 8,
+    "staff_per_shift": 175,
+    "residents": 0
+   }
+  },
+  {
+   "id": "food",
+   "name": "Food and farming",
+   "kind": "industry",
+   "size": [
+    2400,
+    200.0
+   ],
+   "instances": [
+    {
+     "id": "food",
+     "origin": [
+      12300,
+      13000
+     ]
+    }
+   ],
+   "buildings": [
+    {
+     "ref": "farm_large",
+     "name": "Large farm",
+     "x": 10.0,
+     "y": 10.0,
+     "w": 153.6,
+     "h": 82.0,
+     "rot": 0,
+     "role": "farm"
+    },
+    {
+     "ref": "farm_large",
+     "name": "Large farm",
+     "x": 175.6,
+     "y": 10.0,
+     "w": 153.6,
+     "h": 82.0,
+     "rot": 0,
+     "role": "farm"
+    },
+    {
+     "ref": "field_big",
+     "name": "Big field",
+     "x": 341.2,
+     "y": 10.0,
+     "w": 286.0,
+     "h": 168.0,
+     "rot": 0,
+     "role": "field",
+     "staff": 250
+    },
+    {
+     "ref": "field_big",
+     "name": "Big field",
+     "x": 639.2,
+     "y": 10.0,
+     "w": 286.0,
+     "h": 168.0,
+     "rot": 0,
+     "role": "field",
+     "staff": 250
+    },
+    {
+     "ref": "field_big",
+     "name": "Big field",
+     "x": 937.2,
+     "y": 10.0,
+     "w": 286.0,
+     "h": 168.0,
+     "rot": 0,
+     "role": "field",
+     "staff": 250
+    },
+    {
+     "ref": "field_big",
+     "name": "Big field",
+     "x": 1235.2,
+     "y": 10.0,
+     "w": 286.0,
+     "h": 168.0,
+     "rot": 0,
+     "role": "field",
+     "staff": 250
+    },
+    {
+     "ref": "animal_farm",
+     "name": "Livestock farm",
+     "x": 1533.2,
+     "y": 10.0,
+     "w": 60.6,
+     "h": 83.4,
+     "rot": 0,
+     "role": "livestock",
+     "staff": 50
+    },
+    {
+     "ref": "animal_farm",
+     "name": "Livestock farm",
+     "x": 1605.8,
+     "y": 10.0,
+     "w": 60.6,
+     "h": 83.4,
+     "rot": 0,
+     "role": "livestock",
+     "staff": 50
+    },
+    {
+     "ref": "slaughterhouse",
+     "name": "Slaughterhouse",
+     "x": 1678.4,
+     "y": 10.0,
+     "w": 43.8,
+     "h": 42.3,
+     "rot": 0,
+     "role": "meat",
+     "staff": 50
+    },
+    {
+     "ref": "food_factory",
+     "name": "Food factory",
+     "x": 1734.2,
+     "y": 10.0,
+     "w": 72.7,
+     "h": 24.8,
+     "rot": 0,
+     "role": "food",
+     "staff": 170
+    },
+    {
+     "ref": "distillery",
+     "name": "Distillery",
+     "x": 1818.9,
+     "y": 10.0,
+     "w": 33.0,
+     "h": 35.2,
+     "rot": 0,
+     "role": "alcohol",
+     "staff": 100
+    }
+   ],
+   "roads": [
+    {
+     "surface": "asphalt road",
+     "pts": [
+      [
+       0,
+       4.0
+      ],
+      [
+       2400,
+       4.0
+      ]
+     ]
+    },
+    {
+     "surface": "asphalt road",
+     "pts": [
+      [
+       0,
+       184.0
+      ],
+      [
+       2400,
+       184.0
+      ]
+     ]
+    }
+   ],
+   "paths": [],
+   "flows": [
+    {
+     "out": "food, meat, alcohol",
+     "to": "logistics (C)"
+    },
+    {
+     "in": "water",
+     "from": "D"
+    }
+   ],
+   "notes": [
+    {
+     "text": "Farmland is not affected by pollution: a filler between industry and homes.",
+     "facts": [
+      "poll.farmland_filler"
+     ]
+    }
+   ],
+   "totals": {
+    "buildings": 11,
+    "staff_per_shift": 1420,
+    "residents": 0
+   }
+  },
+  {
+   "id": "materials",
+   "name": "Building materials",
+   "kind": "industry",
+   "size": [
+    500,
+    154.7
+   ],
+   "instances": [
+    {
+     "id": "materials",
+     "origin": [
+      15550,
+      15100
+     ]
+    }
+   ],
+   "buildings": [
+    {
+     "ref": "gravel_processing",
+     "name": "Gravel processing plant",
+     "x": 10.0,
+     "y": 10.0,
+     "w": 117.4,
+     "h": 59.1,
+     "rot": 0,
+     "role": "gravel",
+     "staff": 15
+    },
+    {
+     "ref": "cement_plant_v3",
+     "name": "Cement plant",
+     "x": 139.4,
+     "y": 10.0,
+     "w": 129.2,
+     "h": 72.9,
+     "rot": 0,
+     "role": "cement",
+     "staff": 30
+    },
+    {
+     "ref": "concrete_plant_v2",
+     "name": "Concrete plant",
+     "x": 280.6,
+     "y": 10.0,
+     "w": 33.5,
+     "h": 51.3,
+     "rot": 0,
+     "role": "concrete",
+     "staff": 5
+    },
+    {
+     "ref": "panels_factory_v3",
+     "name": "Prefab panels factory",
+     "x": 326.1,
+     "y": 10.0,
+     "w": 80.4,
+     "h": 66.7,
+     "rot": 0,
+     "role": "prefab panels",
+     "staff": 65
+    },
+    {
+     "ref": "brick_factory_v2",
+     "name": "Brick factory",
+     "x": 418.5,
+     "y": 10.0,
+     "w": 70.9,
+     "h": 58.0,
+     "rot": 0,
+     "role": "bricks",
+     "staff": 75
+    },
+    {
+     "ref": "asphalt_plant",
+     "name": "Asphalt plant",
+     "x": 10.0,
+     "y": 94.9,
+     "w": 26.9,
+     "h": 32.8,
+     "rot": 0,
+     "role": "asphalt",
+     "staff": 5
+    },
+    {
+     "ref": "sawmill",
+     "name": "Sawmill",
+     "x": 48.9,
+     "y": 94.9,
+     "w": 36.8,
+     "h": 37.8,
+     "rot": 0,
+     "role": "boards",
+     "staff": 20
+    },
+    {
+     "ref": "woodcutting_post",
+     "name": "Woodcutting post",
+     "x": 97.7,
+     "y": 94.9,
+     "w": 27.4,
+     "h": 28.4,
+     "rot": 0,
+     "role": "wood",
+     "staff": 10
+    },
+    {
+     "ref": "woodcutting_post",
+     "name": "Woodcutting post",
+     "x": 137.1,
+     "y": 94.9,
+     "w": 27.4,
+     "h": 28.4,
+     "rot": 0,
+     "role": "wood",
+     "staff": 10
+    }
+   ],
+   "roads": [
+    {
+     "surface": "asphalt road",
+     "pts": [
+      [
+       0,
+       4.0
+      ],
+      [
+       500,
+       4.0
+      ]
+     ]
+    },
+    {
+     "surface": "asphalt road",
+     "pts": [
+      [
+       0,
+       88.9
+      ],
+      [
+       500,
+       88.9
+      ]
+     ]
+    },
+    {
+     "surface": "asphalt road",
+     "pts": [
+      [
+       0,
+       138.7
+      ],
+      [
+       500,
+       138.7
+      ]
+     ]
+    }
+   ],
+   "paths": [],
+   "flows": [
+    {
+     "out": "prefab panels, bricks, concrete, asphalt, boards",
+     "to": "construction offices (C)"
+    }
+   ],
+   "notes": [
+    {
+     "text": "300 m standoff for sawmill and gravel.",
+     "facts": [
+      "poll.standoff.300"
+     ]
+    },
+    {
+     "text": "Gravel deposits are not on the map screenshots yet; quarry position unknown.",
+     "facts": []
+    }
+   ],
+   "totals": {
+    "buildings": 9,
+    "staff_per_shift": 235,
+    "residents": 0
+   }
+  },
+  {
+   "id": "heavy",
+   "name": "Heavy industry (east hills)",
+   "kind": "industry",
+   "size": [
+    800,
+    206.7
+   ],
+   "instances": [
+    {
+     "id": "heavy",
+     "origin": [
+      16200,
+      11300
+     ]
+    }
+   ],
+   "buildings": [
+    {
+     "ref": "coal_mine",
+     "name": "Coal mine",
+     "x": 10.0,
+     "y": 10.0,
+     "w": 37.0,
+     "h": 25.3,
+     "rot": 0,
+     "role": "coal",
+     "staff": 220
+    },
+    {
+     "ref": "coal_processing",
+     "name": "Coal processing plant",
+     "x": 59.0,
+     "y": 10.0,
+     "w": 77.1,
+     "h": 78.7,
+     "rot": 0,
+     "role": "coal",
+     "staff": 30
+    },
+    {
+     "ref": "iron_mine",
+     "name": "Iron mine",
+     "x": 148.1,
+     "y": 10.0,
+     "w": 37.0,
+     "h": 25.3,
+     "rot": 0,
+     "role": "iron",
+     "staff": 250
+    },
+    {
+     "ref": "iron_processing",
+     "name": "Iron processing plant",
+     "x": 197.1,
+     "y": 10.0,
+     "w": 77.1,
+     "h": 78.7,
+     "rot": 0,
+     "role": "iron",
+     "staff": 15
+    },
+    {
+     "ref": "steel_mill_v2",
+     "name": "Steel mill",
+     "x": 286.2,
+     "y": 10.0,
+     "w": 99.8,
+     "h": 174.7,
+     "rot": 0,
+     "role": "steel",
+     "staff": 500
+    },
+    {
+     "ref": "mechanical_components_factory",
+     "name": "Mechanical components factory",
+     "x": 398.0,
+     "y": 10.0,
+     "w": 93.0,
+     "h": 65.3,
+     "rot": 0,
+     "role": "components",
+     "staff": 150
+    },
+    {
+     "ref": "powerplant_coal_v2",
+     "name": "Coal power plant",
+     "x": 503.0,
+     "y": 10.0,
+     "w": 133.5,
+     "h": 85.6,
+     "rot": 0,
+     "role": "power",
+     "staff": 20
+    }
+   ],
+   "roads": [
+    {
+     "surface": "asphalt road",
+     "pts": [
+      [
+       0,
+       4.0
+      ],
+      [
+       800,
+       4.0
+      ]
+     ]
+    },
+    {
+     "surface": "asphalt road",
+     "pts": [
+      [
+       0,
+       190.7
+      ],
+      [
+       800,
+       190.7
+      ]
+     ]
+    }
+   ],
+   "paths": [],
+   "flows": [
+    {
+     "out": "steel, mechanical components, electricity",
+     "to": "F5, logistics"
+    }
+   ],
+   "notes": [
+    {
+     "text": "On the east-hill coal and iron deposits; iron mine 1,000 m from homes.",
+     "facts": [
+      "poll.standoff.1000"
+     ]
+    }
+   ],
+   "totals": {
+    "buildings": 7,
+    "staff_per_shift": 1185,
+    "residents": 0
+   }
+  },
+  {
+   "id": "oil",
+   "name": "Oil and chemicals",
+   "kind": "industry",
+   "size": [
+    600,
+    167.9
+   ],
+   "instances": [
+    {
+     "id": "oil",
+     "origin": [
+      11300,
+      13300
+     ]
+    }
+   ],
+   "buildings": [
+    {
+     "ref": "oil_mine",
+     "name": "Pumpjack",
+     "x": 10.0,
+     "y": 10.0,
+     "w": 8.1,
+     "h": 29.5,
+     "rot": 0,
+     "role": "oil"
+    },
+    {
+     "ref": "oil_mine",
+     "name": "Pumpjack",
+     "x": 30.1,
+     "y": 10.0,
+     "w": 8.1,
+     "h": 29.5,
+     "rot": 0,
+     "role": "oil"
+    },
+    {
+     "ref": "oil_mine",
+     "name": "Pumpjack",
+     "x": 50.2,
+     "y": 10.0,
+     "w": 8.1,
+     "h": 29.5,
+     "rot": 0,
+     "role": "oil"
+    },
+    {
+     "ref": "oil_mine",
+     "name": "Pumpjack",
+     "x": 70.3,
+     "y": 10.0,
+     "w": 8.1,
+     "h": 29.5,
+     "rot": 0,
+     "role": "oil"
+    },
+    {
+     "ref": "oil_mine",
+     "name": "Pumpjack",
+     "x": 90.4,
+     "y": 10.0,
+     "w": 8.1,
+     "h": 29.5,
+     "rot": 0,
+     "role": "oil"
+    },
+    {
+     "ref": "oil_mine",
+     "name": "Pumpjack",
+     "x": 110.5,
+     "y": 10.0,
+     "w": 8.1,
+     "h": 29.5,
+     "rot": 0,
+     "role": "oil"
+    },
+    {
+     "ref": "oil_rafinery_v2",
+     "name": "Oil refinery",
+     "x": 130.6,
+     "y": 10.0,
+     "w": 111.9,
+     "h": 135.9,
+     "rot": 0,
+     "role": "refinery",
+     "staff": 500
+    },
+    {
+     "ref": "chemical_plant",
+     "name": "Chemical plant",
+     "x": 254.5,
+     "y": 10.0,
+     "w": 80.4,
+     "h": 50.1,
+     "rot": 0,
+     "role": "chemicals",
+     "staff": 60
+    },
+    {
+     "ref": "plastics_factory",
+     "name": "Plastics factory",
+     "x": 346.9,
+     "y": 10.0,
+     "w": 51.8,
+     "h": 40.9,
+     "rot": 0,
+     "role": "plastics",
+     "staff": 60
+    }
+   ],
+   "roads": [
+    {
+     "surface": "asphalt road",
+     "pts": [
+      [
+       0,
+       4.0
+      ],
+      [
+       600,
+       4.0
+      ]
+     ]
+    },
+    {
+     "surface": "asphalt road",
+     "pts": [
+      [
+       0,
+       151.9
+      ],
+      [
+       600,
+       151.9
+      ]
+     ]
+    }
+   ],
+   "paths": [],
+   "flows": [
+    {
+     "out": "fuel, bitumen, chemicals, plastics",
+     "to": "logistics, F2, F5, D"
+    }
+   ],
+   "notes": [
+    {
+     "text": "Refinery and chemicals 1,250 m from homes; pumpjacks 500 m.",
+     "facts": [
+      "poll.standoff.1250",
+      "poll.standoff.500a"
+     ]
+    }
+   ],
+   "totals": {
+    "buildings": 9,
+    "staff_per_shift": 620,
+    "residents": 0
+   }
+  },
+  {
+   "id": "light",
+   "name": "Light industry and vehicle production",
+   "kind": "industry",
+   "size": [
+    700,
+    138.1
+   ],
+   "instances": [
+    {
+     "id": "light",
+     "origin": [
+      15600,
+      13700
+     ]
+    }
+   ],
+   "buildings": [
+    {
+     "ref": "fabric_factory",
+     "name": "Fabric factory",
+     "x": 10.0,
+     "y": 10.0,
+     "w": 55.3,
+     "h": 46.7,
+     "rot": 0,
+     "role": "fabric",
+     "staff": 100
+    },
+    {
+     "ref": "clothing_factory",
+     "name": "Clothing factory",
+     "x": 77.3,
+     "y": 10.0,
+     "w": 67.7,
+     "h": 40.4,
+     "rot": 0,
+     "role": "clothes",
+     "staff": 80
+    },
+    {
+     "ref": "eletronic_components_factory",
+     "name": "Electrical components factory",
+     "x": 157.0,
+     "y": 10.0,
+     "w": 52.4,
+     "h": 65.3,
+     "rot": 0,
+     "role": "components",
+     "staff": 150
+    },
+    {
+     "ref": "eletronic_factory",
+     "name": "Electronics assembly hall",
+     "x": 221.4,
+     "y": 10.0,
+     "w": 74.7,
+     "h": 54.5,
+     "rot": 0,
+     "role": "electronics",
+     "staff": 150
+    },
+    {
+     "ref": "production_vehicle",
+     "name": "Vehicle production line",
+     "x": 308.1,
+     "y": 10.0,
+     "w": 181.3,
+     "h": 106.1,
+     "rot": 0,
+     "role": "vehicles",
+     "staff": 500
+    }
+   ],
+   "roads": [
+    {
+     "surface": "asphalt road",
+     "pts": [
+      [
+       0,
+       4.0
+      ],
+      [
+       700,
+       4.0
+      ]
+     ]
+    },
+    {
+     "surface": "asphalt road",
+     "pts": [
+      [
+       0,
+       122.1
+      ],
+      [
+       700,
+       122.1
+      ]
+     ]
+    }
+   ],
+   "paths": [],
+   "flows": [
+    {
+     "in": "steel, plastics, mechanical components",
+     "from": "F3, F4"
+    },
+    {
+     "out": "clothes, electronics, Trabi cars",
+     "to": "logistics (C), export"
+    }
+   ],
+   "notes": [
+    {
+     "text": "Electronics 700 m from homes.",
+     "facts": [
+      "poll.standoff.700"
+     ]
+    },
+    {
+     "text": "Vehicle production line for Trabi Maker (needs Road Vehicle Production Line research).",
+     "facts": [
+      "ach.trabi"
+     ]
+    }
+   ],
+   "totals": {
+    "buildings": 5,
+    "staff_per_shift": 980,
+    "residents": 0
+   }
+  },
+  {
+   "id": "airport",
+   "name": "Airport",
+   "kind": "transport",
+   "size": [
+    500,
+    92.0
+   ],
+   "instances": [
+    {
+     "id": "airport",
+     "origin": [
+      16100,
+      17150
+     ]
+    }
+   ],
+   "buildings": [
+    {
+     "ref": "airport_terminal_small",
+     "name": "Airport terminal",
+     "x": 10.0,
+     "y": 10.0,
+     "w": 58.5,
+     "h": 30.4,
+     "rot": 0,
+     "role": "terminal"
+    },
+    {
+     "ref": "control_tower",
+     "name": "Control tower",
+     "x": 80.5,
+     "y": 10.0,
+     "w": 18.3,
+     "h": 18.3,
+     "rot": 0,
+     "role": "tower",
+     "staff": 20
+    },
+    {
+     "ref": "airplaneparking_50",
+     "name": "Airplane parking 50m",
+     "x": 110.8,
+     "y": 10.0,
+     "w": 50.6,
+     "h": 52.0,
+     "rot": 0,
+     "role": "parking"
+    },
+    {
+     "ref": "airplaneparking_50",
+     "name": "Airplane parking 50m",
+     "x": 173.4,
+     "y": 10.0,
+     "w": 50.6,
+     "h": 52.0,
+     "rot": 0,
+     "role": "parking"
+    },
+    {
+     "ref": "airplaneparking_50",
+     "name": "Airplane parking 50m",
+     "x": 236.0,
+     "y": 10.0,
+     "w": 50.6,
+     "h": 52.0,
+     "rot": 0,
+     "role": "parking"
+    },
+    {
+     "ref": "airport_road_connection",
+     "name": "Airport road connection",
+     "x": 298.6,
+     "y": 10.0,
+     "w": 15.1,
+     "h": 19.8,
+     "rot": 0,
+     "role": "connection"
+    },
+    {
+     "ref": null,
+     "name": "Runway",
+     "x": 325.70000000000005,
+     "y": 10.0,
+     "w": 60.0,
+     "h": 60.0,
+     "rot": 0,
+     "unknown_size": true,
+     "why": "runway length depends on the aircraft takeoff distance; not a building",
+     "role": "runway"
+    }
+   ],
+   "roads": [
+    {
+     "surface": "asphalt road",
+     "pts": [
+      [
+       0,
+       4.0
+      ],
+      [
+       500,
+       4.0
+      ]
+     ]
+    },
+    {
+     "surface": "asphalt road",
+     "pts": [
+      [
+       0,
+       76.0
+      ],
+      [
+       500,
+       76.0
+      ]
+     ]
+    }
+   ],
+   "paths": [],
+   "flows": [
+    {
+     "in": "passengers",
+     "from": "centre (bus)"
+    },
+    {
+     "out": "flights",
+     "to": "Soviet and western countries"
+    }
+   ],
+   "notes": [
+    {
+     "text": "Soviet Airways: 5 airplanes to western or eastern countries; needs International Air Traffic Regulations.",
+     "facts": [
+      "ach.airways",
+      "air.research"
+     ]
+    },
+    {
+     "text": "Paved runways need an ATC tower.",
+     "facts": [
+      "air.dirt_runway"
+     ]
+    }
+   ],
+   "totals": {
+    "buildings": 7,
+    "staff_per_shift": 20,
+    "residents": 0
+   }
+  }
+ ],
+ "checks": [
+  {
+   "id": "overlap.microdistrict",
+   "rule": "no overlapping footprints; every building inside its district",
+   "facts": [],
+   "status": "pass",
+   "detail": "0 overlaps, 0 outside",
+   "district": "microdistrict"
+  },
+  {
+   "id": "crossing.microdistrict",
+   "rule": "no road or footpath through a building",
+   "facts": [],
+   "status": "pass",
+   "detail": "0 buildings crossed",
+   "district": "microdistrict"
+  },
+  {
+   "id": "overlap.centre",
+   "rule": "no overlapping footprints; every building inside its district",
+   "facts": [],
+   "status": "pass",
+   "detail": "0 overlaps, 0 outside",
+   "district": "centre"
+  },
+  {
+   "id": "crossing.centre",
+   "rule": "no road or footpath through a building",
+   "facts": [],
+   "status": "pass",
+   "detail": "0 buildings crossed",
+   "district": "centre"
+  },
+  {
+   "id": "overlap.logistics",
+   "rule": "no overlapping footprints; every building inside its district",
+   "facts": [],
+   "status": "pass",
+   "detail": "0 overlaps, 0 outside",
+   "district": "logistics"
+  },
+  {
+   "id": "crossing.logistics",
+   "rule": "no road or footpath through a building",
+   "facts": [],
+   "status": "pass",
+   "detail": "0 buildings crossed",
+   "district": "logistics"
+  },
+  {
+   "id": "overlap.water",
+   "rule": "no overlapping footprints; every building inside its district",
+   "facts": [],
+   "status": "pass",
+   "detail": "0 overlaps, 0 outside",
+   "district": "water"
+  },
+  {
+   "id": "crossing.water",
+   "rule": "no road or footpath through a building",
+   "facts": [],
+   "status": "pass",
+   "detail": "0 buildings crossed",
+   "district": "water"
+  },
+  {
+   "id": "overlap.sewage",
+   "rule": "no overlapping footprints; every building inside its district",
+   "facts": [],
+   "status": "pass",
+   "detail": "0 overlaps, 0 outside",
+   "district": "sewage"
+  },
+  {
+   "id": "crossing.sewage",
+   "rule": "no road or footpath through a building",
+   "facts": [],
+   "status": "pass",
+   "detail": "0 buildings crossed",
+   "district": "sewage"
+  },
+  {
+   "id": "overlap.waste_transfer",
+   "rule": "no overlapping footprints; every building inside its district",
+   "facts": [],
+   "status": "pass",
+   "detail": "0 overlaps, 0 outside",
+   "district": "waste_transfer"
+  },
+  {
+   "id": "crossing.waste_transfer",
+   "rule": "no road or footpath through a building",
+   "facts": [],
+   "status": "pass",
+   "detail": "0 buildings crossed",
+   "district": "waste_transfer"
+  },
+  {
+   "id": "overlap.waste",
+   "rule": "no overlapping footprints; every building inside its district",
+   "facts": [],
+   "status": "pass",
+   "detail": "0 overlaps, 0 outside",
+   "district": "waste"
+  },
+  {
+   "id": "crossing.waste",
+   "rule": "no road or footpath through a building",
+   "facts": [],
+   "status": "pass",
+   "detail": "0 buildings crossed",
+   "district": "waste"
+  },
+  {
+   "id": "overlap.food",
+   "rule": "no overlapping footprints; every building inside its district",
+   "facts": [],
+   "status": "pass",
+   "detail": "0 overlaps, 0 outside",
+   "district": "food"
+  },
+  {
+   "id": "crossing.food",
+   "rule": "no road or footpath through a building",
+   "facts": [],
+   "status": "pass",
+   "detail": "0 buildings crossed",
+   "district": "food"
+  },
+  {
+   "id": "overlap.materials",
+   "rule": "no overlapping footprints; every building inside its district",
+   "facts": [],
+   "status": "pass",
+   "detail": "0 overlaps, 0 outside",
+   "district": "materials"
+  },
+  {
+   "id": "crossing.materials",
+   "rule": "no road or footpath through a building",
+   "facts": [],
+   "status": "pass",
+   "detail": "0 buildings crossed",
+   "district": "materials"
+  },
+  {
+   "id": "overlap.heavy",
+   "rule": "no overlapping footprints; every building inside its district",
+   "facts": [],
+   "status": "pass",
+   "detail": "0 overlaps, 0 outside",
+   "district": "heavy"
+  },
+  {
+   "id": "crossing.heavy",
+   "rule": "no road or footpath through a building",
+   "facts": [],
+   "status": "pass",
+   "detail": "0 buildings crossed",
+   "district": "heavy"
+  },
+  {
+   "id": "overlap.oil",
+   "rule": "no overlapping footprints; every building inside its district",
+   "facts": [],
+   "status": "pass",
+   "detail": "0 overlaps, 0 outside",
+   "district": "oil"
+  },
+  {
+   "id": "crossing.oil",
+   "rule": "no road or footpath through a building",
+   "facts": [],
+   "status": "pass",
+   "detail": "0 buildings crossed",
+   "district": "oil"
+  },
+  {
+   "id": "overlap.light",
+   "rule": "no overlapping footprints; every building inside its district",
+   "facts": [],
+   "status": "pass",
+   "detail": "0 overlaps, 0 outside",
+   "district": "light"
+  },
+  {
+   "id": "crossing.light",
+   "rule": "no road or footpath through a building",
+   "facts": [],
+   "status": "pass",
+   "detail": "0 buildings crossed",
+   "district": "light"
+  },
+  {
+   "id": "overlap.airport",
+   "rule": "no overlapping footprints; every building inside its district",
+   "facts": [],
+   "status": "pass",
+   "detail": "0 overlaps, 0 outside",
+   "district": "airport"
+  },
+  {
+   "id": "crossing.airport",
+   "rule": "no road or footpath through a building",
+   "facts": [],
+   "status": "pass",
+   "detail": "0 buildings crossed",
+   "district": "airport"
+  },
+  {
+   "id": "walk.shop",
+   "rule": "every home within 380 m walk of a shop building (along footpaths)",
+   "facts": [
+    "walk.distance"
+   ],
+   "status": "pass",
+   "detail": "38 homes; worst 278 m; 0 too far",
+   "district": "microdistrict"
+  },
+  {
+   "id": "walk.culture",
+   "rule": "every home within 380 m walk of a culture building (along footpaths)",
+   "facts": [
+    "walk.distance"
+   ],
+   "status": "pass",
+   "detail": "38 homes; worst 341 m; 0 too far",
+   "district": "microdistrict"
+  },
+  {
+   "id": "walk.sport",
+   "rule": "every home within 380 m walk of a sport building (along footpaths)",
+   "facts": [
+    "walk.distance"
+   ],
+   "status": "pass",
+   "detail": "38 homes; worst 307 m; 0 too far",
+   "district": "microdistrict"
+  },
+  {
+   "id": "walk.pub",
+   "rule": "every home within 380 m walk of a pub building (along footpaths)",
+   "facts": [
+    "walk.distance"
+   ],
+   "status": "pass",
+   "detail": "38 homes; worst 370 m; 0 too far",
+   "district": "microdistrict"
+  },
+  {
+   "id": "walk.services_to_station",
+   "rule": "one of each service (culture, sport, pub, shop) within 380 m walk of the passenger stop",
+   "facts": [
+    "evid.services_near_stations",
+    "walk.distance"
+   ],
+   "status": "pass",
+   "detail": "nearest of each: pub 299 m, culture 294 m, sport 268 m, shop 236 m",
+   "district": "microdistrict"
+  },
+  {
+   "id": "cap.shops",
+   "rule": "shop capacity for 50% of the population in walking distance (decision 2)",
+   "facts": [
+    "evid.shop_capacity_50pct"
+   ],
+   "status": "pass",
+   "detail": "3240 visitors for 5966 residents (need 2983)",
+   "district": "microdistrict"
+  },
+  {
+   "id": "cap.sport",
+   "rule": "sport capacity (Population needs: 30 per 1,000 workers, +0% reserve)",
+   "facts": [
+    "pop.need.sport",
+    "pop.ratio"
+   ],
+   "status": "pass",
+   "detail": "138 for 3977 workers (need 119)",
+   "district": "microdistrict"
+  },
+  {
+   "id": "cap.culture",
+   "rule": "culture capacity (Population needs: 25 per 1,000 workers, +0% reserve)",
+   "facts": [
+    "pop.need.culture",
+    "pop.ratio"
+   ],
+   "status": "pass",
+   "detail": "300 for 3977 workers (need 99)",
+   "district": "microdistrict"
+  },
+  {
+   "id": "cap.hospital",
+   "rule": "hospital capacity (Population needs: 10 per 1,000 workers, +100% reserve)",
+   "facts": [
+    "pop.need.hospital",
+    "pop.ratio"
+   ],
+   "status": "pass",
+   "detail": "90 for 3977 workers (need 80)",
+   "district": "microdistrict"
+  },
+  {
+   "id": "cap.orphanage",
+   "rule": "orphanage capacity (Population needs: 25 per 1,000 workers, +25% reserve)",
+   "facts": [
+    "pop.need.orphanage",
+    "pop.ratio"
+   ],
+   "status": "pass",
+   "detail": "160 for 3977 workers (need 124)",
+   "district": "microdistrict"
+  },
+  {
+   "id": "range.eletric_substation",
+   "rule": "every building inside a eletric_substation range box (498 m)",
+   "facts": [
+    "elec.substation_range"
+   ],
+   "status": "pass",
+   "detail": "5 substations; 0 buildings outside (F1-grid alignment not modelled)",
+   "district": "microdistrict"
+  },
+  {
+   "id": "range.water_substation",
+   "rule": "every building inside a water_substation range box (498 m)",
+   "facts": [
+    "water.substation_range"
+   ],
+   "status": "pass",
+   "detail": "5 substations; 0 buildings outside (F1-grid alignment not modelled)",
+   "district": "microdistrict"
+  },
+  {
+   "id": "standoff.sewage.sewage_discharge",
+   "rule": "Sewage discharge at least 1000 m from homes",
+   "facts": [
+    "water.discharge_1km"
+   ],
+   "status": "pass",
+   "detail": "1888 m to the nearest home",
+   "district": "sewage"
+  },
+  {
+   "id": "standoff.waste_transfer.containerstorage_big",
+   "rule": "Transfer for big garbage containers (large) at least 200 m from homes",
+   "facts": [
+    "waste.transfer_200m"
+   ],
+   "status": "pass",
+   "detail": "864 m to the nearest home",
+   "district": "waste_transfer"
+  },
+  {
+   "id": "standoff.waste_transfer.containerstorage_big",
+   "rule": "Transfer for big garbage containers (large) at least 200 m from homes",
+   "facts": [
+    "waste.transfer_200m"
+   ],
+   "status": "pass",
+   "detail": "905 m to the nearest home",
+   "district": "waste_transfer"
+  },
+  {
+   "id": "standoff.waste.incinerator_big",
+   "rule": "Incinerator (large) at least 1800 m from homes",
+   "facts": [
+    "poll.standoff.1800"
+   ],
+   "status": "pass",
+   "detail": "2382 m to the nearest home",
+   "district": "waste"
+  },
+  {
+   "id": "standoff.waste.waste_storage_basic_big",
+   "rule": "Dump (medium) at least 500 m from homes",
+   "facts": [
+    "poll.ash_bio_dumps"
+   ],
+   "status": "pass",
+   "detail": "2469 m to the nearest home",
+   "district": "waste"
+  },
+  {
+   "id": "standoff.waste.waste_storage_basic_big",
+   "rule": "Dump (medium) at least 500 m from homes",
+   "facts": [
+    "poll.ash_bio_dumps"
+   ],
+   "status": "pass",
+   "detail": "2513 m to the nearest home",
+   "district": "waste"
+  },
+  {
+   "id": "standoff.waste.HAZARD_DUMP",
+   "rule": "Hazardous waste dump at least 1500 m from homes",
+   "facts": [
+    "poll.hazard_incinerator"
+   ],
+   "status": "pass",
+   "detail": "2556 m to the nearest home",
+   "district": "waste"
+  },
+  {
+   "id": "standoff.materials.gravel_processing",
+   "rule": "Gravel processing plant at least 300 m from homes",
+   "facts": [
+    "poll.standoff.300"
+   ],
+   "status": "pass",
+   "detail": "366 m to the nearest home",
+   "district": "materials"
+  },
+  {
+   "id": "standoff.materials.sawmill",
+   "rule": "Sawmill at least 300 m from homes",
+   "facts": [
+    "poll.standoff.300"
+   ],
+   "status": "pass",
+   "detail": "418 m to the nearest home",
+   "district": "materials"
+  },
+  {
+   "id": "standoff.heavy.iron_mine",
+   "rule": "Iron mine at least 1000 m from homes",
+   "facts": [
+    "poll.standoff.1000"
+   ],
+   "status": "pass",
+   "detail": "3858 m to the nearest home",
+   "district": "heavy"
+  },
+  {
+   "id": "standoff.oil.oil_mine",
+   "rule": "Pumpjack at least 500 m from homes",
+   "facts": [
+    "poll.standoff.500a"
+   ],
+   "status": "pass",
+   "detail": "2188 m to the nearest home",
+   "district": "oil"
+  },
+  {
+   "id": "standoff.oil.oil_mine",
+   "rule": "Pumpjack at least 500 m from homes",
+   "facts": [
+    "poll.standoff.500a"
+   ],
+   "status": "pass",
+   "detail": "2175 m to the nearest home",
+   "district": "oil"
+  },
+  {
+   "id": "standoff.oil.oil_mine",
+   "rule": "Pumpjack at least 500 m from homes",
+   "facts": [
+    "poll.standoff.500a"
+   ],
+   "status": "pass",
+   "detail": "2162 m to the nearest home",
+   "district": "oil"
+  },
+  {
+   "id": "standoff.oil.oil_mine",
+   "rule": "Pumpjack at least 500 m from homes",
+   "facts": [
+    "poll.standoff.500a"
+   ],
+   "status": "pass",
+   "detail": "2149 m to the nearest home",
+   "district": "oil"
+  },
+  {
+   "id": "standoff.oil.oil_mine",
+   "rule": "Pumpjack at least 500 m from homes",
+   "facts": [
+    "poll.standoff.500a"
+   ],
+   "status": "pass",
+   "detail": "2137 m to the nearest home",
+   "district": "oil"
+  },
+  {
+   "id": "standoff.oil.oil_mine",
+   "rule": "Pumpjack at least 500 m from homes",
+   "facts": [
+    "poll.standoff.500a"
+   ],
+   "status": "pass",
+   "detail": "2124 m to the nearest home",
+   "district": "oil"
+  },
+  {
+   "id": "standoff.oil.oil_rafinery_v2",
+   "rule": "Oil refinery at least 1250 m from homes",
+   "facts": [
+    "poll.standoff.1250"
+   ],
+   "status": "pass",
+   "detail": "1964 m to the nearest home",
+   "district": "oil"
+  },
+  {
+   "id": "standoff.oil.chemical_plant",
+   "rule": "Chemical plant at least 1250 m from homes",
+   "facts": [
+    "poll.standoff.1250"
+   ],
+   "status": "pass",
+   "detail": "1980 m to the nearest home",
+   "district": "oil"
+  },
+  {
+   "id": "standoff.light.eletronic_components_factory",
+   "rule": "Electrical components factory at least 700 m from homes",
+   "facts": [
+    "poll.standoff.700"
+   ],
+   "status": "pass",
+   "detail": "1368 m to the nearest home",
+   "district": "light"
+  },
+  {
+   "id": "standoff.light.eletronic_factory",
+   "rule": "Electronics assembly hall at least 700 m from homes",
+   "facts": [
+    "poll.standoff.700"
+   ],
+   "status": "pass",
+   "detail": "1407 m to the nearest home",
+   "district": "light"
+  },
+  {
+   "id": "standoff.unknown",
+   "rule": "pollution distance known for every industrial building",
+   "facts": [
+    "poll.standoff.300"
+   ],
+   "status": "unknown",
+   "detail": "no distance in docs/ for: Asphalt plant, Big field, Brick factory, Cement plant, Clothing factory, Coal mine, Coal power plant, Coal processing plant, Concrete plant, Distillery, Fabric factory, Food factory, Iron processing plant, Large farm, Livestock farm, Mechanical components factory, Plastics factory, Prefab panels factory, Slaughterhouse, Steel mill, Vehicle production line, Woodcutting post",
+   "district": null
+  },
+  {
+   "id": "well.10",
+   "rule": "water well at least 200 m from other buildings",
+   "facts": [
+    "water.well_quality"
+   ],
+   "status": "pass",
+   "detail": "220 m to the nearest building",
+   "district": "water"
+  },
+  {
+   "id": "well.244",
+   "rule": "water well at least 200 m from other buildings",
+   "facts": [
+    "water.well_quality"
+   ],
+   "status": "pass",
+   "detail": "220 m to the nearest building",
+   "district": "water"
+  },
+  {
+   "id": "well.479",
+   "rule": "water well at least 200 m from other buildings",
+   "facts": [
+    "water.well_quality"
+   ],
+   "status": "pass",
+   "detail": "220 m to the nearest building",
+   "district": "water"
+  },
+  {
+   "id": "commute.centre",
+   "rule": "workplaces within 2 km of homes (direct commute)",
+   "facts": [
+    "evid.commute_2km"
+   ],
+   "status": "pass",
+   "detail": "0 m from the city edge",
+   "district": "centre"
+  },
+  {
+   "id": "commute.logistics",
+   "rule": "workplaces within 2 km of homes (direct commute)",
+   "facts": [
+    "evid.commute_2km"
+   ],
+   "status": "pass",
+   "detail": "1182 m from the city edge",
+   "district": "logistics"
+  },
+  {
+   "id": "commute.water",
+   "rule": "workplaces within 2 km of homes (direct commute)",
+   "facts": [
+    "evid.commute_2km"
+   ],
+   "status": "pass",
+   "detail": "769 m from the city edge",
+   "district": "water"
+  },
+  {
+   "id": "commute.sewage",
+   "rule": "workplaces within 2 km of homes (direct commute)",
+   "facts": [
+    "evid.commute_2km"
+   ],
+   "status": "pass",
+   "detail": "1800 m from the city edge",
+   "district": "sewage"
+  },
+  {
+   "id": "commute.waste_transfer",
+   "rule": "workplaces within 2 km of homes (direct commute)",
+   "facts": [
+    "evid.commute_2km"
+   ],
+   "status": "pass",
+   "detail": "302 m from the city edge",
+   "district": "waste_transfer"
+  },
+  {
+   "id": "commute.waste",
+   "rule": "workplaces within 2 km of homes (direct commute)",
+   "facts": [
+    "evid.commute_2km"
+   ],
+   "status": "pass",
+   "detail": "1900 m from the city edge",
+   "district": "waste"
+  },
+  {
+   "id": "commute.food",
+   "rule": "workplaces within 2 km of homes (direct commute)",
+   "facts": [
+    "evid.commute_2km"
+   ],
+   "status": "pass",
+   "detail": "1800 m from the city edge",
+   "district": "food"
+  },
+  {
+   "id": "commute.materials",
+   "rule": "workplaces within 2 km of homes (direct commute)",
+   "facts": [
+    "evid.commute_2km"
+   ],
+   "status": "pass",
+   "detail": "350 m from the city edge",
+   "district": "materials"
+  },
+  {
+   "id": "commute.heavy",
+   "rule": "workplaces within 2 km of homes (direct commute)",
+   "facts": [
+    "evid.commute_2km"
+   ],
+   "status": "fail",
+   "detail": "3634 m from the city edge",
+   "district": "heavy"
+  },
+  {
+   "id": "commute.oil",
+   "rule": "workplaces within 2 km of homes (direct commute)",
+   "facts": [
+    "evid.commute_2km"
+   ],
+   "status": "pass",
+   "detail": "1728 m from the city edge",
+   "district": "oil"
+  },
+  {
+   "id": "commute.light",
+   "rule": "workplaces within 2 km of homes (direct commute)",
+   "facts": [
+    "evid.commute_2km"
+   ],
+   "status": "pass",
+   "detail": "1229 m from the city edge",
+   "district": "light"
+  },
+  {
+   "id": "commute.airport",
+   "rule": "workplaces within 2 km of homes (direct commute)",
+   "facts": [
+    "evid.commute_2km"
+   ],
+   "status": "pass",
+   "detail": "1252 m from the city edge",
+   "district": "airport"
+  },
+  {
+   "id": "water.supply",
+   "rule": "wells deliver the daily water (decision 1: 1 m³ per 100 citizens)",
+   "facts": [
+    "water.per_100_citizens"
+   ],
+   "status": "pass",
+   "detail": "3 × 215 = 645 m³/day for 537 m³/day",
+   "district": "water"
+  },
+  {
+   "id": "water.treatment",
+   "rule": "water treatment covers the population",
+   "facts": [
+    "water.wtp_big_pop"
+   ],
+   "status": "pass",
+   "detail": "60000 citizens served for 53694",
+   "district": "water"
+  },
+  {
+   "id": "sewage.treatment",
+   "rule": "sewage treatment covers the population",
+   "facts": [
+    "water.stp_big_pop",
+    "water.stp_small_pop"
+   ],
+   "status": "pass",
+   "detail": "60500 citizens served for 53694",
+   "district": "sewage"
+  },
+  {
+   "id": "waste.local",
+   "rule": "waste handled locally, within 2 km",
+   "facts": [
+    "waste.local_2km"
+   ],
+   "status": "pass",
+   "detail": "waste processing 1900 m from the city (the incinerator must also be 1,800 m from homes)",
+   "district": "waste"
+  },
+  {
+   "id": "jobs.balance",
+   "rule": "unemployment between 5% and 20% with 3 workers per job",
+   "facts": [
+    "evid.workers_x3",
+    "evid.unemployment_band",
+    "pop.ratio"
+   ],
+   "status": "pass",
+   "detail": "10303 jobs × 3 = 30909 workers needed; 35796 workers; unemployment 13.7%",
+   "district": null
+  },
+  {
+   "id": "cap.secret_police",
+   "rule": "secret police staff (7 per 1,000 workers)",
+   "facts": [
+    "pop.need.secret_police"
+   ],
+   "status": "pass",
+   "detail": "300 for 251 needed",
+   "district": null
+  }
+ ]
+}

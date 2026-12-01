@@ -142,7 +142,52 @@
    "rank": 14
   },
   {
-   "rank": 15,
+   "id": "map.western_crossing",
+   "item": "Western border crossings",
+   "detail": "Trabi Maker needs cars sold to western countries; the blue (north, east) border crossings and any western customs house are not located yet.",
+   "blocks": [
+    "Trabi Maker logistics"
+   ],
+   "rank": 15
+  },
+  {
+   "id": "poll.unknown_buildings",
+   "item": "Pollution distances for most industry",
+   "detail": "docs/ gives standoffs only for some buildings. no distance in docs/ for: Asphalt plant, Big field, Brick factory, Cement plant, Clothing factory, Coal mine, Coal power plant, Coal processing plant, Concrete plant, Distillery, Fabric factory, Food factory, Iron processing plant, Large farm, Livestock farm, Mechanical components factory, Plastics factory, Prefab panels factory, Slaughterhouse, Steel mill, Vehicle production line, Woodcutting post",
+   "blocks": [
+    "placement checks for those buildings"
+   ],
+   "rank": 16
+  },
+  {
+   "id": "staff.logistics",
+   "item": "Staff of logistics and utility buildings",
+   "detail": "Distribution offices, warehouses, stations and transfer stations have no $WORKERS_NEEDED in their configs; their jobs are counted as 0.",
+   "blocks": [
+    "jobs vs workers balance"
+   ],
+   "rank": 17
+  },
+  {
+   "id": "ash.rate",
+   "item": "Ash per day from incinerators",
+   "detail": "Needed to estimate the time to Waste Incinerator (1,000 t ash).",
+   "blocks": [
+    "achievement timing"
+   ],
+   "rank": 18
+  },
+  {
+   "id": "paths.connection",
+   "item": "How walking distance is measured",
+   "detail": "The atlas measures walking along the planned footpaths (shortest path) with 5 m clearance; docs/ does not say whether the game uses path or straight-line distance, nor path widths.",
+   "blocks": [
+    "exact microdistrict size"
+   ],
+   "rank": 19
+  },
+  {
+   "rank": 20,
    "id": "building.capacities",
    "item": "Capacities of residential and service buildings",
    "detail": "Service capacity = $CITIZEN_ABLE_SERVE × $WORKERS_NEEDED (10 of 10 buildings read in game, fact check.capacity_rule). Residents = $STORAGE RESOURCE_TRANSPORT_PASSANGER (fact check.residents_tag; prefab flats to recheck when available).",
@@ -152,7 +197,7 @@
    "status": "filled"
   },
   {
-   "rank": 16,
+   "rank": 21,
    "id": "user.settings",
    "item": "Starting population (left to Claude)",
    "detail": "Chosen by Claude: the smallest option (docs/my-game.md). It changes no number in the atlas.",
@@ -160,7 +205,7 @@
    "status": "filled"
   },
   {
-   "rank": 17,
+   "rank": 22,
    "id": "building.staffing",
    "item": "Jobs per building",
    "detail": "$WORKERS_NEEDED and $PROFESORS_NEEDED are now read from every building config (wiki page). Kept here until the district plans use them.",
@@ -170,7 +215,7 @@
    "status": "filled"
   },
   {
-   "rank": 18,
+   "rank": 23,
    "id": "transit.vehicles",
    "item": "Bus, tram, trolleybus and train passenger stats",
    "detail": "Speed ($MOVEMENT_SPEED) and capacity ($RESOURCE_CAPACITY) for every vehicle config are on the wiki page. Units: the Stats and Figures Handbook says capacity is generic tonnage (× cargo density) and ship speeds in .ini files are km/h; speed units for other vehicles are not stated.",
@@ -180,7 +225,7 @@
    "status": "filled"
   },
   {
-   "rank": 19,
+   "rank": 24,
    "id": "research.tree",
    "item": "Research tree",
    "detail": "All research entries with cost, prerequisites and unlocks are on the wiki page (research.ini). Remaining gap: see gamefiles.type_codes.",
@@ -191,7 +236,7 @@
    "status": "filled"
   },
   {
-   "rank": 20,
+   "rank": 25,
    "id": "stations.sizes",
    "item": "Station and terminal sizes",
    "detail": "Station and terminal model sizes come from their .bbox files (wiki page).",
@@ -201,7 +246,7 @@
    "status": "filled"
   },
   {
-   "rank": 21,
+   "rank": 26,
    "id": "version",
    "item": "Your game version",
    "detail": "Steam build ID 26898154 (told by me in chat 2026-12-01).",

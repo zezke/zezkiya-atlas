@@ -35,7 +35,7 @@ test("availableIn: $AVAILABLE 1972 2002", () => {
   assert.equal(availableIn(2003, 1972, 2002), false);
   assert.equal(availableIn(1970, undefined, undefined), null);
 });
-import { serviceCapacity, maxWaterPerDay } from "../site/js/calc.js";
+import { serviceCapacity, maxWaterPerDay, round as rnd } from "../site/js/calc.js";
 import { readFileSync } from "node:fs";
 const facts = JSON.parse(readFileSync(new URL("../site/data/facts.json", import.meta.url))).facts;
 const fact = id => facts.find(f => f.id === id);
@@ -48,4 +48,11 @@ test("maxWaterPerDay: brick flats 0.45, orphanage 8.0, big hospital 3.6", () => 
   assert.equal(maxWaterPerDay(10, 0, home, work), 0.45);
   assert.equal(maxWaterPerDay(160, 40, home, work), 8);
   assert.equal(maxWaterPerDay(0, 180, home, work), 3.6);
+});
+import { plasticFromSeparationPerDay, daysToTarget } from "../site/js/calc.js";
+test("plastic from separation: 1,000 workers x 12 kg x 60% = 7.2 kg/day", () => {
+  const kg = fact("pop.waste.plastic").value, pct = fact("waste.separation_general_pct").value.plastic;
+  assert.equal(round(plasticFromSeparationPerDay(1000, kg, pct) * 1000, 3), 7.2);
+  assert.equal(daysToTarget(1000, 0.25), 4000);
+  assert.equal(daysToTarget(1000, 0), null);
 });
