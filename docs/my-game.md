@@ -85,3 +85,15 @@ Starting population: left to Claude. Choice: the smallest option the game offers
 
 - Nuclear Manufacturer (needs realistic mode).
 - Soviet Republic Expert (needs hardest difficulty).
+
+## District list approved (2026-12-01)
+
+Approved as proposed by Claude in chat, with these additions:
+
+- Microdistrict (repeated): homes on footpaths around a service centre (school, kindergarten,
+  shopping centre, pub, cinema, indoor pool or tennis courts), plus an orphanage; hospital and
+  fire station at the edge; passenger stop; water and power substations; garbage stands.
+- Town centre: main passenger station, university, Party headquarters, secret police.
+- Customs and logistics (west), water and sewage (north, river), waste (away from homes),
+  industry clusters by pollution standoff, achievement add-ons (airport, heliports, cableways).
+- Car shops: optional (Population needs: "Not tested"); only if personal cars are used.
