@@ -185,6 +185,7 @@ def building(ini, bbox, bid):
             az += [size["min_z"], size["max_z"]]
         b["extent_with_connections"] = {"width_x": round(max(ax) - min(ax), 1), "length_z": round(max(az) - min(az), 1),
                                         "formula": "span of model boxes plus every connection/station point in the .ini"}
+    b["vehicle_stations"] = sum(1 for l in layout if l["tag"] == "$VEHICLE_STATION")   # road vehicle stops on the building
     lay = {"id": bid, "nodes": nodes or [], "layout": layout}
     return b, lay
 

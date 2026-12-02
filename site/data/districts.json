@@ -29,6 +29,13 @@
     ]
    },
    {
+    "choice": "11 reserve microdistricts for populations up to 100,000, beside the two towns",
+    "why": "the slider goes to 100,000; industry beyond the 50,000 plan is counted but not drawn",
+    "facts": [
+     "my.slider.range"
+    ]
+   },
+   {
     "choice": "Substations placed greedily until every building that uses power, water or sewage is inside a range box; lines and pipes follow the roads and footpaths",
     "why": "homes, services and most factories have no wire or pipe connection in the game files",
     "facts": [
@@ -501,6 +508,105 @@
       13445
      ],
      "town": "east"
+    },
+    {
+     "id": "reserve1",
+     "origin": [
+      14245,
+      15595
+     ],
+     "town": "main",
+     "reserve": true
+    },
+    {
+     "id": "reserve2",
+     "origin": [
+      12700,
+      16190
+     ],
+     "town": "main",
+     "reserve": true
+    },
+    {
+     "id": "reserve3",
+     "origin": [
+      13215,
+      16190
+     ],
+     "town": "main",
+     "reserve": true
+    },
+    {
+     "id": "reserve4",
+     "origin": [
+      13730,
+      16190
+     ],
+     "town": "main",
+     "reserve": true
+    },
+    {
+     "id": "reserve5",
+     "origin": [
+      14245,
+      16190
+     ],
+     "town": "main",
+     "reserve": true
+    },
+    {
+     "id": "reserve6",
+     "origin": [
+      12700,
+      16785
+     ],
+     "town": "main",
+     "reserve": true
+    },
+    {
+     "id": "reserve7",
+     "origin": [
+      13215,
+      16785
+     ],
+     "town": "main",
+     "reserve": true
+    },
+    {
+     "id": "reserve8",
+     "origin": [
+      13730,
+      16785
+     ],
+     "town": "main",
+     "reserve": true
+    },
+    {
+     "id": "reserve9",
+     "origin": [
+      14245,
+      16785
+     ],
+     "town": "main",
+     "reserve": true
+    },
+    {
+     "id": "reserve10",
+     "origin": [
+      16400,
+      14040
+     ],
+     "town": "east",
+     "reserve": true
+    },
+    {
+     "id": "reserve11",
+     "origin": [
+      16915,
+      14040
+     ],
+     "town": "east",
+     "reserve": true
     }
    ],
    "paths": [
@@ -9918,8 +10024,8 @@
       17154.0
      ],
      [
-      12987.0,
-      17154.0
+      11700,
+      16180
      ],
      [
       12987.0,
@@ -10340,6 +10446,204 @@
       2000
      ]
     ]
+   },
+   {
+    "from": "md7",
+    "to": "reserve1",
+    "pts": [
+     [
+      14017.0,
+      16180
+     ],
+     [
+      14532.0,
+      16180
+     ],
+     [
+      14532.0,
+      16180
+     ]
+    ]
+   },
+   {
+    "from": "md5",
+    "to": "reserve2",
+    "pts": [
+     [
+      12987.0,
+      16180
+     ],
+     [
+      12987.0,
+      16180
+     ],
+     [
+      12987.0,
+      16775
+     ]
+    ]
+   },
+   {
+    "from": "reserve2",
+    "to": "reserve3",
+    "pts": [
+     [
+      12987.0,
+      16775
+     ],
+     [
+      13502.0,
+      16775
+     ],
+     [
+      13502.0,
+      16775
+     ]
+    ]
+   },
+   {
+    "from": "reserve3",
+    "to": "reserve4",
+    "pts": [
+     [
+      13502.0,
+      16775
+     ],
+     [
+      14017.0,
+      16775
+     ],
+     [
+      14017.0,
+      16775
+     ]
+    ]
+   },
+   {
+    "from": "reserve4",
+    "to": "reserve5",
+    "pts": [
+     [
+      14017.0,
+      16775
+     ],
+     [
+      14532.0,
+      16775
+     ],
+     [
+      14532.0,
+      16775
+     ]
+    ]
+   },
+   {
+    "from": "reserve2",
+    "to": "reserve6",
+    "pts": [
+     [
+      12987.0,
+      16775
+     ],
+     [
+      12987.0,
+      16775
+     ],
+     [
+      12987.0,
+      17370
+     ]
+    ]
+   },
+   {
+    "from": "reserve6",
+    "to": "reserve7",
+    "pts": [
+     [
+      12987.0,
+      17370
+     ],
+     [
+      13502.0,
+      17370
+     ],
+     [
+      13502.0,
+      17370
+     ]
+    ]
+   },
+   {
+    "from": "reserve7",
+    "to": "reserve8",
+    "pts": [
+     [
+      13502.0,
+      17370
+     ],
+     [
+      14017.0,
+      17370
+     ],
+     [
+      14017.0,
+      17370
+     ]
+    ]
+   },
+   {
+    "from": "reserve8",
+    "to": "reserve9",
+    "pts": [
+     [
+      14017.0,
+      17370
+     ],
+     [
+      14532.0,
+      17370
+     ],
+     [
+      14532.0,
+      17370
+     ]
+    ]
+   },
+   {
+    "from": "east3",
+    "to": "reserve10",
+    "pts": [
+     [
+      16687.0,
+      14030
+     ],
+     [
+      16687.0,
+      14030
+     ],
+     [
+      16687.0,
+      14625
+     ]
+    ]
+   },
+   {
+    "from": "reserve10",
+    "to": "reserve11",
+    "pts": [
+     [
+      16687.0,
+      14625
+     ],
+     [
+      17202.0,
+      14625
+     ],
+     [
+      17202.0,
+      14625
+     ]
+    ]
    }
   ],
   "power": [
@@ -10370,8 +10674,8 @@
       17154.0
      ],
      [
-      12987.0,
-      17154.0
+      11700,
+      16180
      ],
      [
       12987.0,
@@ -10700,6 +11004,204 @@
      [
       16660,
       16804.0
+     ]
+    ]
+   },
+   {
+    "from": "md7",
+    "to": "reserve1",
+    "pts": [
+     [
+      14017.0,
+      16180
+     ],
+     [
+      14532.0,
+      16180
+     ],
+     [
+      14532.0,
+      16180
+     ]
+    ]
+   },
+   {
+    "from": "md5",
+    "to": "reserve2",
+    "pts": [
+     [
+      12987.0,
+      16180
+     ],
+     [
+      12987.0,
+      16180
+     ],
+     [
+      12987.0,
+      16775
+     ]
+    ]
+   },
+   {
+    "from": "reserve2",
+    "to": "reserve3",
+    "pts": [
+     [
+      12987.0,
+      16775
+     ],
+     [
+      13502.0,
+      16775
+     ],
+     [
+      13502.0,
+      16775
+     ]
+    ]
+   },
+   {
+    "from": "reserve3",
+    "to": "reserve4",
+    "pts": [
+     [
+      13502.0,
+      16775
+     ],
+     [
+      14017.0,
+      16775
+     ],
+     [
+      14017.0,
+      16775
+     ]
+    ]
+   },
+   {
+    "from": "reserve4",
+    "to": "reserve5",
+    "pts": [
+     [
+      14017.0,
+      16775
+     ],
+     [
+      14532.0,
+      16775
+     ],
+     [
+      14532.0,
+      16775
+     ]
+    ]
+   },
+   {
+    "from": "reserve2",
+    "to": "reserve6",
+    "pts": [
+     [
+      12987.0,
+      16775
+     ],
+     [
+      12987.0,
+      16775
+     ],
+     [
+      12987.0,
+      17370
+     ]
+    ]
+   },
+   {
+    "from": "reserve6",
+    "to": "reserve7",
+    "pts": [
+     [
+      12987.0,
+      17370
+     ],
+     [
+      13502.0,
+      17370
+     ],
+     [
+      13502.0,
+      17370
+     ]
+    ]
+   },
+   {
+    "from": "reserve7",
+    "to": "reserve8",
+    "pts": [
+     [
+      13502.0,
+      17370
+     ],
+     [
+      14017.0,
+      17370
+     ],
+     [
+      14017.0,
+      17370
+     ]
+    ]
+   },
+   {
+    "from": "reserve8",
+    "to": "reserve9",
+    "pts": [
+     [
+      14017.0,
+      17370
+     ],
+     [
+      14532.0,
+      17370
+     ],
+     [
+      14532.0,
+      17370
+     ]
+    ]
+   },
+   {
+    "from": "east3",
+    "to": "reserve10",
+    "pts": [
+     [
+      16687.0,
+      14030
+     ],
+     [
+      16687.0,
+      14030
+     ],
+     [
+      16687.0,
+      14625
+     ]
+    ]
+   },
+   {
+    "from": "reserve10",
+    "to": "reserve11",
+    "pts": [
+     [
+      16687.0,
+      14625
+     ],
+     [
+      17202.0,
+      14625
+     ],
+     [
+      17202.0,
+      14625
      ]
     ]
    }
@@ -11064,6 +11566,204 @@
       10704.0
      ]
     ]
+   },
+   {
+    "from": "md7",
+    "to": "reserve1",
+    "pts": [
+     [
+      14017.0,
+      16180
+     ],
+     [
+      14532.0,
+      16180
+     ],
+     [
+      14532.0,
+      16180
+     ]
+    ]
+   },
+   {
+    "from": "md5",
+    "to": "reserve2",
+    "pts": [
+     [
+      12987.0,
+      16180
+     ],
+     [
+      12987.0,
+      16180
+     ],
+     [
+      12987.0,
+      16775
+     ]
+    ]
+   },
+   {
+    "from": "reserve2",
+    "to": "reserve3",
+    "pts": [
+     [
+      12987.0,
+      16775
+     ],
+     [
+      13502.0,
+      16775
+     ],
+     [
+      13502.0,
+      16775
+     ]
+    ]
+   },
+   {
+    "from": "reserve3",
+    "to": "reserve4",
+    "pts": [
+     [
+      13502.0,
+      16775
+     ],
+     [
+      14017.0,
+      16775
+     ],
+     [
+      14017.0,
+      16775
+     ]
+    ]
+   },
+   {
+    "from": "reserve4",
+    "to": "reserve5",
+    "pts": [
+     [
+      14017.0,
+      16775
+     ],
+     [
+      14532.0,
+      16775
+     ],
+     [
+      14532.0,
+      16775
+     ]
+    ]
+   },
+   {
+    "from": "reserve2",
+    "to": "reserve6",
+    "pts": [
+     [
+      12987.0,
+      16775
+     ],
+     [
+      12987.0,
+      16775
+     ],
+     [
+      12987.0,
+      17370
+     ]
+    ]
+   },
+   {
+    "from": "reserve6",
+    "to": "reserve7",
+    "pts": [
+     [
+      12987.0,
+      17370
+     ],
+     [
+      13502.0,
+      17370
+     ],
+     [
+      13502.0,
+      17370
+     ]
+    ]
+   },
+   {
+    "from": "reserve7",
+    "to": "reserve8",
+    "pts": [
+     [
+      13502.0,
+      17370
+     ],
+     [
+      14017.0,
+      17370
+     ],
+     [
+      14017.0,
+      17370
+     ]
+    ]
+   },
+   {
+    "from": "reserve8",
+    "to": "reserve9",
+    "pts": [
+     [
+      14017.0,
+      17370
+     ],
+     [
+      14532.0,
+      17370
+     ],
+     [
+      14532.0,
+      17370
+     ]
+    ]
+   },
+   {
+    "from": "east3",
+    "to": "reserve10",
+    "pts": [
+     [
+      16687.0,
+      14030
+     ],
+     [
+      16687.0,
+      14030
+     ],
+     [
+      16687.0,
+      14625
+     ]
+    ]
+   },
+   {
+    "from": "reserve10",
+    "to": "reserve11",
+    "pts": [
+     [
+      16687.0,
+      14625
+     ],
+     [
+      17202.0,
+      14625
+     ],
+     [
+      17202.0,
+      14625
+     ]
+    ]
    }
   ],
   "sewage": [
@@ -11076,8 +11776,8 @@
       16304.0
      ],
      [
-      12987.0,
-      16304.0
+      10500,
+      16180
      ],
      [
       12987.0,
@@ -11426,6 +12126,204 @@
       10704.0
      ]
     ]
+   },
+   {
+    "from": "md7",
+    "to": "reserve1",
+    "pts": [
+     [
+      14017.0,
+      16180
+     ],
+     [
+      14532.0,
+      16180
+     ],
+     [
+      14532.0,
+      16180
+     ]
+    ]
+   },
+   {
+    "from": "md5",
+    "to": "reserve2",
+    "pts": [
+     [
+      12987.0,
+      16180
+     ],
+     [
+      12987.0,
+      16180
+     ],
+     [
+      12987.0,
+      16775
+     ]
+    ]
+   },
+   {
+    "from": "reserve2",
+    "to": "reserve3",
+    "pts": [
+     [
+      12987.0,
+      16775
+     ],
+     [
+      13502.0,
+      16775
+     ],
+     [
+      13502.0,
+      16775
+     ]
+    ]
+   },
+   {
+    "from": "reserve3",
+    "to": "reserve4",
+    "pts": [
+     [
+      13502.0,
+      16775
+     ],
+     [
+      14017.0,
+      16775
+     ],
+     [
+      14017.0,
+      16775
+     ]
+    ]
+   },
+   {
+    "from": "reserve4",
+    "to": "reserve5",
+    "pts": [
+     [
+      14017.0,
+      16775
+     ],
+     [
+      14532.0,
+      16775
+     ],
+     [
+      14532.0,
+      16775
+     ]
+    ]
+   },
+   {
+    "from": "reserve2",
+    "to": "reserve6",
+    "pts": [
+     [
+      12987.0,
+      16775
+     ],
+     [
+      12987.0,
+      16775
+     ],
+     [
+      12987.0,
+      17370
+     ]
+    ]
+   },
+   {
+    "from": "reserve6",
+    "to": "reserve7",
+    "pts": [
+     [
+      12987.0,
+      17370
+     ],
+     [
+      13502.0,
+      17370
+     ],
+     [
+      13502.0,
+      17370
+     ]
+    ]
+   },
+   {
+    "from": "reserve7",
+    "to": "reserve8",
+    "pts": [
+     [
+      13502.0,
+      17370
+     ],
+     [
+      14017.0,
+      17370
+     ],
+     [
+      14017.0,
+      17370
+     ]
+    ]
+   },
+   {
+    "from": "reserve8",
+    "to": "reserve9",
+    "pts": [
+     [
+      14017.0,
+      17370
+     ],
+     [
+      14532.0,
+      17370
+     ],
+     [
+      14532.0,
+      17370
+     ]
+    ]
+   },
+   {
+    "from": "east3",
+    "to": "reserve10",
+    "pts": [
+     [
+      16687.0,
+      14030
+     ],
+     [
+      16687.0,
+      14030
+     ],
+     [
+      16687.0,
+      14625
+     ]
+    ]
+   },
+   {
+    "from": "reserve10",
+    "to": "reserve11",
+    "pts": [
+     [
+      16687.0,
+      14625
+     ],
+     [
+      17202.0,
+      14625
+     ],
+     [
+      17202.0,
+      14625
+     ]
+    ]
    }
   ],
   "rail": [
@@ -11673,8 +12571,8 @@
       15585
      ],
      [
-      14532.0,
-      16180
+      14017.0,
+      15585
      ],
      [
       14017.0,
@@ -11697,8 +12595,8 @@
       16180
      ],
      [
-      12987.0,
-      17154.0
+      15660,
+      16180
      ],
      [
       15660,
@@ -12265,6 +13163,182 @@
     "h": 595
    },
    "town": "east"
+  },
+  {
+   "id": "reserve1",
+   "district": "microdistrict",
+   "pt": [
+    14532.0,
+    16180
+   ],
+   "rect": {
+    "x": 14245,
+    "y": 15595,
+    "w": 515,
+    "h": 595
+   },
+   "town": "main",
+   "reserve": true
+  },
+  {
+   "id": "reserve2",
+   "district": "microdistrict",
+   "pt": [
+    12987.0,
+    16775
+   ],
+   "rect": {
+    "x": 12700,
+    "y": 16190,
+    "w": 515,
+    "h": 595
+   },
+   "town": "main",
+   "reserve": true
+  },
+  {
+   "id": "reserve3",
+   "district": "microdistrict",
+   "pt": [
+    13502.0,
+    16775
+   ],
+   "rect": {
+    "x": 13215,
+    "y": 16190,
+    "w": 515,
+    "h": 595
+   },
+   "town": "main",
+   "reserve": true
+  },
+  {
+   "id": "reserve4",
+   "district": "microdistrict",
+   "pt": [
+    14017.0,
+    16775
+   ],
+   "rect": {
+    "x": 13730,
+    "y": 16190,
+    "w": 515,
+    "h": 595
+   },
+   "town": "main",
+   "reserve": true
+  },
+  {
+   "id": "reserve5",
+   "district": "microdistrict",
+   "pt": [
+    14532.0,
+    16775
+   ],
+   "rect": {
+    "x": 14245,
+    "y": 16190,
+    "w": 515,
+    "h": 595
+   },
+   "town": "main",
+   "reserve": true
+  },
+  {
+   "id": "reserve6",
+   "district": "microdistrict",
+   "pt": [
+    12987.0,
+    17370
+   ],
+   "rect": {
+    "x": 12700,
+    "y": 16785,
+    "w": 515,
+    "h": 595
+   },
+   "town": "main",
+   "reserve": true
+  },
+  {
+   "id": "reserve7",
+   "district": "microdistrict",
+   "pt": [
+    13502.0,
+    17370
+   ],
+   "rect": {
+    "x": 13215,
+    "y": 16785,
+    "w": 515,
+    "h": 595
+   },
+   "town": "main",
+   "reserve": true
+  },
+  {
+   "id": "reserve8",
+   "district": "microdistrict",
+   "pt": [
+    14017.0,
+    17370
+   ],
+   "rect": {
+    "x": 13730,
+    "y": 16785,
+    "w": 515,
+    "h": 595
+   },
+   "town": "main",
+   "reserve": true
+  },
+  {
+   "id": "reserve9",
+   "district": "microdistrict",
+   "pt": [
+    14532.0,
+    17370
+   ],
+   "rect": {
+    "x": 14245,
+    "y": 16785,
+    "w": 515,
+    "h": 595
+   },
+   "town": "main",
+   "reserve": true
+  },
+  {
+   "id": "reserve10",
+   "district": "microdistrict",
+   "pt": [
+    16687.0,
+    14625
+   ],
+   "rect": {
+    "x": 16400,
+    "y": 14040,
+    "w": 515,
+    "h": 595
+   },
+   "town": "east",
+   "reserve": true
+  },
+  {
+   "id": "reserve11",
+   "district": "microdistrict",
+   "pt": [
+    17202.0,
+    14625
+   ],
+   "rect": {
+    "x": 16915,
+    "y": 14040,
+    "w": 515,
+    "h": 595
+   },
+   "town": "east",
+   "reserve": true
   },
   {
    "id": "centre",
@@ -13537,7 +14611,7 @@
     "water.discharge_1km"
    ],
    "status": "pass",
-   "detail": "1856 m to the nearest home",
+   "detail": "1844 m to the nearest home",
    "district": "sewage"
   },
   {
@@ -13547,7 +14621,7 @@
     "waste.transfer_200m"
    ],
    "status": "pass",
-   "detail": "921 m to the nearest home",
+   "detail": "280 m to the nearest home",
    "district": "waste_transfer"
   },
   {
@@ -13557,7 +14631,7 @@
     "waste.transfer_200m"
    ],
    "status": "pass",
-   "detail": "961 m to the nearest home",
+   "detail": "324 m to the nearest home",
    "district": "waste_transfer"
   },
   {
@@ -13567,7 +14641,7 @@
     "poll.standoff.1800"
    ],
    "status": "pass",
-   "detail": "2667 m to the nearest home",
+   "detail": "2230 m to the nearest home",
    "district": "waste"
   },
   {
@@ -13577,7 +14651,7 @@
     "poll.ash_bio_dumps"
    ],
    "status": "pass",
-   "detail": "2748 m to the nearest home",
+   "detail": "2231 m to the nearest home",
    "district": "waste"
   },
   {
@@ -13587,7 +14661,7 @@
     "poll.ash_bio_dumps"
    ],
    "status": "pass",
-   "detail": "2788 m to the nearest home",
+   "detail": "2233 m to the nearest home",
    "district": "waste"
   },
   {
@@ -13597,7 +14671,7 @@
     "poll.hazard_incinerator"
    ],
    "status": "pass",
-   "detail": "2431 m to the nearest home",
+   "detail": "1916 m to the nearest home",
    "district": "waste"
   },
   {
@@ -14358,7 +15432,7 @@
     "water.pipe_segment"
    ],
    "status": "pass",
-   "detail": "20 runs, all shorter",
+   "detail": "31 runs, all shorter",
    "district": null
   },
   {
@@ -14368,7 +15442,7 @@
     "water.pipe_segment"
    ],
    "status": "pass",
-   "detail": "20 runs, all shorter",
+   "detail": "31 runs, all shorter",
    "district": null
   },
   {

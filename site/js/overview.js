@@ -14,16 +14,13 @@ const P = {
   popPerWorker: v("pop.ratio", "population") / v("pop.ratio", "workers"), workersPerJob: v("evid.workers_x3", "factor"),
 };
 
-// Population control: range and default from my goals (docs/my-game.md).
+// Population control: range from docs/my-game.md, default my goal; ticks at the two achievements.
 const GOAL = v("my.goal.population");
-const SOCIETY = v("ach.soviet_society", "pop");
-const STEP = 1000;
+const [POP_MIN, POP_MAX] = v("my.slider.range");
 $("#control").innerHTML = `<label for="pop"><strong>Population</strong></label>
-  <input type="range" id="pop" min="${STEP}" max="${GOAL}" step="${STEP}" value="${GOAL}" list="marks" aria-describedby="popnote">
-  <datalist id="marks"><option value="${SOCIETY}" label="Soviet Society"></option><option value="${GOAL}" label="Soviet Paradise"></option></datalist>
-  <output id="popout" for="pop"></output>
-  <span class="sub" id="popnote">Range ${STEP.toLocaleString("en-GB")}–${GOAL.toLocaleString("en-GB")}: up to my target population ${factLink("my.goal.population", "(goal)")};
-    mark at ${fmt(SOCIETY)} for Soviet Society ${factLink("ach.soviet_society", "(achievement)")}.</span>`;
+  <input type="range" id="pop" min="${POP_MIN}" max="${POP_MAX}" step="${POP_MIN}" value="${GOAL}" list="marks">
+  <datalist id="marks"><option value="${v("ach.soviet_society", "pop")}" label="Soviet Society"></option><option value="${GOAL}" label="Soviet Paradise"></option></datalist>
+  <output id="popout" for="pop"></output>`;
 
 const KIND = { farm: "#cfe0a8", residential: "#d9c9a3", civic: "#c27b62", logistics: "#7d8fa3", utility: "#5aa0c8", waste: "#8d969b", industry: "#a86a52", transport: "#6b6b6b" };
 const DEP = { coal: "#222", iron: "#b5523b", oil: "#c79a1f", bauxite: "#d26fa5" };
@@ -123,7 +120,7 @@ $("#map").innerHTML = `<div class="viewtoggle"><button type="button" data-zoom="
   <ol class="dlegend" id="dlegend"></ol>`;
 function legendList(s) {
   $("#dlegend").innerHTML = D.districts.map(d => { const n = s.districts.find(x => x.id === d.id).copies;
-    return `<li><button type="button" class="link" data-goto="${d.id}">${esc(d.name)}</button> <a href="districts/${d.id}.html" class="sub">tables</a>${d.instances.length > 1 ? ` <span class="sub">${n} of ${d.instances.length} needed</span>` : ""}</li>`; }).join("");
+    return `<li><button type="button" class="link" data-goto="${d.id}">${esc(d.name)}</button> <a href="districts/${d.id}.html" class="sub">tables</a>${d.instances.length > 1 ? ` <span class="sub">${n} needed</span>` : ""}</li>`; }).join("");
 }
 
 function summary(s) {
@@ -142,7 +139,8 @@ function summary(s) {
     ${row("Garbage", fmt(perWorkersPerDay(workers, v("pop.waste.all")), 1), "t/day", factHref("pop.waste.all"), "265 kg per 1,000 workers")}
     ${row("Electricity", "not totalled", "", "missing.html#m-utility.per_building", "network and substations drawn; use per building has no unit in docs/")}
   </tbody></table>
-  <p class="sub">${s.unemploymentPct !== null && (s.unemploymentPct < 5 || s.unemploymentPct > 20) ? `<strong class="warn">Unemployment is outside 5–20 %.</strong> Industry is scaled in whole buildings, so small populations get relatively many jobs.` : ""}</p>`;
+  <p class="sub">${s.unemploymentPct !== null && (s.unemploymentPct < 5 || s.unemploymentPct > 20) ? `<strong class="warn">Unemployment is outside 5–20 %.</strong> Industry is scaled in whole buildings, so small populations get relatively many jobs; the one-off districts do not grow with large ones.` : ""}
+  ${s.population > D.summary.residents ? ` <strong>Beyond the 50,000 plan:</strong> the map adds reserve microdistricts, but industry and services are only counted in the tables, not drawn, and no bus lines reach the reserves yet.` : ""}</p>`;
 }
 
 // ---- getting to work: one bus line per workplace (route from districts.json, maths in calc.js)
@@ -291,7 +289,7 @@ function update() {
   $("#popout").textContent = fmt(pop, 0);
   const s = scalePlan(pop, D.districts, params());
   now = s;
-  zoomer ? zoomer.redraw() : zoomer = zoomable($("#mapsvg"), { home: TOWNS, bounds: [0, 0, ...M.size], draw: drawMap });
+  zoomer ? zoomer.redraw() : zoomer = zoomable($("#mapsvg"), { home: TOWNS, bounds: [0, 0, ...M.size], draw: drawMap, wide: true });
   legendList(s); summary(s); counts(s); busLines(s); food(s); yields(s); exports_(s);
 }
 $("#pop").addEventListener("input", update);

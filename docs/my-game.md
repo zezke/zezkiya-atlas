@@ -119,3 +119,8 @@ beginning", "You're overfocussing on that achievement, relax"), and Claude's pro
 | 16 | Homes are brick flats (residental_brick_5, no research tied to it in the game files) until prefab flats are available. Confirmed in my build menu (2026-12-02). |
 | 17 | No cableway stations or passenger heliports in the plan; Cableway Lover and Very Important Soviets are left for later. |
 | 18 | Exports: refinery fuel and bitumen, iron ore and steel, by rail through Somhasca (Factory Guide profit per factory, 1960 prices). |
+
+## Site requests (2026-12-02)
+
+- Population slider: from 1,000 to 100,000.
+- Map full width; show which kind of vehicle to add to each building.

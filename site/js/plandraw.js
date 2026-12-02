@@ -2,21 +2,27 @@
 // 1 SVG unit = 1 m everywhere. `upp` = metres per screen pixel; line widths and text are set in pixels (x upp),
 // because road, path, pipe and river widths are not in docs/.
 import { esc, roleColour } from "./common.js";
+import { shortText as vehicleText } from "./vehicles.js";
 import { scaleBarLength, zoomBox, fitBox, placeLabels, LABEL_LINE } from "./calc.js";
 
 export const MIN_UPP = 0.05;          // closest zoom: 5 cm per pixel, where every building has room for its name
 const MAX_HEIGHT = 900;                // px
 export const SUPPLY = { power: { colour: "#e09200", label: "power line", off: -1 }, water: { colour: "#2b7bd6", label: "water pipe", off: 0 }, sewage: { colour: "#7a5230", label: "sewage pipe", off: 1 } };
 
-/** Make an SVG zoomable: wheel, drag, pinch, + / - / arrow keys. draw(box, upp) is called on every change. */
-export function zoomable(svg, { home, bounds, draw }) {
+/** Make an SVG zoomable: wheel, drag, pinch, + / - / arrow keys. draw(box, upp) is called on every change.
+ *  wide: the element takes the full width, up to MAX_HEIGHT tall (the overview map); otherwise it has the shape of `bounds`. */
+export function zoomable(svg, { home, bounds, draw, wide = false }) {
   const px = () => svg.getBoundingClientRect().width || 700;
-  const aspect = bounds[3] / bounds[2];
-  svg.style.aspectRatio = `${bounds[2]} / ${bounds[3]}`;                  // the drawing always fills the element: no letterbox
-  svg.style.maxHeight = "none";
-  svg.style.maxWidth = `${Math.round(MAX_HEIGHT / aspect)}px`;
+  let aspect = bounds[3] / bounds[2];
+  const shape = () => {                                                  // the drawing always fills the element: no letterbox
+    if (wide) aspect = Math.min(bounds[3] / bounds[2], MAX_HEIGHT * 0.9 / px());
+    svg.style.aspectRatio = `1 / ${aspect}`;
+    svg.style.maxHeight = "none";
+    svg.style.maxWidth = wide ? "none" : `${Math.round(MAX_HEIGHT / aspect)}px`;
+  };
+  shape();
   let box = fitBox(home, aspect), homeW = box[2], frame = 0;
-  const limits = () => [Math.min(px() * MIN_UPP, bounds[2]), bounds[2]];
+  const limits = () => { const max = Math.max(bounds[2], bounds[3] / aspect); return [Math.min(px() * MIN_UPP, max), max]; };
   const show = () => {
     svg.setAttribute("viewBox", box.join(" "));
     svg.style.touchAction = box[2] < homeW * 0.98 ? "none" : "pan-y";     // at the starting zoom one finger still scrolls the page
@@ -55,7 +61,10 @@ export function zoomable(svg, { home, bounds, draw }) {
     const s = box[2] * 0.15, k = { "+": () => zoom(0.7), "=": () => zoom(0.7), "-": () => zoom(1 / 0.7), ArrowLeft: () => pan(-s, 0), ArrowRight: () => pan(s, 0), ArrowUp: () => pan(0, -s), ArrowDown: () => pan(0, s) }[e.key];
     if (k) { e.preventDefault(); k(); }
   });
-  new ResizeObserver(show).observe(svg);
+  new ResizeObserver(() => {
+    if (wide) { shape(); box = zoomBox([box[0], box[1] + (box[3] - box[2] * aspect) / 2, box[2], box[2] * aspect], 1, box[0], box[1], bounds, ...limits()); }
+    show();
+  }).observe(svg);
   show();
   return { zoom, go, redraw: show, home: () => go(home) };
 }
@@ -68,7 +77,7 @@ export function detail(d, upp, { selected = null, data = false } = {}) {
     (d.supply || []).map(s => `<g transform="translate(${SUPPLY[s.kind].off * off} ${SUPPLY[s.kind].off * off})">${s.segments.map(([a, b]) =>
       `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${SUPPLY[s.kind].colour}" stroke-width="${2 * upp}" stroke-linecap="round"><title>${SUPPLY[s.kind].label}</title></line>`).join("")}</g>`).join("") +
     d.buildings.map((b, i) => `<rect class="bld${b.unknown_size ? " unknown" : ""}${i === selected ? " sel" : ""}" ${data ? `data-i="${i}"` : ""} x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="${b.unknown_size ? "#fff" : roleColour(b.role)}"
-      ${b.unknown_size ? `fill-opacity="0.4"` : ""} stroke-width="${(i === selected ? 2.5 : 1) * upp}" ${b.unknown_size ? `stroke-dasharray="${6 * upp} ${4 * upp}"` : ""}><title>${esc(b.name)}${b.unknown_size ? " — unknown size" : ""}${b.capacity ? ` — capacity ${b.capacity}` : ""}${b.residents ? ` — ${b.residents} residents` : ""}</title></rect>`).join("");
+      ${b.unknown_size ? `fill-opacity="0.4"` : ""} stroke-width="${(i === selected ? 2.5 : 1) * upp}" ${b.unknown_size ? `stroke-dasharray="${6 * upp} ${4 * upp}"` : ""}><title>${esc(b.name)}${b.unknown_size ? " — unknown size" : ""}${b.capacity ? ` — capacity ${b.capacity}` : ""}${b.residents ? ` — ${b.residents} residents` : ""}${vehicleText(b.ref) ? ` — ${esc(vehicleText(b.ref))}` : ""}</title></rect>`).join("");
 }
 
 export const labelText = b => b.unknown_size ? `${b.name} (unknown size)` : b.name;

@@ -32,6 +32,7 @@ const states = {
     ["zoom-heavy", async p => { await p.click('[data-goto="heavy"]'); }],
     ["zoom-whole", async p => { await p.click('#map [data-zoom="whole"]'); }],
     ["wheel", async p => { await p.click('#map [data-zoom="towns"]'); const b = await p.locator("#mapsvg").boundingBox(); await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2); const v0 = await p.getAttribute("#mapsvg", "viewBox"); for (let i = 0; i < 8; i++) await p.mouse.wheel(0, -100); await p.mouse.down(); await p.mouse.move(b.x + b.width / 2 + 80, b.y + b.height / 2 + 40, { steps: 4 }); await p.mouse.up(); if (await p.getAttribute("#mapsvg", "viewBox") === v0) throw new Error("wheel and drag did not move the map"); await p.click('#map [data-zoom="towns"]'); }],
+    ["100k", async p => { await p.fill("#pop", "100000"); await p.dispatchEvent("#pop", "input"); }],
     ["25k", async p => { await p.fill("#pop", "25000"); await p.dispatchEvent("#pop", "input"); }],
     ["full", async p => { await p.setViewportSize({ width: p.viewportSize().width, height: 5200 }); }],
   ],
@@ -40,6 +41,7 @@ const states = {
     ["ranges", async p => { await p.check("#ranges"); }],
     ["full", async p => { await p.setViewportSize({ width: p.viewportSize().width, height: 4200 }); }],
   ],
+  "districts/logistics.html": [["full", async p => { await p.setViewportSize({ width: p.viewportSize().width, height: 3000 }); }]],
   "districts/heavy.html": [
     ["ranges", async p => { await p.check("#ranges"); }],
   ],

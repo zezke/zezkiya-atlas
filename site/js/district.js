@@ -1,6 +1,7 @@
 // District page: to-scale plan (1 SVG unit = 1 m, north up), capacities, build order, notes, checks.
 import { $, $$, esc, load, fmt, factLink, roleColour, BASE } from "./common.js";
 import { zoomable, detail, labels, labelText, hud, SUPPLY } from "./plandraw.js";
+import { vehicleTable, shortText } from "./vehicles.js";
 import { groupBuildings, polylineLength, lineVehicles, pickBus } from "./calc.js";
 
 const id = document.documentElement.dataset.district;
@@ -69,12 +70,13 @@ function info(b) {
     ${b.capacity ? `<dt>Capacity</dt><dd>${fmt(b.capacity)} ${factLink("check.capacity_rule", "(rule)")}</dd>` : ""}
     ${b.residents ? `<dt>Residents</dt><dd>${fmt(b.residents)} ${factLink("check.residents_tag", "(rule)")}</dd>` : ""}
     ${b.staff ? `<dt>Staff per shift</dt><dd>${fmt(b.staff)}</dd>` : ""}
+    ${shortText(b.ref) ? `<dt>Vehicles</dt><dd>${esc(shortText(b.ref))}</dd>` : ""}
     ${b.staff_note ? `<dt>Staff</dt><dd>${esc(b.staff_note)}</dd>` : ""}
     ${b.unknown_size ? `<dt>Unknown size</dt><dd>${esc(b.why)}</dd>` : ""}</dl>`;
 }
 
 function capacityTable() {
-  const copies = d.instances.length;
+  const copies = d.instances.filter(i => !i.reserve).length;
   const g = groupBuildings(d.buildings);
   const rows = g.map(x => `<tr><td class="num">${CODE.get(x.ref || "unknown:" + x.name)}</td><td><span class="swatch" style="background:${roleColour(x.role)}"></span>${esc(x.name)}<span class="sub">${esc(x.ref || "unknown model")}</span></td>
     <td>${esc(x.role || "")}</td><td class="num">${x.count}</td><td class="num">${x.capacity ? fmt(x.capacity) : x.residents ? fmt(x.residents) + " res." : "—"}</td>
@@ -142,10 +144,11 @@ function checks() {
 
 const where = d.instances.map(i => `${esc(i.id)} at ${fmt(i.origin[0] / 1000, 2)} km E, ${fmt(i.origin[1] / 1000, 2)} km S of the NW map corner`).join("; ");
 $("#content").innerHTML = `
-  <p class="lede">${esc(d.kind)} · ${fmt(d.size[0])} × ${fmt(d.size[1])} m · ${d.instances.length > 1 ? `${d.instances.length} copies in the 50,000 plan` : "1 copy"}</p>
+  <p class="lede">${esc(d.kind)} · ${fmt(d.size[0])} × ${fmt(d.size[1])} m · ${d.instances.length > 1 ? `${d.instances.filter(i => !i.reserve).length} copies in the 50,000 plan, room for ${d.instances.length}` : "1 copy"}</p>
   <details class="where"><summary>Position on the map</summary><p class="sub">${where}</p></details>
   <div class="district-grid"><div>${plan()}</div><aside class="info" id="info">${info(null)}</aside></div>
   <h2>Buildings and capacities</h2>${capacityTable()}
+  <h2>Vehicles</h2>${vehicleTable(groupBuildings(d.buildings))}
   <h2>Power, water and sewage</h2>${supply()}
   <h2>Getting to work</h2>${transit()}
   <h2>Flows</h2><ul>${d.flows.map(f => `<li>${f.in ? `<strong>In:</strong> ${esc(f.in)} — from ${esc(f.from)}` : `<strong>Out:</strong> ${esc(f.out)} — to ${esc(f.to)}`}</li>`).join("")}</ul>

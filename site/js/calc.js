@@ -126,7 +126,7 @@ export function pickYield(corrected, fallback) {
 export function scalePlan(population, districts, p) {
   const md = districts.find(d => d.id === "microdistrict");
   const mdRes = sumResidents(md);
-  const planPop = mdRes * md.instances.length;
+  const planPop = mdRes * md.instances.filter(i => !i.reserve).length;      // reserve copies are room to grow beyond the plan
   const nMd = population > 0 ? Math.ceil(population / mdRes) : 0;
   const factor = planPop > 0 ? population / planPop : 0;
   const housed = nMd * mdRes;
@@ -300,4 +300,44 @@ export function placeLabels(items, view, upp, reserved = []) {
     }
   }
   return out;
+}
+
+// ---------------------------------------------------------------- vehicles
+/** Goods vehicles a building loads or unloads, from its $STORAGE* tags: [{transport, brings, collects}]. Fuel tanks, residents and passengers are left out. */
+export function cargoOf(tags) {
+  const m = new Map();
+  for (const [tag, lists] of Object.entries(tags)) {
+    if (!tag.startsWith("$STORAGE") || tag === "$STORAGE_FUEL") continue;
+    const brings = tag.includes("IMPORT") || tag.includes("DEMAND"), collects = tag.includes("EXPORT");   // a plain $STORAGE gives no direction
+    for (const a of lists) if (a && a[0] && a[0] !== "RESOURCE_TRANSPORT_PASSANGER") {
+      const c = m.get(a[0]) || { transport: a[0], brings: false, collects: false };
+      m.set(a[0], { transport: a[0], brings: c.brings || brings, collects: c.collects || collects });
+    }
+  }
+  return [...m.values()];
+}
+
+/** Vehicles of a kind {skill} or {type, transport, prefix} that can be bought in `year`, names without repeats. */
+export function modelsOf(kind, vehicles, year) {
+  const first = t => t?.[0]?.[0];
+  return [...new Set(vehicles.filter(v => {
+    const t = v.tags, av = t["$AVAILABLE"]?.[0];
+    if (!av || !availableIn(year, av[0], av[1])) return false;
+    if (kind.skill) return kind.skill in t;
+    if (first(t["$TYPE"]) !== kind.type || (first(t["$RESOURCE_TRANSPORT_TYPE"]) ?? null) !== kind.transport) return false;
+    return !kind.prefix || v.id.startsWith(kind.prefix);
+  }).map(v => (v.name || v.id).replace(/["\r\n]/g, "").trim()))].sort();
+}
+
+/** What to add to a building and what calls there. roles = vehicle_roles.json, b = record from buildings.json. */
+export function vehiclesFor(b, roles) {
+  const type = b.types.find(t => roles.stationed[t]);
+  const st = type ? roles.stationed[type] : null;
+  const slots = b.tags["$WORKING_VEHICLES_NEEDED"]?.[0]?.[0] ?? null;
+  const kindOf = t => Object.keys(roles.kinds).find(k => roles.kinds[k].type === "VEHICLETYPE_ROAD" && !roles.kinds[k].prefix && roles.kinds[k].transport === t);
+  const trash = Object.keys(b.tags).some(t => t.startsWith("$STORAGE_TRASH") || t.includes("TRASH"));
+  const reachable = b.vehicle_stations > 0 && !("$VEHICLE_PASSANGER_ONLY" in b.tags);      // no vehicle stop, or passengers only: no trucks
+  const calls = (!reachable || b.types.some(t => t.startsWith("TYPE_DISTRIBUTION_OFFICE")) ? [] : cargoOf(b.tags)).map(c => ({ ...c, kind: c.transport === "RESOURCE_TRANSPORT_WASTE" && trash && b.types.includes("TYPE_TRASH_CONTAINER") ? (Object.keys(b.tags).some(t => t.startsWith("$STORAGE_TRASH_BIG")) ? "garbage_big" : "garbage_small") : kindOf(c.transport) })).filter(c => c.kind);
+  return { add: st && !st.on_line ? { ...st, slots } : null, line: st?.on_line ? st.kinds : roles.lines[b.id] || [], lineNote: st?.on_line ? st.note : null,
+    calls, depot: b.types.map(t => roles.depot[t]).find(Boolean) || null };
 }

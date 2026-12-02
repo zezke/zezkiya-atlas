@@ -748,13 +748,21 @@ HEAVY_O = [16400, 10700]
 EAST_Y = 12850                                  # south of the heavy industry: iron mines 1,000 m away, jobs within 2 km
 MDS += [(16400 + (i % 2) * MD_SW, EAST_Y + (i // 2) * MD_H, "east") for i in range(N_EAST)]
 CITY_E = 12700 + COLS * MD_SW
+# room to grow to the slider's maximum: the rest of the main grid (rows 1-4), then one more row in the east town
+N_MAX = math.ceil(fv("my.slider.range")[1] / MD_RESIDENTS)
+spare = [(12700 + (i % COLS) * MD_SW, 15000 + (i // COLS) * MD_H, "main") for i in range(N_MAIN, 4 * COLS)] + \
+        [(16400 + (i % 2) * MD_SW, EAST_Y + (i // 2) * MD_H, "east") for i in range(N_EAST, N_EAST + 2)]
+RESERVE = spare[:N_MAX - N_TOTAL]
+if len(RESERVE) < N_MAX - N_TOTAL:
+    print("not enough room for", N_MAX, "microdistricts")
 for d in DIST:
     if d["id"] in CITY_E_DEP:
         d["instances"][0]["origin"][0] = CITY_E + CITY_E_DEP[d["id"]]
     d.pop("totals_staff")
 DIST.insert(0, {"id": "microdistrict", "name": "Microdistrict", "kind": "residential", "size": [MD_SW, MD_H],
              "instances": [{"id": f"md{i + 1}" if t == "main" else f"east{i - N_MAIN + 1}", "origin": [x, y], "town": t}
-                           for i, (x, y, t) in enumerate(MDS)],
+                           for i, (x, y, t) in enumerate(MDS)] +
+                          [{"id": f"reserve{i + 1}", "origin": [x, y], "town": t, "reserve": True} for i, (x, y, t) in enumerate(RESERVE)],
              **md,
              "flows": [{"in": "food, meat, clothes, electronics, alcohol", "from": "logistics by truck to the shops"},
                        {"in": "water", "from": "water supply (pipe to the water substations)"},
@@ -811,7 +819,7 @@ for d in DIST:
         else:
             pt = [o[0] + d["entry"][0], o[1] + d["entry"][1]]
         NODES.append({"id": inst["id"], "district": d["id"], "pt": [round(pt[0], 1), round(pt[1], 1)], "rect": inst_rect(d, inst),
-                      "town": inst.get("town")})
+                      "town": inst.get("town"), **({"reserve": True} if inst.get("reserve") else {})})
 NODE = {n["id"]: n for n in NODES}
 SPECIAL = {"somhasca": [MAP_CUSTOMS := [11500, 18000]][0], "west_crossing": [10700, 2000]}
 for k, pt in SPECIAL.items():
@@ -861,11 +869,20 @@ def ids_needing(kind):
 
 
 first = lambda did: next(i["id"] for d in DIST if d["id"] == did for i in d["instances"])
+SPARE = [n["id"] for n in NODES if n.get("reserve")]
+
+
+def grow(sources, members):
+    """The plan's tree first, then the reserve microdistricts hang on it (so no planned link runs through a reserve)."""
+    plan = [m for m in members if m not in SPARE]
+    return tree(sources, plan) + tree(sources + plan, [m for m in members if m in SPARE])
+
+
 NET = {
-    "road": tree(["somhasca"], [n["id"] for n in NODES] + ["west_crossing"]),
-    "power": tree([first("logistics"), first("heavy")], ids_needing("power")),
-    "water": tree([first("water")], ids_needing("water")),
-    "sewage": tree([first("sewage")], ids_needing("sewage")),
+    "road": grow(["somhasca"], [n["id"] for n in NODES] + ["west_crossing"]),
+    "power": grow([first("logistics"), first("heavy")], ids_needing("power")),
+    "water": grow([first("water")], ids_needing("water")),
+    "sewage": grow([first("sewage")], ids_needing("sewage")),
 }
 NET["rail"] = []
 for a, b in [("somhasca", "logistics"), ("logistics", "oil"), ("logistics", "heavy"), ("logistics", "centre"), ("oil", "west_export")]:
@@ -894,7 +911,7 @@ def road_path(a, b):
 
 TOWNS = {}
 for n in NODES:
-    if n["district"] == "microdistrict":
+    if n["district"] == "microdistrict" and not n.get("reserve"):
         TOWNS.setdefault(n["town"], []).append(n["id"])
 NET["bus"] = []
 BIG_LINE = 150      # workplaces with fewer jobs per shift join the line of the nearest bigger workplace (my choice)
@@ -1102,7 +1119,7 @@ for item, use in [("iron", IRON_NEED), ("coal", COAL_NEED), ("rawiron", N_IRON_P
           f"{made:g} t/day made, {use:g} t/day used", "heavy")
 
 # 13. chemicals, wood, oil: over every building in the plan
-every = [b["ref"] for d in DIST for b in d["buildings"] for _ in d["instances"] if b["ref"]]
+every = [b["ref"] for d in DIST for b in d["buildings"] for i in d["instances"] if b["ref"] and not i.get("reserve")]
 for item, did in [("chemicals", "oil"), ("wood", "materials"), ("oil", "oil")]:
     made = sum(a[1] * (staff(r) or 1) for r in every for a in BLD[r]["tags"].get("$PRODUCTION", []) if a[0] == item)
     use = sum(per_day(r, "$CONSUMPTION", item) for r in every)
@@ -1119,7 +1136,7 @@ for d in DIST:
             caps[b.get("role")] = caps.get(b.get("role"), 0) + b["capacity"]
     if caps:
         d["totals"]["capacity_by_role"] = caps
-jobs = sum(d["totals"]["staff_per_shift"] * len(d["instances"]) for d in DIST)
+jobs = sum(d["totals"]["staff_per_shift"] * sum(not i.get("reserve") for i in d["instances"]) for d in DIST)
 workers_total = total_res / POP_PER_1000_WORKERS
 need_workers = jobs * WORKERS_PER_JOB
 unemp = (workers_total - need_workers) / workers_total * 100
@@ -1131,7 +1148,7 @@ east_unemp = (east_res / POP_PER_1000_WORKERS - east_jobs) / (east_res / POP_PER
 check("jobs.east", "east town: enough workers for the heavy industry and its own services", ["evid.workers_x3", "pop.ratio"],
       "pass" if 0 <= east_unemp <= 20 else "fail", f"{N_EAST} microdistricts, {east_res} residents; {east_jobs} workers needed; unemployment {east_unemp:.1f}%", "heavy")
 sp = workers_total / 1000 * NEED["secret_police"][0]
-sp_cap = sum(1 for d in DIST for b in d["buildings"] for _ in d["instances"] if b["ref"] == SPOL) * staff(SPOL)
+sp_cap = sum(1 for d in DIST for b in d["buildings"] for i in d["instances"] if b["ref"] == SPOL and not i.get("reserve")) * staff(SPOL)
 check("cap.secret_police", "secret police staff (7 per 1,000 workers)", ["pop.need.secret_police"], "pass" if sp_cap >= sp else "fail",
       f"{sp_cap} for {sp:.0f} needed", "centre")
 
@@ -1165,6 +1182,7 @@ meta = {
         {"choice": f"Home: {BLD[HOME]['name']} ({HOME}), {residents(HOME)} residents, {size(HOME)[0]} × {size(HOME)[1]} m", "why": "the largest brick flat with no research tied to it in the game files; prefab flats are not available yet (decision 16)", "facts": ["check.residents_tag", "ingame.prefab_unavailable", "ingame.brick_menu"]},
         {"choice": f"Microdistrict {MD_W} × {MD_RES} m of homes in 100 m cells, plus roads and bus stops on the north and south edges", "why": "every home within 380 m walk of the services in the middle; diagonal footpaths shorten corner walks", "facts": ["walk.distance", "city.services_centre"]},
         {"choice": f"{N_MAIN} microdistricts in the main town by Somhasca, {N_EAST} in the east town by the heavy industry", "why": "decision 15: a second town so heavy-industry workers commute under 2 km", "facts": ["evid.commute_2km", "city.start_near_customs"]},
+        {"choice": f"{len(RESERVE)} reserve microdistricts for populations up to 100,000, beside the two towns", "why": "the slider goes to 100,000; industry beyond the 50,000 plan is counted but not drawn", "facts": ["my.slider.range"]},
         {"choice": "Substations placed greedily until every building that uses power, water or sewage is inside a range box; lines and pipes follow the roads and footpaths", "why": "homes, services and most factories have no wire or pipe connection in the game files", "facts": ["gamefiles.direct_connections", "elec.substation_range"]},
         {"choice": "A building is taken to draw power if it has workers, residents or an $ELETRIC_CONSUMPTION tag, and water/sewage if it has workers or residents (unless a *_DISABLE tag says otherwise)", "why": "my reading of the game-file tags; what each tag does is not in docs/ (missing: gamefiles.tag_meanings)", "facts": ["water.worker", "water.citizen_home"]},
         {"choice": f"Trunk networks are trees grown from the sources, with two-leg routes. Bus lines call at every stop of the town, then at the workplaces; workplaces under {BIG_LINE} jobs per shift share the line of the nearest bigger one. The heavy industry is served from the east town, everything else from the main town", "why": "a sketch of the connections: exact routes depend on the terrain in the game", "facts": ["city.transit_first", "evid.commute_2km"]},

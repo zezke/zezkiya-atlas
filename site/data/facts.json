@@ -7496,6 +7496,419 @@
    "quote": [
     "7t per day in best case scenario"
    ]
+  },
+  {
+   "id": "my.slider.range",
+   "topic": "settings",
+   "subject": "population slider",
+   "property": "range",
+   "value": [
+    1000,
+    100000
+   ],
+   "unit": "citizens",
+   "kind": "my requirement",
+   "source": {
+    "file": "docs/my-game.md",
+    "section": "Site requests (2026-12-02)",
+    "page": 1
+   },
+   "quote": [
+    "Population slider: from 1,000 to 100,000."
+   ]
+  },
+  {
+   "id": "check.vehicle_slots",
+   "topic": "gamefiles",
+   "subject": "buildings that keep vehicles",
+   "property": "vehicle slots = $WORKING_VEHICLES_NEEDED",
+   "value": "3 of 3 match",
+   "unit": null,
+   "kind": "calculated",
+   "source": {
+    "file": "docs/ingame/readings-2026-12-01.md",
+    "section": "Hospitals",
+    "page": 1
+   },
+   "quote": [
+    "| Hospital (big) | 90, 90 | 450 | 10 MWh | 180 KW | 3.60 m³/day | 2 | 2 | 24 |",
+    "| Hospital | 30, 30 | 90 | 3.0 MWh | 50 KW | 1.20 m³/day | 1 | | 8 |",
+    "| Small clinic | 5, 5 | 15 | 3.0 MWh | 50 KW | 0.20 m³/day | 1 | | 1 |"
+   ],
+   "value_is_derived_from_quote": true,
+   "formula": "$WORKING_VEHICLES_NEEDED in the config (hospitalbig 24, hospital_v2 8, HospitalSmall 1) = the 'Parking' reading of the same building"
+  },
+  {
+   "id": "vehicle.skill_ambulance",
+   "topic": "vehicles",
+   "subject": "vehicles with $SKILL_AMBULANCE",
+   "property": "game-file tag that marks this kind of vehicle",
+   "value": null,
+   "unit": null,
+   "kind": "game config file",
+   "source": {
+    "file": "docs/game-files/media_soviet/vehicles/z_ambulance_b1000/script.ini",
+    "section": "$SKILL_AMBULANCE",
+    "page": 1
+   },
+   "quote": [
+    "$SKILL_AMBULANCE 1"
+   ],
+   "notes": "One example; the atlas reads the tag of every vehicle from vehicles.json."
+  },
+  {
+   "id": "vehicle.skill_fire",
+   "topic": "vehicles",
+   "subject": "vehicles with $SKILL_FIRETRUCK",
+   "property": "game-file tag that marks this kind of vehicle",
+   "value": null,
+   "unit": null,
+   "kind": "game config file",
+   "source": {
+    "file": "docs/game-files/media_soviet/vehicles/firetruck_gz53/script.ini",
+    "section": "$SKILL_FIRETRUCK",
+    "page": 1
+   },
+   "quote": [
+    "$SKILL_FIRETRUCK 17"
+   ],
+   "notes": "One example; the atlas reads the tag of every vehicle from vehicles.json."
+  },
+  {
+   "id": "vehicle.skill_police",
+   "topic": "vehicles",
+   "subject": "vehicles with $SKILL_POLICECAR",
+   "property": "game-file tag that marks this kind of vehicle",
+   "value": null,
+   "unit": null,
+   "kind": "game config file",
+   "source": {
+    "file": "docs/game-files/media_soviet/vehicles/z_police_f125/script.ini",
+    "section": "$SKILL_POLICECAR",
+    "page": 1
+   },
+   "quote": [
+    "$SKILL_POLICECAR 1"
+   ],
+   "notes": "One example; the atlas reads the tag of every vehicle from vehicles.json."
+  },
+  {
+   "id": "vehicle.skill_garbage_big",
+   "topic": "vehicles",
+   "subject": "vehicles with $SKILL_WASTE_CONTAINER_BIG",
+   "property": "game-file tag that marks this kind of vehicle",
+   "value": null,
+   "unit": null,
+   "kind": "game config file",
+   "source": {
+    "file": "docs/game-files/media_soviet/vehicles/garbage_big_mckR/script.ini",
+    "section": "$SKILL_WASTE_CONTAINER_BIG",
+    "page": 1
+   },
+   "quote": [
+    "$SKILL_WASTE_CONTAINER_BIG 1"
+   ],
+   "notes": "One example; the atlas reads the tag of every vehicle from vehicles.json."
+  },
+  {
+   "id": "vehicle.skill_garbage_small",
+   "topic": "vehicles",
+   "subject": "vehicles with $SKILL_WASTE_CONTAINER_SMALL",
+   "property": "game-file tag that marks this kind of vehicle",
+   "value": null,
+   "unit": null,
+   "kind": "game config file",
+   "source": {
+    "file": "docs/game-files/media_soviet/vehicles/garbage_gz53m/script.ini",
+    "section": "$SKILL_WASTE_CONTAINER_SMALL",
+    "page": 1
+   },
+   "quote": [
+    "$SKILL_WASTE_CONTAINER_SMALL 1"
+   ],
+   "notes": "One example; the atlas reads the tag of every vehicle from vehicles.json."
+  },
+  {
+   "id": "vehicle.skill_tractor",
+   "topic": "vehicles",
+   "subject": "vehicles with $SKILL_SEEDING",
+   "property": "game-file tag that marks this kind of vehicle",
+   "value": null,
+   "unit": null,
+   "kind": "game config file",
+   "source": {
+    "file": "docs/game-files/media_soviet/vehicles/tractor_1950/script.ini",
+    "section": "$SKILL_SEEDING",
+    "page": 1
+   },
+   "quote": [
+    "$SKILL_SEEDING 28"
+   ],
+   "notes": "One example; the atlas reads the tag of every vehicle from vehicles.json."
+  },
+  {
+   "id": "vehicle.skill_combine",
+   "topic": "vehicles",
+   "subject": "vehicles with $SKILL_HARVESTING",
+   "property": "game-file tag that marks this kind of vehicle",
+   "value": null,
+   "unit": null,
+   "kind": "game config file",
+   "source": {
+    "file": "docs/game-files/media_soviet/vehicles/combine_ck_4/script.ini",
+    "section": "$SKILL_HARVESTING",
+    "page": 1
+   },
+   "quote": [
+    "$SKILL_HARVESTING 24"
+   ],
+   "notes": "One example; the atlas reads the tag of every vehicle from vehicles.json."
+  },
+  {
+   "id": "vehicle.skill_wood",
+   "topic": "vehicles",
+   "subject": "vehicles with $SKILL_WOODCARRING",
+   "property": "game-file tag that marks this kind of vehicle",
+   "value": null,
+   "unit": null,
+   "kind": "game config file",
+   "source": {
+    "file": "docs/game-files/media_soviet/vehicles/open_kaz_256b/script.ini",
+    "section": "$SKILL_WOODCARRING",
+    "page": 1
+   },
+   "quote": [
+    "$SKILL_WOODCARRING 20"
+   ],
+   "notes": "One example; the atlas reads the tag of every vehicle from vehicles.json."
+  },
+  {
+   "id": "vehicle.skill_car",
+   "topic": "vehicles",
+   "subject": "vehicles with $SKILL_PERSONAL",
+   "property": "game-file tag that marks this kind of vehicle",
+   "value": null,
+   "unit": null,
+   "kind": "game config file",
+   "source": {
+    "file": "docs/game-files/media_soviet/vehicles/personal_b1200/script.ini",
+    "section": "$SKILL_PERSONAL",
+    "page": 1
+   },
+   "quote": [
+    "$SKILL_PERSONAL 1"
+   ],
+   "notes": "One example; the atlas reads the tag of every vehicle from vehicles.json."
+  },
+  {
+   "id": "vehicle.skill_excavator",
+   "topic": "vehicles",
+   "subject": "vehicles with $SKILL_CONSTRUCTION_GROUNDWORKS",
+   "property": "game-file tag that marks this kind of vehicle",
+   "value": null,
+   "unit": null,
+   "kind": "game config file",
+   "source": {
+    "file": "docs/game-files/media_soviet/vehicles/service_exvacator_e10011/script.ini",
+    "section": "$SKILL_CONSTRUCTION_GROUNDWORKS",
+    "page": 1
+   },
+   "quote": [
+    "$SKILL_CONSTRUCTION_GROUNDWORKS 33"
+   ],
+   "notes": "One example; the atlas reads the tag of every vehicle from vehicles.json."
+  },
+  {
+   "id": "vehicle.skill_bulldozer",
+   "topic": "vehicles",
+   "subject": "vehicles with $SKILL_CONSTRUCTION_BULLDOZER",
+   "property": "game-file tag that marks this kind of vehicle",
+   "value": null,
+   "unit": null,
+   "kind": "game config file",
+   "source": {
+    "file": "docs/game-files/media_soviet/vehicles/service_bulldozer_K12/script.ini",
+    "section": "$SKILL_CONSTRUCTION_BULLDOZER",
+    "page": 1
+   },
+   "quote": [
+    "$SKILL_CONSTRUCTION_BULLDOZER 27"
+   ],
+   "notes": "One example; the atlas reads the tag of every vehicle from vehicles.json."
+  },
+  {
+   "id": "vehicle.skill_crane",
+   "topic": "vehicles",
+   "subject": "vehicles with $SKILL_CONSTRUCTION_CRANE",
+   "property": "game-file tag that marks this kind of vehicle",
+   "value": null,
+   "unit": null,
+   "kind": "game config file",
+   "source": {
+    "file": "docs/game-files/media_soviet/vehicles/service_crane_j300/script.ini",
+    "section": "$SKILL_CONSTRUCTION_CRANE",
+    "page": 1
+   },
+   "quote": [
+    "$SKILL_CONSTRUCTION_CRANE 23"
+   ],
+   "notes": "One example; the atlas reads the tag of every vehicle from vehicles.json."
+  },
+  {
+   "id": "vehicle.skill_paver",
+   "topic": "vehicles",
+   "subject": "vehicles with $SKILL_CONSTRUCTION_ASPHALT_LAYING",
+   "property": "game-file tag that marks this kind of vehicle",
+   "value": null,
+   "unit": null,
+   "kind": "game config file",
+   "source": {
+    "file": "docs/game-files/media_soviet/vehicles/service_paver_d150/script.ini",
+    "section": "$SKILL_CONSTRUCTION_ASPHALT_LAYING",
+    "page": 1
+   },
+   "quote": [
+    "$SKILL_CONSTRUCTION_ASPHALT_LAYING 31"
+   ],
+   "notes": "One example; the atlas reads the tag of every vehicle from vehicles.json."
+  },
+  {
+   "id": "vehicle.skill_roller",
+   "topic": "vehicles",
+   "subject": "vehicles with $SKILL_CONSTRUCTION_ROLLING",
+   "property": "game-file tag that marks this kind of vehicle",
+   "value": null,
+   "unit": null,
+   "kind": "game config file",
+   "source": {
+    "file": "docs/game-files/media_soviet/vehicles/service_roller_d211/script.ini",
+    "section": "$SKILL_CONSTRUCTION_ROLLING",
+    "page": 1
+   },
+   "quote": [
+    "$SKILL_CONSTRUCTION_ROLLING 18"
+   ],
+   "notes": "One example; the atlas reads the tag of every vehicle from vehicles.json."
+  },
+  {
+   "id": "vehicle.ambulance",
+   "topic": "vehicles",
+   "subject": "ambulances",
+   "property": "fetch people too ill to leave home; range 1.7 km by road",
+   "value": null,
+   "unit": null,
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Guide to Personal Cars.pdf",
+    "section": "",
+    "page": 4
+   },
+   "quote": "they are within range of an ambulance van/helicopter (1.7 km by road"
+  },
+  {
+   "id": "vehicle.snowplow",
+   "topic": "vehicles",
+   "subject": "snow plows",
+   "property": "kept at technical services",
+   "value": null,
+   "unit": null,
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Guide to Personal Cars.pdf",
+    "section": "",
+    "page": 26
+   },
+   "quote": "Snow plows are stored at a technical services building"
+  },
+  {
+   "id": "vehicle.technical_waste",
+   "topic": "vehicles",
+   "subject": "technical offices",
+   "property": "collect waste by truck",
+   "value": null,
+   "unit": null,
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Simple Series - Waste Management Guide.pdf",
+    "section": "",
+    "page": 2
+   },
+   "quote": "Use a technical office to transfer all mixed waste into a garbage transfer station"
+  },
+  {
+   "id": "vehicle.technical_water",
+   "topic": "vehicles",
+   "subject": "technical offices",
+   "property": "water and sewage trucks serve buildings",
+   "value": null,
+   "unit": null,
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Ultimate Water Management Guide.pdf",
+    "section": "",
+    "page": 37
+   },
+   "quote": "Move a water and sewage truck into the technical office."
+  },
+  {
+   "id": "vehicle.distribution",
+   "topic": "vehicles",
+   "subject": "distribution offices",
+   "property": "deliver goods with the vehicles assigned",
+   "value": null,
+   "unit": null,
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Guide __ Workers & Resources_ Soviet Republic Beginner's Guide.pdf",
+    "section": "",
+    "page": 10
+   },
+   "quote": "When set up with the right vehicles assigned to the right buildings, Distribution Office will"
+  },
+  {
+   "id": "vehicle.construction",
+   "topic": "vehicles",
+   "subject": "construction offices",
+   "property": "hold the vehicles that bring workers and resources and build",
+   "value": null,
+   "unit": null,
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Guide __ Workers & Resources_ Soviet Republic Beginner's Guide.pdf",
+    "section": "",
+    "page": 10
+   },
+   "quote": "with the vehicles necessary to acquire said workers and resources and the vehicles necessary"
+  },
+  {
+   "id": "vehicle.secret_police",
+   "topic": "vehicles",
+   "subject": "Secret Police cars",
+   "property": "utility vehicles of the secret police",
+   "value": null,
+   "unit": null,
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/The Ultimate Complex Traffic Guide.pdf",
+    "section": "",
+    "page": 6
+   },
+   "quote": "Utility vehicles, like Secret Police cars and technical service trucks"
+  },
+  {
+   "id": "vehicle.cargo_types",
+   "topic": "vehicles",
+   "subject": "cargo trucks",
+   "property": "each vehicle kind carries certain goods",
+   "value": null,
+   "unit": null,
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Guide __ Workers & Resources_ Soviet Republic Beginner's Guide.pdf",
+    "section": "",
+    "page": 10
+   },
+   "quote": "With several different resources available in the game, not all vehicles are capable of transporting"
   }
  ],
  "conflicts": [

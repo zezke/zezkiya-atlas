@@ -147,3 +147,7 @@ test("pickBus: available in 1970, capacity nearest jobs / 3.5", () => {
   assert.equal(pickBus(buses, 1970, 2000).id, "c");
   assert.equal(pickBus([], 1970, 10), null);
 });
+test("scalePlan: 100,000 fits in the plan's microdistrict positions", () => {
+  const s = scalePlan(100000, districts, P), md = districts.find(d => d.id === "microdistrict");
+  assert.ok(s.housed >= 100000 && s.microdistricts <= md.instances.length);
+});

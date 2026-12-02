@@ -165,3 +165,7 @@ fieldset.layers i { display: inline-block; width: 16px; height: 4px; }
 button.link { font: inherit; color: var(--blue); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; text-align: left; }
 .plan svg[tabindex] { margin: 0 auto; }
 figure.plan { margin-left: 0; margin-right: 0; }
+.overview-grid { grid-template-columns: minmax(0, 1fr); }
+#summary table.summary { max-width: 900px; }
+td details summary { cursor: pointer; }
+td details { margin: 0 0 2px; }

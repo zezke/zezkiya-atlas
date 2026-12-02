@@ -1,0 +1,318 @@
+{
+ "meta": {
+  "description": "Which vehicles a building keeps, by its game-file type. 'basis': guide = a guide says so; game = the game file's tags say so; inferred = my reading of the names, not stated in docs/.",
+  "slots": "$WORKING_VEHICLES_NEEDED (fact check.vehicle_slots)"
+ },
+ "kinds": {
+  "ambulance": {
+   "label": "ambulance",
+   "skill": "$SKILL_AMBULANCE"
+  },
+  "fire": {
+   "label": "fire truck",
+   "skill": "$SKILL_FIRETRUCK"
+  },
+  "police": {
+   "label": "police car",
+   "skill": "$SKILL_POLICECAR"
+  },
+  "garbage_big": {
+   "label": "big-container garbage truck",
+   "skill": "$SKILL_WASTE_CONTAINER_BIG"
+  },
+  "garbage_small": {
+   "label": "small garbage truck",
+   "skill": "$SKILL_WASTE_CONTAINER_SMALL"
+  },
+  "tractor": {
+   "label": "tractor (sowing)",
+   "skill": "$SKILL_SEEDING"
+  },
+  "combine": {
+   "label": "combine harvester",
+   "skill": "$SKILL_HARVESTING"
+  },
+  "wood": {
+   "label": "log truck",
+   "skill": "$SKILL_WOODCARRING"
+  },
+  "car": {
+   "label": "personal car",
+   "skill": "$SKILL_PERSONAL"
+  },
+  "excavator": {
+   "label": "excavator",
+   "skill": "$SKILL_CONSTRUCTION_GROUNDWORKS"
+  },
+  "bulldozer": {
+   "label": "bulldozer",
+   "skill": "$SKILL_CONSTRUCTION_BULLDOZER"
+  },
+  "crane": {
+   "label": "crane",
+   "skill": "$SKILL_CONSTRUCTION_CRANE"
+  },
+  "paver": {
+   "label": "asphalt paver",
+   "skill": "$SKILL_CONSTRUCTION_ASPHALT_LAYING"
+  },
+  "roller": {
+   "label": "roller",
+   "skill": "$SKILL_CONSTRUCTION_ROLLING"
+  },
+  "bus": {
+   "label": "bus",
+   "transport": "RESOURCE_TRANSPORT_PASSANGER",
+   "type": "VEHICLETYPE_ROAD",
+   "prefix": "bus"
+  },
+  "airplane": {
+   "label": "passenger airplane",
+   "transport": "RESOURCE_TRANSPORT_PASSANGER",
+   "type": "VEHICLETYPE_AIRPLANE"
+  },
+  "train": {
+   "label": "cargo train (locomotive and wagons)",
+   "type": "VEHICLETYPE_RAIL_LOCOMOTIVE",
+   "transport": null
+  },
+  "ptrain": {
+   "label": "passenger train",
+   "type": "VEHICLETYPE_RAIL_LOCOMOTIVE",
+   "transport": "RESOURCE_TRANSPORT_PASSANGER"
+  },
+  "covered": {
+   "label": "covered truck",
+   "transport": "RESOURCE_TRANSPORT_COVERED",
+   "type": "VEHICLETYPE_ROAD"
+  },
+  "open": {
+   "label": "open truck",
+   "transport": "RESOURCE_TRANSPORT_OPEN",
+   "type": "VEHICLETYPE_ROAD"
+  },
+  "dumper": {
+   "label": "dumper",
+   "transport": "RESOURCE_TRANSPORT_GRAVEL",
+   "type": "VEHICLETYPE_ROAD"
+  },
+  "tanker": {
+   "label": "oil/fuel tanker",
+   "transport": "RESOURCE_TRANSPORT_OIL",
+   "type": "VEHICLETYPE_ROAD"
+  },
+  "cooler": {
+   "label": "refrigerated truck",
+   "transport": "RESOURCE_TRANSPORT_COOLER",
+   "type": "VEHICLETYPE_ROAD"
+  },
+  "cement": {
+   "label": "dry-bulk (cement) tanker",
+   "transport": "RESOURCE_TRANSPORT_CEMENT",
+   "type": "VEHICLETYPE_ROAD"
+  },
+  "mixer": {
+   "label": "concrete mixer",
+   "transport": "RESOURCE_TRANSPORT_CONCRETE",
+   "type": "VEHICLETYPE_ROAD"
+  },
+  "livestock": {
+   "label": "livestock carrier",
+   "transport": "RESOURCE_TRANSPORT_LIVESTOCK",
+   "type": "VEHICLETYPE_ROAD"
+  },
+  "waste": {
+   "label": "garbage truck",
+   "transport": "RESOURCE_TRANSPORT_WASTE",
+   "type": "VEHICLETYPE_ROAD"
+  },
+  "water": {
+   "label": "water truck (if not piped)",
+   "transport": "RESOURCE_TRANSPORT_WATER",
+   "type": "VEHICLETYPE_ROAD"
+  },
+  "sewage": {
+   "label": "sewage truck (if not piped)",
+   "transport": "RESOURCE_TRANSPORT_SEWAGE",
+   "type": "VEHICLETYPE_ROAD"
+  },
+  "carrier": {
+   "label": "vehicle carrier",
+   "transport": "RESOURCE_TRANSPORT_VEHICLES",
+   "type": "VEHICLETYPE_ROAD"
+  }
+ },
+ "stationed": {
+  "TYPE_HOSPITAL": {
+   "kinds": [
+    "ambulance"
+   ],
+   "basis": "guide",
+   "facts": [
+    "vehicle.ambulance",
+    "vehicle.skill_ambulance"
+   ]
+  },
+  "TYPE_FIRESTATION": {
+   "kinds": [
+    "fire"
+   ],
+   "basis": "game",
+   "facts": [
+    "heli.emergency_range",
+    "vehicle.skill_fire"
+   ]
+  },
+  "TYPE_SECRET_POLICE": {
+   "kinds": [
+    "police"
+   ],
+   "basis": "inferred",
+   "facts": [
+    "vehicle.secret_police",
+    "vehicle.skill_police"
+   ],
+   "note": "The guide names Secret Police cars; that the game's police cars are the ones is my reading."
+  },
+  "TYPE_GARBAGE_OFFICE": {
+   "kinds": [
+    "garbage_big",
+    "garbage_small"
+   ],
+   "basis": "guide",
+   "facts": [
+    "vehicle.technical_waste",
+    "waste.big_truck",
+    "waste.small_trucks",
+    "vehicle.snowplow",
+    "vehicle.technical_water"
+   ],
+   "note": "Big trucks empty the big stands and industry; small ones homes and services. Snow plows are not needed (seasons off) and water and sewage are piped."
+  },
+  "TYPE_DISTRIBUTION_OFFICE": {
+   "kinds": [
+    "covered",
+    "cooler",
+    "open",
+    "dumper",
+    "tanker"
+   ],
+   "basis": "guide",
+   "facts": [
+    "vehicle.distribution",
+    "vehicle.cargo_types"
+   ],
+   "note": "Match the trucks to the goods: covered for food, clothes, electronics, alcohol and crops, refrigerated for meat, the rest for materials."
+  },
+  "TYPE_DISTRIBUTION_OFFICE_RAIL": {
+   "kinds": [
+    "train"
+   ],
+   "basis": "guide",
+   "facts": [
+    "dist.rail_do"
+   ]
+  },
+  "TYPE_CONSTRUCTION_OFFICE": {
+   "kinds": [
+    "bus",
+    "open",
+    "covered",
+    "dumper",
+    "mixer",
+    "excavator",
+    "bulldozer",
+    "crane",
+    "paver",
+    "roller"
+   ],
+   "basis": "guide",
+   "facts": [
+    "vehicle.construction",
+    "vehicle.skill_excavator",
+    "vehicle.skill_bulldozer",
+    "vehicle.skill_crane",
+    "vehicle.skill_paver",
+    "vehicle.skill_roller"
+   ],
+   "note": "Only needed if you build with your own workers and materials."
+  },
+  "TYPE_FARM": {
+   "kinds": [
+    "tractor",
+    "combine"
+   ],
+   "basis": "guide",
+   "facts": [
+    "ind.farms_no_workers",
+    "vehicle.skill_tractor",
+    "vehicle.skill_combine"
+   ],
+   "note": "Trucks for the harvest go in a distribution office."
+  },
+  "TYPE_MINE_WOOD": {
+   "kinds": [
+    "wood"
+   ],
+   "basis": "inferred",
+   "facts": [
+    "vehicle.skill_wood"
+   ],
+   "note": "Matched by name: the vehicles' wood-carrying tag and the post's own slots."
+  },
+  "TYPE_CAR_DEALER": {
+   "kinds": [
+    "car"
+   ],
+   "basis": "inferred",
+   "facts": [
+    "vehicle.skill_car"
+   ]
+  },
+  "TYPE_AIRPLANE_PARKING": {
+   "kinds": [
+    "airplane"
+   ],
+   "basis": "inferred",
+   "facts": [
+    "ach.airways"
+   ]
+  },
+  "TYPE_WAITING_STATION": {
+   "kinds": [
+    "bus"
+   ],
+   "basis": "inferred",
+   "facts": [],
+   "note": "Buses wait here between runs; they belong to a line.",
+   "on_line": true
+  }
+ },
+ "lines": {
+  "busstop": [
+   "bus"
+  ],
+  "cwc/BusStationLarge": [
+   "bus"
+  ],
+  "cwc/rail_station_passenger_big": [
+   "ptrain"
+  ],
+  "rail_station_cargo2": [
+   "train"
+  ],
+  "airport_terminal_small": [
+   "airplane"
+  ],
+  "coal_mine": [
+   "bus"
+  ],
+  "iron_mine": [
+   "bus"
+  ]
+ },
+ "lines_note": "Vehicles on a line or schedule call here; they are not added to the building. Coal and iron mines: $VEHICLE_PASSANGER_ONLY in the game file, their stations take passenger vehicles only.",
+ "depot": {
+  "TYPE_ROADDEPO": "Any road vehicle can be kept and bought here; nothing has to be added."
+ }
+}
