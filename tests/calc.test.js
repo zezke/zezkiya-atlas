@@ -134,7 +134,9 @@ test("scalePlan: yields give the drawn plan's counts; corrected yields cascade c
   assert.deepEqual(base, drawn);
   const half = run({ chem: 0.405, oil: 3.5 });
   assert.equal(half[0], Math.ceil(6.56 / 0.405));      // chemicals used at full staff: 6.56 t/day
-  assert.ok(half[1] >= base[1] && half[2] > 2 * base[2] && half[3] > base[3]);
+  // 17 chemical plants take the workers the sawmill (built last) would need: wood is only for chemicals, 17 x 0.84 t -> 1 post
+  assert.equal(half[1], Math.ceil(17 * amount("chemical_plant", "$CONSUMPTION", "wood") / 62.5));
+  assert.ok(half[2] > 2 * base[2] && half[3] > base[3]);
 });
 test("polylineLength and lineVehicles (N = 3600 D / (S i))", () => {
   assert.equal(polylineLength([[0, 0], [300, 0], [300, 400]]), 700);
@@ -166,4 +168,13 @@ test("every scaled building has a place on the map at every population up to 100
     }
   }
   assert.deepEqual(missing, []);
+});
+test("jobs follow the workers: unemployment is 5-20% in every town at every population", () => {
+  const bad = [];
+  for (let pop = 1000; pop <= 100000; pop += 1000) {
+    const s = scalePlan(pop, districts, P);
+    for (const [n, t] of Object.entries(s.towns)) if (t.workers && !(t.unemploymentPct >= 5 - 1e-9 && t.unemploymentPct <= 20)) bad.push(`${pop} ${n} ${t.unemploymentPct.toFixed(1)}`);
+    assert.ok(Math.abs(s.towns.main.jobs + s.towns.east.jobs - s.jobs) < 1e-6, `${pop}: town jobs do not add up`);
+  }
+  assert.deepEqual(bad, []);
 });

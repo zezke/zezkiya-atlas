@@ -764,8 +764,9 @@ for d in DIST:
         d["instances"][0]["origin"][0] = CITY_E + CITY_E_DEP[d["id"]]
     d.pop("totals_staff")
 DIST.insert(0, {"id": "microdistrict", "name": "Microdistrict", "kind": "residential", "size": [MD_SW, MD_H],
-             "instances": [{"id": f"md{i + 1}" if t == "main" else f"east{i - N_MAIN + 1}", "origin": [x, y], "town": t}
-                           for i, (x, y, t) in enumerate(MDS)] +
+             "instances": [m for _, m in sorted(                # both towns grow together
+                 [(((i + 0.5) / N_MAIN) if t == "main" else ((i - N_MAIN + 0.5) / N_EAST),
+                   {"id": f"md{i + 1}" if t == "main" else f"east{i - N_MAIN + 1}", "origin": [x, y], "town": t}) for i, (x, y, t) in enumerate(MDS)], key=lambda q: q[0])] +
                           [{"id": f"reserve{i + 1}", "origin": [x, y], "town": t, "reserve": True} for i, (x, y, t) in enumerate(RESERVE)],
              **md,
              "flows": [{"in": "food, meat, clothes, electronics, alcohol", "from": "logistics by truck to the shops"},

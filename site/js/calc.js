@@ -101,7 +101,8 @@ function sizeByYield(list, workers, p) {
   const total = use => list.reduce((t, d) => t + d.copies * d.groups.reduce((a, g) => a + (use?.[g.ref] || 0) * g.count, 0), 0);
   for (const c of p.chain || []) {
     if (!(c.yield > 0)) continue;
-    const count = Math.ceil((workers * (c.perWorker || 0) + total(c.use)) / c.yield - 1e-9);
+    const per = c.perWorkerBy ? Object.entries(c.perWorkerBy).reduce((t, [r, n]) => t + (total({ [r]: 1 }) > 0 ? n : 0), 0) : c.perWorker || 0;   // only for what is made here
+    const count = Math.ceil((workers * per + total(c.use)) / c.yield - 1e-9);
     list = list.map(d => ({ ...d, groups: d.groups.map(g => g.ref === c.ref ? { ...g, count, rule: "yield" } : g) }));
   }
   return list;
@@ -147,6 +148,85 @@ export function neededBuildings(d, scaled) {
   }));
 }
 
+// ---------------------------------------------------------------- jobs follow the workers (both towns, see the rules on the overview)
+// Main town, in this order (docs/my-game.md: food first, building materials last; the rest is Claude's design).
+const JOB_ORDER = [["food", "food_factory"], ["food", "animal_farm"], ["food", "slaughterhouse"], ["food", "distillery"], ["centre", "secretpolice"],
+  ["waste", "waste_generalseparation"], ["waste", "incinerator_big"], ["light", "fabric_factory"], ["light", "clothing_factory"], ["materials", "woodcutting_post"], ["oil", "chemical_plant"],
+  ["centre", "university_technical"], ["centre", "university_medical"], ["centre", "university_soviet_v2"], ["waste", "waste_plasticrecycling"], ["waste", "waste_steelrecycling"],
+  ["oil", "oil_rafinery_v2"], ["oil", "plastics_factory"], ["light", "eletronic_components_factory"], ["light", "eletronic_factory"], ["light", "production_vehicle"],
+  ["airport", "control_tower"], ["centre", "cardealer"],
+  // building materials last: not needed with realistic mode off (woodcutting above feeds the chemical plants)
+  ["materials", "brick_factory_v2"], ["materials", "sawmill"], ["materials", "gravel_processing"], ["materials", "cement_plant_v3"], ["materials", "concrete_plant_v2"],
+  ["materials", "asphalt_plant"], ["materials", "panels_factory_v3"]];
+const FOLLOWS_USE = new Set(["chemical_plant", "woodcutting_post"]);      // staffed, and sized by what other plants use
+const STEEL = "steel_mill_v2", EAST_EXTRA = ["iron_mine", "coal_mine"];   // extra mines: ore for export
+
+/** Keep buildings only as far as each town has workers for them: unemployment stays at or above p.minUnemployment (5%).
+ *  caps = the sized list; towns = {main: {workers, jobs}, east: ...} with the microdistricts' own jobs. */
+function balanceJobs(caps, workers, towns, districts, p) {
+  const limit = t => towns[t].workers * (1 - (p.minUnemployment ?? 5) / 100);
+  const flexible = new Set([...JOB_ORDER.map(x => x.join("|"))]);
+  const state = new Map([...flexible].map(k => [k, 0]));
+  const followers = (p.chain || []).filter(c => c.use);
+  const follows = new Set(followers.map(c => c.ref));
+  const build = heavy => {
+    const l = caps.map(d => ({ ...d, groups: d.groups.map(g => {
+      if (d.id === "heavy") return { ...g, count: heavy ? heavy(g) : 0 };
+      const k = d.id + "|" + g.ref;
+      return state.has(k) ? { ...g, count: state.get(k) } : g;
+    }) }));
+    return sizeByYield(l, workers, { chain: followers.filter(c => !FOLLOWS_USE.has(c.ref) || state.get(`${c.ref === "chemical_plant" ? "oil" : "materials"}|${c.ref}`) > 0) });
+  };
+  const jobs = (l, east) => l.filter(d => d.id !== "microdistrict" && (d.id === "heavy") === east).reduce((t, d) => t + d.copies * d.groups.reduce((a, g) => a + g.count * g.staff, 0), 0);
+  const fits = () => (towns.main.jobs + jobs(build(null), false)) * p.workersPerJob <= limit("main") + 1e-6;
+  for (const [did, ref] of JOB_ORDER) {
+    const key = did + "|" + ref, cap = caps.find(d => d.id === did)?.groups.find(g => g.ref === ref)?.count || 0;
+    const step = follows.has(ref) ? 1 : cap;        // a follower is switched on once; its count then follows the use
+    for (let n = 0; n < step; n++) {
+      state.set(key, state.get(key) + 1);
+      if (!fits()) { state.set(key, state.get(key) - 1); break; }
+    }
+  }
+  // East town: whole steel lines (a steel mill with its share of the plan's mines and plants), then extra ore mines for export.
+  const hd = districts.find(d => d.id === "heavy"), plan = new Map(groupBuildings(hd.buildings).map(g => [g.ref, g.count]));
+  const per = plan.get(STEEL), sites = hd.instances.length;
+  let best = null;
+  for (let level = per * sites; level >= 0 && !best; level--) {
+    const extra = new Map(EAST_EXTRA.map(r => [r, 0]));
+    const count = g => { const base = level ? Math.ceil(plan.get(g.ref) * level / per) : 0; return extra.has(g.ref) ? Math.min(plan.get(g.ref) * sites, base + extra.get(g.ref)) : base; };
+    const ok = () => (towns.east.jobs + jobs(build(count), true)) * p.workersPerJob <= limit("east") + 1e-6;
+    if (!ok()) continue;
+    for (let site = 1; site <= sites; site++) for (const r of EAST_EXTRA) for (;;) {      // fill one site before opening the next
+      const before = count({ ref: r });
+      if (before >= plan.get(r) * site) break;
+      extra.set(r, extra.get(r) + 1);
+      if (count({ ref: r }) === before || !ok()) { extra.set(r, extra.get(r) - 1); break; }
+    }
+    best = { level, extra: new Map(extra) };
+  }
+  const any = best && (best.level || [...best.extra.values()].some(n => n));
+  const heavyCount = g => {
+    if (!any) return 0;
+    const base = best.level ? Math.ceil(plan.get(g.ref) * best.level / per) : 0;
+    if (best.extra.has(g.ref)) return Math.min(plan.get(g.ref) * sites, base + best.extra.get(g.ref));
+    return base || (g.staff ? 0 : 1);                  // an ore-only start still has its station, stop and substations
+  };
+  const done = build(heavyCount).map(d => {
+    const staffed = d.groups.some(g => g.staff > 0), used = d.groups.some(g => g.staff > 0 && g.count > 0);
+    const closed = staffed && !used && d.id !== "microdistrict" && d.id !== "centre";
+    return closed ? { ...d, copies: 0 } : d;
+  });
+  const missing = [];
+  for (const d of caps) for (const g of d.groups) {
+    const got = done.find(x => x.id === d.id).groups.find(x => x.ref === g.ref && x.name === g.name)?.count ?? 0;
+    if (follows.has(g.ref) && state.get(d.id + "|" + g.ref) > 0) continue;       // switched on: fewer only because less is used
+    if (g.staff > 0 && d.id !== "microdistrict" && d.id !== "heavy" && got < g.count) missing.push({ district: d.name, name: g.name, ref: g.ref, count: g.count - got });
+  }
+  const tj = { main: towns.main.jobs + jobs(done, false), east: towns.east.jobs + jobs(done, true) };
+  return { list: done, missing, towns: Object.fromEntries(Object.entries(towns).map(([t, v]) => [t, { workers: v.workers, jobs: tj[t],
+    unemploymentPct: v.workers > 0 ? (v.workers - tj[t] * p.workersPerJob) / v.workers * 100 : null }])) };
+}
+
 /** Scale the 50k plan to `population`. p = {wellOutput, wtpBigPop, stpBigPop, stpSmallPop, waterPer100, popPerWorker, workersPerJob} */
 export function scalePlan(population, districts, p) {
   const md = districts.find(d => d.id === "microdistrict");
@@ -181,8 +261,12 @@ export function scalePlan(population, districts, p) {
     if (population <= 0) copies = 0;
     list.push({ id: d.id, name: d.name, copies, groups });
   }
+  const mdStaff = md.buildings.reduce((t, b) => t + (b.staff || 0), 0);
+  const inTown = t => md.instances.slice(0, nMd).filter(i => (i.town || "main") === t).length;
+  const towns = Object.fromEntries(["main", "east"].map(t => [t, { workers: inTown(t) * mdRes / p.popPerWorker, jobs: inTown(t) * mdStaff }]));
+  const balanced = balanceJobs(sizeByYield(list, workersHoused, p), workersHoused, towns, districts, p);
   const sum = (d, k) => d.groups.reduce((t, g) => t + g.count * g[k], 0) * d.copies;
-  const out = sizeByYield(list, workersHoused, p).map(x => {
+  const out = balanced.list.map(x => {
     const d = districts.find(y => y.id === x.id), drawn = d.id === "microdistrict" ? x.copies : sitesNeeded(d, x);
     // water and sewage: pumps, towers, outlets and the like come once per site
     const groups = drawn > 1 && (d.id === "water" || d.id === "sewage") ? x.groups.map(g => g.rule ? g : { ...g, count: g.count * drawn }) : x.groups;
@@ -193,7 +277,7 @@ export function scalePlan(population, districts, p) {
   const workersNeeded = jobs * p.workersPerJob;
   return {
     population, microdistricts: nMd, housed, planPop, factor, water, sewage: water, workers, jobs, workersNeeded,
-    unemploymentPct: workers > 0 ? (workers - workersNeeded) / workers * 100 : null, districts: out,
+    unemploymentPct: workers > 0 ? (workers - workersNeeded) / workers * 100 : null, districts: out, towns: balanced.towns, missing: balanced.missing,
   };
 }
 

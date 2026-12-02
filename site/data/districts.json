@@ -430,6 +430,14 @@
      "town": "main"
     },
     {
+     "id": "east1",
+     "origin": [
+      16400,
+      12850
+     ],
+     "town": "east"
+    },
+    {
      "id": "md2",
      "origin": [
       13215,
@@ -446,12 +454,28 @@
      "town": "main"
     },
     {
+     "id": "east2",
+     "origin": [
+      16915,
+      12850
+     ],
+     "town": "east"
+    },
+    {
      "id": "md4",
      "origin": [
       14245,
       15000
      ],
      "town": "main"
+    },
+    {
+     "id": "east3",
+     "origin": [
+      16400,
+      13445
+     ],
+     "town": "east"
     },
     {
      "id": "md5",
@@ -470,44 +494,20 @@
      "town": "main"
     },
     {
-     "id": "md7",
-     "origin": [
-      13730,
-      15595
-     ],
-     "town": "main"
-    },
-    {
-     "id": "east1",
-     "origin": [
-      16400,
-      12850
-     ],
-     "town": "east"
-    },
-    {
-     "id": "east2",
-     "origin": [
-      16915,
-      12850
-     ],
-     "town": "east"
-    },
-    {
-     "id": "east3",
-     "origin": [
-      16400,
-      13445
-     ],
-     "town": "east"
-    },
-    {
      "id": "east4",
      "origin": [
       16915,
       13445
      ],
      "town": "east"
+    },
+    {
+     "id": "md7",
+     "origin": [
+      13730,
+      15595
+     ],
+     "town": "main"
     },
     {
      "id": "reserve1",
@@ -14299,6 +14299,21 @@
    "town": "main"
   },
   {
+   "id": "east1",
+   "district": "microdistrict",
+   "pt": [
+    16687.0,
+    13435
+   ],
+   "rect": {
+    "x": 16400,
+    "y": 12850,
+    "w": 515,
+    "h": 595
+   },
+   "town": "east"
+  },
+  {
    "id": "md2",
    "district": "microdistrict",
    "pt": [
@@ -14329,6 +14344,21 @@
    "town": "main"
   },
   {
+   "id": "east2",
+   "district": "microdistrict",
+   "pt": [
+    17202.0,
+    13435
+   ],
+   "rect": {
+    "x": 16915,
+    "y": 12850,
+    "w": 515,
+    "h": 595
+   },
+   "town": "east"
+  },
+  {
    "id": "md4",
    "district": "microdistrict",
    "pt": [
@@ -14342,6 +14372,21 @@
     "h": 595
    },
    "town": "main"
+  },
+  {
+   "id": "east3",
+   "district": "microdistrict",
+   "pt": [
+    16687.0,
+    14030
+   ],
+   "rect": {
+    "x": 16400,
+    "y": 13445,
+    "w": 515,
+    "h": 595
+   },
+   "town": "east"
   },
   {
    "id": "md5",
@@ -14374,66 +14419,6 @@
    "town": "main"
   },
   {
-   "id": "md7",
-   "district": "microdistrict",
-   "pt": [
-    14017.0,
-    16180
-   ],
-   "rect": {
-    "x": 13730,
-    "y": 15595,
-    "w": 515,
-    "h": 595
-   },
-   "town": "main"
-  },
-  {
-   "id": "east1",
-   "district": "microdistrict",
-   "pt": [
-    16687.0,
-    13435
-   ],
-   "rect": {
-    "x": 16400,
-    "y": 12850,
-    "w": 515,
-    "h": 595
-   },
-   "town": "east"
-  },
-  {
-   "id": "east2",
-   "district": "microdistrict",
-   "pt": [
-    17202.0,
-    13435
-   ],
-   "rect": {
-    "x": 16915,
-    "y": 12850,
-    "w": 515,
-    "h": 595
-   },
-   "town": "east"
-  },
-  {
-   "id": "east3",
-   "district": "microdistrict",
-   "pt": [
-    16687.0,
-    14030
-   ],
-   "rect": {
-    "x": 16400,
-    "y": 13445,
-    "w": 515,
-    "h": 595
-   },
-   "town": "east"
-  },
-  {
    "id": "east4",
    "district": "microdistrict",
    "pt": [
@@ -14447,6 +14432,21 @@
     "h": 595
    },
    "town": "east"
+  },
+  {
+   "id": "md7",
+   "district": "microdistrict",
+   "pt": [
+    14017.0,
+    16180
+   ],
+   "rect": {
+    "x": 13730,
+    "y": 15595,
+    "w": 515,
+    "h": 595
+   },
+   "town": "main"
   },
   {
    "id": "reserve1",

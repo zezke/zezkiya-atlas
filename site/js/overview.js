@@ -11,7 +11,7 @@ const wellOutput = bld.get("water_well_big").tags["$PRODUCTION"][0][1];
 const P = {
   wellOutput, wtpBigPop: v("water.wtp_big_pop"), stpBigPop: v("water.stp_big_pop"), stpSmallPop: v("water.stp_small_pop"),
   waterPer100: v("water.per_100_citizens", "m3_per_day") / v("water.per_100_citizens", "citizens") * 100,
-  popPerWorker: v("pop.ratio", "population") / v("pop.ratio", "workers"), workersPerJob: v("evid.workers_x3", "factor"),
+  popPerWorker: v("pop.ratio", "population") / v("pop.ratio", "workers"), workersPerJob: v("evid.workers_x3", "factor"), minUnemployment: Math.min(...Object.values(v("evid.unemployment_band")).filter(x => typeof x === "number")),
 };
 
 // Population control: range from docs/my-game.md, default my goal; ticks at the two achievements.
@@ -139,8 +139,7 @@ function summary(s) {
     ${row("Garbage", fmt(perWorkersPerDay(workers, v("pop.waste.all")), 1), "t/day", factHref("pop.waste.all"), "265 kg per 1,000 workers")}
     ${row("Electricity", "not totalled", "", "missing.html#m-utility.per_building", "network and substations drawn; use per building has no unit in docs/")}
   </tbody></table>
-  <p class="sub">${s.unemploymentPct !== null && (s.unemploymentPct < 5 || s.unemploymentPct > 20) ? `<strong class="warn">Unemployment is outside 5–20 %.</strong> Industry is scaled in whole buildings, so small populations get relatively many jobs; the one-off districts do not grow with large ones.` : ""}
-  ${s.population > D.summary.residents ? ` <strong>Beyond the 50,000 plan:</strong> reserve microdistricts and second sites come into use. Customs, waste transfer, the export point and the airport stay single.` : ""}</p>`;
+  <p class="sub">Unemployment per town: ${Object.entries(s.towns).filter(([, t]) => t.workers).map(([n, t]) => `${n} ${fmt(t.unemploymentPct, 1)} %`).join(", ")}.${s.missing.length ? ` <strong>Not built yet at this population</strong> (no workers for them, so import what they make): ${s.missing.map(m => `${m.count} × ${esc(m.name)}`).join(", ")}.` : ""}${s.population > D.summary.residents ? ` <strong>Beyond the 50,000 plan:</strong> reserve microdistricts and second sites come into use. Customs, waste transfer, the export point and the airport stay single.` : ""}</p>`;
 }
 
 // ---- getting to work: one bus line per workplace (route from districts.json, maths in calc.js)
@@ -151,14 +150,18 @@ const BUSES = V.vehicles.filter(x => x.id.startsWith("bus") && x.tags["$RESOURCE
     from: x.tags["$AVAILABLE"]?.[0]?.[0], to: x.tags["$AVAILABLE"]?.[0]?.[1] }));
 function busLines(s) {
   const act = activeIds(s);
-  const rows = D.networks.bus.filter(l => act.has(l.to) && l.stops.some(x => act.has(x) && D.nodes.find(n => n.id === x)?.district === "microdistrict")).map(l => {
+  const jobsAt = new Map();
+  for (const d of D.districts) neededBuildings(d, s.districts.find(x => x.id === d.id)).forEach((row, i) => jobsAt.set(d.instances[i].id, row.reduce((t, on, k) => t + (on ? d.buildings[k].staff || 0 : 0), 0)));
+  const isMd = x => D.nodes.find(n => n.id === x).district === "microdistrict";
+  const lineJobs = l => l.stops.filter(x => !isMd(x)).reduce((t, x) => t + jobsAt.get(x), 0);
+  const rows = D.networks.bus.filter(l => lineJobs(l) > 0 && l.stops.some(x => act.has(x) && D.nodes.find(n => n.id === x)?.district === "microdistrict")).map(l => {
     const len = polylineLength(l.pts), circuit = 2 * len / 1000;
-    const bus = pickBus(BUSES, YEAR, l.jobs_per_shift);
+    const bus = pickBus(BUSES, YEAR, lineJobs(l));
     const n = bus ? lineVehicles(circuit, bus.speed, INTERVAL) : null;
     const d = D.districts.find(x => x.id === l.district);
     const serves = l.serves.map(x => D.districts.find(y => y.id === x));
     return `<tr><td>${serves.map(x => `<a href="districts/${x.id}.html">${esc(x.name)}</a>`).join(", ")}</td><td>${esc(l.town)} town · ${l.stops.length} stops</td>
-      <td class="num">${fmt(l.jobs_per_shift, 0)}</td><td class="num">${fmt(circuit, 1)} km</td>
+      <td class="num">${fmt(lineJobs(l), 0)}</td><td class="num">${fmt(circuit, 1)} km</td>
       <td>${bus ? `${esc(bus.name)} <span class="sub">${bus.capacity} seats, ${bus.speed} km/h</span>` : "—"}</td><td class="num">${n ?? "—"}</td></tr>`;
   }).join("");
   $("#buses").innerHTML = `<div class="table-wrap"><table class="data"><thead><tr><th>Workplaces on the line</th><th>Line starts in</th><th class="num">Jobs/shift</th><th class="num">Circuit</th><th>Bus (${YEAR})</th><th class="num">Buses</th></tr></thead>
@@ -228,7 +231,8 @@ const follows = new Set([...Object.keys(SIZED), ...FED.map(f => f[0]), "water_we
 const ref = key => key.split(":")[0];
 function params() {
   const city = Object.keys(SIZED).filter(k => k !== "field_big:plants").map(k => ({ ref: ref(k), yield: Y(k), perWorker: SIZED[k] }));
-  return { ...P, wellOutput: Y("water_well_big:water"), chain: [...city, ...FED.map(([k, use]) => ({ ref: ref(k), yield: Y(k), perWorker: SIZED[k] || 0, use }))] };
+  return { ...P, wellOutput: Y("water_well_big:water"), chain: [...city, ...FED.map(([k, use]) => ({ ref: ref(k), yield: Y(k), use,
+    ...(k === "field_big:plants" ? { perWorkerBy: { food_factory: one.crops.food, animal_farm: one.crops.meat, distillery: one.crops.alcohol, fabric_factory: one.crops.clothes } } : {}) }))] };
 }
 function yields(s) {
   const count = r => s.districts.reduce((n, d) => n + d.copies * d.groups.filter(g => g.ref === r).reduce((a, g) => a + g.count, 0), 0);
@@ -239,7 +243,7 @@ function yields(s) {
     </tbody></table></div>
     <p><button type="button" id="yreset" ${Object.keys(corrected).length ? "" : "disabled"}>Reset all to defaults</button></p>
     <p class="sub">Type over a yield to correct it; an empty or zero value goes back to the default. Corrections stay in this browser. Where the count follows the yield (fields, food chain, chemical plants, woodcutting posts, pumpjacks, wells) the numbers on this page change;
-    the drawn map and district plans keep the defaults. Everything is at full staff. Power and vehicles are left out: their units are not in docs/.</p>`;
+    so does the map, as far as a district has room; the district pages keep the defaults. Everything is at full staff. Power and vehicles are left out: their units are not in docs/.</p>`;
 }
 $("#yields").addEventListener("change", e => {
   const key = e.target.dataset.y;
@@ -276,11 +280,12 @@ function counts(s) {
 $("#rules").innerHTML = `<ul>
   <li>Microdistricts = population ÷ ${fmt(s0().housed / Math.max(1, s0().microdistricts), 0)} residents each, rounded up ${factLink("check.residents_tag", "(residents per block)")}.</li>
   <li>Water wells = water per day ÷ ${wellOutput} m³ per big well (or your corrected yield) ${factLink("water.per_100_citizens", "(decision 1)")}; water treatment = population ÷ ${fmt(P.wtpBigPop)} ${factLink("water.wtp_big_pop")}; sewage = big plants (${fmt(P.stpBigPop)}) plus a small one (${fmt(P.stpSmallPop)}) ${factLink("water.stp_big_pop")}.</li>
-  <li>Industry and waste buildings = their count in the 50,000 plan × population ÷ ${fmt(D.summary.residents)}, rounded up.</li>
+  <li>Industry and waste buildings = their count in the 50,000 plan × population ÷ ${fmt(D.summary.residents)}, rounded up, as far as there are workers: each town adds jobs until unemployment is ${P.minUnemployment} % ${factLink("evid.unemployment_band")}.
+    Main town (food first and building materials last are my choices): food, secret police, waste, clothes, wood and chemicals, universities, recycling, refinery, plastics, electronics, vehicles, airport, car dealer, building materials. East town: whole steel lines, then extra iron and coal mines for export ${factLink("evid.expand_with_industry")}.</li>
   <li>Food-chain factories = city need ÷ <a href="#yields">yield</a>; chemical plants, woodcutting posts and pumpjacks = what the plants use ÷ yield; fields = both ÷ yield; rounded up.</li>
   <li>Above the plan a second site of each growing district comes into use, with only the buildings that are needed; pumps, water towers and outlets come once per site.</li>
   <li>Town centre, customs, export point, airport and waste transfer: one each; secret police in the centre scale with the population (7 per 1,000 workers ${factLink("pop.need.secret_police")}).</li>
-  <li>Two towns (decision 15): ${D.summary.towns.main} microdistricts by Somhasca and ${D.summary.towns.east} by the heavy industry, so every workplace is within 2 km of homes ${factLink("evid.commute_2km")}. The slider fills the main town first.</li>
+  <li>Two towns (decision 15): ${D.summary.towns.main} microdistricts by Somhasca and ${D.summary.towns.east} by the heavy industry, so every workplace is within 2 km of homes ${factLink("evid.commute_2km")}. Both grow together.</li>
   <li>Workers = population ÷ 1.5 ${factLink("pop.ratio")}; workers needed = jobs × 3 ${factLink("evid.workers_x3")}.</li></ul>`;
 
 function s0() { return scalePlan(GOAL, D.districts, P); }
