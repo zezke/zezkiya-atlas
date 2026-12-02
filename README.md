@@ -4,8 +4,8 @@
 
 A to-scale planning atlas for the **People's Republic of Zezkiya**, my republic in
 *Workers & Resources: Soviet Republic*. It is a static website, hosted on GitHub Pages, that
-shows which districts the republic needs to reach 50,000 citizens, what each one contains,
-and where every number comes from.
+shows which districts the republic needs for 1,000 to 100,000 citizens (the plan is for 50,000),
+what each one contains, and where every number comes from.
 
 ## What it does
 
@@ -19,6 +19,28 @@ and where every number comes from.
 - **Calculated values show their working.** Anything derived (e.g. fabric factories per clothing
   factory = 2.4 t ÷ 5 t = 0.48) carries its formula and the facts it uses.
 
+- **One zoomable map.** Zoom from the whole 20 × 20 km map down to single labelled buildings, with
+  roads, power lines, water and sewage pipes and bus lines. The population slider redraws it:
+  industry grows only as far as each town has workers (unemployment 5–20%).
+- **Correctable yields.** The overview lists the yield of every resource with its source; type over
+  one to correct it (kept in your browser) and the building counts and map follow.
+
+## What is calculated, not read
+
+| Value | How | Where |
+|---|---|---|
+| Building counts, jobs, unemployment per town | scaled from the plan; jobs × 3 workers; population ÷ 1.5 | `calc.js` `scalePlan`, `balanceJobs` |
+| Food, crops, fields | consumption per 1,000 workers × game-file recipes; 25 t/ha × 4.81 ha ÷ 53 days (best case) | `calc.js` `foodChain`, `fieldYield` |
+| Output per building per day | config rate per worker × workers | `calc.js` `buildingYield` |
+| Service capacity, water use | `$CITIZEN_ABLE_SERVE` × workers; residents × 0.045 + staff × 0.02 | `calc.js` |
+| Buses per line | 3600 × circuit km ÷ (speed × interval) | `calc.js` `lineVehicles` |
+| Plastic for Nature Lover, days to target | workers × waste × share recovered | `calc.js` |
+| District layouts, positions, substations, routes, placement checks | designed and checked by a script | `tools/design_districts.py` |
+
+The design script does its own geometry and sizing in Python; tests compare its results with
+`calc.js` (plan totals, crops, fields, pumpjacks). Read from a source, not calculated: building sizes,
+workers, recipes, vehicle data and research (game files), and the rules in `facts.json` (guides, my readings).
+
 ## Status
 
 | Phase | What | State |
@@ -26,8 +48,8 @@ and where every number comes from.
 | 0 | Read the guides, extract facts, list missing data | Done |
 | 1 | Read the game files: buildings (size, layout, research, inputs, workers), vehicles, research; wiki page | Done |
 | 2 | Design districts and microdistricts (data), placement checks, achievements page | Done |
-| 3 | Build the site: overview map with population slider, district pages, sources, missing data; second round: brick homes, east town, power/water/sewage networks, bus lines, food chain, exports | Done, waiting for review |
-| 4 | Tests, screenshot checks, GitHub Pages deploy | Planned |
+| 3 | Build the site: zoomable overview map with population slider, district pages, sources, missing data, yields, vehicles per building | Done |
+| 4 | Tests, screenshot checks, GitHub Pages deploy, README | Done, waiting for review |
 
 Building sizes, workers, inputs, research and vehicle stats come from the game's config files
 (copied into `docs/game-files/`, not committed) and are shown on the wiki page (`site/wiki.html`).
@@ -45,7 +67,9 @@ site/                 the published website
   wiki.html           buildings, vehicles and research, with a plan of every building
   achievements.html   the 20 achievements: allowed or not, what they need, conflicts
   data/districts.json, achievements.json   the district design and achievement analysis
-  js/calc.js          all maths (tested in tests/)
+  data/vehicle_roles.json   which vehicles each building type keeps
+  js/calc.js          all maths done on the site (tested in tests/)
+  js/plandraw.js      zoom, building detail, labels, scale bar; js/vehicles.js  vehicles per building
 tools/                scripts (kept out of docs/ and site/)
   extract.py          pulls text out of every PDF and spreadsheet in docs/
   verify_facts.py     checks every fact's quote and numbers against the extracted text
@@ -54,8 +78,8 @@ tools/                scripts (kept out of docs/ and site/)
   design_districts.py designs the districts, writes site/data/districts.json and runs the placement checks
   achievements.py     writes site/data/achievements.json
   make_pages.py       writes one page per district (site/districts/<id>.html)
-  shots.mjs           screenshots every page (desktop + phone), fails on console errors
-tests/                node:test unit tests for site/js/calc.js
+  shots.mjs           full-page screenshots (desktop + phone); fails on console errors and pages wider than the screen
+tests/                node:test unit tests for site/js/calc.js, using values from facts.json and the game files
 assets/               full-size originals (not published)
   banner-full.jpg     banner at 3584 × 1184 px; site/img/banner.jpg is the 1800 px web copy
 achievements.md       the game's 20 achievements (from Steam)

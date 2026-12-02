@@ -88,19 +88,21 @@ export function labels(items, view, upp, reserved = hudBoxes(view, upp)) {
     `<tspan x="${l.x}" y="${l.y + (k - (l.lines.length - 1) / 2) * l.fs * LABEL_LINE + l.fs * 0.35}">${esc(t)}</tspan>`).join("")}</text>`).join("");
 }
 
-/** Screen areas taken by the scale bar and the north arrow. */
-export function hudBoxes([x, y, w, h], upp) {
+/** Screen areas taken by the scale bar and the north arrow. low: the arrow sits beside the scale bar (district plans). */
+export function hudBoxes([x, y, w, h], upp, low = false) {
   return [{ x: x + 6 * upp, y: y + h - 32 * upp, w: Math.max(scaleBarLength(w * 0.25), 60 * upp) + 12 * upp, h: 28 * upp },
-    { x: x + w - 34 * upp, y: y + 6 * upp, w: 28 * upp, h: 46 * upp }];
+    low ? { x: x + w - 46 * upp, y: y + h - 32 * upp, w: 40 * upp, h: 28 * upp } : { x: x + w - 34 * upp, y: y + 6 * upp, w: 28 * upp, h: 46 * upp }];
 }
 
-/** Scale bar (bottom left) and north arrow (top right), fixed on screen. */
-export function hud([x, y, w, h], upp) {
-  const f = 12 * upp, bar = scaleBarLength(w * 0.25), bx = x + 12 * upp, by = y + h - 24 * upp, nx = x + w - 20 * upp, ny = y + 10 * upp;
+/** Scale bar (bottom left) and north arrow (top right, or bottom right when low), fixed on screen. */
+export function hud([x, y, w, h], upp, low = false) {
+  const f = 12 * upp, bar = scaleBarLength(w * 0.25), bx = x + 12 * upp, by = y + h - 24 * upp;
   const unit = bar >= 1000 ? `${bar / 1000} km` : `${bar} m`;
+  const nx = x + w - 20 * upp, ny = y + 10 * upp, lx = x + w - 16 * upp, ly = y + h - 30 * upp;
+  const north = low ? `<path d="M${lx} ${ly} l${-7 * upp} ${22 * upp} h${14 * upp}z" fill="#1f1d1a"/><text x="${lx - 12 * upp}" y="${ly + 18 * upp}" text-anchor="end">N</text>`
+    : `<rect x="${nx - 14 * upp}" y="${ny - 4 * upp}" width="${28 * upp}" height="${46 * upp}" fill="#fff" fill-opacity="0.85"/>
+      <path d="M${nx} ${ny} l${-9 * upp} ${22 * upp} h${18 * upp}z" fill="#1f1d1a"/><text x="${nx}" y="${ny + 36 * upp}" text-anchor="middle">N</text>`;
   return `<g class="hud" font-size="${f}"><rect x="${bx - 6 * upp}" y="${by - 8 * upp}" width="${Math.max(bar, 60 * upp) + 12 * upp}" height="${28 * upp}" fill="#fff" fill-opacity="0.85"/>
     <rect x="${bx}" y="${by - 4 * upp}" width="${bar / 2}" height="${5 * upp}" fill="#1f1d1a"/><rect x="${bx + bar / 2}" y="${by - 4 * upp}" width="${bar / 2}" height="${5 * upp}" fill="#fff" stroke="#1f1d1a" stroke-width="${upp}"/>
-    <text x="${bx}" y="${by + 14 * upp}">0</text><text x="${bx + Math.max(bar, 50 * upp)}" y="${by + 14 * upp}" text-anchor="end">${unit}</text>
-    <rect x="${nx - 14 * upp}" y="${ny - 4 * upp}" width="${28 * upp}" height="${46 * upp}" fill="#fff" fill-opacity="0.85"/>
-    <path d="M${nx} ${ny} l${-9 * upp} ${22 * upp} h${18 * upp}z" fill="#1f1d1a"/><text x="${nx}" y="${ny + 36 * upp}" text-anchor="middle">N</text></g>`;
+    <text x="${bx}" y="${by + 14 * upp}">0</text><text x="${bx + Math.max(bar, 50 * upp)}" y="${by + 14 * upp}" text-anchor="end">${unit}</text>${north}</g>`;
 }

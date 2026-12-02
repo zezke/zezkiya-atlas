@@ -514,7 +514,7 @@ def rows(items, width, gap=12.0, top=10.0):
 
 
 def district(did, name, kind, items, width, origin, flows, notes, **kw):
-    staffed = any((BLD[r]["tags"].get("$WORKERS_NEEDED") if not r.startswith("UNKNOWN:") else None) for r, _, _ in items)
+    staffed = any(not r.startswith("UNKNOWN:") and staff(r) and r != "field_big" for r, _, _ in items)
     if staffed and kind != "residential":
         items = [(BUS, 1, "transit")] + items
     b, r, h, entry = rows(items, width)
@@ -644,9 +644,14 @@ DIST.append(district("water", "Water supply", "utility", [
     spread=True))
 
 DIST.append(district("sewage", "Sewage", "utility", [
-    ("sewage_treatment_big", 1, "treatment"), ("sewage_treatment_small", 1, "treatment"), ("sewage_discharge", 1, "discharge")], 400, [10500, 16300],
-    [{"in": "sewage", "from": "all districts"}, {"out": "treated water", "to": "river"}],
-    [{"text": "Sewage treated and discharged into the river, downstream (south) of the city.", "facts": ["infra.sewage_chain", "water.discharge_1km"]}]))
+    ("sewage_treatment_big", 1, "treatment"), ("sewage_treatment_small", 1, "treatment")], 400, [10500, 16300],
+    [{"in": "sewage", "from": "all districts"}, {"out": "treated water", "to": "sewage outlet"}],
+    [{"text": "Sewage treated, then piped to the outlet on the river, downstream (south) of the city.", "facts": ["infra.sewage_chain", "water.discharge_1km"]}]))
+
+N_OUTLET = math.ceil(N_TOTAL * MD_RESIDENTS / fv("water.outlet_pop"))
+DIST.append(district("sewage_outlet", "Sewage outlet", "utility", [("sewage_discharge", N_OUTLET, "discharge")], 80, [10126, 16330],
+    [{"in": "treated water", "from": "sewage treatment"}, {"out": "treated water", "to": "river"}],
+    [{"text": f"{N_OUTLET} outlets on the water's edge: one serves 50,700 citizens.", "facts": ["infra.sewage_chain", "water.outlet_pop", "water.discharge_1km"]}]))
 
 DIST.append(district("waste_transfer", "Waste transfer", "waste", [
     ("containerstorage_big", 2, "transfer"), ("technical_services_small", 1, "technical")], 200, [CITY_E + 250, 16450],
@@ -792,7 +797,7 @@ DIST.append(district("heavy", "Heavy industry (east hills)", "industry", HEAVY, 
 
 
 # second sites for populations above the plan, up to 100,000: offset (dx, dy) from the first site
-SECOND = {"centre": (0, 420), "water": (0, -400), "sewage": (0, -300), "waste": (0, 200), "food": (0, 140), "farmland": (0, -950),
+SECOND = {"sewage_outlet": (20, -160), "centre": (0, 420), "water": (0, -400), "sewage": (0, -300), "waste": (0, 200), "food": (0, 140), "farmland": (0, -950),
           "materials": (0, 220), "oil": (0, -370), "light": (0, 170), "heavy": (0, 350)}
 for d in DIST:
     if d["id"] in SECOND:
@@ -897,6 +902,9 @@ NET = {
     "water": grow([first("water")], ids_needing("water")),
     "sewage": grow([first("sewage")], ids_needing("sewage")),
 }
+for o in (i["id"] for d in DIST if d["id"] == "sewage_outlet" for i in d["instances"]):
+    src = "sewage2" if o.endswith("2") else "sewage"
+    NET["sewage"].append({"from": src, "to": o, "pts": l_route(NODE[src], NODE[o], [NODE[src]["rect"], NODE[o]["rect"]])})
 NET["rail"] = []
 for a, b in [("somhasca", "logistics"), ("logistics", "oil"), ("logistics", "heavy"), ("logistics", "centre"), ("oil", "west_export")]:
     a, b = (a if a in NODE else first(a)), (b if b in NODE else first(b))
@@ -1006,8 +1014,13 @@ check("map.overlap", "no two districts overlap on the map", [], "fail" if ov els
 RIVERS = [[[10100, 100], [9600, 2200], [7900, 3300], [6300, 3300], [7100, 4900], [8200, 6300], [8400, 7300], [8900, 8500], [9800, 10100],
            [10100, 11100], [9200, 12500], [9000, 12800], [10400, 13300], [10300, 14900], [10100, 16500], [11400, 17600], [12000, 20000]],
           [[15200, 7600], [13600, 7600], [12300, 8000], [11100, 6600], [10800, 6500], [8400, 6900]]]
-wet = [n["id"] for n in NODES if n["district"] != "sewage" and any(seg_rect_dist(tuple(p), tuple(q), n["rect"]) < 0.01 for r in RIVERS for p, q in zip(r, r[1:]))]
-check("map.river", "no district (except the sewage discharge) lies on the traced river", [], "fail" if wet else "pass", f"{len(wet)} on the river" + (f": {wet}" if wet else ""), None)
+wet = [n["id"] for n in NODES if any(seg_rect_dist(tuple(p), tuple(q), n["rect"]) < 0.01 for r in RIVERS for p, q in zip(r, r[1:]))]
+check("map.river", "no district lies on the traced river", [], "fail" if wet else "pass", f"{len(wet)} on the river" + (f": {wet}" if wet else ""), None)
+
+for n in NODES:
+    if n["district"] == "sewage_outlet":
+        m = min(seg_rect_dist(tuple(p), tuple(q), n["rect"]) for r in RIVERS for p, q in zip(r, r[1:]))
+        check(f"river.{n['id']}", "sewage outlet on the water's edge (traced river, about ±300 m)", ["infra.sewage_chain"], "pass" if m <= 50 else "fail", f"{m:.0f} m from the traced river", "sewage_outlet")
 
 # 3. supply: every building that draws power, water or sewage is inside a substation range box or has its own connection
 for d in DIST:
@@ -1021,7 +1034,7 @@ for d in DIST:
         fact = {"power": "elec.substation_range", "water": "water.substation_range", "sewage": "water.sewage_substation_range"}[kind]
         check(f"supply.{kind}.{d['id']}", f"every building that uses {kind} is inside a {ref} range box ({2 * half} m) or has its own connection",
               [fact, "gamefiles.direct_connections"], "fail" if unc else "pass",
-              f"{len(need)} buildings, {len(subs)} substations, {len(dir_)} direct" + (f"; outside: {unc[:4]}" if unc else "") + " (F1-grid alignment not modelled)", d["id"])
+              f"{len(need)} building{'s' * (len(need) != 1)}, {len(subs)} substation{'s' * (len(subs) != 1)}, {len(dir_)} direct" + (f"; outside: {unc[:4]}" if unc else "") + " (F1-grid alignment not modelled)", d["id"])
 
 for d in DIST:
     for sup in d["supply"]:
@@ -1069,13 +1082,17 @@ for role, key in [("shop", "shops"), ("sport", "sport"), ("culture", "culture"),
 # 6. pollution standoffs
 home_rects = [r for _, b, r in abs_rects(M) if b.get("role") in ("home", "orphanage")]
 for d in DIST[1:]:
+    worst = {}                     # one check per building type and site: the closest one
     for inst, b, r in abs_rects(d):
         key = b["ref"] or ("HAZARD_DUMP" if "Hazardous" in b["name"] else None)
         if key in STANDOFF:
-            m, src = STANDOFF[key]
             gap = min(rect_gap(r, h) for h in home_rects)
-            check(f"standoff.{d['id']}.{key}", f"{b['name']} at least {m} m from homes", [src.split(" ")[0]],
-                  "pass" if gap >= m else "fail", f"{gap:.0f} m to the nearest home", d["id"])
+            n, g, _ = worst.get((inst, key), (0, 1e9, None))
+            worst[inst, key] = (n + 1, min(g, gap), b["name"])
+    for (inst, key), (n, gap, name) in worst.items():
+        m, src = STANDOFF[key]
+        check(f"standoff.{inst}.{key}", f"{name} at least {m} m from homes", [src.split(" ")[0]], "pass" if gap >= m else "fail",
+              f"{n} on site {inst}, the closest {gap:.0f} m from a home", d["id"])
 unknown_poll = sorted({b["name"] for d in DIST[1:] if d["kind"] == "industry" for b in d["buildings"] if b["ref"] and b["ref"] not in STANDOFF and b["ref"] not in SUB_REFS and b["ref"] != BUS})
 check("standoff.unknown", "pollution distance known for every industrial building", ["poll.standoff.300"], "unknown",
       "no distance in docs/ for: " + ", ".join(unknown_poll), None)
@@ -1123,6 +1140,8 @@ for kind in ("water", "sewage"):
           "pass" if not long_ else "unknown", (f"{len(long_)} longer runs need a pump/switch: " + "; ".join(long_)) if long_ else f"{len(NET[kind])} runs, all shorter", None)
 
 # 10. waste handled locally
+check("sewage.outlet", "outlets cover the population", ["water.outlet_pop"], "pass" if N_OUTLET * fv("water.outlet_pop") >= total_res else "fail",
+      f"{N_OUTLET} × {fv('water.outlet_pop'):,} citizens for {total_res:,}", "sewage_outlet")
 E2 = next(d for d in DIST if d["id"] == "waste")
 gap = max(rect_gap(NODE[i["id"]]["rect"], town_rect["main"]) for i in E2["instances"])
 check("waste.local", "waste handled locally, within 2 km", ["waste.local_2km"], "pass" if gap <= 2000 else "fail",

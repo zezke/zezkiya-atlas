@@ -1,6 +1,6 @@
 // District page: to-scale plan (1 SVG unit = 1 m, north up), capacities, build order, notes, checks.
 import { $, $$, esc, load, fmt, factLink, roleColour, BASE } from "./common.js";
-import { zoomable, detail, labels, labelText, hud, SUPPLY } from "./plandraw.js";
+import { zoomable, detail, labels, labelText, hud, hudBoxes, SUPPLY } from "./plandraw.js";
 import { vehicleTable, shortText } from "./vehicles.js";
 import { groupBuildings, polylineLength, lineVehicles, pickBus } from "./calc.js";
 
@@ -33,15 +33,15 @@ function ranges(sw) {
 const keyOf = b => b.ref || "unknown:" + b.name;
 const CODE = new Map([...new Set(d.buildings.map(keyOf))].map((k, i) => [k, String(i + 1)]));
 const [W, H] = d.size, PAD = Math.max(W, H) * 0.04 + 10, MAXWH = Math.max(W, H);
-const BOUNDS = [-PAD, -PAD, W + 2 * PAD, H + 2 * PAD + MAXWH * 0.05 + 15];
+const BOUNDS = [-PAD, -PAD, W + 2 * PAD, H + 2 * PAD + MAXWH * 0.07 + 15];
 const ITEMS = d.buildings.map(b => ({ x: b.x, y: b.y, w: b.w, h: b.h, text: labelText(b), code: CODE.get(keyOf(b)) + (b.unknown_size ? " unknown size" : "") }));
 let pinned = null, showRanges = false;
 function drawPlan(view, upp) {
   $("#plan").innerHTML = `<clipPath id="clip"><rect x="0" y="0" width="${W}" height="${H}"/></clipPath>
     <rect x="0" y="0" width="${W}" height="${H}" class="area" stroke-width="${upp}"/>
-    ${showRanges ? `<g clip-path="url(#clip)">${ranges(upp)}</g>` : ""}${detail(d, upp, { selected: pinned, data: true })}${labels(ITEMS, view, upp)}
+    ${showRanges ? `<g clip-path="url(#clip)">${ranges(upp)}</g>` : ""}${detail(d, upp, { selected: pinned, data: true })}${labels(ITEMS, view, upp, hudBoxes(view, upp, true))}
     <g font-size="${11 * upp}"><text x="${W / 2}" y="${-6 * upp}" text-anchor="middle">${fmt(W)} m</text>
-    <text x="${-6 * upp}" y="${H / 2}" text-anchor="middle" transform="rotate(-90 ${-6 * upp} ${H / 2})">${fmt(H)} m</text></g>${hud(view, upp)}`;
+    <text x="${-6 * upp}" y="${H / 2}" text-anchor="middle" transform="rotate(-90 ${-6 * upp} ${H / 2})">${fmt(H)} m</text></g>${hud(view, upp, true)}`;
 }
 
 function plan() {
@@ -109,6 +109,7 @@ function supply() {
     return c || n ? `<tr><td><i style="background:${SUPPLY[kind].colour}"></i> ${kind}</td><td class="num">${n}</td><td class="num">${sup ? sup.targets - n : 0}</td>
       <td>${c ? `<span class="chip status-${c.status === "pass" ? "planned" : "out"}">${c.status}</span> ${esc(c.detail)}` : "nothing here uses it"} ${factLink(fid, "(range)")}</td></tr>` : "";
   }).join("");
+  if (!rows) return `<p class="none">No building here draws power, water or sewage by the rules used (no workers, residents or electricity tag).</p>`;
   return `<div class="table-wrap supply-key"><table class="data"><thead><tr><th>Supply</th><th class="num">Substations</th><th class="num">Own connection</th><th>Coverage</th></tr></thead><tbody>${rows}</tbody></table></div>
     <p class="sub">Homes, services and most factories have no wire or pipe of their own in the game files: they draw from a substation whose ${2 * RANGE.eletric_substation} m box covers them ${factLink("gamefiles.direct_connections")}.
     The district is fed at its entry from the trunk network on the overview map.</p>`;
@@ -121,7 +122,7 @@ const BUSES = V.vehicles.filter(x => x.id.startsWith("bus") && x.tags["$RESOURCE
     from: x.tags["$AVAILABLE"]?.[0]?.[0], to: x.tags["$AVAILABLE"]?.[0]?.[1] }));
 function transit() {
   const mine = id === "microdistrict" ? D.networks.bus : D.networks.bus.filter(l => l.serves.includes(id));
-  const stops = d.buildings.filter(b => b.role === "transit").length;
+  const stops = d.buildings.filter(b => b.ref === "busstop").length;
   if (!mine.length) return `<p class="none">${d.totals.staff_per_shift ? "" : "No workers here, so no bus line."}</p>`;
   const rows = mine.map(l => {
     const circuit = 2 * polylineLength(l.pts) / 1000, bus = pickBus(BUSES, YEAR, l.jobs_per_shift);
@@ -130,7 +131,7 @@ function transit() {
       <td class="num">${fmt(l.jobs_per_shift, 0)}</td><td class="num">${fmt(circuit, 1)} km</td><td>${bus ? esc(bus.name) : "—"}</td><td class="num">${bus ? lineVehicles(circuit, bus.speed, INTERVAL) : "—"}</td></tr>`;
   }).join("");
   return `<p>${id === "microdistrict" ? `Two bus stops, on the north and south roads: every home is within walking distance of one ${factLink("walk.distance")}. These lines call here:` :
-      `${stops} bus stop at the entry. Workers come from the ${esc(mine[0].town)} town:`}</p>
+      `${stops === 1 ? "One bus stop" : stops + " bus stops"} at the entry. Workers come from the ${esc(mine[0].town)} town:`}</p>
     <div class="table-wrap"><table class="data"><thead><tr><th>${id === "microdistrict" ? "To" : "From"}</th><th>Calls at</th><th class="num">Jobs/shift</th><th class="num">Circuit</th><th>Bus (${YEAR})</th><th class="num">Buses</th></tr></thead><tbody>${rows}</tbody></table></div>
     <p class="sub">Buses = 3600 × circuit km ÷ (speed × ${INTERVAL} s) ${factLink("transit.vehicles_formula", "(formula)")}; bus capacity nearest jobs ÷ 3.5 ${factLink("transit.capacity_fraction")}. Route lengths from the overview map's sketch.</p>`;
 }

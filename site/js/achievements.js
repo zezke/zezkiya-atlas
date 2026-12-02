@@ -71,5 +71,5 @@ $("#list").addEventListener("change", e => {
 render();
 
 $("#dtable tbody").innerHTML = D.districts.map(d => `<tr id="d-${esc(d.id)}"><td><a href="districts/${esc(d.id)}.html"><strong>${esc(d.name)}</strong></a><span class="sub">${esc(d.id)}</span></td>
-  <td>${esc(d.kind)}</td><td class="num">${d.size[0]} × ${d.size[1]}</td><td class="num">${d.instances.length}</td>
+  <td>${esc(d.kind)}</td><td class="num">${d.size[0]} × ${d.size[1]}</td><td class="num">${d.instances.filter(i => !i.reserve).length}</td>
   <td class="num">${d.totals.buildings}</td><td class="num">${d.totals.staff_per_shift}</td><td class="num">${d.totals.residents || "—"}</td></tr>`).join("");

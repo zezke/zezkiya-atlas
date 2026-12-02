@@ -169,3 +169,5 @@ figure.plan { margin-left: 0; margin-right: 0; }
 #summary table.summary { max-width: 900px; }
 td details summary { cursor: pointer; }
 td details { margin: 0 0 2px; }
+.supply-key td:last-child { min-width: 230px; }
+td details, td details + .sub { min-width: 190px; }

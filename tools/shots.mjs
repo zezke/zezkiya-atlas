@@ -61,7 +61,11 @@ for (const page of pages) for (const [sz, viewport] of Object.entries(sizes)) {
   p.on("response", r => { if (r.status() >= 400) { errors++; console.error(`[${page} ${sz}] HTTP ${r.status()}: ${r.url()}`); } });
   await p.goto(base + page, { waitUntil: "networkidle" });
   const stem = page.replace(/\.html$/, "").replace("/", "-");
-  await p.screenshot({ path: `${OUT}${stem}-${sz}.png` });
+  await p.waitForTimeout(150);
+  const wide = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  if (wide > 1) { errors++; console.error(`[${page} ${sz}] page is ${wide} px wider than the screen`); }
+  const tall = await p.evaluate(() => document.documentElement.scrollHeight);
+  await p.screenshot({ path: `${OUT}${stem}-${sz}.png`, fullPage: tall <= 9000, ...(tall > 9000 ? { clip: { x: 0, y: 0, width: viewport.width, height: 3000 }, fullPage: true } : {}) });
   for (const [name, act] of states[page] || []) {
     await act(p); await p.waitForTimeout(200);
     await p.screenshot({ path: `${OUT}${stem}-${name}-${sz}.png` });

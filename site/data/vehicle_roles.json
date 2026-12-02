@@ -311,7 +311,8 @@
    "bus"
   ]
  },
- "lines_note": "Vehicles on a line or schedule call here; they are not added to the building. Coal and iron mines: $VEHICLE_PASSANGER_ONLY in the game file, their stations take passenger vehicles only.",
+ "lines_note": "Vehicles on a line or schedule call here; they are not added to the building.",
+ "mines_note": "Coal and iron mines: $VEHICLE_PASSANGER_ONLY in the game file, their stations take passenger vehicles only.",
  "depot": {
   "TYPE_ROADDEPO": "Any road vehicle can be kept and bought here; nothing has to be added."
  }

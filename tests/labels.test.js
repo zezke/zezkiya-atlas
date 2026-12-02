@@ -29,7 +29,7 @@ for (const d of D.districts) test(`every building of ${d.id} gets its full name 
   assert.deepEqual(missing, []);
 });
 for (const d of D.districts) test(`every building of ${d.id} has a name or number on the desktop plan`, () => {
-  const [W, H] = d.size, pad = Math.max(W, H) * 0.04 + 10, view = [-pad, -pad, W + 2 * pad, H + 2 * pad + Math.max(W, H) * 0.05 + 15];
+  const [W, H] = d.size, pad = Math.max(W, H) * 0.04 + 10, view = [-pad, -pad, W + 2 * pad, H + 2 * pad + Math.max(W, H) * 0.07 + 15];
   const upp = Math.max(view[2] / 900, view[3] / 900), codes = [...new Set(d.buildings.map(b => b.ref || b.name))];
   const items = d.buildings.map(b => ({ x: b.x, y: b.y, w: b.w, h: b.h, text: b.name, code: String(codes.indexOf(b.ref || b.name) + 1) }));
   const got = new Set(placeLabels(items, view, upp).map(l => l.i));

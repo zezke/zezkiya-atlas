@@ -29,7 +29,7 @@
     ]
    },
    {
-    "choice": "11 reserve microdistricts and 10 second sites for populations up to 100,000",
+    "choice": "11 reserve microdistricts and 11 second sites for populations up to 100,000",
     "why": "the slider goes to 100,000; twice the plan, so a second site of each growing district; buildings not needed at a population are drawn faded",
     "facts": [
      "my.slider.range"
@@ -4502,16 +4502,6 @@
      "staff": 10
     },
     {
-     "ref": "sewage_discharge",
-     "name": "Sewage discharge",
-     "x": 362.5,
-     "y": 10.0,
-     "w": 14.7,
-     "h": 26.8,
-     "rot": 0,
-     "role": "discharge"
-    },
-    {
      "ref": "eletric_substation",
      "name": "Electric substation",
      "x": 248,
@@ -4581,12 +4571,12 @@
     },
     {
      "out": "treated water",
-     "to": "river"
+     "to": "sewage outlet"
     }
    ],
    "notes": [
     {
-     "text": "Sewage treated and discharged into the river, downstream (south) of the city.",
+     "text": "Sewage treated, then piped to the outlet on the river, downstream (south) of the city.",
      "facts": [
       "infra.sewage_chain",
       "water.discharge_1km"
@@ -4693,8 +4683,150 @@
     }
    ],
    "totals": {
-    "buildings": 6,
+    "buildings": 5,
     "staff_per_shift": 30,
+    "residents": 0
+   }
+  },
+  {
+   "id": "sewage_outlet",
+   "name": "Sewage outlet",
+   "kind": "utility",
+   "size": [
+    80,
+    52.8
+   ],
+   "instances": [
+    {
+     "id": "sewage_outlet",
+     "origin": [
+      10126,
+      16330
+     ]
+    },
+    {
+     "id": "sewage_outlet2",
+     "origin": [
+      10146,
+      16170
+     ],
+     "reserve": true
+    }
+   ],
+   "buildings": [
+    {
+     "ref": "sewage_discharge",
+     "name": "Sewage discharge",
+     "x": 10.0,
+     "y": 10.0,
+     "w": 14.7,
+     "h": 26.8,
+     "rot": 0,
+     "role": "discharge"
+    },
+    {
+     "ref": "sewage_discharge",
+     "name": "Sewage discharge",
+     "x": 36.7,
+     "y": 10.0,
+     "w": 14.7,
+     "h": 26.8,
+     "rot": 0,
+     "role": "discharge"
+    }
+   ],
+   "roads": [
+    {
+     "surface": "asphalt road",
+     "pts": [
+      [
+       0,
+       4.0
+      ],
+      [
+       80,
+       4.0
+      ]
+     ]
+    },
+    {
+     "surface": "asphalt road",
+     "pts": [
+      [
+       0,
+       42.8
+      ],
+      [
+       80,
+       42.8
+      ]
+     ]
+    },
+    {
+     "surface": "asphalt road",
+     "pts": [
+      [
+       0,
+       4.0
+      ],
+      [
+       0,
+       42.8
+      ]
+     ]
+    }
+   ],
+   "paths": [],
+   "flows": [
+    {
+     "in": "treated water",
+     "from": "sewage treatment"
+    },
+    {
+     "out": "treated water",
+     "to": "river"
+    }
+   ],
+   "notes": [
+    {
+     "text": "2 outlets on the water's edge: one serves 50,700 citizens.",
+     "facts": [
+      "infra.sewage_chain",
+      "water.outlet_pop",
+      "water.discharge_1km"
+     ]
+    }
+   ],
+   "entry": [
+    0,
+    4.0
+   ],
+   "supply": [
+    {
+     "kind": "power",
+     "segments": [],
+     "targets": 0,
+     "reached": 0,
+     "through": []
+    },
+    {
+     "kind": "water",
+     "segments": [],
+     "targets": 0,
+     "reached": 0,
+     "through": []
+    },
+    {
+     "kind": "sewage",
+     "segments": [],
+     "targets": 0,
+     "reached": 0,
+     "through": []
+    }
+   ],
+   "totals": {
+    "buildings": 2,
+    "staff_per_shift": 0,
     "residents": 0
    }
   },
@@ -5609,20 +5741,10 @@
    ],
    "buildings": [
     {
-     "ref": "busstop",
-     "name": "Bus stop",
+     "ref": "farm_large",
+     "name": "Large farm",
      "x": 10.0,
      "y": 10.0,
-     "w": 32.0,
-     "h": 20.4,
-     "rot": 0,
-     "role": "transit"
-    },
-    {
-     "ref": "farm_large",
-     "name": "Large farm",
-     "x": 54.0,
-     "y": 10.0,
      "w": 153.6,
      "h": 82.0,
      "rot": 0,
@@ -5631,7 +5753,7 @@
     {
      "ref": "farm_large",
      "name": "Large farm",
-     "x": 219.6,
+     "x": 175.6,
      "y": 10.0,
      "w": 153.6,
      "h": 82.0,
@@ -5641,7 +5763,7 @@
     {
      "ref": "field_big",
      "name": "Big field",
-     "x": 385.2,
+     "x": 341.2,
      "y": 10.0,
      "w": 286.0,
      "h": 168.0,
@@ -5653,7 +5775,7 @@
     {
      "ref": "field_big",
      "name": "Big field",
-     "x": 683.2,
+     "x": 639.2,
      "y": 10.0,
      "w": 286.0,
      "h": 168.0,
@@ -5665,7 +5787,7 @@
     {
      "ref": "field_big",
      "name": "Big field",
-     "x": 981.2,
+     "x": 937.2,
      "y": 10.0,
      "w": 286.0,
      "h": 168.0,
@@ -5677,7 +5799,7 @@
     {
      "ref": "field_big",
      "name": "Big field",
-     "x": 1279.2,
+     "x": 1235.2,
      "y": 10.0,
      "w": 286.0,
      "h": 168.0,
@@ -5689,7 +5811,7 @@
     {
      "ref": "field_big",
      "name": "Big field",
-     "x": 1577.2,
+     "x": 1533.2,
      "y": 10.0,
      "w": 286.0,
      "h": 168.0,
@@ -5701,7 +5823,7 @@
     {
      "ref": "field_big",
      "name": "Big field",
-     "x": 1875.2,
+     "x": 1831.2,
      "y": 10.0,
      "w": 286.0,
      "h": 168.0,
@@ -6168,7 +6290,7 @@
     }
    ],
    "totals": {
-    "buildings": 34,
+    "buildings": 33,
     "staff_per_shift": 0,
     "residents": 0
    }
@@ -8905,9 +9027,19 @@
    ],
    "buildings": [
     {
+     "ref": "busstop",
+     "name": "Bus stop",
+     "x": 10.0,
+     "y": 10.0,
+     "w": 32.0,
+     "h": 20.4,
+     "rot": 0,
+     "role": "transit"
+    },
+    {
      "ref": "airport_terminal_small",
      "name": "Airport terminal",
-     "x": 10.0,
+     "x": 54.0,
      "y": 10.0,
      "w": 58.5,
      "h": 30.4,
@@ -8917,7 +9049,7 @@
     {
      "ref": "control_tower",
      "name": "Control tower",
-     "x": 80.5,
+     "x": 124.5,
      "y": 10.0,
      "w": 18.3,
      "h": 18.3,
@@ -8928,7 +9060,7 @@
     {
      "ref": "airplaneparking_50",
      "name": "Airplane parking 50m",
-     "x": 110.8,
+     "x": 154.8,
      "y": 10.0,
      "w": 50.6,
      "h": 52.0,
@@ -8938,7 +9070,7 @@
     {
      "ref": "airplaneparking_50",
      "name": "Airplane parking 50m",
-     "x": 173.4,
+     "x": 217.4,
      "y": 10.0,
      "w": 50.6,
      "h": 52.0,
@@ -8948,7 +9080,7 @@
     {
      "ref": "airplaneparking_50",
      "name": "Airplane parking 50m",
-     "x": 236.0,
+     "x": 280.0,
      "y": 10.0,
      "w": 50.6,
      "h": 52.0,
@@ -8958,7 +9090,7 @@
     {
      "ref": "airport_road_connection",
      "name": "Airport road connection",
-     "x": 298.6,
+     "x": 342.6,
      "y": 10.0,
      "w": 15.1,
      "h": 19.8,
@@ -8968,7 +9100,7 @@
     {
      "ref": null,
      "name": "Runway",
-     "x": 325.70000000000005,
+     "x": 369.70000000000005,
      "y": 10.0,
      "w": 60.0,
      "h": 60.0,
@@ -8980,7 +9112,7 @@
     {
      "ref": "eletric_substation",
      "name": "Electric substation",
-     "x": 84,
+     "x": 128,
      "y": 32,
      "w": 8.6,
      "h": 5.9,
@@ -8990,7 +9122,7 @@
     {
      "ref": "water_substation",
      "name": "Water substation",
-     "x": 72,
+     "x": 116,
      "y": 16,
      "w": 4.7,
      "h": 5.1,
@@ -9000,7 +9132,7 @@
     {
      "ref": "sewage_substation",
      "name": "Sewage tank",
-     "x": 72,
+     "x": 116,
      "y": 24,
      "w": 5.5,
      "h": 4.8,
@@ -9099,27 +9231,27 @@
         76.0
        ],
        [
-        74.75,
+        118.75,
         76.0
        ]
       ],
       [
        [
-        74.75,
+        118.75,
         76.0
        ],
        [
-        88.3,
+        132.3,
         76.0
        ]
       ],
       [
        [
-        88.3,
+        132.3,
         76.0
        ],
        [
-        88.3,
+        132.3,
         35.0
        ]
       ]
@@ -9137,27 +9269,37 @@
         4.0
        ],
        [
-        39.25,
+        26.0,
         4.0
        ]
       ],
       [
        [
-        39.25,
+        26.0,
         4.0
        ],
        [
-        74.35,
+        83.25,
         4.0
        ]
       ],
       [
        [
-        74.35,
+        83.25,
         4.0
        ],
        [
-        74.3,
+        118.35,
+        4.0
+       ]
+      ],
+      [
+       [
+        118.35,
+        4.0
+       ],
+       [
+        118.3,
         18.6
        ]
       ]
@@ -9185,17 +9327,17 @@
         76.0
        ],
        [
-        74.75,
+        118.75,
         76.0
        ]
       ],
       [
        [
-        74.75,
+        118.75,
         76.0
        ],
        [
-        74.8,
+        118.8,
         26.4
        ]
       ]
@@ -9206,7 +9348,7 @@
     }
    ],
    "totals": {
-    "buildings": 10,
+    "buildings": 11,
     "staff_per_shift": 20,
     "residents": 0
    }
@@ -10096,6 +10238,24 @@
     ]
    },
    {
+    "from": "sewage",
+    "to": "sewage_outlet",
+    "pts": [
+     [
+      10500,
+      16304.0
+     ],
+     [
+      10126,
+      16304.0
+     ],
+     [
+      10126,
+      16334.0
+     ]
+    ]
+   },
+   {
     "from": "logistics",
     "to": "md5",
     "pts": [
@@ -10560,6 +10720,24 @@
      [
       15160,
       13874.0
+     ]
+    ]
+   },
+   {
+    "from": "sewage_outlet",
+    "to": "sewage_outlet2",
+    "pts": [
+     [
+      10126,
+      16334.0
+     ],
+     [
+      10146,
+      16334.0
+     ],
+     [
+      10146,
+      16174.0
      ]
     ]
    },
@@ -13034,6 +13212,42 @@
       17370
      ]
     ]
+   },
+   {
+    "from": "sewage",
+    "to": "sewage_outlet",
+    "pts": [
+     [
+      10500,
+      16304.0
+     ],
+     [
+      10126,
+      16304.0
+     ],
+     [
+      10126,
+      16334.0
+     ]
+    ]
+   },
+   {
+    "from": "sewage2",
+    "to": "sewage_outlet2",
+    "pts": [
+     [
+      10500,
+      16004.0
+     ],
+     [
+      10146,
+      16004.0
+     ],
+     [
+      10146,
+      16174.0
+     ]
+    ]
    }
   ],
   "rail": [
@@ -14733,6 +14947,37 @@
    "reserve": true
   },
   {
+   "id": "sewage_outlet",
+   "district": "sewage_outlet",
+   "pt": [
+    10126,
+    16334.0
+   ],
+   "rect": {
+    "x": 10126,
+    "y": 16330,
+    "w": 80,
+    "h": 52.8
+   },
+   "town": null
+  },
+  {
+   "id": "sewage_outlet2",
+   "district": "sewage_outlet",
+   "pt": [
+    10146,
+    16174.0
+   ],
+   "rect": {
+    "x": 10146,
+    "y": 16170,
+    "w": 80,
+    "h": 52.8
+   },
+   "town": null,
+   "reserve": true
+  },
+  {
    "id": "waste_transfer",
    "district": "waste_transfer",
    "pt": [
@@ -15077,6 +15322,22 @@
    "district": "sewage"
   },
   {
+   "id": "overlap.sewage_outlet",
+   "rule": "no overlapping footprints; every building inside its district",
+   "facts": [],
+   "status": "pass",
+   "detail": "0 overlaps, 0 outside",
+   "district": "sewage_outlet"
+  },
+  {
+   "id": "crossing.sewage_outlet",
+   "rule": "no road or footpath through a building",
+   "facts": [],
+   "status": "pass",
+   "detail": "0 buildings crossed",
+   "district": "sewage_outlet"
+  },
+  {
    "id": "overlap.waste_transfer",
    "rule": "no overlapping footprints; every building inside its district",
    "facts": [],
@@ -15246,11 +15507,31 @@
   },
   {
    "id": "map.river",
-   "rule": "no district (except the sewage discharge) lies on the traced river",
+   "rule": "no district lies on the traced river",
    "facts": [],
    "status": "pass",
    "detail": "0 on the river",
    "district": null
+  },
+  {
+   "id": "river.sewage_outlet",
+   "rule": "sewage outlet on the water's edge (traced river, about ±300 m)",
+   "facts": [
+    "infra.sewage_chain"
+   ],
+   "status": "pass",
+   "detail": "5 m from the traced river",
+   "district": "sewage_outlet"
+  },
+  {
+   "id": "river.sewage_outlet2",
+   "rule": "sewage outlet on the water's edge (traced river, about ±300 m)",
+   "facts": [
+    "infra.sewage_chain"
+   ],
+   "status": "pass",
+   "detail": "5 m from the traced river",
+   "district": "sewage_outlet"
   },
   {
    "id": "supply.power.microdistrict",
@@ -15348,7 +15629,7 @@
     "gamefiles.direct_connections"
    ],
    "status": "pass",
-   "detail": "2 buildings, 1 substations, 0 direct (F1-grid alignment not modelled)",
+   "detail": "2 buildings, 1 substation, 0 direct (F1-grid alignment not modelled)",
    "district": "sewage"
   },
   {
@@ -15359,7 +15640,7 @@
     "gamefiles.direct_connections"
    ],
    "status": "pass",
-   "detail": "2 buildings, 1 substations, 0 direct (F1-grid alignment not modelled)",
+   "detail": "2 buildings, 1 substation, 0 direct (F1-grid alignment not modelled)",
    "district": "sewage"
   },
   {
@@ -15370,7 +15651,7 @@
     "gamefiles.direct_connections"
    ],
    "status": "pass",
-   "detail": "5 buildings, 1 substations, 0 direct (F1-grid alignment not modelled)",
+   "detail": "5 buildings, 1 substation, 0 direct (F1-grid alignment not modelled)",
    "district": "waste"
   },
   {
@@ -15381,7 +15662,7 @@
     "gamefiles.direct_connections"
    ],
    "status": "pass",
-   "detail": "5 buildings, 1 substations, 0 direct (F1-grid alignment not modelled)",
+   "detail": "5 buildings, 1 substation, 0 direct (F1-grid alignment not modelled)",
    "district": "waste"
   },
   {
@@ -15392,7 +15673,7 @@
     "gamefiles.direct_connections"
    ],
    "status": "pass",
-   "detail": "5 buildings, 1 substations, 0 direct (F1-grid alignment not modelled)",
+   "detail": "5 buildings, 1 substation, 0 direct (F1-grid alignment not modelled)",
    "district": "waste"
   },
   {
@@ -15403,7 +15684,7 @@
     "gamefiles.direct_connections"
    ],
    "status": "pass",
-   "detail": "4 buildings, 1 substations, 0 direct (F1-grid alignment not modelled)",
+   "detail": "4 buildings, 1 substation, 0 direct (F1-grid alignment not modelled)",
    "district": "food"
   },
   {
@@ -15414,7 +15695,7 @@
     "gamefiles.direct_connections"
    ],
    "status": "pass",
-   "detail": "4 buildings, 1 substations, 0 direct (F1-grid alignment not modelled)",
+   "detail": "4 buildings, 1 substation, 0 direct (F1-grid alignment not modelled)",
    "district": "food"
   },
   {
@@ -15425,7 +15706,7 @@
     "gamefiles.direct_connections"
    ],
    "status": "pass",
-   "detail": "4 buildings, 1 substations, 0 direct (F1-grid alignment not modelled)",
+   "detail": "4 buildings, 1 substation, 0 direct (F1-grid alignment not modelled)",
    "district": "food"
   },
   {
@@ -15436,7 +15717,7 @@
     "gamefiles.direct_connections"
    ],
    "status": "pass",
-   "detail": "11 buildings, 1 substations, 0 direct (F1-grid alignment not modelled)",
+   "detail": "11 buildings, 1 substation, 0 direct (F1-grid alignment not modelled)",
    "district": "materials"
   },
   {
@@ -15447,7 +15728,7 @@
     "gamefiles.direct_connections"
    ],
    "status": "pass",
-   "detail": "11 buildings, 1 substations, 1 direct (F1-grid alignment not modelled)",
+   "detail": "11 buildings, 1 substation, 1 direct (F1-grid alignment not modelled)",
    "district": "materials"
   },
   {
@@ -15458,7 +15739,7 @@
     "gamefiles.direct_connections"
    ],
    "status": "pass",
-   "detail": "11 buildings, 1 substations, 0 direct (F1-grid alignment not modelled)",
+   "detail": "11 buildings, 1 substation, 0 direct (F1-grid alignment not modelled)",
    "district": "materials"
   },
   {
@@ -15469,7 +15750,7 @@
     "gamefiles.direct_connections"
    ],
    "status": "pass",
-   "detail": "11 buildings, 1 substations, 0 direct (F1-grid alignment not modelled)",
+   "detail": "11 buildings, 1 substation, 0 direct (F1-grid alignment not modelled)",
    "district": "oil"
   },
   {
@@ -15480,7 +15761,7 @@
     "gamefiles.direct_connections"
    ],
    "status": "pass",
-   "detail": "11 buildings, 1 substations, 9 direct (F1-grid alignment not modelled)",
+   "detail": "11 buildings, 1 substation, 9 direct (F1-grid alignment not modelled)",
    "district": "oil"
   },
   {
@@ -15491,7 +15772,7 @@
     "gamefiles.direct_connections"
    ],
    "status": "pass",
-   "detail": "11 buildings, 1 substations, 9 direct (F1-grid alignment not modelled)",
+   "detail": "11 buildings, 1 substation, 9 direct (F1-grid alignment not modelled)",
    "district": "oil"
   },
   {
@@ -15502,7 +15783,7 @@
     "gamefiles.direct_connections"
    ],
    "status": "pass",
-   "detail": "5 buildings, 1 substations, 0 direct (F1-grid alignment not modelled)",
+   "detail": "5 buildings, 1 substation, 0 direct (F1-grid alignment not modelled)",
    "district": "light"
   },
   {
@@ -15513,7 +15794,7 @@
     "gamefiles.direct_connections"
    ],
    "status": "pass",
-   "detail": "5 buildings, 1 substations, 1 direct (F1-grid alignment not modelled)",
+   "detail": "5 buildings, 1 substation, 1 direct (F1-grid alignment not modelled)",
    "district": "light"
   },
   {
@@ -15524,7 +15805,7 @@
     "gamefiles.direct_connections"
    ],
    "status": "pass",
-   "detail": "5 buildings, 1 substations, 1 direct (F1-grid alignment not modelled)",
+   "detail": "5 buildings, 1 substation, 1 direct (F1-grid alignment not modelled)",
    "district": "light"
   },
   {
@@ -15535,7 +15816,7 @@
     "gamefiles.direct_connections"
    ],
    "status": "pass",
-   "detail": "1 buildings, 1 substations, 0 direct (F1-grid alignment not modelled)",
+   "detail": "1 building, 1 substation, 0 direct (F1-grid alignment not modelled)",
    "district": "airport"
   },
   {
@@ -15546,7 +15827,7 @@
     "gamefiles.direct_connections"
    ],
    "status": "pass",
-   "detail": "1 buildings, 1 substations, 0 direct (F1-grid alignment not modelled)",
+   "detail": "1 building, 1 substation, 0 direct (F1-grid alignment not modelled)",
    "district": "airport"
   },
   {
@@ -15557,7 +15838,7 @@
     "gamefiles.direct_connections"
    ],
    "status": "pass",
-   "detail": "1 buildings, 1 substations, 0 direct (F1-grid alignment not modelled)",
+   "detail": "1 building, 1 substation, 0 direct (F1-grid alignment not modelled)",
    "district": "airport"
   },
   {
@@ -16049,24 +16330,24 @@
    "district": "microdistrict"
   },
   {
-   "id": "standoff.sewage.sewage_discharge",
+   "id": "standoff.sewage_outlet.sewage_discharge",
    "rule": "Sewage discharge at least 1000 m from homes",
    "facts": [
     "water.discharge_1km"
    ],
    "status": "pass",
-   "detail": "1844 m to the nearest home",
-   "district": "sewage"
+   "detail": "2 on site sewage_outlet, the closest 2544 m from a home",
+   "district": "sewage_outlet"
   },
   {
-   "id": "standoff.sewage.sewage_discharge",
+   "id": "standoff.sewage_outlet2.sewage_discharge",
    "rule": "Sewage discharge at least 1000 m from homes",
    "facts": [
     "water.discharge_1km"
    ],
    "status": "pass",
-   "detail": "1844 m to the nearest home",
-   "district": "sewage"
+   "detail": "2 on site sewage_outlet2, the closest 2525 m from a home",
+   "district": "sewage_outlet"
   },
   {
    "id": "standoff.waste_transfer.containerstorage_big",
@@ -16075,17 +16356,7 @@
     "waste.transfer_200m"
    ],
    "status": "pass",
-   "detail": "280 m to the nearest home",
-   "district": "waste_transfer"
-  },
-  {
-   "id": "standoff.waste_transfer.containerstorage_big",
-   "rule": "Transfer for big garbage containers (large) at least 200 m from homes",
-   "facts": [
-    "waste.transfer_200m"
-   ],
-   "status": "pass",
-   "detail": "324 m to the nearest home",
+   "detail": "2 on site waste_transfer, the closest 280 m from a home",
    "district": "waste_transfer"
   },
   {
@@ -16095,7 +16366,7 @@
     "poll.standoff.1800"
    ],
    "status": "pass",
-   "detail": "2230 m to the nearest home",
+   "detail": "1 on site waste, the closest 2230 m from a home",
    "district": "waste"
   },
   {
@@ -16105,17 +16376,7 @@
     "poll.ash_bio_dumps"
    ],
    "status": "pass",
-   "detail": "2231 m to the nearest home",
-   "district": "waste"
-  },
-  {
-   "id": "standoff.waste.waste_storage_basic_big",
-   "rule": "Dump (medium) at least 500 m from homes",
-   "facts": [
-    "poll.ash_bio_dumps"
-   ],
-   "status": "pass",
-   "detail": "2233 m to the nearest home",
+   "detail": "2 on site waste, the closest 2231 m from a home",
    "district": "waste"
   },
   {
@@ -16125,47 +16386,37 @@
     "poll.hazard_incinerator"
    ],
    "status": "pass",
-   "detail": "1967 m to the nearest home",
+   "detail": "1 on site waste, the closest 1967 m from a home",
    "district": "waste"
   },
   {
-   "id": "standoff.waste.incinerator_big",
+   "id": "standoff.waste2.incinerator_big",
    "rule": "Incinerator (large) at least 1800 m from homes",
    "facts": [
     "poll.standoff.1800"
    ],
    "status": "pass",
-   "detail": "2318 m to the nearest home",
+   "detail": "1 on site waste2, the closest 2318 m from a home",
    "district": "waste"
   },
   {
-   "id": "standoff.waste.waste_storage_basic_big",
+   "id": "standoff.waste2.waste_storage_basic_big",
    "rule": "Dump (medium) at least 500 m from homes",
    "facts": [
     "poll.ash_bio_dumps"
    ],
    "status": "pass",
-   "detail": "2410 m to the nearest home",
+   "detail": "2 on site waste2, the closest 2410 m from a home",
    "district": "waste"
   },
   {
-   "id": "standoff.waste.waste_storage_basic_big",
-   "rule": "Dump (medium) at least 500 m from homes",
-   "facts": [
-    "poll.ash_bio_dumps"
-   ],
-   "status": "pass",
-   "detail": "2433 m to the nearest home",
-   "district": "waste"
-  },
-  {
-   "id": "standoff.waste.HAZARD_DUMP",
+   "id": "standoff.waste2.HAZARD_DUMP",
    "rule": "Hazardous waste dump at least 1500 m from homes",
    "facts": [
     "poll.hazard_incinerator"
    ],
    "status": "pass",
-   "detail": "2003 m to the nearest home",
+   "detail": "1 on site waste2, the closest 2003 m from a home",
    "district": "waste"
   },
   {
@@ -16175,7 +16426,7 @@
     "poll.standoff.300"
    ],
    "status": "pass",
-   "detail": "410 m to the nearest home",
+   "detail": "1 on site materials, the closest 410 m from a home",
    "district": "materials"
   },
   {
@@ -16185,27 +16436,27 @@
     "poll.standoff.300"
    ],
    "status": "pass",
-   "detail": "500 m to the nearest home",
+   "detail": "1 on site materials, the closest 500 m from a home",
    "district": "materials"
   },
   {
-   "id": "standoff.materials.gravel_processing",
+   "id": "standoff.materials2.gravel_processing",
    "rule": "Gravel processing plant at least 300 m from homes",
    "facts": [
     "poll.standoff.300"
    ],
    "status": "pass",
-   "detail": "434 m to the nearest home",
+   "detail": "1 on site materials2, the closest 434 m from a home",
    "district": "materials"
   },
   {
-   "id": "standoff.materials.sawmill",
+   "id": "standoff.materials2.sawmill",
    "rule": "Sawmill at least 300 m from homes",
    "facts": [
     "poll.standoff.300"
    ],
    "status": "pass",
-   "detail": "530 m to the nearest home",
+   "detail": "1 on site materials2, the closest 530 m from a home",
    "district": "materials"
   },
   {
@@ -16215,417 +16466,7 @@
     "poll.standoff.500a"
    ],
    "status": "pass",
-   "detail": "2246 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2233 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2221 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2209 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2197 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2185 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2173 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2161 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2150 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2138 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2127 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2116 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2105 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2094 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2083 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2072 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2062 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2051 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2041 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2031 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2021 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2011 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2002 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "1992 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "1983 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "1974 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "1965 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2241 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2228 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2216 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2203 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2191 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2178 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2166 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2154 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2142 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2130 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2118 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2106 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2095 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2083 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2072 m to the nearest home",
+   "detail": "42 on site oil, the closest 1965 m from a home",
    "district": "oil"
   },
   {
@@ -16635,7 +16476,7 @@
     "poll.standoff.1250"
    ],
    "status": "pass",
-   "detail": "1915 m to the nearest home",
+   "detail": "1 on site oil, the closest 1915 m from a home",
    "district": "oil"
   },
   {
@@ -16645,607 +16486,37 @@
     "poll.standoff.1250"
    ],
    "status": "pass",
-   "detail": "1942 m to the nearest home",
+   "detail": "9 on site oil, the closest 1795 m from a home",
    "district": "oil"
   },
   {
-   "id": "standoff.oil.chemical_plant",
-   "rule": "Chemical plant at least 1250 m from homes",
-   "facts": [
-    "poll.standoff.1250"
-   ],
-   "status": "pass",
-   "detail": "2066 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.chemical_plant",
-   "rule": "Chemical plant at least 1250 m from homes",
-   "facts": [
-    "poll.standoff.1250"
-   ],
-   "status": "pass",
-   "detail": "2006 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.chemical_plant",
-   "rule": "Chemical plant at least 1250 m from homes",
-   "facts": [
-    "poll.standoff.1250"
-   ],
-   "status": "pass",
-   "detail": "1949 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.chemical_plant",
-   "rule": "Chemical plant at least 1250 m from homes",
-   "facts": [
-    "poll.standoff.1250"
-   ],
-   "status": "pass",
-   "detail": "1895 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.chemical_plant",
-   "rule": "Chemical plant at least 1250 m from homes",
-   "facts": [
-    "poll.standoff.1250"
-   ],
-   "status": "pass",
-   "detail": "1843 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.chemical_plant",
-   "rule": "Chemical plant at least 1250 m from homes",
-   "facts": [
-    "poll.standoff.1250"
-   ],
-   "status": "pass",
-   "detail": "1795 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.chemical_plant",
-   "rule": "Chemical plant at least 1250 m from homes",
-   "facts": [
-    "poll.standoff.1250"
-   ],
-   "status": "pass",
-   "detail": "2020 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.chemical_plant",
-   "rule": "Chemical plant at least 1250 m from homes",
-   "facts": [
-    "poll.standoff.1250"
-   ],
-   "status": "pass",
-   "detail": "1959 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
+   "id": "standoff.oil2.oil_mine",
    "rule": "Pumpjack at least 500 m from homes",
    "facts": [
     "poll.standoff.500a"
    ],
    "status": "pass",
-   "detail": "2546 m to the nearest home",
+   "detail": "42 on site oil2, the closest 2302 m from a home",
    "district": "oil"
   },
   {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2535 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2524 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2514 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2503 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2493 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2482 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2472 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2462 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2452 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2442 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2432 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2423 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2413 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2404 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2395 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2386 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2377 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2368 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2359 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2351 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2342 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2334 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2326 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2318 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2310 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2302 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2536 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2525 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2514 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2503 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2492 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2481 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2470 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2459 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2449 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2438 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2428 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2418 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2408 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2398 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_mine",
-   "rule": "Pumpjack at least 500 m from homes",
-   "facts": [
-    "poll.standoff.500a"
-   ],
-   "status": "pass",
-   "detail": "2388 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.oil_rafinery_v2",
+   "id": "standoff.oil2.oil_rafinery_v2",
    "rule": "Oil refinery at least 1250 m from homes",
    "facts": [
     "poll.standoff.1250"
    ],
    "status": "pass",
-   "detail": "2236 m to the nearest home",
+   "detail": "1 on site oil2, the closest 2236 m from a home",
    "district": "oil"
   },
   {
-   "id": "standoff.oil.chemical_plant",
+   "id": "standoff.oil2.chemical_plant",
    "rule": "Chemical plant at least 1250 m from homes",
    "facts": [
     "poll.standoff.1250"
    ],
    "status": "pass",
-   "detail": "2273 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.chemical_plant",
-   "rule": "Chemical plant at least 1250 m from homes",
-   "facts": [
-    "poll.standoff.1250"
-   ],
-   "status": "pass",
-   "detail": "2357 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.chemical_plant",
-   "rule": "Chemical plant at least 1250 m from homes",
-   "facts": [
-    "poll.standoff.1250"
-   ],
-   "status": "pass",
-   "detail": "2304 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.chemical_plant",
-   "rule": "Chemical plant at least 1250 m from homes",
-   "facts": [
-    "poll.standoff.1250"
-   ],
-   "status": "pass",
-   "detail": "2255 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.chemical_plant",
-   "rule": "Chemical plant at least 1250 m from homes",
-   "facts": [
-    "poll.standoff.1250"
-   ],
-   "status": "pass",
-   "detail": "2208 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.chemical_plant",
-   "rule": "Chemical plant at least 1250 m from homes",
-   "facts": [
-    "poll.standoff.1250"
-   ],
-   "status": "pass",
-   "detail": "2164 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.chemical_plant",
-   "rule": "Chemical plant at least 1250 m from homes",
-   "facts": [
-    "poll.standoff.1250"
-   ],
-   "status": "pass",
-   "detail": "2123 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.chemical_plant",
-   "rule": "Chemical plant at least 1250 m from homes",
-   "facts": [
-    "poll.standoff.1250"
-   ],
-   "status": "pass",
-   "detail": "2306 m to the nearest home",
-   "district": "oil"
-  },
-  {
-   "id": "standoff.oil.chemical_plant",
-   "rule": "Chemical plant at least 1250 m from homes",
-   "facts": [
-    "poll.standoff.1250"
-   ],
-   "status": "pass",
-   "detail": "2253 m to the nearest home",
+   "detail": "9 on site oil2, the closest 2123 m from a home",
    "district": "oil"
   },
   {
@@ -17255,7 +16526,7 @@
     "poll.standoff.700"
    ],
    "status": "pass",
-   "detail": "1015 m to the nearest home",
+   "detail": "1 on site light, the closest 1015 m from a home",
    "district": "light"
   },
   {
@@ -17265,27 +16536,27 @@
     "poll.standoff.700"
    ],
    "status": "pass",
-   "detail": "929 m to the nearest home",
+   "detail": "1 on site light, the closest 929 m from a home",
    "district": "light"
   },
   {
-   "id": "standoff.light.eletronic_components_factory",
+   "id": "standoff.light2.eletronic_components_factory",
    "rule": "Electrical components factory at least 700 m from homes",
    "facts": [
     "poll.standoff.700"
    ],
    "status": "pass",
-   "detail": "1008 m to the nearest home",
+   "detail": "1 on site light2, the closest 1008 m from a home",
    "district": "light"
   },
   {
-   "id": "standoff.light.eletronic_factory",
+   "id": "standoff.light2.eletronic_factory",
    "rule": "Electronics assembly hall at least 700 m from homes",
    "facts": [
     "poll.standoff.700"
    ],
    "status": "pass",
-   "detail": "921 m to the nearest home",
+   "detail": "1 on site light2, the closest 921 m from a home",
    "district": "light"
   },
   {
@@ -17295,37 +16566,17 @@
     "poll.standoff.1000"
    ],
    "status": "pass",
-   "detail": "2166 m to the nearest home",
+   "detail": "2 on site heavy, the closest 2166 m from a home",
    "district": "heavy"
   },
   {
-   "id": "standoff.heavy.iron_mine",
+   "id": "standoff.heavy2.iron_mine",
    "rule": "Iron mine at least 1000 m from homes",
    "facts": [
     "poll.standoff.1000"
    ],
    "status": "pass",
-   "detail": "2166 m to the nearest home",
-   "district": "heavy"
-  },
-  {
-   "id": "standoff.heavy.iron_mine",
-   "rule": "Iron mine at least 1000 m from homes",
-   "facts": [
-    "poll.standoff.1000"
-   ],
-   "status": "pass",
-   "detail": "1816 m to the nearest home",
-   "district": "heavy"
-  },
-  {
-   "id": "standoff.heavy.iron_mine",
-   "rule": "Iron mine at least 1000 m from homes",
-   "facts": [
-    "poll.standoff.1000"
-   ],
-   "status": "pass",
-   "detail": "1816 m to the nearest home",
+   "detail": "2 on site heavy2, the closest 1816 m from a home",
    "district": "heavy"
   },
   {
@@ -17636,8 +16887,18 @@
     "water.pipe_segment"
    ],
    "status": "pass",
-   "detail": "39 runs, all shorter",
+   "detail": "41 runs, all shorter",
    "district": null
+  },
+  {
+   "id": "sewage.outlet",
+   "rule": "outlets cover the population",
+   "facts": [
+    "water.outlet_pop"
+   ],
+   "status": "pass",
+   "detail": "2 × 50,700 citizens for 52,030",
+   "district": "sewage_outlet"
   },
   {
    "id": "waste.local",
