@@ -67,6 +67,16 @@
    "status": "partly filled"
   },
   {
+   "id": "rail.direct_connection",
+   "item": "Direct (factory) connections",
+   "detail": "How long a direct connection between a station and a storage may be, and whether a train distribution office also counts storages with a track of their own, is not in docs/. The plan keeps the meat storage 12 m from the cargo station and puts the warehouses on the track.",
+   "blocks": [
+    "train distribution office",
+    "meat storage"
+   ],
+   "rank": 7
+  },
+  {
    "id": "export.amounts",
    "item": "How much of each export to sell",
    "detail": "Profit per factory comes from the Factory Guide at 1960 prices; prices in my 1970 game, and how they move, are not in docs/. The plan sizes export industry by jobs, not by income.",
@@ -74,10 +84,10 @@
     "export income",
     "industry size"
    ],
-   "rank": 7
+   "rank": 8
   },
   {
-   "rank": 8,
+   "rank": 9,
    "id": "ranges.services",
    "item": "Service ranges of road-based services",
    "detail": "Range of fire station, police, hospital ambulances (road), technical office, construction office, distribution office, garbage collection. Known: walking 380–400 m, substations 498 m box, emergency helicopters 3 km, personal cars 2.5 km.",
@@ -86,7 +96,7 @@
    ]
   },
   {
-   "rank": 9,
+   "rank": 10,
    "id": "utility.per_building",
    "item": "Utility use per building",
    "detail": "Water: residents × 0.045 + staff × 0.02 m³/day (facts check.water_home_rule, check.service_water). Electricity: read in game for 12 buildings; the Factory Guide gives Power per factory recipe without a unit, and the game files have $CONSUMPTION_PER_SECOND eletric, whose unit docs/ does not explain. So the atlas draws the power network and substations but gives no MW totals.",
@@ -98,7 +108,7 @@
    "status": "partly filled"
   },
   {
-   "rank": 10,
+   "rank": 11,
    "id": "paths.surfaces",
    "item": "Footpath and road widths and surfaces",
    "detail": "Footpath types (gravel, asphalt, with lamps), their widths and walking speeds; how much 'asphalt with lamps' extends walking distance; road widths.",
@@ -108,7 +118,7 @@
    ]
   },
   {
-   "rank": 11,
+   "rank": 12,
    "id": "ach.mechanics",
    "item": "Mechanics behind several achievements",
    "detail": "Religion/religious sympathy, alcohol addiction mechanics, immigration rules, happiness factors (numbers), nuclear fuel chain recipes (uranium mine → processing → conversion → fabrication), Trabi production inputs, cableway building, airport/heliport requirements, Space Program DLC rocket and satellite chain, campaign missions.",
@@ -117,7 +127,7 @@
    ]
   },
   {
-   "rank": 12,
+   "rank": 13,
    "id": "industry.recipes",
    "item": "Factory recipes and staffing",
    "detail": "Factory configs give $PRODUCTION/$CONSUMPTION per worker per day (checked against FactoryGuide; see buildings.json meta.per_worker_check). Production lines are in the configs too. Remaining gap: what the amounts mean for non-factories (power plants, heating plants).",
@@ -127,7 +137,7 @@
    "status": "partly filled"
   },
   {
-   "rank": 13,
+   "rank": 14,
    "id": "households",
    "item": "Population composition",
    "detail": "Children, students, pensioners per worker. Only population ≈ 1.5 × workers (test average 5,350 / 3,600) is known.",
@@ -136,7 +146,7 @@
    ]
   },
   {
-   "rank": 14,
+   "rank": 15,
    "id": "external.sheets",
    "item": "Spreadsheets referenced but not in docs/",
    "detail": "Pav's Industrial Waste spreadsheet, the seasons-update farm sheet and kromgart's farming guide. (Factory Guide v2.0 is now in docs/.)",
@@ -146,7 +156,7 @@
    ]
   },
   {
-   "rank": 15,
+   "rank": 16,
    "id": "prices",
    "item": "Prices",
    "detail": "Import/export prices and building costs; only a few 1960 vehicle prices appear.",
@@ -161,7 +171,7 @@
    "blocks": [
     "research needed for those buildings (e.g. pollution meters, distribution offices, production lines)"
    ],
-   "rank": 16
+   "rank": 17
   },
   {
    "id": "gamefiles.tag_meanings",
@@ -171,7 +181,7 @@
     "capacities",
     "power and heat totals"
    ],
-   "rank": 17
+   "rank": 18
   },
   {
    "id": "vehicle.price",
@@ -180,7 +190,7 @@
    "blocks": [
     "fleet cost (not planned for now)"
    ],
-   "rank": 18
+   "rank": 19
   },
   {
    "id": "building.menu",
@@ -189,7 +199,7 @@
    "blocks": [
     "a clean 'buildable' list on the wiki"
    ],
-   "rank": 19
+   "rank": 20
   },
   {
    "id": "map.western_crossing",
@@ -198,7 +208,7 @@
    "blocks": [
     "Trabi Maker logistics"
    ],
-   "rank": 20,
+   "rank": 21,
    "status": "partly filled"
   },
   {
@@ -208,7 +218,7 @@
    "blocks": [
     "placement checks for those buildings"
    ],
-   "rank": 21
+   "rank": 22
   },
   {
    "id": "staff.logistics",
@@ -217,7 +227,7 @@
    "blocks": [
     "jobs vs workers balance"
    ],
-   "rank": 22
+   "rank": 23
   },
   {
    "id": "ash.rate",
@@ -226,7 +236,7 @@
    "blocks": [
     "achievement timing"
    ],
-   "rank": 23
+   "rank": 24
   },
   {
    "id": "paths.connection",
@@ -235,7 +245,7 @@
    "blocks": [
     "exact microdistrict size"
    ],
-   "rank": 24
+   "rank": 25
   },
   {
    "id": "building.brick_menu",
@@ -244,11 +254,11 @@
    "blocks": [
     "microdistrict homes"
    ],
-   "rank": 25,
+   "rank": 26,
    "status": "filled"
   },
   {
-   "rank": 26,
+   "rank": 27,
    "id": "building.capacities",
    "item": "Capacities of residential and service buildings",
    "detail": "Service capacity = $CITIZEN_ABLE_SERVE × $WORKERS_NEEDED (10 of 10 buildings read in game, fact check.capacity_rule). Residents = $STORAGE RESOURCE_TRANSPORT_PASSANGER (fact check.residents_tag; prefab flats to recheck when available).",
@@ -258,7 +268,7 @@
    "status": "filled"
   },
   {
-   "rank": 27,
+   "rank": 28,
    "id": "user.settings",
    "item": "Starting population (left to Claude)",
    "detail": "Chosen by Claude: the smallest option (docs/my-game.md). It changes no number in the atlas.",
@@ -266,7 +276,7 @@
    "status": "filled"
   },
   {
-   "rank": 28,
+   "rank": 29,
    "id": "building.staffing",
    "item": "Jobs per building",
    "detail": "$WORKERS_NEEDED and $PROFESORS_NEEDED are now read from every building config (wiki page). Kept here until the district plans use them.",
@@ -276,7 +286,7 @@
    "status": "filled"
   },
   {
-   "rank": 29,
+   "rank": 30,
    "id": "transit.vehicles",
    "item": "Bus, tram, trolleybus and train passenger stats",
    "detail": "Speed ($MOVEMENT_SPEED) and capacity ($RESOURCE_CAPACITY) for every vehicle config are on the wiki page. Units: the Stats and Figures Handbook says capacity is generic tonnage (× cargo density) and ship speeds in .ini files are km/h; speed units for other vehicles are not stated.",
@@ -286,7 +296,7 @@
    "status": "filled"
   },
   {
-   "rank": 30,
+   "rank": 31,
    "id": "research.tree",
    "item": "Research tree",
    "detail": "All research entries with cost, prerequisites and unlocks are on the wiki page (research.ini). Remaining gap: see gamefiles.type_codes.",
@@ -297,7 +307,7 @@
    "status": "filled"
   },
   {
-   "rank": 31,
+   "rank": 32,
    "id": "stations.sizes",
    "item": "Station and terminal sizes",
    "detail": "Station and terminal model sizes come from their .bbox files (wiki page).",
@@ -307,7 +317,7 @@
    "status": "filled"
   },
   {
-   "rank": 32,
+   "rank": 33,
    "id": "version",
    "item": "Your game version",
    "detail": "Steam build ID 26898154 (told by me in chat 2026-12-01).",

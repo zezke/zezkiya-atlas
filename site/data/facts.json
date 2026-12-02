@@ -7909,6 +7909,61 @@
     "page": 10
    },
    "quote": "With several different resources available in the game, not all vehicles are capable of transporting"
+  },
+  {
+   "id": "gamefiles.customs_goods",
+   "topic": "gamefiles",
+   "subject": "customs houses",
+   "property": "goods handled: aggregates, open, covered, liquids, refrigerated (and more); the small, medium and large house list the same",
+   "value": null,
+   "unit": null,
+   "kind": "game config file",
+   "source": {
+    "file": "docs/game-files/media_soviet/buildings_types/zoll_siatre.ini",
+    "section": "$STORAGE",
+    "page": 1
+   },
+   "quote": [
+    "$STORAGE RESOURCE_TRANSPORT_GRAVEL 1",
+    "$STORAGE RESOURCE_TRANSPORT_OPEN 1",
+    "$STORAGE RESOURCE_TRANSPORT_COVERED 1",
+    "$STORAGE RESOURCE_TRANSPORT_OIL 1",
+    "$STORAGE RESOURCE_TRANSPORT_COOLER 1"
+   ],
+   "notes": "Which model Somhasca is, is not known."
+  },
+  {
+   "id": "ind.refinery_trains",
+   "topic": "industry",
+   "subject": "oil refinery",
+   "property": "export fuel and bitumen by train; one storage tank per liquid",
+   "value": null,
+   "unit": null,
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Simple Series - Industry Guide.pdf",
+    "section": "Oil Refinery",
+    "page": 2
+   },
+   "quote": [
+    "You need to export fuel/bitumen via trains",
+    "So you need one storage tank for fuel and one storage tank for bitumen."
+   ]
+  },
+  {
+   "id": "ind.pipe_max",
+   "topic": "industry",
+   "subject": "liquid pipes",
+   "property": "longest segment (574 m with Pipeline Pressure research)",
+   "value": 337,
+   "unit": "m",
+   "kind": "guide statement",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Segment Distance Limits (WIP)",
+    "page": 29
+   },
+   "quote": "Liquid Pipes - No longer than 337m"
   }
  ],
  "conflicts": [

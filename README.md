@@ -49,7 +49,7 @@ workers, recipes, vehicle data and research (game files), and the rules in `fact
 | 1 | Read the game files: buildings (size, layout, research, inputs, workers), vehicles, research; wiki page | Done |
 | 2 | Design districts and microdistricts (data), placement checks, achievements page | Done |
 | 3 | Build the site: zoomable overview map with population slider, district pages, sources, missing data, yields, vehicles per building | Done |
-| 4 | Tests, screenshot checks, GitHub Pages deploy, README | Done, waiting for review |
+| 4 | Tests, screenshot checks, GitHub Pages deploy, README | Done |
 
 Building sizes, workers, inputs, research and vehicle stats come from the game's config files
 (copied into `docs/game-files/`, not committed) and are shown on the wiki page (`site/wiki.html`).
