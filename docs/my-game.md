@@ -120,6 +120,7 @@ beginning", "You're overfocussing on that achievement, relax"), and Claude's pro
 | 17 | No cableway stations or passenger heliports in the plan; Cableway Lover and Very Important Soviets are left for later. |
 | 18 | Exports: refinery fuel and bitumen, iron ore and steel, by rail through Somhasca (Factory Guide profit per factory, 1960 prices). |
 | 20 | Two coal power plants at 50,000, for margin (2026-12-02). |
+| 21 | Map redesign (2026-12-02, "yes to both"): mines and pumpjacks on their deposits, coal mining a district of its own, districts closer to the homes, direct roads, at most four jobs per bus seat. |
 
 ## Site requests (2026-12-02)
 

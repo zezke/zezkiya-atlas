@@ -159,7 +159,9 @@ const JOB_ORDER = [["food", "food_factory"], ["food", "animal_farm"], ["food", "
   ["materials", "brick_factory_v2"], ["materials", "sawmill"], ["materials", "gravel_processing"], ["materials", "cement_plant_v3"], ["materials", "concrete_plant_v2"],
   ["materials", "asphalt_plant"], ["materials", "panels_factory_v3"]];
 const FOLLOWS_USE = new Set(["chemical_plant", "woodcutting_post"]);      // staffed, and sized by what other plants use
-const STEEL = "steel_mill_v2", EAST_EXTRA = ["iron_mine", "coal_mine"];   // extra mines: ore for export
+/** Districts whose workers live in the east town. */
+export const EAST_DISTRICTS = new Set(["heavy", "coal"]);
+const STEEL = "heavy|steel_mill_v2", EAST_EXTRA = ["heavy|iron_mine", "coal|coal_mine"];   // extra mines: ore for export
 
 /** One growth step. caps = the sized list at this population; prev = the state after the previous step (or null).
  *  Nothing in prev is taken away. Main town: in order, as long as unemployment stays at or above p.minUnemployment (5%);
@@ -176,7 +178,7 @@ function growStep(caps, towns, districts, p, prev, ahead = []) {
   const on = new Set(prev?.on || []);
   // fixed groups: everything that is not decided here (water, sewage, stations ...)
   const fixed = new Map();
-  for (const d of caps) if (d.id !== "microdistrict" && d.id !== "heavy") for (const g of d.groups) if (!inOrder.has(d.id + "|" + g.ref)) fixed.set(keyOf(d, g), { n: Math.max(g.count * d.copies, prevN(keyOf(d, g))), staff: g.staff, ref: g.ref });
+  for (const d of caps) if (d.id !== "microdistrict" && !EAST_DISTRICTS.has(d.id)) for (const g of d.groups) if (!inOrder.has(d.id + "|" + g.ref)) fixed.set(keyOf(d, g), { n: Math.max(g.count * d.copies, prevN(keyOf(d, g))), staff: g.staff, ref: g.ref });
   // jobs the fixed buildings (water, sewage) will need before the main town's next microdistrict are kept free
   const later = new Map([...fixed].map(([k, f]) => [k, f.n]));
   for (const c of ahead) for (const d of c) for (const g of d.groups) if (later.has(keyOf(d, g))) later.set(keyOf(d, g), Math.max(later.get(keyOf(d, g)), g.count * d.copies));
@@ -215,9 +217,9 @@ function growStep(caps, towns, districts, p, prev, ahead = []) {
     if (blocked && free(towns.main, mainJobs()) <= hi) break;           // in order, no skipping, unless too many are unemployed
   }
   // East town
-  const hd = districts.find(d => d.id === "heavy"), plan = new Map(groupBuildings(hd.buildings).map(g => [g.ref, g.count]));
-  const staffOf = new Map(groupBuildings(hd.buildings).map(g => [g.ref, g.staff]));
-  const per = plan.get(STEEL), sites = hd.instances.length;
+  const eastGroups = districts.filter(d => EAST_DISTRICTS.has(d.id)).flatMap(d => groupBuildings(d.buildings).map(g => ({ ...g, key: d.id + "|" + g.ref })));
+  const plan = new Map(eastGroups.map(g => [g.key, g.count])), staffOf = new Map(eastGroups.map(g => [g.key, g.staff]));
+  const per = plan.get(STEEL), sites = districts.find(d => d.id === "heavy").instances.length;
   const counts = (level, extra) => {
     const m = new Map();
     for (const ref of plan.keys()) {
@@ -317,11 +319,12 @@ export function scalePlan(population, districts, p) {
   const keyOf = (d, g) => d.id + "|" + (g.ref || g.name);
   let list = at.caps.map(d => {
     if (d.id === "microdistrict" || !st) return d;
-    const groups = d.groups.map(g => ({ ...g, count: d.id === "heavy" ? st.heavy.get(g.ref) || 0 : st.counts.has(keyOf(d, g)) ? st.counts.get(keyOf(d, g)) : st.counts.get(d.id + "|" + g.ref) ?? g.count }));
+    const groups = d.groups.map(g => ({ ...g, count: EAST_DISTRICTS.has(d.id) ? st.heavy.get(d.id + "|" + g.ref) || 0 : st.counts.has(keyOf(d, g)) ? st.counts.get(keyOf(d, g)) : st.counts.get(d.id + "|" + g.ref) ?? g.count }));
     const staffed = groups.some(g => g.staff > 0), used = groups.some(g => g.staff > 0 && g.count > 0);
     return { ...d, groups, copies: staffed && !used && d.id !== "centre" ? 0 : d.copies };
   });
   list = sizeByYield(list, workersHoused, { chain: (p.chain || []).filter(c => c.use && !FOLLOWS_USE.has(c.ref)) });
+  list = list.map(d => d.id === "oilfield" && !d.groups.some(g => g.ref === "oil_mine" && g.count > 0) ? { ...d, copies: 0 } : d);
   const sum = (d, k) => d.groups.reduce((t, g) => t + g.count * g[k], 0) * d.copies;
   const out = list.map(x => {
     const d = districts.find(y => y.id === x.id), drawn = d.id === "microdistrict" ? x.copies : sitesNeeded(d, x);
@@ -331,12 +334,12 @@ export function scalePlan(population, districts, p) {
   }).map(d => ({ ...d, staff: sum(d, "staff"), residents: sum(d, "residents") }));
   const missing = [];
   for (const d of at.caps) for (const g of d.groups) {
-    if (!(g.staff > 0) || d.id === "microdistrict" || d.id === "heavy") continue;
+    if (!(g.staff > 0) || d.id === "microdistrict" || EAST_DISTRICTS.has(d.id)) continue;
     const got = out.find(x => x.id === d.id).groups.find(x => x.ref === g.ref && x.name === g.name)?.count ?? 0;
     if (got < g.count && !(FOLLOWS_USE.has(g.ref) && st?.on.has(`${d.id}|${g.ref}`))) missing.push({ district: d.name, name: g.name, ref: g.ref, count: g.count - got });
   }
   const jobsIn = { main: 0, east: 0 };
-  for (const d of out) if (d.id !== "microdistrict") jobsIn[d.id === "heavy" ? "east" : "main"] += d.staff;
+  for (const d of out) if (d.id !== "microdistrict") jobsIn[EAST_DISTRICTS.has(d.id) ? "east" : "main"] += d.staff;
   const towns = Object.fromEntries(Object.entries(at.towns).map(([t, v]) => {
     const jobs = v.jobs + jobsIn[t];
     return [t, { workers: v.workers, jobs, unemploymentPct: v.workers > 0 ? (v.workers - jobs * p.workersPerJob) / v.workers * 100 : null }];
@@ -389,13 +392,13 @@ export function lineVehicles(circuitKm, speedKmh, intervalS) {
   return Math.ceil(3600 * circuitKm / (speedKmh * intervalS));
 }
 
-/** Pick a bus for a line: available in `year`, capacity closest to jobs / 3.5 (transit.capacity_fraction: 1/3 to 1/4 of the jobs).
+/** Pick a bus for a line: available in `year`, capacity closest to jobs / 3.5 and, if any bus is that big, at least jobs / 4 (transit.capacity_fraction: 1/3 to 1/4 of the jobs).
  *  buses: [{id, name, capacity, speed, from, to}] */
 export function pickBus(buses, year, jobs) {
   const ok = buses.filter(b => availableIn(year, b.from, b.to) && b.capacity > 0);
   if (!ok.length) return null;
-  const target = jobs / 3.5;
-  return ok.reduce((best, b) => Math.abs(b.capacity - target) < Math.abs(best.capacity - target) ? b : best);
+  const target = jobs / 3.5, enough = ok.filter(b => b.capacity >= jobs / 4);
+  return (enough.length ? enough : ok).reduce((best, b) => Math.abs(b.capacity - target) < Math.abs(best.capacity - target) ? b : best);
 }
 
 /** Road graph from trunk edges [{from, to, pts}] and nodes [{id, pt, port}] (every stop is joined to its district's port). */
@@ -459,8 +462,9 @@ export function assignJobs(supply, demand, dist) {
 
 /** Bus lines for one population. mds: [{id, pt, town, jobs}] (jobs = workers it can send ÷ workers per job); works: [{id, pt, town, jobs}].
  *  A line calls at microdistricts, farthest first, then at its workplaces. Stops share a line only while every ride stays under
- *  `detour` × its own road distance; workplaces under `small` jobs may join another line under the same rule. */
-export function busPlan(mds, works, g, { detour = 1.2, small = 150 } = {}) {
+ *  `detour` × its own road distance and the line serves at most `maxJobs`; workplaces under `small` jobs may join another line
+ *  under the same rule. A microdistrict sending more than `maxJobs` to one workplace gets several lines. */
+export function busPlan(mds, works, g, { detour = 1.2, small = 150, maxJobs = Infinity } = {}) {
   const trees = new Map(), tree = n => { if (!trees.has(n.id)) trees.set(n.id, roadFrom(g, n.pt)); return trees.get(n.id); };
   const len = (a, b) => tree(a).dist.get(g.key(b.pt)) ?? Infinity;
   const route = (a, b) => { const { prev } = tree(a), out = []; for (let k = g.key(b.pt); k !== undefined; k = prev.get(k)) out.push(g.at.get(k)); return out.reverse(); };
@@ -478,10 +482,10 @@ export function busPlan(mds, works, g, { detour = 1.2, small = 150 } = {}) {
     for (const { w, k } of order) {
       const from = ms.map((m, i) => ({ m, jobs: flow[i][k] })).filter(x => x.jobs > 1e-6).sort((a, b) => len(b.m, w) - len(a.m, w));
       for (const x of from) {
-        const joined = w.jobs < small && lines.find(l => l.town === town && l.mds.some(m => m.id === x.m.id) && !l.works.includes(w) && ok(l.mds, [...l.works, w]));
+        const joined = w.jobs < small && lines.find(l => l.town === town && l.mds.some(m => m.id === x.m.id) && !l.works.includes(w) && l.jobs + x.jobs <= maxJobs + 1e-6 && ok(l.mds, [...l.works, w]));
         if (joined) { joined.works.push(w); joined.jobs += x.jobs; continue; }
-        const same = lines.find(l => l.works.length === 1 && l.works[0] === w && ok([...l.mds, x.m], l.works));
-        if (same) { same.mds.push(x.m); same.jobs += x.jobs; } else lines.push({ town, mds: [x.m], works: [w], jobs: x.jobs });
+        const same = lines.find(l => l.works.length === 1 && l.works[0] === w && l.jobs + x.jobs <= maxJobs + 1e-6 && ok([...l.mds, x.m], l.works));
+        if (same) { same.mds.push(x.m); same.jobs += x.jobs; } else for (let n = Math.max(1, Math.ceil(x.jobs / maxJobs - 1e-9)), q = n; q > 0; q--) lines.push({ town, mds: [x.m], works: [w], jobs: x.jobs / n });
       }
     }
   }
@@ -490,6 +494,43 @@ export function busPlan(mds, works, g, { detour = 1.2, small = 150 } = {}) {
     for (let i = 1; i < seq.length; i++) pts.push(...route(seq[i - 1], seq[i]).slice(i > 1 ? 1 : 0));
     const rides = ridesOf(l.mds, l.works);
     return { town: l.town, stops: seq.map(x => x.id), mds: l.mds.map(m => m.id), works: l.works.map(w => w.id), jobs: Math.round(l.jobs), pts, longest: Math.max(...rides.map(r => r.metres)) };
+  });
+}
+
+/** Cargo line: wagons and trains for `tonnes` a day. Vehicles N = 60 x T x D / (S x C) (cargo.vehicles_formula), here for single wagons;
+ *  a train is one locomotive and as many wagons as fit in `maxLen` metres. */
+export function trainNeeds({ tonnes, circuitKm, speed, wagonCap, wagonLen, locoLen, maxLen }) {
+  if (!(tonnes > 0 && circuitKm > 0 && speed > 0 && wagonCap > 0)) return null;
+  const wagons = Math.ceil(60 * tonnes * circuitKm / (speed * wagonCap) - 1e-9);
+  const perTrain = Math.max(1, Math.min(wagons, Math.floor((maxLen - locoLen) / wagonLen)));
+  return { wagons, perTrain, trains: Math.ceil(wagons / perTrain) };
+}
+
+/** Length of the shortest chain of edges [{from, to, pts}] between two nodes, in metres (null if not connected). */
+export function chainLength(edges, from, to) {
+  const dist = new Map([[from, 0]]), open = new Set([from]);
+  while (open.size) {
+    let u = null;
+    for (const k of open) if (u === null || dist.get(k) < dist.get(u)) u = k;
+    if (u === to) return dist.get(u);
+    open.delete(u);
+    for (const e of edges) for (const [a, b] of [[e.from, e.to], [e.to, e.from]]) if (a === u) {
+      const d = dist.get(u) + polylineLength(e.pts);
+      if (d < (dist.get(b) ?? Infinity)) { dist.set(b, d); open.add(b); }
+    }
+  }
+  return null;
+}
+
+/** Give bus lines a logical name (workplace and number) and one of the microdistricts' two stops, in turn. `north` = extra metres from the north stop. */
+export function nameLines(lines, north = 0) {
+  const count = new Map(), used = new Map();
+  return lines.map(l => {
+    const base = l.works.map(w => w.toUpperCase()).join("-"), n = (count.get(base) || 0) + 1;
+    count.set(base, n);
+    const stopAt = Object.fromEntries(l.mds.map(m => { const k = used.get(m) || 0; used.set(m, k + 1); return [m, k % 2 ? "north" : "south"]; }));
+    const first = l.mds[0], extra = stopAt[first] === "north" ? north : 0;
+    return { ...l, name: `${base} ${n}`, stopAt, longest: l.longest + extra, length: polylineLength(l.pts) + extra };
   });
 }
 

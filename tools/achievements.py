@@ -29,7 +29,7 @@ A = [
      "conflicts": [{"text": "Without immigrants the population can only grow by births; birth mechanics are not in docs/.", "facts": ["ach.soviet_society"], "missing": "households"}]},
     {"id": "SovietParadise", "name": "Soviet Paradise", "fact": "ach.soviet_paradise", "status": "planned",
      "needs": "50,000 citizens, ≥80% happiness, no immigrants invited in the last 2 years: the plan's target.",
-     "districts": ["microdistrict", "centre", "logistics", "water", "sewage", "waste_transfer", "waste", "food", "farmland", "materials", "heavy", "oil", "light"],
+     "districts": ["microdistrict", "centre", "logistics", "water", "sewage", "waste_transfer", "waste", "food", "farmland", "materials", "heavy", "coal", "oilfield", "oil", "light"],
      "buildings": [], "research": ["panels_constructions", "brutalism"],
      "conflicts": [{"text": "Evidence-based guide: keep happiness above 80% and loyalty above 60%.", "facts": ["evid.happiness_loyalty"]},
                    {"text": "Grow by births only for the last 2 years (see Soviet Society).", "facts": ["ach.soviet_paradise"], "missing": "households"},

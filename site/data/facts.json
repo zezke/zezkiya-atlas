@@ -8255,6 +8255,55 @@
    },
    "quote": "Somhasca has 3 tracks and power.",
    "notes": "The large customs house file (zoll_milhost.ini) has three $CONNECTION_RAIL, the medium one has one, the small none, so Somhasca is probably the large one (inferred)."
+  },
+  {
+   "id": "stats.customs_length",
+   "topic": "logistics",
+   "subject": "customs houses",
+   "property": "station length: medium 50 m, large 115 m",
+   "value": {
+    "medium": 50,
+    "large": 115
+   },
+   "unit": "m",
+   "kind": "player measurement",
+   "source": {
+    "file": "docs/Ultimate Train Guide.pdf",
+    "section": "Finding Train & Building Lengths",
+    "page": 22
+   },
+   "quote": [
+    "Medium Customs House: 50m",
+    "Large Customs House: 115m"
+   ]
+  },
+  {
+   "id": "density.bulk",
+   "topic": "logistics",
+   "subject": "density of bulk goods",
+   "property": "coal, iron ore, steel, fuel and bitumen 100%",
+   "value": {
+    "coal": 100,
+    "iron_ore": 100,
+    "steel": 100,
+    "fuel": 100,
+    "bitumen": 100
+   },
+   "unit": "%",
+   "kind": "config",
+   "value_is_derived_from_quote": true,
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Resource Stats",
+    "page": 1
+   },
+   "quote": [
+    "Iron Ore 100% Aggregate",
+    "Coal 100% Aggregate",
+    "Steel 100% Open-Hull",
+    "Fuel 100% Liquid",
+    "Bitumen 100% Liquid"
+   ]
   }
  ],
  "conflicts": [

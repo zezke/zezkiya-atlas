@@ -103,6 +103,8 @@
     "farmland",
     "materials",
     "heavy",
+    "coal",
+    "oilfield",
     "oil",
     "light"
    ],

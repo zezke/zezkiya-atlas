@@ -2,10 +2,11 @@
 import { $, $$, esc, load, fmt, factLink, roleColour, BASE } from "./common.js";
 import { zoomable, detail, labels, labelText, hud, hudBoxes, SUPPLY, LINK } from "./plandraw.js";
 import { vehicleTable, shortText } from "./vehicles.js";
-import { groupBuildings, polylineLength, lineVehicles, pickBus, roadGraph, busPlan, rideSeconds } from "./calc.js";
+import { groupBuildings } from "./calc.js";
+import { lineMaker, isStation, RAIL_STATIONS } from "./lines.js";
 
 const id = document.documentElement.dataset.district;
-const [D, F, V] = await Promise.all([load("data/districts.json"), load("data/facts.json"), load("data/vehicles.json")]);
+const [D, F, V, B] = await Promise.all(["districts", "facts", "vehicles", "buildings"].map(n => load(`data/${n}.json`)));
 const d = D.districts.find(x => x.id === id);
 const facts = new Map(F.facts.map(f => [f.id, f]));
 
@@ -59,7 +60,7 @@ function plan() {
     ${hasSubs ? `<label class="sub"><input type="checkbox" id="ranges"> Show substation range boxes (dashed, clipped to the district)</label>` : ""}
     <figcaption>To scale: 1 unit = 1 m, north up. Footprints from the game's <code>.bbox</code> files. Hover or tap a building for its capacity.
       A number on a building is its row in the table below; zoom in and it becomes the name.
-      Power lines and pipes run from the district entry (west end of the first road) along the roads and footpaths to each substation; they are drawn slightly apart.</figcaption>
+      Power lines and pipes run from the district entry (the corner where the roads, lines and pipes come in) along the roads and footpaths to each substation; they are drawn slightly apart.</figcaption>
   </figure>`;
 }
 
@@ -71,6 +72,7 @@ function info(b) {
     ${b.capacity ? `<dt>Capacity</dt><dd>${fmt(b.capacity)} ${factLink("check.capacity_rule", "(rule)")}</dd>` : ""}
     ${b.residents ? `<dt>Residents</dt><dd>${fmt(b.residents)} ${factLink("check.residents_tag", "(rule)")}</dd>` : ""}
     ${b.staff ? `<dt>Staff per shift</dt><dd>${fmt(b.staff)}</dd>` : ""}
+    ${isStation(b.ref) && id !== "microdistrict" ? `<dt>Lines</dt><dd>${LM.linesAt(d, d.instances[0].id, b, ALL_LINES).map(l => `${esc(l.name)}: ${esc(LM.vehicles(l))}`).join("; ") || "none in the plan"}</dd>` : ""}
     ${shortText(b.ref) ? `<dt>Vehicles</dt><dd>${esc(shortText(b.ref))}</dd>` : ""}
     ${b.staff_note ? `<dt>Staff</dt><dd>${esc(b.staff_note)}</dd>` : ""}
     ${b.unknown_size ? `<dt>Unknown size</dt><dd>${esc(b.why)}</dd>` : ""}</dl>`;
@@ -118,31 +120,34 @@ function supply() {
     The district is fed at its entry from the trunk network on the overview map.</p>${trafo ? `<p class="sub">Electricity: the high-voltage line from the grid reaches ${sw === 1 ? "a six-way switch, which feeds" : `${sw} six-way switches (one per coal plant); the first feeds`} ${trafo} transformer${trafo > 1 ? "s" : ""}; ${subs} substation${subs > 1 ? "s each have their" : " has its"} own medium-voltage line, because power cannot pass through a substation ${factLink("elec.substation_no_through")} ${factLink("elec.transformer")} ${factLink("elec.switch")}.</p>` : ""}`;
 }
 
-const YEAR = F.facts.find(f => f.id === "my.setting.year").value;
-const INTERVAL = F.facts.find(f => f.id === "transit.interval_start").value.start;
-const BUSES = V.vehicles.filter(x => x.id.startsWith("bus") && x.tags["$RESOURCE_TRANSPORT_TYPE"]?.[0]?.[0] === "RESOURCE_TRANSPORT_PASSANGER")
-  .map(x => ({ id: x.id, name: x.name, capacity: x.tags["$RESOURCE_CAPACITY"]?.[0]?.[0], speed: x.tags["$MOVEMENT_SPEED"]?.[0]?.[0],
-    from: x.tags["$AVAILABLE"]?.[0]?.[0], to: x.tags["$AVAILABLE"]?.[0]?.[1] }));
-/** The 50,000 plan's bus lines: the plan's microdistricts and the first site of every workplace, as drawn. */
-function planLines() {
-  const nodes = new Map(D.nodes.map(n => [n.id, n])), md = D.districts.find(x => x.id === "microdistrict"), sum = (list, k) => list.reduce((t, b) => t + (b[k] || 0), 0);
-  const r = F.facts.find(f => f.id === "pop.ratio").value, spare = sum(md.buildings, "residents") / (r.population / r.workers) / F.facts.find(f => f.id === "evid.workers_x3").value.factor - sum(md.buildings, "staff");
-  const works = D.districts.filter(x => x.id !== "microdistrict").map(x => ({ ...nodes.get(x.instances[0].id), town: x.id === "heavy" ? "east" : "main", jobs: sum(x.buildings, "staff") })).filter(w => w.jobs);
-  return busPlan(md.instances.filter(i => !i.reserve).map(i => ({ ...nodes.get(i.id), jobs: spare })), works, roadGraph(D.networks.road, D.nodes));
-}
+/** The 50,000 plan's lines: the plan's microdistricts and the first site of every workplace, as drawn. */
+const LM = lineMaker({ D, F, V, B });
+const LINES = (() => {
+  const md = D.districts.find(x => x.id === "microdistrict"), sum = (list, k) => list.reduce((t, b) => t + (b[k] || 0), 0);
+  const r = facts.get("pop.ratio").value, spare = sum(md.buildings, "residents") / (r.population / r.workers) / facts.get("evid.workers_x3").value.factor - sum(md.buildings, "staff");
+  const jobs = new Map(D.districts.filter(x => x.id !== "microdistrict").map(x => [x.instances[0].id, sum(x.buildings, "staff")]));
+  const count = ref => D.districts.reduce((n, x) => n + x.buildings.filter(b => b.ref === ref).length * (x.id === "microdistrict" ? md.instances.filter(i => !i.reserve).length : 1), 0);
+  return { bus: LM.busLines(md.instances.filter(i => !i.reserve).map(i => ({ id: i.id, jobs: spare })), jobs), train: LM.trainLines(count, new Set(D.districts.map(x => x.instances[0].id))) };
+})();
+const ALL_LINES = [...LINES.bus, ...LINES.train];
 function transit() {
-  const first = d.instances[0].id, isMd = id === "microdistrict", mine = planLines().filter(l => isMd || l.works.includes(first));
+  const first = d.instances[0].id, isMd = id === "microdistrict", mine = LINES.bus.filter(l => isMd || l.works.includes(first));
   const stops = d.buildings.filter(b => b.ref === "busstop").length;
-  if (!mine.length) return `<p class="none">${d.totals.staff_per_shift ? "" : "No workers here, so no bus line."}</p>`;
-  const rows = mine.map(l => {
-    const circuit = 2 * polylineLength(l.pts) / 1000, bus = pickBus(BUSES, YEAR, l.jobs);
-    return `<tr><td>${esc(isMd ? l.works.join(", ") : l.town + " town")}</td><td>${l.stops.map(esc).join(" → ")}</td>
-      <td class="num">${fmt(l.jobs, 0)}</td><td class="num">${fmt(l.longest / 1000, 1)} km</td><td class="num">${bus ? fmt(rideSeconds(l.longest, bus.speed, INTERVAL), 0) + " s" : "—"}</td><td class="num">${fmt(circuit, 1)} km</td><td>${bus ? esc(bus.name) : "—"}</td><td class="num">${bus ? lineVehicles(circuit, bus.speed, INTERVAL) : "—"}</td></tr>`;
-  }).join("");
-  return `<p>${isMd ? `Two bus stops, on the north and south roads: every home is within walking distance of one ${factLink("walk.distance")}. The 50,000 plan's lines:` :
+  const rows = mine.map(l => `<tr><td><strong>${esc(l.name)}</strong></td><td>${esc(LM.route(l))}</td>
+      <td class="num">${fmt(l.jobs, 0)}</td><td class="num">${fmt(l.longest / 1000, 1)} km</td><td class="num">${fmt(l.sec, 0)} s</td><td class="num">${fmt(l.circuit, 1)} km</td><td>${esc(l.bus.name)}</td><td class="num">${l.n}</td></tr>`).join("");
+  const sites = isMd ? d.instances.filter(i => !i.reserve) : [d.instances[0]], seen = new Set(), st = [];
+  for (const inst of sites) for (const b of d.buildings) {
+    if (!isStation(b.ref) || (b.ref in RAIL_STATIONS && seen.has(b.ref))) continue;
+    if (b.ref in RAIL_STATIONS) seen.add(b.ref);
+    const ls = LM.linesAt(d, inst.id, b, ALL_LINES);
+    st.push(`<tr>${isMd ? `<td>${esc(inst.id)}</td>` : ""}<td>${esc(LM.stationName(d, b))}</td><td>${ls.length ? ls.map(l => `<strong>${esc(l.name)}</strong> (${esc(LM.route(l))}): ${esc(LM.vehicles(l))}`).join("<br>") : "no line in the plan"}</td></tr>`);
+  }
+  const lines = !mine.length ? `<p class="none">${d.totals.staff_per_shift ? "" : "No workers here, so no bus line."}</p>` : `<p>${isMd ? `Two bus stops, on the north and south roads: every home is within walking distance of one ${factLink("walk.distance")}. The 50,000 plan's lines:` :
       `${stops === 1 ? "One bus stop" : stops + " bus stops"} at the entry. Workers come from the ${esc(mine[0].town)} town (50,000 plan):`}</p>
-    <div class="table-wrap"><table class="data"><thead><tr><th>${isMd ? "To" : "From"}</th><th>Calls at</th><th class="num">Jobs/shift</th><th class="num">Longest ride</th><th class="num">Time</th><th class="num">Circuit</th><th>Bus (${YEAR})</th><th class="num">Buses</th></tr></thead><tbody>${rows}</tbody></table></div>
-    <p class="sub">Time = ${INTERVAL} s wait + ride at the bus's top speed, a minimum; citizens get upset above ${F.facts.find(f => f.id === "jobs.travel_5h").value.seconds} s ${factLink("jobs.travel_5h")}, and the guide advises at most 2 km ${factLink("evid.commute_2km")}. Buses = 3600 × circuit km ÷ (speed × ${INTERVAL} s) ${factLink("transit.vehicles_formula", "(formula)")}; bus capacity nearest jobs ÷ 3.5 ${factLink("transit.capacity_fraction")}. Routes follow the trunk roads on the overview map.</p>`;
+    <div class="table-wrap"><table class="data"><thead><tr><th>Line</th><th>Calls at</th><th class="num">Jobs/shift</th><th class="num">Longest ride</th><th class="num">Time</th><th class="num">Circuit</th><th>Bus (${LM.YEAR})</th><th class="num">Buses</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="sub">Time = ${LM.INTERVAL} s wait + ride at the bus's top speed, a minimum; citizens get upset above ${facts.get("jobs.travel_5h").value.seconds} s ${factLink("jobs.travel_5h")}, and the guide advises at most 2 km ${factLink("evid.commute_2km")}. Buses = 3600 × circuit km ÷ (speed × ${LM.INTERVAL} s) ${factLink("transit.vehicles_formula", "(formula)")}; bus capacity nearest jobs ÷ 3.5, at least jobs ÷ 4 ${factLink("transit.capacity_fraction")}. Routes follow the trunk roads on the overview map.</p>`;
+  return lines + (st.length ? `<h3>Stations and lines (50,000 plan)</h3><div class="table-wrap"><table class="data"><thead><tr>${isMd ? "<th>Copy</th>" : ""}<th>Station</th><th>Lines and vehicles</th></tr></thead><tbody>${st.join("")}</tbody></table></div>
+    <p class="sub">How trains and buses are counted, for any population: <a href="${BASE}index.html#buses">overview</a>.</p>` : "");
 }
 
 function checks() {

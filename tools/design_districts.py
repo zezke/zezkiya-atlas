@@ -47,7 +47,7 @@ STANDOFF = {  # building id -> (metres, fact or decision)
     "oil_mine": (500, "poll.standoff.500a"),
     "sawmill": (300, "poll.standoff.300"), "gravel_processing": (300, "poll.standoff.300"),
     "eletronic_factory": (700, "poll.standoff.700"), "eletronic_components_factory": (700, "poll.standoff.700"),
-    "iron_mine": (1000, "poll.standoff.1000"),
+    "iron_mine": (1250, "poll.standoff.1250 (two mines are a tight cluster)"), "coal_mine": (1250, "poll.standoff.1250 (no distance for coal mines: same pollution tags as iron mines, inferred)"),
     "oil_rafinery_v2": (1250, "poll.standoff.1250"), "chemical_plant": (1250, "poll.standoff.1250"),
     "waste_storage_basic_big": (500, "poll.ash_bio_dumps"),
     "sewage_discharge": (1000, "water.discharge_1km"),
@@ -399,6 +399,7 @@ def add_substations(d, kinds=("power", "water", "sewage")):
     on the free spot that covers the most uncovered buildings (near the first one)."""
     W, H = d["size"]
     segs = segs_of(d["roads"] + d["paths"] + d.get("rails", []) + d.get("links", []))
+    walk = segs_of(d["roads"] + d["paths"])              # lines and pipes reach a substation from a road or footpath
     for kind in kinds:
         ref, half = SUBS[kind]
         w, h = size(ref)
@@ -423,7 +424,7 @@ def add_substations(d, kinds=("power", "water", "sewage")):
                     key = (score, -math.hypot(sx - cx, sy - cy))
                     if score and (best is None or key > best[0]):
                         everyone = d["buildings"] + [r]      # the new one must be reachable and must not block the others
-                        if all(clear_stub(x, everyone, segs) for x in everyone if x is r or x.get("ref") in SUB_REFS):
+                        if all(clear_stub(x, everyone, walk) for x in everyone if x is r or x.get("ref") in SUB_REFS):
                             best = (key, gx, gy)
             if best is None or best[0][0] == 0:
                 print("no room for", ref, "in", d["id"])
@@ -444,7 +445,7 @@ def add_substations(d, kinds=("power", "water", "sewage")):
                         if (best and key <= best[0]) or not free(r, d["buildings"], segs, (0, 0, W, H)):
                             continue
                         everyone = d["buildings"] + [r]
-                        if all(clear_stub(x, everyone, segs) for x in everyone if x is r or x.get("ref") in SUB_REFS):
+                        if all(clear_stub(x, everyone, walk) for x in everyone if x is r or x.get("ref") in SUB_REFS):
                             best = (key, gx, gy)
                 if best is None:
                     print("no room for another substation in", d["id"])
@@ -631,7 +632,7 @@ def rows(items, width, gap=12.0, top=10.0):
 def track_offset(ref, rot):
     """Distance from the top edge of the placed footprint to one of the building's own through tracks (game files)."""
     s = BLD[ref]["size"]
-    pts = [x["pts"][0] for x in LAYOUT[ref]["layout"] if x["tag"] == "$CONNECTION_RAIL_ALLOWPASS"]
+    pts = [x["pts"][0] for x in LAYOUT[ref]["layout"] if x["tag"] in ("$CONNECTION_RAIL_ALLOWPASS", "$CONNECTION_RAIL_HEIGHT")]
     return pts[0][0] - s["min_x"] if rot == 90 else pts[0][1] - s["min_z"]
 
 
@@ -702,6 +703,28 @@ def district(did, name, kind, items, width, origin, flows, notes, rail=None, bel
     return d
 
 
+def face(d, x=False, y=False):
+    """Turn a district's layout over (left-right and/or top-bottom) so its entry faces the town. Each building keeps its footprint."""
+    W, H = d["size"]
+    fx = lambda v: round(W - v, 1) if x else v
+    fy = lambda v: round(H - v, 1) if y else v
+    for b in d["buildings"]:
+        if x:
+            b["x"] = round(W - b["x"] - b["w"], 1)
+        if y:
+            b["y"] = round(H - b["y"] - b["h"], 1)
+        b["rot"] = (b["rot"] + 180) % 360
+    for key in ("roads", "paths", "rails", "links"):
+        for r in d.get(key, []):
+            r["pts"] = [[fx(u), fy(v)] for u, v in r["pts"]]
+    for key in ("entry", "rail_entry"):
+        if d.get(key):
+            d[key] = [fx(d[key][0]), fy(d[key][1])]
+
+
+FACE = {"centre": (True, False), "water": (False, True), "sewage": (True, False), "food": (True, True), "oil": (True, False), "coal": (False, True), "heavy": (True, False)}
+
+
 def no_machine_staff(d):
     """Fields worked with farm machines need no workers (ind.farms_no_workers); the game file's
     $WORKERS_NEEDED 250 applies to manual harvesting only."""
@@ -753,6 +776,14 @@ FOOD = food_chain(WORKERS)
 FC = FOOD["factories"]
 N_SPOL = math.ceil(WORKERS / 1000 * NEED["secret_police"][0] / staff(SPOL))
 
+BORDER = {"x0": 2000, "y0": 2000, "x1": 18000, "y1": 18000}          # traced
+DEPOSITS = {
+    "coal": [[4100, 15700, 1800], [16300, 7300, 1400], [16200, 3100, 1200], [8200, 10800, 300], [13000, 10800, 200], [13500, 13600, 200], [9500, 4100, 200], [4300, 4900, 500]],
+    "iron": [[3100, 9600, 500], [2500, 5800, 300], [6100, 16200, 1200], [15200, 3100, 400], [16800, 11500, 500], [17800, 13100, 400], [11000, 5400, 300], [11600, 9600, 300], [12200, 15300, 150]],
+    "oil": [[8800, 5600, 600], [9100, 9600, 400], [10600, 10300, 300], [11100, 13500, 300], [14200, 5600, 300], [7100, 8600, 300], [13200, 11400, 300]],
+    "bauxite": [[6900, 5000, 300], [13100, 4300, 300], [15500, 6300, 200], [14700, 9100, 300], [5900, 9400, 300], [11500, 13300, 300], [14700, 14800, 200], [5900, 16000, 300]],
+}          # traced from my screenshots, +-300 m: [x, y, radius]
+
 DIST = []
 def per_day(ref, tag_, res):
     """Game-file amount per day at full staff (0 if the building has no such line)."""
@@ -780,14 +811,14 @@ COAL_NEED = N_STEEL * per_day("steel_mill_v2", "$CONSUMPTION", "coal") + N_PLANT
     per_day(r, "$CONSUMPTION", "coal") for r in ("cement_plant_v3", "brick_factory_v2"))
 N_IRON_PROC = math.ceil(IRON_NEED / per_day("iron_processing", "$PRODUCTION", "iron"))
 N_COAL_PROC = math.ceil(COAL_NEED / per_day("coal_processing", "$PRODUCTION", "coal"))
-HEAVY = [("coal_mine", 2, "coal"), ("coal_processing", N_COAL_PROC, "coal"), ("iron_mine", 2, "iron"), ("iron_processing", N_IRON_PROC, "iron"),
-         ("steel_mill_v2", N_STEEL, "steel"), ("mechanical_components_factory", 1, "components"), ("powerplant_coal_v2", N_PLANT, "power"),
-         ("rail_station_rumble_loading_v2", 1, "rail")]
+HEAVY = [("iron_mine", 2, "iron"), ("iron_processing", N_IRON_PROC, "iron"), ("powerplant_coal_v2", N_PLANT, "power"),
+         ("mechanical_components_factory", 1, "components"), ("steel_mill_v2", N_STEEL, "steel"), ("rail_station_rumble_loading_v2", 1, "rail")]
+COAL = [("coal_mine", 2, "coal"), ("coal_processing", N_COAL_PROC, "coal")]
 md_staff = sum(b.get("staff", 0) for b in md["buildings"])
 MD_WORKERS = MD_RESIDENTS / POP_PER_1000_WORKERS
 CITY_E = 0                                      # set once the main town's size is known (origins below are offsets from it)
-CITY_E_DEP = {"waste_transfer": 250, "waste": 1900, "materials": 350, "light": 400, "airport": 900}
-WASTE_X = CITY_E + 1900
+CITY_E_DEP = {"waste_transfer": 250, "waste": 1490, "materials": 350, "light": 540, "airport": 540}
+WASTE_X = CITY_E + 1490
 
 DIST.append(district("centre", "Town centre", "civic", [
     ("cwc/rail_station_passenger_big", 1, "transit"), ("cwc/BusStationLarge", 1, "transit"), ("bus_endstation_big", 1, "transit"),
@@ -820,7 +851,7 @@ DIST[-1]["instances"][0]["origin"][1] = round(17980 - DIST[-1]["size"][1])      
 
 DIST.append(district("water", "Water supply", "utility", [
     ("water_well_big", 3, "well"), ("water_pumping_station_big", 1, "pump"), ("water_treatment_big", 2, "treatment"),
-    ("water_reservoir_big", 2, "storage")], 1200, [12900, 14150],
+    ("water_reservoir_big", 2, "storage")], 1200, [12700, 14700],
     [{"in": "chemicals", "from": "oil and chemicals"}, {"out": "drinking water", "to": "all districts"}],
     [{"text": "Wells -> pumping station -> water tower -> substations.", "facts": ["infra.water_chain"]},
      {"text": "Wells give ~95% water, below the 97% minimum, so it is treated.", "facts": ["water.well_quality", "evid.water_quality"]},
@@ -829,7 +860,7 @@ DIST.append(district("water", "Water supply", "utility", [
     spread=True))
 
 DIST.append(district("sewage", "Sewage", "utility", [
-    ("sewage_treatment_big", 1, "treatment"), ("sewage_treatment_small", 1, "treatment")], 400, [10500, 16300],
+    ("sewage_treatment_big", 1, "treatment"), ("sewage_treatment_small", 1, "treatment")], 400, [11500, 16300],
     [{"in": "sewage", "from": "all districts"}, {"out": "treated water", "to": "sewage outlet"}],
     [{"text": "Sewage treated, then piped to the outlet on the river, downstream (south) of the city.", "facts": ["infra.sewage_chain", "water.discharge_1km"]}]))
 
@@ -846,14 +877,14 @@ DIST.append(district("waste_transfer", "Waste transfer", "waste", [
 DIST.append(district("waste", "Waste processing", "waste", [
     ("waste_generalseparation", 2, "separation"), ("waste_plasticrecycling", 1, "recycling"), ("waste_steelrecycling", 1, "recycling"),
     ("incinerator_big", 1, "incinerator"), ("waste_storage_basic_big", 2, "ash dump"),
-    ("UNKNOWN:Hazardous waste dump|no building for hazardous waste storage identified in the files", 1, "hazard dump")], 600, [WASTE_X, 16800],
+    ("UNKNOWN:Hazardous waste dump|no building for hazardous waste storage identified in the files", 1, "hazard dump")], 600, [WASTE_X, 15590],
     [{"in": "garbage", "from": "waste transfer"}, {"out": "plastics, steel", "to": "industry"}, {"out": "ash", "to": "ash dump"}],
     [{"text": "Separation and an incinerator: waste has to go somewhere, and they also count towards Nature Lover and Waste Incinerator.", "facts": ["ach.nature_lover", "ach.waste_incinerator"]},
      {"text": "Incinerator 1,800 m and hazardous dump 1.5 km from homes (decisions 3 and 4).", "facts": ["poll.standoff.1800", "poll.hazard_incinerator"]}]))
 
 DIST.append(district("food", "Food processing", "industry", [
     ("food_factory", FC["food_factory"], "food"), ("animal_farm", FC["animal_farm"], "livestock"), ("slaughterhouse", FC["slaughterhouse"], "meat"),
-    ("distillery", FC["distillery"], "alcohol")], 600, [11400, 14150],
+    ("distillery", FC["distillery"], "alcohol")], 600, [11350, 14760],
     [{"in": "crops", "from": "farmland"}, {"in": "water", "from": "water supply"}, {"out": "food, meat, alcohol", "to": "logistics"}],
     [{"text": f"Sized to the city's need: {FOOD['food']:.1f} t food, {FOOD['meat']:.1f} t meat, {FOOD['alcohol']:.1f} t alcohol a day.", "facts": ["pop.use.food", "pop.use.meat", "pop.use.alcohol", "fg.food_factory", "fg.slaughterhouse", "fg.distillery", "fg.livestock_farm"]}]))
 
@@ -881,20 +912,25 @@ def oil_use(ref):
 REF_OIL = oil_use("oil_rafinery_v2")                                    # 0.5 t per worker x 500 = 250 t/day
 OIL_NEED = REF_OIL + oil_use("plastics_factory") + N_CHEM * oil_use("chemical_plant")
 N_PUMP = math.ceil(OIL_NEED / tag("oil_mine", "$PRODUCTION", 1))
+DIST.append(district("oilfield", "Oil field", "industry", [("oil_mine", N_PUMP, "oil")], 440, [10890, 13420],
+    [{"out": "crude oil", "to": "oil and chemicals (pipeline)"}],
+    [{"text": f"{N_PUMP} pumpjacks on the oil deposit: the refinery takes 0.5 t of oil per worker a day × 500 workers = {REF_OIL:g} t, plastics and chemicals {OIL_NEED - REF_OIL:.1f} t more; a pumpjack gives 7 t a day at best, so this is the minimum.", "facts": ["gamefiles.refinery_oil", "gamefiles.pumpjack_oil", "ingame.pumpjack_best"]},
+     {"text": "Pumpjacks 500 m from homes. They have no workers.", "facts": ["poll.standoff.500a"]},
+     {"text": "The pipes to the refinery are not drawn: a liquid pipe is at most 337 m long, so a pipeline this far takes several, and how they join is not in docs/.", "facts": ["ind.pipe_max"]}]))
+
 DIST.append(district("oil", "Oil and chemicals", "industry", [
-    ("oil_mine", N_PUMP, "oil"), ("chemical_plant", N_CHEM, "chemicals"), ("plastics_factory", 1, "plastics")], 600, [11300, 13250],
-    [{"out": "fuel and bitumen for export", "to": "Somhasca by rail"}, {"out": "chemicals, plastics", "to": "water treatment, light industry"}],
-    [{"text": "Refinery and chemicals 1,250 m from homes; pumpjacks 500 m.", "facts": ["poll.standoff.1250", "poll.standoff.500a"]},
+    ("chemical_plant", N_CHEM, "chemicals"), ("plastics_factory", 1, "plastics")], 600, [10850, 15560],
+    [{"in": "crude oil", "from": "oil field (pipeline)"}, {"out": "fuel and bitumen for export", "to": "Somhasca by rail"}, {"out": "chemicals, plastics", "to": "water treatment, light industry"}],
+    [{"text": "Refinery and chemicals 1,250 m from homes; the pumpjacks are a district of their own, on the deposit.", "facts": ["poll.standoff.1250"]},
      {"text": "Fuel and bitumen are the main exports (decision 18): the most profit per factory in the Factory Guide.", "facts": ["profit.bitumen", "profit.fuel"]},
      {"text": f"{N_CHEM} chemical plants: water and sewage treatment, fabric, plastics and electronic components use {CHEM_NEED:.2f} t of chemicals a day, a plant gives 0.81 (game files, full staff). Needs the chemistry_init research.", "facts": []},
-     {"text": f"{N_PUMP} pumpjacks: the refinery takes 0.5 t of oil per worker a day × 500 workers = {REF_OIL:g} t, plastics and chemicals {OIL_NEED - REF_OIL:.1f} t more; a pumpjack gives 7 t a day at best, so this is the minimum.", "facts": ["gamefiles.refinery_oil", "gamefiles.pumpjack_oil", "ingame.pumpjack_best"]},
-     {"text": "Fuel and bitumen: refinery -> pipe -> one oil/fuel storage each (1,500 t) -> pipe -> oil/fuel loading station on the track. The guide says both must be exported by train. Pipes from the pumpjacks are not drawn.", "facts": ["ind.refinery_trains", "ind.pipe_max"]}],
+     {"text": "Fuel and bitumen: refinery -> pipe -> one oil/fuel storage each (1,500 t) -> pipe -> oil/fuel loading station on the track. The guide says both must be exported by train.", "facts": ["ind.refinery_trains", "ind.pipe_max"]}],
     rail=[("rail_pumping_station", 1, "rail", 0)], below=[("oil_storage", 1, "storage"), ("oil_rafinery_v2", 1, "refinery"), ("oil_storage", 1, "storage")],
     links=[("oil_storage", "rail_pumping_station", "pipe"), ("oil_storage", "oil_rafinery_v2", "pipe")]))
 
 DIST.append(district("light", "Light industry and vehicle production", "industry", [
     ("fabric_factory", FC["fabric_factory"], "fabric"), ("clothing_factory", FC["clothing_factory"], "clothes"),
-    ("eletronic_components_factory", 1, "components"), ("eletronic_factory", 1, "electronics")], 700, [CITY_E + 400, 13700],
+    ("eletronic_components_factory", 1, "components"), ("eletronic_factory", 1, "electronics")], 700, [CITY_E + 540, 15560],
     [{"in": "steel, plastics, mechanical components", "from": "heavy industry, oil and chemicals"}, {"out": "clothes, electronics, Trabi cars", "to": "logistics, export"}],
     [{"text": "Electronics 700 m from homes.", "facts": ["poll.standoff.700"]},
      {"text": "Fabric and clothing sized to the city's need.", "facts": ["pop.use.clothes", "fg.fabric_factory", "fg.clothig_factory"]},
@@ -914,7 +950,7 @@ DIST.append(district("west_export", "Western export (north border)", "logistics"
 DIST.append(district("airport", "Airport", "transport", [
     ("airport_terminal_small", 1, "terminal"), ("control_tower", 1, "tower"), ("airplaneparking_50", 3, "parking"),
     ("airport_road_connection", 1, "connection"),
-    ("UNKNOWN:Runway|runway length depends on the aircraft takeoff distance; not a building", 1, "runway")], 500, [CITY_E + 900, 17150],
+    ("UNKNOWN:Runway|runway length depends on the aircraft takeoff distance; not a building", 1, "runway")], 500, [CITY_E + 540, 16600],
     [{"in": "passengers", "from": "centre (bus)"}, {"out": "flights", "to": "Soviet and western countries"}],
     [{"text": "Soviet Airways: 5 airplanes to western or eastern countries; needs International Air Traffic Regulations.", "facts": ["ach.airways", "air.research"]},
      {"text": "Paved runways need an ATC tower.", "facts": ["air.dirt_runway"]}]))
@@ -935,22 +971,25 @@ options = [(abs(unemp(n * MD_WORKERS, main_other + n * md_staff) - 12), n) for n
 N_MAIN = min(options)[1] if options else N_TOTAL - 1
 N_EAST = N_TOTAL - N_MAIN
 EXTRA_IRON = 0
-while unemp(N_EAST * MD_WORKERS, N_EAST * md_staff + sum(staff(r) * n for r, n, _ in HEAVY) + EXTRA_IRON * staff("iron_mine")) > 15:
+while unemp(N_EAST * MD_WORKERS, N_EAST * md_staff + sum(staff(r) * n for r, n, _ in HEAVY + COAL) + EXTRA_IRON * staff("iron_mine")) > 15:
     EXTRA_IRON += 1                             # iron ore for export (decision 18) until the east town is at most 15% unemployed
-HEAVY[2] = ("iron_mine", 2 + EXTRA_IRON, "iron")
+HEAVY[0] = ("iron_mine", 2 + EXTRA_IRON, "iron")
 COLS = math.ceil(N_MAIN / 2)
 MDS = [(12700 + (i % COLS) * MD_SW, 15000 + (i // COLS) * MD_H, "main") for i in range(N_MAIN)]
-HEAVY_O = [16400, 10700]
-EAST_Y = 12850                                  # south of the heavy industry: iron mines 1,000 m away, jobs within 2 km
-MDS += [(16400 + (i % 2) * MD_SW, EAST_Y + (i // 2) * MD_H, "east") for i in range(N_EAST)]
+# East town: between the coal field in the north and the iron deposit in the south
+EAST_X, EAST_Y = 15300, 9400
+EAST_CELLS = [(1, 1), (2, 1), (1, 0), (2, 0), (0, 1), (3, 1), (0, 0), (3, 0)]       # (column, row): the plan's four in the middle, then the reserve
+east_at = lambda k: (EAST_X + EAST_CELLS[k][0] * MD_SW, EAST_Y + EAST_CELLS[k][1] * MD_H, "east")
+MDS += [east_at(i) for i in range(N_EAST)]
+CLUSTER = fv("poll.standoff.1250", "m")          # two mines of 10+ t a year are a tight cluster
+EAST_BOTTOM = EAST_Y + 2 * MD_H
 CITY_E = 12700 + COLS * MD_SW
 # room to grow to the slider's maximum: the rest of the main grid (rows 1-4), then one more row in the east town
 N_MAX = math.ceil(fv("my.slider.range")[1] / MD_RESIDENTS)
 N_RES = N_MAX - N_TOTAL
 RES_EAST = round(N_RES * N_EAST / N_TOTAL)          # same split between the towns as in the plan
 spare_main = [(12700 + (i % COLS) * MD_SW, 15000 + (i // COLS) * MD_H, "main") for i in range(N_MAIN, 4 * COLS)][:N_RES - RES_EAST]
-spare_east = ([(16400 + (i % 2) * MD_SW, EAST_Y + (i // 2) * MD_H, "east") for i in range(N_EAST, N_EAST + 2)] +
-              [(16400 + 2 * MD_SW, EAST_Y + i * MD_H, "east") for i in range(3)])[:RES_EAST]
+spare_east = [east_at(k) for k in range(N_EAST, len(EAST_CELLS))][:RES_EAST]
 RESERVE = [x for _, x in sorted([((i + 0.5) / len(spare_main), x) for i, x in enumerate(spare_main)] +
                                 [((i + 0.5) / max(1, len(spare_east)), x) for i, x in enumerate(spare_east)], key=lambda t: t[0])]
 if len(RESERVE) < N_RES:
@@ -979,27 +1018,45 @@ DIST.insert(0, {"id": "microdistrict", "name": "Microdistrict", "kind": "residen
                        {"text": "No school or kindergarten: education is simple.", "facts": ["ingame.education_simple_rule"]}]})
 
 ON_RAIL = {"steel_mill_v2", "rail_station_rumble_loading_v2", "iron_mine"}
-DIST.append(district("heavy", "Heavy industry (east hills)", "industry", [h for h in HEAVY if h[0] not in ON_RAIL], 900, HEAVY_O,
-    [{"out": "steel and iron ore for export, electricity", "to": "Somhasca by rail; power lines"}, {"out": "mechanical components", "to": "light industry"}],
-    [{"text": "On the east-hill coal and iron deposits; iron mines 1,000 m from homes.", "facts": ["poll.standoff.1000"]},
-     {"text": "Workers live in the east town just south (decision 15).", "facts": []},
+DIST.append(district("coal", "Coal mining (north-east field)", "industry", COAL[:1], 700, [15900, 7800],
+    [{"out": "coal", "to": "heavy industry (power plants, steel) by rail; building materials by truck, which has no station"}],
+    [{"text": "On the large east coal field (traced from my screenshots, ±300 m).", "facts": []},
+     {"text": "Coal mines 1,250 m from homes: docs/ gives no distance for coal mines, so they are treated like iron mines, whose pollution tags are the same in the game files; two mines are a tight cluster.", "facts": ["poll.standoff.1250", "poll.standoff.1000"]},
+     {"text": f"{N_COAL_PROC} coal processing plants: the steel mills, power plants, cement plant and brick factory use {COAL_NEED:g} t of coal a day (game files, full staff).", "facts": []},
+     {"text": "Conveyors between the mines and the plants are not drawn.", "facts": ["ind.conveyor_segment"]}],
+    rail=[("rail_station_rumble_loading_v2", 1, "rail", 0)], below=[("coal_processing", N_COAL_PROC, "coal")], links=[("coal_processing", "rail_station_rumble_loading_v2", "conveyor")]))
+face(DIST[-1], *FACE["coal"])
+_c = max(b["y"] + b["h"] for b in DIST[-1]["buildings"] if b["ref"] in ("coal_mine", "coal_processing"))
+DIST[-1]["instances"][0]["origin"][1] = round(EAST_Y - CLUSTER - 5 - _c)
+DIST.append(district("heavy", "Heavy industry (east hills)", "industry", [h for h in HEAVY if h[0] not in ON_RAIL], 900, [15850, 11600],
+    [{"in": "coal", "from": "coal mining (by rail)"}, {"out": "steel and iron ore for export, electricity", "to": "Somhasca by rail; power lines"}, {"out": "mechanical components", "to": "light industry"}],
+    [{"text": "On the iron deposit; iron mines 1,250 m from homes (two are a tight cluster). Coal comes by rail from the coal mining district.", "facts": ["poll.standoff.1000", "poll.standoff.1250"]},
+     {"text": "Workers live in the east town just north (decision 15).", "facts": []},
+     {"text": "Coal arrives at the train aggregate unloading station, whose tracks are raised 4.7 m (game file); conveyors from it to the power plants and mills are not drawn.", "facts": ["ind.conveyor_segment"]},
      {"text": "Steel mills take a high-voltage line of their own (game file); the rest draw from substations.", "facts": ["gamefiles.direct_connections"]},
-     {"text": f"{N_IRON_PROC} iron and {N_COAL_PROC} coal processing plants: the steel mills use {IRON_NEED:g} t of iron a day, and the mills, power plant, cement plant and brick factory {COAL_NEED:g} t of coal (game files, full staff).", "facts": []},
+     {"text": f"{N_IRON_PROC} iron processing plants: the steel mills use {IRON_NEED:g} t of iron a day (game files, full staff).", "facts": []},
      {"text": "Steel and iron ore are exports (decision 18). Steel loads on the mills' own tracks (game files); iron ore goes by conveyor from the mines to the train aggregate loading station. One conveyor engine moves at most 600 t a day, a mine makes up to 1,000.", "facts": ["profit.steel", "profit.iron_ore", "ind.conveyor_segment", "ind.conveyor_600"]}],
-    rail=[("rail_station_rumble_loading_v2", 1, "rail", 0), ("steel_mill_v2", N_STEEL, "steel", 90)],
+    rail=[("rail_station_rumble_loading_v2", 1, "rail", 0), ("steel_mill_v2", N_STEEL, "steel", 90), ("rail_station_rumble_unloading_v2", 1, "coal unloading", 0)],
     below=[("iron_mine", HEAVY[2][1], "iron")], links=[("iron_mine", "rail_station_rumble_loading_v2", "conveyor")]))
+
+
+_m = min(b["y"] for b in DIST[-1]["buildings"] if b["ref"] == "iron_mine")
+DIST[-1]["instances"][0]["origin"][1] = round(EAST_BOTTOM + CLUSTER + 5 - _m)
+for d in DIST:
+    if d["id"] in FACE and d["id"] != "coal":
+        face(d, *FACE[d["id"]])
 
 
 # second sites for populations above the plan, up to 100,000: offset (dx, dy) from the first site
 SECOND = {"sewage_outlet": (20, -160), "centre": (0, 420), "water": (0, -400), "sewage": (0, -300), "waste": (0, 200), "food": (0, 140), "farmland": (0, -950),
-          "materials": (0, 220), "oil": (0, -440), "light": (0, 330), "heavy": (0, 400)}
+          "materials": (0, 220), "oil": (0, 340), "oilfield": (0, 120), "light": (0, 330), "heavy": (1080, 1250), "coal": (0, -300)}
 for d in DIST:
     if d["id"] in SECOND:
         (x, y), (dx, dy) = d["instances"][0]["origin"], SECOND[d["id"]]
         d["instances"].append({"id": d["id"] + "2", "origin": [x + dx, y + dy], "reserve": True})
 
 for d in DIST:
-    if d["id"] in ("microdistrict", "heavy"):
+    if d["id"] in ("microdistrict", "heavy", "coal"):
         no_machine_staff(d)
     if d.get("spread"):            # wells 220 m apart so each is >= 200 m from other buildings
         x = 10.0
@@ -1040,7 +1097,7 @@ for k, pt in SPECIAL.items():
 RECTS = [n["rect"] for n in NODES]
 for n in list(NODE.values()):                 # where trunk lines reach a district: its entry, on the west edge
     d = next((x for x in DIST if x["id"] == n["district"]), None)
-    n["port"] = [n["rect"]["x"], round(n["rect"]["y"] + d["entry"][1], 1)] if d else list(n["pt"])
+    n["port"] = [round(n["rect"]["x"] + (d["entry"][0] if d["id"] != "microdistrict" else 0), 1), round(n["rect"]["y"] + d["entry"][1], 1)] if d else list(n["pt"])
 
 GX = sorted({v for r in RECTS for v in (r["x"], r["x"] + r["w"])} | {n["port"][0] for n in NODE.values()})
 GY = sorted({v for r in RECTS for v in (r["y"], r["y"] + r["h"])} | {n["port"][1] for n in NODE.values()})
@@ -1192,7 +1249,7 @@ def hv_tree(root, members):
         while i:
             path.add(i)
             i = up.get(i)
-        ok = [t for t in inside if t not in path and free_[t] > 0 and "~" not in t and (NODE[t].get("reserve") is None or NODE[m].get("reserve")) and NODE[t]["town"] != "east" and NODE[t]["district"] != "heavy"]
+        ok = [t for t in inside if t not in path and free_[t] > 0 and "~" not in t and (NODE[t].get("reserve") is None or NODE[m].get("reserve")) and NODE[t]["town"] != "east" and NODE[t]["district"] not in ("heavy", "coal")]
         t = min(ok, key=lambda t: math.dist(NODE[t]["pt"], NODE[m]["pt"]))
         edges.append({"from": t, "to": m, "pts": around(NODE[t]["port"], NODE[m]["port"])})
         free_[t] -= 1
@@ -1209,6 +1266,42 @@ NET = {
     "water": grow([first("water")], ids_needing("water")),
     "sewage": grow([first("sewage")], ids_needing("sewage")),
 }
+# direct roads: a workplace whose road to the nearest microdistrict of its town is a detour gets one of its own
+EAST_IDS = ("heavy", "coal")
+
+
+def road_m(edges):
+    g = {}
+    for e in edges:
+        m = sum(math.dist(p, q) for p, q in zip(e["pts"], e["pts"][1:]))
+        g.setdefault(e["from"], []).append((e["to"], m))
+        g.setdefault(e["to"], []).append((e["from"], m))
+    return g
+
+
+def along(g, a, b):
+    best, pq = {a: 0.0}, [(0.0, a)]
+    while pq:
+        m, u = heapq.heappop(pq)
+        if u == b:
+            return m
+        for v, w in g.get(u, []):
+            if m + w < best.get(v, 1e18):
+                best[v] = m + w
+                heapq.heappush(pq, (m + w, v))
+    return 1e18
+
+
+for d in DIST:
+    if d["id"] == "microdistrict" or not any(b.get("staff") for b in d["buildings"]):
+        continue
+    for inst in d["instances"]:
+        n = NODE[inst["id"]]
+        homes = [m for m in NODES if m["district"] == "microdistrict" and m["town"] == ("east" if d["id"] in EAST_IDS else "main") and (inst.get("reserve") or not m.get("reserve"))]
+        m = min(homes, key=lambda m: abs(m["port"][0] - n["port"][0]) + abs(m["port"][1] - n["port"][1]))
+        pts = around(n["port"], m["port"])
+        if along(road_m(NET["road"]), n["id"], m["id"]) > 1.15 * sum(math.dist(p, q) for p, q in zip(pts, pts[1:])):
+            NET["road"].append({"from": m["id"], "to": n["id"], "pts": pts, "direct": True})
 for o in (i["id"] for d in DIST if d["id"] == "sewage_outlet" for i in d["instances"]):
     src = "sewage2" if o.endswith("2") else "sewage"
     NET["sewage"].append({"from": src, "to": o, "treated": True, "pts": around(NODE[src]["port"], NODE[o]["port"])})
@@ -1221,10 +1314,10 @@ def rail_node(i):
     d = next((x for x in DIST if x["id"] == n["district"]), None)
     if not d or not d.get("rail_entry"):
         return n
-    return {**n, "port": [n["rect"]["x"], round(n["rect"]["y"] + d["rail_entry"][1], 1)]}
+    return {**n, "port": [round(n["rect"]["x"] + d["rail_entry"][0], 1), round(n["rect"]["y"] + d["rail_entry"][1], 1)]}
 
 
-for a, b in [("somhasca", "logistics"), ("logistics", "oil"), ("logistics", "heavy"), ("logistics", "centre"), ("oil", "west_export"), ("oil", "light"), ("oil", "oil2"), ("heavy", "heavy2"), ("light", "light2")]:
+for a, b in [("somhasca", "logistics"), ("logistics", "oil"), ("logistics", "heavy"), ("heavy", "coal"), ("coal", "coal2"), ("logistics", "centre"), ("oil", "west_export"), ("oil", "light"), ("oil", "oil2"), ("heavy", "heavy2"), ("light", "light2")]:
     na, nb = rail_node(a), rail_node(b)
     NET["rail"].append({"from": a, "to": b, "pts": (add_grid_line(na["port"]), add_grid_line(nb["port"]), around(na["port"], nb["port"]))[2]})
 
@@ -1275,6 +1368,8 @@ RIVERS = [[[10100, 100], [9600, 2200], [7900, 3300], [6300, 3300], [7100, 4900],
            [10100, 11100], [9200, 12500], [9000, 12800], [10400, 13300], [10300, 14900], [10100, 16500], [11400, 17600], [12000, 20000]],
           [[15200, 7600], [13600, 7600], [12300, 8000], [11100, 6600], [10800, 6500], [8400, 6900]]]
 wet = [n["id"] for n in NODES if any(seg_rect_dist(tuple(p), tuple(q), n["rect"]) < 0.01 for r in RIVERS for p, q in zip(r, r[1:]))]
+outside = [n["id"] for n in NODES if n["rect"]["x"] < BORDER["x0"] or n["rect"]["y"] < BORDER["y0"] or n["rect"]["x"] + n["rect"]["w"] > BORDER["x1"] or n["rect"]["y"] + n["rect"]["h"] > BORDER["y1"]]
+check("map.border", "every district lies inside the traced border", ["ingame.soviet_border"], "fail" if outside else "pass", f"{len(outside)} outside" + (f": {outside}" if outside else ""), None)
 check("map.river", "no district lies on the traced river", [], "fail" if wet else "pass", f"{len(wet)} on the river" + (f": {wet}" if wet else ""), None)
 
 for n in NODES:
@@ -1352,7 +1447,7 @@ for d in DIST:
         continue
     (x0, Y), (x1, _) = d["rails"][0]["pts"]
     on = [b for b in d["buildings"] if b["ref"] and b["y"] < Y < b["y"] + b["h"] and b["x"] < x1 and x0 < b["x"] + b["w"]]
-    bad = [b["name"] for b in on if not any(x["tag"] == "$CONNECTION_RAIL_ALLOWPASS" for x in LAYOUT[b["ref"]]["layout"])]
+    bad = [b["name"] for b in on if not any(x["tag"] in ("$CONNECTION_RAIL_ALLOWPASS", "$CONNECTION_RAIL_HEIGHT") for x in LAYOUT[b["ref"]]["layout"])]
     check(f"rail.{d['id']}", "the railway only runs through buildings that have a track of their own", [], "fail" if bad else "pass", f"{len(on)} buildings on the track" + (f"; without a track: {bad}" if bad else ""), d["id"])
     hit = [l["kind"] + " to " + l["to"] for l in d["links"] for b in d["buildings"] if b["ref"] not in l["ends"] and any(seg_rect_dist(tuple(p), tuple(q), b) < 0.01 for p, q in zip(l["pts"], l["pts"][1:]))]
     check(f"links.{d['id']}", "conveyors, pipes and direct connections do not run through buildings", [], "fail" if hit else "pass", f"{len(d['links'])} drawn" + (f"; through: {hit}" if hit else ""), d["id"])
@@ -1421,6 +1516,16 @@ unknown_poll = sorted({b["name"] for d in DIST[1:] if d["kind"] == "industry" fo
 check("standoff.unknown", "pollution distance known for every industrial building", ["poll.standoff.300"], "unknown",
       "no distance in docs/ for: " + ", ".join(unknown_poll), None)
 
+# 6b. mines and pumpjacks on their deposits
+for d in DIST:
+    for ref, kind in (("coal_mine", "coal"), ("iron_mine", "iron"), ("oil_mine", "oil")):
+        for inst in d["instances"]:
+            off = [max(0.0, min(math.hypot(r["x"] + r["w"] / 2 - x, r["y"] + r["h"] / 2 - y) - rad for x, y, rad in DEPOSITS[kind]))
+                   for i, b, r in abs_rects(d) if i == inst["id"] and b["ref"] == ref]
+            if off:
+                check(f"deposit.{inst['id']}.{ref}", f"every {BLD[ref]['name']} stands on a {kind} deposit (traced, ±300 m)", [], "fail" if max(off) > 0 else "pass",
+                      f"{sum(o == 0 for o in off)} of {len(off)} on a deposit" + (f", the farthest {max(off):.0f} m off" if max(off) else ""), d["id"])
+
 # 7. wells 200 m from other buildings
 W = next(d for d in DIST if d["id"] == "water")
 all_rects = [(d["id"], b, r) for d in DIST for _, b, r in abs_rects(d)]
@@ -1472,7 +1577,7 @@ check("food.crops", "fields grow the crops for food, meat, alcohol, clothes and 
       "pass" if crops_grown >= CROPS_NEED else "fail", f"{N_FIELDS} big fields × {FIELD_T:.2f} t = {crops_grown:.1f} t/day for {CROPS_NEED:.1f} t/day", "farmland")
 
 # 12. steel chain: each step covers the next (game files, full staff, full deposit quality)
-hv = [b["ref"] for d in DIST for b in d["buildings"] if d["id"] == "heavy" and b["ref"]]
+hv = [b["ref"] for d in DIST for b in d["buildings"] if d["id"] in ("heavy", "coal") and b["ref"]]
 for item, use in [("iron", IRON_NEED), ("coal", COAL_NEED), ("rawiron", N_IRON_PROC * per_day("iron_processing", "$CONSUMPTION", "rawiron")),
                  ("rawcoal", N_COAL_PROC * per_day("coal_processing", "$CONSUMPTION", "rawcoal"))]:
     made = sum(per_day(r, "$PRODUCTION", item) for r in hv)
@@ -1481,7 +1586,7 @@ for item, use in [("iron", IRON_NEED), ("coal", COAL_NEED), ("rawiron", N_IRON_P
 
 # 13. chemicals, wood, oil: over every building in the plan
 every = [b["ref"] for d in DIST for b in d["buildings"] for i in d["instances"] if b["ref"] and not i.get("reserve")]
-for item, did in [("chemicals", "oil"), ("wood", "materials"), ("oil", "oil")]:
+for item, did in [("chemicals", "oil"), ("wood", "materials"), ("oil", "oilfield")]:
     made = sum(a[1] * (staff(r) or 1) for r in every for a in BLD[r]["tags"].get("$PRODUCTION", []) if a[0] == item)
     use = sum(per_day(r, "$CONSUMPTION", item) for r in every)
     check(f"chain.{item}", f"enough {item} for the plants that use it (full staff)", ["ingame.pumpjack_best"] if item == "oil" else [],
@@ -1504,7 +1609,7 @@ unemp = (workers_total - need_workers) / workers_total * 100
 check("jobs.balance", "unemployment between 5% and 20% with 3 workers per job", ["evid.workers_x3", "evid.unemployment_band", "pop.ratio"],
       "pass" if 5 <= unemp <= 20 else "fail", f"{jobs} jobs × 3 = {need_workers} workers needed; {workers_total:.0f} workers; unemployment {unemp:.1f}%", None)
 east_res = res * N_EAST
-east_jobs = (md_staff * N_EAST + next(d for d in DIST if d["id"] == "heavy")["totals"]["staff_per_shift"]) * WORKERS_PER_JOB
+east_jobs = (md_staff * N_EAST + sum(d["totals"]["staff_per_shift"] for d in DIST if d["id"] in ("heavy", "coal"))) * WORKERS_PER_JOB
 east_unemp = (east_res / POP_PER_1000_WORKERS - east_jobs) / (east_res / POP_PER_1000_WORKERS) * 100
 check("jobs.east", "east town: enough workers for the heavy industry and its own services", ["evid.workers_x3", "pop.ratio"],
       "pass" if 0 <= east_unemp <= 20 else "fail", f"{N_EAST} microdistricts, {east_res} residents; {east_jobs} workers needed; unemployment {east_unemp:.1f}%", "heavy")
@@ -1523,17 +1628,12 @@ summary = {"residents": total_res, "workers": round(workers_total), "jobs_per_sh
 MAP = {
     "size": [20000, 20000], "size_fact": "gamefiles.world_size",
     "traced_from": "docs/ingame/map-*.png and minimap.png (screenshots, not committed); positions traced by Claude, about ±300 m",
-    "border": {"x0": 2000, "y0": 2000, "x1": 18000, "y1": 18000, "soviet": ["west", "south"], "western": ["north", "east"], "fact": "ingame.soviet_border"},
+    "border": {**BORDER, "soviet": ["west", "south"], "western": ["north", "east"], "fact": "ingame.soviet_border"},
     "river": RIVERS[0],
     "tributary": RIVERS[1],
     "customs": {"name": "Somhasca", "x": 11500, "y": 18000, "fact": "ingame.customs_somhasca"},
     "western_crossing": {"x": 10700, "y": 2000, "approximate": "8.5–11 km from the west edge", "fact": "ingame.western_border_north"},
-    "deposits": {
-        "coal": [[4100, 15700, 1800], [16300, 7300, 1400], [16200, 3100, 1200], [8200, 10800, 300], [13000, 10800, 200], [13500, 13600, 200], [9500, 4100, 200], [4300, 4900, 500]],
-        "iron": [[3100, 9600, 500], [2500, 5800, 300], [6100, 16200, 1200], [15200, 3100, 400], [16800, 11500, 500], [17800, 13100, 400], [11000, 5400, 300], [11600, 9600, 300], [12200, 15300, 150]],
-        "oil": [[8800, 5600, 600], [9100, 9600, 400], [10600, 10300, 300], [11100, 13500, 300], [14200, 5600, 300], [7100, 8600, 300], [13200, 11400, 300]],
-        "bauxite": [[6900, 5000, 300], [13100, 4300, 300], [15500, 6300, 200], [14700, 9100, 300], [5900, 9400, 300], [11500, 13300, 300], [14700, 14800, 200], [5900, 16000, 300]],
-    },
+    "deposits": DEPOSITS,
 }
 
 meta = {

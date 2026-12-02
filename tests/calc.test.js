@@ -121,7 +121,7 @@ test("scalePlan: yields give the drawn plan's counts; corrected yields cascade c
   const D = JSON.parse(readFileSync(new URL("../site/data/districts.json", import.meta.url)));
   const usedBy = res => Object.fromEntries(D.districts.flatMap(d => d.buildings.map(b => b.ref)).filter(r => r && r !== "production_vehicle" && BLD.get(r).tags["$WORKERS_NEEDED"]
     && (BLD.get(r).tags["$CONSUMPTION"] || []).some(x => x[0] === res)).map(r => [r, amount(r, "$CONSUMPTION", res)]));
-  const refs = { chemical_plant: "oil", woodcutting_post: "materials", oil_mine: "oil", field_big: "farmland" };
+  const refs = { chemical_plant: "oil", woodcutting_post: "materials", oil_mine: "oilfield", field_big: "farmland" };
   const run = y => {
     const chain = [{ ref: "chemical_plant", yield: y.chem, use: usedBy("chemicals") }, { ref: "woodcutting_post", yield: 62.5, use: usedBy("wood") },
       { ref: "oil_mine", yield: y.oil, use: usedBy("oil") },
@@ -207,14 +207,14 @@ test("grid: every powered district has a switch and one transformer per six subs
   }
 });
 
-import { roadGraph, busPlan, assignJobs, rideSeconds, pickBus as pick, neededBuildings as needed } from "../site/js/calc.js";
+import { roadGraph, busPlan, assignJobs, rideSeconds, EAST_DISTRICTS, pickBus as pick, neededBuildings as needed } from "../site/js/calc.js";
 test("assignJobs: nearest first, reroutes when that shortens the long rides, never more than a supply", () => {
   assert.deepEqual(assignJobs([10], [4, 6], [[1000, 2000]]), [[4, 6]]);
   const f = assignJobs([5, 5], [5, 5], [[1000, 2000], [1000, 9000]]);
   assert.deepEqual(f, [[0, 5], [5, 0]]);
 });
 test("rideSeconds: 40 s wait + 1 km at 60 km/h (60 s)", () => assert.equal(Math.round(rideSeconds(1000, 60, 40)), 100));
-test("bus lines: every job is served, along roads, within the 450 s travel limit at every population", () => {
+test("bus lines: every job is served, along roads, within the 450 s travel limit and with a quarter of its jobs in seats, at every population", () => {
   const D = JSON.parse(readFileSync(new URL("../site/data/districts.json", import.meta.url)));
   const V = JSON.parse(readFileSync(new URL("../site/data/vehicles.json", import.meta.url)));
   const buses = V.vehicles.filter(x => x.id.startsWith("bus") && x.tags["$RESOURCE_TRANSPORT_TYPE"]?.[0]?.[0] === "RESOURCE_TRANSPORT_PASSANGER")
@@ -227,14 +227,30 @@ test("bus lines: every job is served, along roads, within the 450 s travel limit
     const works = [];
     for (const d of D.districts) if (d.id !== "microdistrict") needed(d, s.districts.find(x => x.id === d.id)).forEach((row, i) => {
       const jobs = row.reduce((t, on, k) => t + (on ? d.buildings[k].staff || 0 : 0), 0);
-      if (jobs) works.push({ ...N.get(d.instances[i].id), town: d.id === "heavy" ? "east" : "main", jobs });
+      if (jobs) works.push({ ...N.get(d.instances[i].id), town: EAST_DISTRICTS.has(d.id) ? "east" : "main", jobs });
     });
-    const lines = busPlan(mds, works, g), want = works.reduce((t, w) => t + w.jobs, 0), got = lines.reduce((t, l) => t + l.jobs, 0);
+    const lines = busPlan(mds, works, g, { maxJobs: 600 }), want = works.reduce((t, w) => t + w.jobs, 0), got = lines.reduce((t, l) => t + l.jobs, 0);
     if (Math.abs(want - got) > lines.length) bad.push(`${n}: ${got} of ${want} jobs`);
     for (const l of lines) {
       const sec = rideSeconds(l.longest, pick(buses, 1970, l.jobs).speed, fact("transit.interval_start").value.start);
+      if (l.jobs > 4 * pick(buses, 1970, l.jobs).capacity + 1) bad.push(`${n} ${l.stops.join(">")}: ${l.jobs} jobs for ${pick(buses, 1970, l.jobs).capacity} seats`);
       if (!(sec <= fact("jobs.travel_5h").value.seconds)) bad.push(`${n} ${l.stops.join(">")}: ${Math.round(sec)} s`);
     }
   }
   assert.deepEqual(bad, []);
+});
+
+import { trainNeeds, chainLength, nameLines } from "../site/js/calc.js";
+test("trainNeeds: 60 x 100 t x 10 km / (100 km/h x 60 t) = 10 wagons, 4 per train, 3 trains", () => {
+  assert.deepEqual(trainNeeds({ tonnes: 100, circuitKm: 10, speed: 100, wagonCap: 60, wagonLen: 20, locoLen: 17, maxLen: 100 }), { wagons: 10, perTrain: 4, trains: 3 });
+  assert.equal(trainNeeds({ tonnes: 0, circuitKm: 10, speed: 100, wagonCap: 60, wagonLen: 20, locoLen: 17, maxLen: 100 }), null);
+});
+test("chainLength: along the edges, null when not connected", () => {
+  const e = [{ from: "a", to: "b", pts: [[0, 0], [3, 4]] }, { from: "b", to: "c", pts: [[0, 0], [0, 10]] }];
+  assert.equal(chainLength(e, "a", "c"), 15);
+  assert.equal(chainLength(e, "a", "z"), null);
+});
+test("nameLines: numbered per workplace, stops in turn, the north stop adds its way", () => {
+  const l = nameLines([{ works: ["oil"], mds: ["md1"], longest: 100, pts: [[0, 0], [100, 0]] }, { works: ["oil"], mds: ["md1"], longest: 100, pts: [[0, 0], [100, 0]] }], 500);
+  assert.deepEqual(l.map(x => [x.name, x.stopAt.md1, x.longest, x.length]), [["OIL 1", "south", 100, 100], ["OIL 2", "north", 600, 600]]);
 });

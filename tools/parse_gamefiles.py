@@ -289,6 +289,10 @@ for d in VEH_DIRS:
                 continue
             tg.setdefault(it["tag"], []).append(it["args"])
         v = {"id": ini.parent.name, "folder": d, "file": rel(ini), "tags": tg}
+        box = ini.parent / "bbox.bin"
+        if box.exists() and box.stat().st_size == 24 and "RAIL" in str(tg.get("$TYPE")):      # six floats: min x y z, max x y z; length = z span
+            b = struct.unpack("<6f", box.read_bytes())
+            v["length_m"] = round(b[5] - b[2], 1)
         if "$NAME_STR" in tg:
             v["name"] = " ".join(str(a) for a in tg["$NAME_STR"][0])
         elif "$NAME" in tg and tg["$NAME"][0]:

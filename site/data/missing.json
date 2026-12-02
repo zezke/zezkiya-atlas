@@ -342,6 +342,24 @@
    "blocks": [
     "what can be dispatched before the research"
    ]
+  },
+  {
+   "rank": 36,
+   "id": "ind.pipeline_chain",
+   "item": "How oil pipes join over a long distance",
+   "detail": "A liquid pipe is at most 337 m (574 m with research). The oil field is about 2 km from the refinery; how several pipes join (pump, storage or junction) is not in docs/.",
+   "blocks": [
+    "pipeline from the oil field to the refinery"
+   ]
+  },
+  {
+   "rank": 37,
+   "id": "poll.coal_mine",
+   "item": "Pollution distance of coal mines and heavy plants",
+   "detail": "docs/ gives distances for iron mines, refineries and chemicals, not for coal mines, coal processing, steel mills or coal power plants. Coal mines are treated like iron mines (same pollution tags in the game files, inferred); the other heavy plants stand at least 1,000 m from homes.",
+   "blocks": [
+    "position of the east town"
+   ]
   }
  ]
 }
