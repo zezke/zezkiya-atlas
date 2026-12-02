@@ -1,7 +1,7 @@
 // Overview: map of the republic + population control. All maths in calc.js (scalePlan, perWorkersPerDay).
 import { $, esc, load, fmt, factLink, factHref } from "./common.js";
 import { zoomable, detail, labels, labelText, hud, hudBoxes } from "./plandraw.js";
-import { scalePlan, textBox, dropOverlaps, perWorkersPerDay, foodChain, buildingYield, fieldYield, pickYield, polylineLength, lineVehicles, pickBus } from "./calc.js";
+import { scalePlan, neededBuildings, textBox, dropOverlaps, perWorkersPerDay, foodChain, buildingYield, fieldYield, pickYield, polylineLength, lineVehicles, pickBus } from "./calc.js";
 
 const [D, F, B, V] = await Promise.all([load("data/districts.json"), load("data/facts.json"), load("data/buildings.json"), load("data/vehicles.json")]);
 const fact = new Map(F.facts.map(f => [f.id, f]));
@@ -40,7 +40,7 @@ function activeIds(s) {
   const act = new Set(["somhasca", "west_crossing"]);
   for (const d of D.districts) {
     const sd = s.districts.find(x => x.id === d.id);
-    d.instances.forEach((inst, i) => { if (i < sd.copies) act.add(inst.id); });
+    d.instances.forEach((inst, i) => { if (i < sd.drawn) act.add(inst.id); });
   }
   return act;
 }
@@ -80,7 +80,7 @@ function drawMap(view, upp) {
   const names = [];
   const items = [];
   D.districts.forEach((d, n) => {
-    const copies = s.districts.find(x => x.id === d.id).copies;
+    const sd = s.districts.find(x => x.id === d.id), copies = sd.drawn, need = neededBuildings(d, sd);
     d.instances.forEach((inst, i) => {
       const [x, y] = inst.origin, [w, h] = d.size, on = i < copies;
       if (!inView({ x: x - 200 * upp, y: y - 30 * upp, w: w + 400 * upp, h: h + 60 * upp })) return;
@@ -89,7 +89,7 @@ function drawMap(view, upp) {
       const area = `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${on ? (close ? "#f6f3ec" : KIND[d.kind] || "#ccc") : "none"}" stroke="#1f1d1a" stroke-width="${upp}" ${on ? "" : `stroke-dasharray="${4 * upp} ${3 * upp}" opacity="0.55"`}><title>${title}${on ? "" : " — not needed at this population"}</title></rect>`;
       if (close) closeAreas += area; else areas += area;
       if (close) {
-        details += `<g transform="translate(${x} ${y})">${detail(d, upp)}</g>`;
+        details += `<g transform="translate(${x} ${y})">${detail(d, upp, { on: need[i] })}</g>`;
         for (const bd of d.buildings) items.push({ x: x + bd.x, y: y + bd.y, w: bd.w, h: bd.h, text: labelText(bd), code: bd.unknown_size ? "unknown size" : undefined });
       }
       const short = d.id === "microdistrict" && upp > DETAIL_UPP ? inst.id : title;
@@ -112,15 +112,15 @@ $("#map").innerHTML = `<div class="viewtoggle"><button type="button" data-zoom="
   <svg id="mapsvg" viewBox="0 0 ${M.size.join(" ")}" role="img" aria-label="Map of the republic"></svg>
   <div class="legend">${Object.entries(DEP).map(([k, c]) => `<span><i style="background:${c};opacity:.5;height:10px"></i>${k}</span>`).join("")}
     <span><i style="background:#b3261e"></i>Soviet border</span><span><i style="background:#2457c5"></i>western border</span><span><i style="background:#6f9fd0"></i>river</span><span><i style="background:#3f7a3a"></i>footpath</span>
-    <span>dashed district: not needed at this population</span><span>dashed building: unknown size</span></div>
+    <span>dashed district: not needed at this population</span><span>dashed building: unknown size</span><span>pale building: not needed at this population</span></div>
   <fieldset class="layers"><legend>Show</legend>${LAYERS.map(l => `<label><input type="checkbox" data-layer="${l.id}" ${shown.has(l.id) ? "checked" : ""}>
     <i style="background:${l.colour}"></i>${l.label}</label>`).join("")}</fieldset>
   <figcaption>Scroll, pinch or drag to zoom in on a district: first its name, then its buildings, then their labels. 1 unit = 1 m, north up, 20 × 20 km ${factLink("gamefiles.world_size", "(map size)")}. River, deposits and borders traced from my screenshots (about ±300 m).
     Roads, pipes and the river are drawn at a fixed thickness (widths are not in docs/). Networks are a sketch, drawn slightly apart; zoomed in, they run under a district and its own roads, lines and pipes show instead. Faded: not needed at this population.</figcaption>
   <ol class="dlegend" id="dlegend"></ol>`;
 function legendList(s) {
-  $("#dlegend").innerHTML = D.districts.map(d => { const n = s.districts.find(x => x.id === d.id).copies;
-    return `<li><button type="button" class="link" data-goto="${d.id}">${esc(d.name)}</button> <a href="districts/${d.id}.html" class="sub">tables</a>${d.instances.length > 1 ? ` <span class="sub">${n} needed</span>` : ""}</li>`; }).join("");
+  $("#dlegend").innerHTML = D.districts.map(d => { const n = s.districts.find(x => x.id === d.id).drawn;
+    return `<li><button type="button" class="link" data-goto="${d.id}">${esc(d.name)}</button> <a href="districts/${d.id}.html" class="sub">tables</a>${d.instances.length > 1 ? ` <span class="sub">${n} of ${d.instances.length} sites in use</span>` : ""}</li>`; }).join("");
 }
 
 function summary(s) {
@@ -140,7 +140,7 @@ function summary(s) {
     ${row("Electricity", "not totalled", "", "missing.html#m-utility.per_building", "network and substations drawn; use per building has no unit in docs/")}
   </tbody></table>
   <p class="sub">${s.unemploymentPct !== null && (s.unemploymentPct < 5 || s.unemploymentPct > 20) ? `<strong class="warn">Unemployment is outside 5–20 %.</strong> Industry is scaled in whole buildings, so small populations get relatively many jobs; the one-off districts do not grow with large ones.` : ""}
-  ${s.population > D.summary.residents ? ` <strong>Beyond the 50,000 plan:</strong> the map adds reserve microdistricts, but industry and services are only counted in the tables, not drawn, and no bus lines reach the reserves yet.` : ""}</p>`;
+  ${s.population > D.summary.residents ? ` <strong>Beyond the 50,000 plan:</strong> reserve microdistricts and second sites come into use. Customs, waste transfer, the export point and the airport stay single.` : ""}</p>`;
 }
 
 // ---- getting to work: one bus line per workplace (route from districts.json, maths in calc.js)
@@ -151,7 +151,7 @@ const BUSES = V.vehicles.filter(x => x.id.startsWith("bus") && x.tags["$RESOURCE
     from: x.tags["$AVAILABLE"]?.[0]?.[0], to: x.tags["$AVAILABLE"]?.[0]?.[1] }));
 function busLines(s) {
   const act = activeIds(s);
-  const rows = D.networks.bus.filter(l => act.has(l.to)).map(l => {
+  const rows = D.networks.bus.filter(l => act.has(l.to) && l.stops.some(x => act.has(x) && D.nodes.find(n => n.id === x)?.district === "microdistrict")).map(l => {
     const len = polylineLength(l.pts), circuit = 2 * len / 1000;
     const bus = pickBus(BUSES, YEAR, l.jobs_per_shift);
     const n = bus ? lineVehicles(circuit, bus.speed, INTERVAL) : null;
@@ -278,6 +278,7 @@ $("#rules").innerHTML = `<ul>
   <li>Water wells = water per day ÷ ${wellOutput} m³ per big well (or your corrected yield) ${factLink("water.per_100_citizens", "(decision 1)")}; water treatment = population ÷ ${fmt(P.wtpBigPop)} ${factLink("water.wtp_big_pop")}; sewage = big plants (${fmt(P.stpBigPop)}) plus a small one (${fmt(P.stpSmallPop)}) ${factLink("water.stp_big_pop")}.</li>
   <li>Industry and waste buildings = their count in the 50,000 plan × population ÷ ${fmt(D.summary.residents)}, rounded up.</li>
   <li>Food-chain factories = city need ÷ <a href="#yields">yield</a>; chemical plants, woodcutting posts and pumpjacks = what the plants use ÷ yield; fields = both ÷ yield; rounded up.</li>
+  <li>Above the plan a second site of each growing district comes into use, with only the buildings that are needed; pumps, water towers and outlets come once per site.</li>
   <li>Town centre, customs, export point, airport and waste transfer: one each; secret police in the centre scale with the population (7 per 1,000 workers ${factLink("pop.need.secret_police")}).</li>
   <li>Two towns (decision 15): ${D.summary.towns.main} microdistricts by Somhasca and ${D.summary.towns.east} by the heavy industry, so every workplace is within 2 km of homes ${factLink("evid.commute_2km")}. The slider fills the main town first.</li>
   <li>Workers = population ÷ 1.5 ${factLink("pop.ratio")}; workers needed = jobs × 3 ${factLink("evid.workers_x3")}.</li></ul>`;

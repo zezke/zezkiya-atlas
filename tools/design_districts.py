@@ -750,10 +750,14 @@ MDS += [(16400 + (i % 2) * MD_SW, EAST_Y + (i // 2) * MD_H, "east") for i in ran
 CITY_E = 12700 + COLS * MD_SW
 # room to grow to the slider's maximum: the rest of the main grid (rows 1-4), then one more row in the east town
 N_MAX = math.ceil(fv("my.slider.range")[1] / MD_RESIDENTS)
-spare = [(12700 + (i % COLS) * MD_SW, 15000 + (i // COLS) * MD_H, "main") for i in range(N_MAIN, 4 * COLS)] + \
-        [(16400 + (i % 2) * MD_SW, EAST_Y + (i // 2) * MD_H, "east") for i in range(N_EAST, N_EAST + 2)]
-RESERVE = spare[:N_MAX - N_TOTAL]
-if len(RESERVE) < N_MAX - N_TOTAL:
+N_RES = N_MAX - N_TOTAL
+RES_EAST = round(N_RES * N_EAST / N_TOTAL)          # same split between the towns as in the plan
+spare_main = [(12700 + (i % COLS) * MD_SW, 15000 + (i // COLS) * MD_H, "main") for i in range(N_MAIN, 4 * COLS)][:N_RES - RES_EAST]
+spare_east = ([(16400 + (i % 2) * MD_SW, EAST_Y + (i // 2) * MD_H, "east") for i in range(N_EAST, N_EAST + 2)] +
+              [(16400 + 2 * MD_SW, EAST_Y + i * MD_H, "east") for i in range(3)])[:RES_EAST]
+RESERVE = [x for _, x in sorted([((i + 0.5) / len(spare_main), x) for i, x in enumerate(spare_main)] +
+                                [((i + 0.5) / max(1, len(spare_east)), x) for i, x in enumerate(spare_east)], key=lambda t: t[0])]
+if len(RESERVE) < N_RES:
     print("not enough room for", N_MAX, "microdistricts")
 for d in DIST:
     if d["id"] in CITY_E_DEP:
@@ -785,6 +789,14 @@ DIST.append(district("heavy", "Heavy industry (east hills)", "industry", HEAVY, 
      {"text": f"{N_IRON_PROC} iron and {N_COAL_PROC} coal processing plants: the steel mills use {IRON_NEED:g} t of iron a day, and the mills, power plant, cement plant and brick factory {COAL_NEED:g} t of coal (game files, full staff).", "facts": []},
      {"text": "Steel and iron ore are exports (decision 18).", "facts": ["profit.steel", "profit.iron_ore"]}]))
 
+
+# second sites for populations above the plan, up to 100,000: offset (dx, dy) from the first site
+SECOND = {"centre": (0, 420), "water": (0, -400), "sewage": (0, -300), "waste": (0, 200), "food": (0, 140), "farmland": (0, -950),
+          "materials": (0, 220), "oil": (0, -370), "light": (0, 170), "heavy": (0, 350)}
+for d in DIST:
+    if d["id"] in SECOND:
+        (x, y), (dx, dy) = d["instances"][0]["origin"], SECOND[d["id"]]
+        d["instances"].append({"id": d["id"] + "2", "origin": [x + dx, y + dy], "reserve": True})
 
 for d in DIST:
     if d["id"] in ("microdistrict", "heavy"):
@@ -909,39 +921,48 @@ def road_path(a, b):
     return None
 
 
-TOWNS = {}
+TOWNS, TOWNS2 = {}, {}
 for n in NODES:
-    if n["district"] == "microdistrict" and not n.get("reserve"):
-        TOWNS.setdefault(n["town"], []).append(n["id"])
+    if n["district"] == "microdistrict":
+        (TOWNS2 if n.get("reserve") else TOWNS).setdefault(n["town"], []).append(n["id"])
 NET["bus"] = []
 BIG_LINE = 150      # workplaces with fewer jobs per shift join the line of the nearest bigger workplace (my choice)
 work = [(d, inst) for d in DIST if d["id"] != "microdistrict" and any(b.get("staff") for b in d["buildings"]) for inst in d["instances"]]
 jobs_of = {inst["id"]: sum(b.get("staff", 0) for b in d["buildings"]) for d, inst in work}
 dist_of = {inst["id"]: d["id"] for d, inst in work}
 town_of = {i: ("east" if dist_of[i] == "heavy" else "main") for i in jobs_of}
-big = [i for i in jobs_of if jobs_of[i] >= BIG_LINE]
-groups = {i: [i] for i in big}
-for i in jobs_of:
-    if i not in groups:
-        host = min((h for h in big if town_of[h] == town_of[i]), key=lambda h: math.dist(NODE[h]["pt"], NODE[i]["pt"]))
-        groups[host].append(i)
-for host, members in groups.items():
-    town = town_of[host]
-    left = list(TOWNS[town])
-    seq = [max(left, key=lambda m: math.dist(NODE[m]["pt"], NODE[host]["pt"]))]     # start at the far end of the town
-    left.remove(seq[0])
-    left += members
-    while left:                                   # then the nearest stop next: the town's microdistricts first, then workplaces
-        pool = [m for m in left if m in TOWNS[town]] or left
-        nxt = min(pool, key=lambda m: math.dist(NODE[m]["pt"], NODE[seq[-1]]["pt"]))
-        seq.append(nxt)
-        left.remove(nxt)
-    wps = [m for m in seq if m in members]
-    pts = [NODE[seq[0]]["pt"]]
-    for u, v in zip(seq, seq[1:]):
-        pts += l_route(NODE[u], NODE[v], [x for x in (NODE[u]["rect"], NODE[v]["rect"]) if x])[1:]
-    NET["bus"].append({"id": f"bus.{host}", "district": dist_of[host], "to": host, "serves": [dist_of[m] for m in wps], "town": town,
-                       "stops": seq, "pts": pts, "jobs_per_shift": sum(jobs_of[m] for m in members)})
+SECOND_IDS = {i["id"] for d in DIST if d["id"] != "microdistrict" for i in d["instances"] if i.get("reserve")}
+
+
+def bus_lines(ids, towns, extra):
+    """Lines from a town's microdistricts to its workplaces. The plan's lines use the plan's microdistricts;
+    the second sites are served by the reserve microdistricts."""
+    big = [i for i in ids if jobs_of[i] >= BIG_LINE]
+    groups = {i: [i] for i in big}
+    for i in ids:
+        if i not in groups:
+            hosts = [h for h in big if town_of[h] == town_of[i]]
+            groups[min(hosts, key=lambda h: math.dist(NODE[h]["pt"], NODE[i]["pt"]))].append(i)
+    for host, members in groups.items():
+        town = town_of[host]
+        left = list(towns[town])
+        seq = [max(left, key=lambda m: math.dist(NODE[m]["pt"], NODE[host]["pt"]))]     # start at the far end of the town
+        left.remove(seq[0])
+        left += members
+        while left:                                   # then the nearest stop next: the town's microdistricts first, then workplaces
+            pool = [m for m in left if m in towns[town]] or left
+            nxt = min(pool, key=lambda m: math.dist(NODE[m]["pt"], NODE[seq[-1]]["pt"]))
+            seq.append(nxt)
+            left.remove(nxt)
+        pts = [NODE[seq[0]]["pt"]]
+        for u, v in zip(seq, seq[1:]):
+            pts += l_route(NODE[u], NODE[v], [x for x in (NODE[u]["rect"], NODE[v]["rect"]) if x])[1:]
+        NET["bus"].append({"id": f"bus.{host}", "district": dist_of[host], "to": host, "serves": [dist_of[m] for m in seq if m in members], "town": town,
+                           "stops": seq, "pts": pts, "jobs_per_shift": sum(jobs_of[m] for m in members), **extra})
+
+
+bus_lines([i for i in jobs_of if i not in SECOND_IDS], TOWNS, {})
+bus_lines([i for i in jobs_of if i in SECOND_IDS], TOWNS2, {"reserve": True})
 
 
 # ---------------------------------------------------------------- checks
@@ -1070,6 +1091,7 @@ for _, b, r in abs_rects(W):
 # 8. commute: workplaces within 2 km of the town their bus line starts in
 town_rect = {}
 for t, ids in TOWNS.items():
+    ids = ids + TOWNS2.get(t, [])
     rs = [NODE[i]["rect"] for i in ids]
     x0, y0 = min(r["x"] for r in rs), min(r["y"] for r in rs)
     town_rect[t] = {"x": x0, "y": y0, "w": max(r["x"] + r["w"] for r in rs) - x0, "h": max(r["y"] + r["h"] for r in rs) - y0}
@@ -1101,7 +1123,7 @@ for kind in ("water", "sewage"):
 
 # 10. waste handled locally
 E2 = next(d for d in DIST if d["id"] == "waste")
-gap = rect_gap(NODE[first("waste")]["rect"], town_rect["main"])
+gap = max(rect_gap(NODE[i["id"]]["rect"], town_rect["main"]) for i in E2["instances"])
 check("waste.local", "waste handled locally, within 2 km", ["waste.local_2km"], "pass" if gap <= 2000 else "fail",
       f"waste processing {gap:.0f} m from the main town (the incinerator must also be 1,800 m from homes)", "waste")
 
@@ -1182,7 +1204,7 @@ meta = {
         {"choice": f"Home: {BLD[HOME]['name']} ({HOME}), {residents(HOME)} residents, {size(HOME)[0]} × {size(HOME)[1]} m", "why": "the largest brick flat with no research tied to it in the game files; prefab flats are not available yet (decision 16)", "facts": ["check.residents_tag", "ingame.prefab_unavailable", "ingame.brick_menu"]},
         {"choice": f"Microdistrict {MD_W} × {MD_RES} m of homes in 100 m cells, plus roads and bus stops on the north and south edges", "why": "every home within 380 m walk of the services in the middle; diagonal footpaths shorten corner walks", "facts": ["walk.distance", "city.services_centre"]},
         {"choice": f"{N_MAIN} microdistricts in the main town by Somhasca, {N_EAST} in the east town by the heavy industry", "why": "decision 15: a second town so heavy-industry workers commute under 2 km", "facts": ["evid.commute_2km", "city.start_near_customs"]},
-        {"choice": f"{len(RESERVE)} reserve microdistricts for populations up to 100,000, beside the two towns", "why": "the slider goes to 100,000; industry beyond the 50,000 plan is counted but not drawn", "facts": ["my.slider.range"]},
+        {"choice": f"{len(RESERVE)} reserve microdistricts and {len(SECOND)} second sites for populations up to 100,000", "why": "the slider goes to 100,000; twice the plan, so a second site of each growing district; buildings not needed at a population are drawn faded", "facts": ["my.slider.range"]},
         {"choice": "Substations placed greedily until every building that uses power, water or sewage is inside a range box; lines and pipes follow the roads and footpaths", "why": "homes, services and most factories have no wire or pipe connection in the game files", "facts": ["gamefiles.direct_connections", "elec.substation_range"]},
         {"choice": "A building is taken to draw power if it has workers, residents or an $ELETRIC_CONSUMPTION tag, and water/sewage if it has workers or residents (unless a *_DISABLE tag says otherwise)", "why": "my reading of the game-file tags; what each tag does is not in docs/ (missing: gamefiles.tag_meanings)", "facts": ["water.worker", "water.citizen_home"]},
         {"choice": f"Trunk networks are trees grown from the sources, with two-leg routes. Bus lines call at every stop of the town, then at the workplaces; workplaces under {BIG_LINE} jobs per shift share the line of the nearest bigger one. The heavy industry is served from the east town, everything else from the main town", "why": "a sketch of the connections: exact routes depend on the terrain in the game", "facts": ["city.transit_first", "evid.commute_2km"]},

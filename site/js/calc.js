@@ -122,6 +122,31 @@ export function pickYield(corrected, fallback) {
   return typeof corrected === "number" && isFinite(corrected) && corrected > 0 ? corrected : fallback;
 }
 
+// Support buildings stand on every site that is in use; they do not decide how many sites are needed.
+const SUPPORT = new Set(["eletric_substation", "water_substation", "sewage_substation", "busstop"]);
+const perSite = (d, ref) => SUPPORT.has(ref) || ((d.id === "water" || d.id === "sewage") && !/well|treatment/.test(ref || ""));
+
+/** How many sites of a district are in use: the second one when some building is needed more often than one site holds. */
+export function sitesNeeded(d, scaled) {
+  if (!scaled.copies) return 0;
+  const one = new Map(groupBuildings(d.buildings).map(g => [g.ref || g.name, g.count]));
+  const most = Math.max(1, ...scaled.groups.filter(g => !perSite(d, g.ref)).map(g => Math.ceil(g.count / one.get(g.ref || g.name))));
+  return Math.min(d.instances.length, most);
+}
+
+/** For each site of a district, which of its buildings are needed (true) at the scaled counts: first come, first used. */
+export function neededBuildings(d, scaled) {
+  if (d.id === "microdistrict") return d.instances.map((_, i) => d.buildings.map(() => i < scaled.copies));
+  const left = new Map(scaled.groups.map(g => [g.ref || g.name, g.count]));
+  return d.instances.map((_, i) => d.buildings.map(b => {
+    if (i >= scaled.drawn) return false;
+    if (perSite(d, b.ref)) return true;
+    const k = b.ref || b.name, n = left.get(k) || 0;
+    left.set(k, n - 1);
+    return n > 0;
+  }));
+}
+
 /** Scale the 50k plan to `population`. p = {wellOutput, wtpBigPop, stpBigPop, stpSmallPop, waterPer100, popPerWorker, workersPerJob} */
 export function scalePlan(population, districts, p) {
   const md = districts.find(d => d.id === "microdistrict");
@@ -157,7 +182,12 @@ export function scalePlan(population, districts, p) {
     list.push({ id: d.id, name: d.name, copies, groups });
   }
   const sum = (d, k) => d.groups.reduce((t, g) => t + g.count * g[k], 0) * d.copies;
-  const out = sizeByYield(list, workersHoused, p).map(d => ({ ...d, staff: sum(d, "staff"), residents: sum(d, "residents") }));
+  const out = sizeByYield(list, workersHoused, p).map(x => {
+    const d = districts.find(y => y.id === x.id), drawn = d.id === "microdistrict" ? x.copies : sitesNeeded(d, x);
+    // water and sewage: pumps, towers, outlets and the like come once per site
+    const groups = drawn > 1 && (d.id === "water" || d.id === "sewage") ? x.groups.map(g => g.rule ? g : { ...g, count: g.count * drawn }) : x.groups;
+    return { ...x, groups, drawn };
+  }).map(d => ({ ...d, staff: sum(d, "staff"), residents: sum(d, "residents") }));
   const jobs = out.reduce((s, d) => s + d.staff, 0);
   const workers = housed / p.popPerWorker;
   const workersNeeded = jobs * p.workersPerJob;

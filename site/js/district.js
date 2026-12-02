@@ -144,7 +144,7 @@ function checks() {
 
 const where = d.instances.map(i => `${esc(i.id)} at ${fmt(i.origin[0] / 1000, 2)} km E, ${fmt(i.origin[1] / 1000, 2)} km S of the NW map corner`).join("; ");
 $("#content").innerHTML = `
-  <p class="lede">${esc(d.kind)} · ${fmt(d.size[0])} × ${fmt(d.size[1])} m · ${d.instances.length > 1 ? `${d.instances.filter(i => !i.reserve).length} copies in the 50,000 plan, room for ${d.instances.length}` : "1 copy"}</p>
+  <p class="lede">${esc(d.kind)} · ${fmt(d.size[0])} × ${fmt(d.size[1])} m · ${d.instances.length > 1 ? `${d.instances.filter(i => !i.reserve).length} cop${d.instances.filter(i => !i.reserve).length > 1 ? "ies" : "y"} in the 50,000 plan, ${d.instances.length} positions on the map` : "1 copy"}</p>
   <details class="where"><summary>Position on the map</summary><p class="sub">${where}</p></details>
   <div class="district-grid"><div>${plan()}</div><aside class="info" id="info">${info(null)}</aside></div>
   <h2>Buildings and capacities</h2>${capacityTable()}

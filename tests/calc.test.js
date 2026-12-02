@@ -151,3 +151,19 @@ test("scalePlan: 100,000 fits in the plan's microdistrict positions", () => {
   const s = scalePlan(100000, districts, P), md = districts.find(d => d.id === "microdistrict");
   assert.ok(s.housed >= 100000 && s.microdistricts <= md.instances.length);
 });
+import { neededBuildings } from "../site/js/calc.js";
+test("every scaled building has a place on the map at every population up to 100,000", () => {
+  const D = JSON.parse(readFileSync(new URL("../site/data/districts.json", import.meta.url)));
+  const missing = [];
+  for (let pop = 1000; pop <= 100000; pop += 1000) {
+    const s = scalePlan(pop, D.districts, P);
+    for (const d of D.districts) {
+      const sd = s.districts.find(x => x.id === d.id), need = neededBuildings(d, sd);
+      for (const g of sd.groups) {
+        const drawn = need.reduce((t, row) => t + row.filter((on, i) => on && (d.buildings[i].ref || d.buildings[i].name) === (g.ref || g.name)).length, 0);
+        if (d.id !== "microdistrict" && sd.copies && drawn < g.count && !/substation|busstop/.test(g.ref || "")) missing.push(`${pop} ${d.id} ${g.ref}: ${drawn} of ${g.count}`);
+      }
+    }
+  }
+  assert.deepEqual(missing, []);
+});
