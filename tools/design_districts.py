@@ -495,7 +495,17 @@ def route_supply(d):
         out.append(run("power", [(attach[tr[i // cap]][:2], tr[i // cap], k) for i, k in enumerate(at(ESUB))]))
     for kind in ("water", "sewage"):
         ref = SUBS[kind][0]
-        out.append(run(kind, [(src, None, k) for k, b in enumerate(B) if b["ref"] == ref or (direct(b["ref"], kind) and b["ref"] not in SUPPLIERS[kind])]))
+        pairs = [(src, None, k) for k, b in enumerate(B) if b["ref"] == ref or (direct(b["ref"], kind) and b["ref"] not in SUPPLIERS[kind])]
+        if kind == "water" and d["id"] == "water":          # wells -> pumping station -> treatment -> towers -> out at the entry
+            steps = [at("water_well_big"), at("water_pumping_station_big"), at("water_treatment_big"), at("water_reservoir_big")]
+            pairs += [(attach[i][:2], i, k) for a, b in zip(steps, steps[1:]) for i in a for k in b] + [(src, None, k) for k in steps[-1]]
+        if kind == "sewage" and d["id"] == "sewage":        # in at the entry to the treatment plants
+            pairs += [(src, None, k) for r in ("sewage_treatment_big", "sewage_treatment_small") for k in at(r)]
+        out.append(run(kind, pairs))
+    if d["id"] == "sewage":
+        out.append(run("treated", [(src, None, k) for r in ("sewage_treatment_big", "sewage_treatment_small") for k in at(r)]))
+    if d["id"] == "sewage_outlet":
+        out.append(run("treated", [(src, None, k) for k in at("sewage_discharge")]))
     d["supply"] = out
 
 
@@ -1025,6 +1035,79 @@ SPECIAL = {"somhasca": [MAP_CUSTOMS := [11500, 18000]][0], "west_crossing": [107
 for k, pt in SPECIAL.items():
     NODE[k] = {"id": k, "district": None, "pt": pt, "rect": None}
 RECTS = [n["rect"] for n in NODES]
+for n in list(NODE.values()):                 # where trunk lines reach a district: its entry, on the west edge
+    d = next((x for x in DIST if x["id"] == n["district"]), None)
+    n["port"] = [n["rect"]["x"], round(n["rect"]["y"] + d["entry"][1], 1)] if d else list(n["pt"])
+
+GX = sorted({v for r in RECTS for v in (r["x"], r["x"] + r["w"])} | {n["port"][0] for n in NODE.values()})
+GY = sorted({v for r in RECTS for v in (r["y"], r["y"] + r["h"])} | {n["port"][1] for n in NODE.values()})
+_IX, _IY = {v: i for i, v in enumerate(GX)}, {v: i for i, v in enumerate(GY)}
+
+
+def _inside(x, y):
+    return any(r["x"] + 0.01 < x < r["x"] + r["w"] - 0.01 and r["y"] + 0.01 < y < r["y"] + r["h"] - 0.01 for r in RECTS)
+
+
+_H, _V = {}, {}
+
+
+def _open(i, j, di, dj):
+    """Is the grid step from (i, j) free of district interiors? (edges of districts may be followed)"""
+    if di:
+        k = (min(i, i + di), j)
+        if k not in _H:
+            _H[k] = not _inside((GX[k[0]] + GX[k[0] + 1]) / 2, GY[j])
+        return _H[k]
+    k = (i, min(j, j + dj))
+    if k not in _V:
+        _V[k] = not _inside(GX[i], (GY[k[1]] + GY[k[1] + 1]) / 2)
+    return _V[k]
+
+
+def add_grid_line(p):
+    """Make sure a point lies on the routing grid (railway ports)."""
+    global _IX, _IY
+    if p[0] not in _IX or p[1] not in _IY:
+        for v, g in ((p[0], GX), (p[1], GY)):
+            if v not in g:
+                g.append(v)
+                g.sort()
+        _IX, _IY = {v: i for i, v in enumerate(GX)}, {v: i for i, v in enumerate(GY)}
+        _H.clear()
+        _V.clear()
+
+
+def around(a, b):
+    """Shortest right-angled route from point a to point b that follows or avoids district edges, never their inside (few turns)."""
+    s0, t0 = (_IX[a[0]], _IY[a[1]]), (_IX[b[0]], _IY[b[1]])
+    best, prev = {(s0, None): 0.0}, {}
+    pq = [(abs(a[0] - b[0]) + abs(a[1] - b[1]), 0.0, s0, None)]
+    while pq:
+        _, g, (i, j), dr = heapq.heappop(pq)
+        if g > best.get(((i, j), dr), 1e18):
+            continue
+        if (i, j) == t0:
+            pts, k = [], ((i, j), dr)
+            while k:
+                pts.append([GX[k[0][0]], GY[k[0][1]]])
+                k = prev.get(k)
+            pts.reverse()
+            out = [pts[0]]
+            for q, r in zip(pts[1:], pts[2:]):
+                if not ((out[-1][0] == q[0] == r[0]) or (out[-1][1] == q[1] == r[1])):
+                    out.append(q)
+            return out + [pts[-1]]
+        for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            ni, nj = i + di, j + dj
+            if not (0 <= ni < len(GX) and 0 <= nj < len(GY)) or not _open(i, j, di, dj):
+                continue
+            ng = g + abs(GX[ni] - GX[i]) + abs(GY[nj] - GY[j]) + (80 if dr and dr != (di, dj) else 0)
+            if ng < best.get(((ni, nj), (di, dj)), 1e18):
+                best[(ni, nj), (di, dj)] = ng
+                prev[(ni, nj), (di, dj)] = ((i, j), dr)
+                heapq.heappush(pq, (ng + abs(GX[ni] - b[0]) + abs(GY[nj] - b[1]), ng, (ni, nj), (di, dj)))
+    print("no way around from", a, "to", b)
+    return [list(a), list(b)]
 
 
 def l_route(a, b, skip):
@@ -1048,13 +1131,13 @@ def tree(sources, members):
         best = None
         for m in rest:
             for t in inside:
-                a, b = NODE[t]["pt"], NODE[m]["pt"]
+                a, b = NODE[t]["port"], NODE[m]["port"]
                 dd = abs(a[0] - b[0]) + abs(a[1] - b[1])
                 if best is None or dd < best[0]:
                     best = (dd, t, m)
         _, t, m = best
         skip = [x for x in (NODE[t]["rect"], NODE[m]["rect"]) if x]
-        edges.append({"from": t, "to": m, "pts": l_route(NODE[t], NODE[m], skip)})
+        edges.append({"from": t, "to": m, "pts": around(NODE[t]["port"], NODE[m]["port"])})
         inside.append(m)
         rest.remove(m)
     return edges
@@ -1104,9 +1187,9 @@ def hv_tree(root, members):
     for group in ([m for m in members if m != root and "~" not in m and not NODE[m].get("reserve")], [m for m in members if "~" not in m and NODE[m].get("reserve")]):
         rest = list(group)
         while rest:
-            _, t, m = min((abs(NODE[t]["pt"][0] - NODE[m]["pt"][0]) + abs(NODE[t]["pt"][1] - NODE[m]["pt"][1]), t, m)
+            _, t, m = min((abs(NODE[t]["port"][0] - NODE[m]["port"][0]) + abs(NODE[t]["port"][1] - NODE[m]["port"][1]), t, m)
                           for m in rest for t in inside if free_[t] > 0 and (free_[m] > 1 or len(rest) == 1 or sum(free_[x] for x in inside) > 1))
-            edges.append({"from": t, "to": m, "pts": l_route(NODE[t], NODE[m], [x for x in (NODE[t]["rect"], NODE[m]["rect"]) if x])})
+            edges.append({"from": t, "to": m, "pts": around(NODE[t]["port"], NODE[m]["port"])})
             free_[t] -= 1
             free_[m] -= 1
             depth[m] = depth[t] + 1
@@ -1121,7 +1204,7 @@ def hv_tree(root, members):
             i = up.get(i)
         ok = [t for t in inside if t not in path and free_[t] > 0 and "~" not in t and (NODE[t].get("reserve") is None or NODE[m].get("reserve")) and NODE[t]["town"] != "east" and NODE[t]["district"] != "heavy"]
         t = min(ok, key=lambda t: math.dist(NODE[t]["pt"], NODE[m]["pt"]))
-        edges.append({"from": t, "to": m, "pts": l_route(NODE[t], NODE[m], [x for x in (NODE[t]["rect"], NODE[m]["rect"]) if x])})
+        edges.append({"from": t, "to": m, "pts": around(NODE[t]["port"], NODE[m]["port"])})
         free_[t] -= 1
         free_[m] -= 1
         depth[m] = depth[t] + 1
@@ -1132,13 +1215,13 @@ def hv_tree(root, members):
 HV, HV_DEPTH = hv_tree(first("logistics"), GRID)
 NET = {
     "road": grow(["somhasca"], [n["id"] for n in NODES] + ["west_crossing"]),
-    "power": [{"from": "somhasca", "to": first("logistics"), "pts": l_route(NODE["somhasca"], NODE[first("logistics")], [NODE[first("logistics")]["rect"]])}] + HV,
+    "power": [{"from": "somhasca", "to": first("logistics"), "pts": around(NODE["somhasca"]["port"], NODE[first("logistics")]["port"])}] + HV,
     "water": grow([first("water")], ids_needing("water")),
     "sewage": grow([first("sewage")], ids_needing("sewage")),
 }
 for o in (i["id"] for d in DIST if d["id"] == "sewage_outlet" for i in d["instances"]):
     src = "sewage2" if o.endswith("2") else "sewage"
-    NET["sewage"].append({"from": src, "to": o, "pts": l_route(NODE[src], NODE[o], [NODE[src]["rect"], NODE[o]["rect"]])})
+    NET["sewage"].append({"from": src, "to": o, "treated": True, "pts": around(NODE[src]["port"], NODE[o]["port"])})
 NET["rail"] = []
 
 
@@ -1148,12 +1231,12 @@ def rail_node(i):
     d = next((x for x in DIST if x["id"] == n["district"]), None)
     if not d or not d.get("rail_entry"):
         return n
-    return {**n, "pt": [round(n["rect"]["x"] + d["rail_entry"][0], 1), round(n["rect"]["y"] + d["rail_entry"][1], 1)]}
+    return {**n, "port": [n["rect"]["x"], round(n["rect"]["y"] + d["rail_entry"][1], 1)]}
 
 
 for a, b in [("somhasca", "logistics"), ("logistics", "oil"), ("logistics", "heavy"), ("logistics", "centre"), ("oil", "west_export"), ("oil", "light"), ("oil", "oil2"), ("heavy", "heavy2"), ("light", "light2")]:
     na, nb = rail_node(a), rail_node(b)
-    NET["rail"].append({"from": a, "to": b, "pts": l_route(na, nb, [x for x in (na["rect"], nb["rect"]) if x])})
+    NET["rail"].append({"from": a, "to": b, "pts": (add_grid_line(na["port"]), add_grid_line(nb["port"]), around(na["port"], nb["port"]))[2]})
 
 # bus lines: one per workplace; it calls at every stop of the nearest town, farthest first, then runs to the workplace
 road_adj = {}
@@ -1267,6 +1350,16 @@ for n in NODES:
         m = min(seg_rect_dist(tuple(p), tuple(q), n["rect"]) for r in RIVERS for p, q in zip(r, r[1:]))
         check(f"river.{n['id']}", "sewage outlet on the water's edge (traced river, about ±300 m)", ["infra.sewage_chain"], "pass" if m <= 50 else "fail", f"{m:.0f} m from the traced river", "sewage_outlet")
 
+thru = [(k, e["from"], e["to"]) for k in ("road", "power", "water", "sewage", "rail") for e in NET[k]
+        for q, r in zip(e["pts"], e["pts"][1:]) if _inside((q[0] + r[0]) / 2, (q[1] + r[1]) / 2)
+        or any(x["x"] + 0.01 < max(q[0], r[0]) and min(q[0], r[0]) < x["x"] + x["w"] - 0.01 and x["y"] + 0.01 < max(q[1], r[1]) and min(q[1], r[1]) < x["y"] + x["h"] - 0.01 for x in RECTS)]
+check("map.trunks", "no trunk road, railway, power line or main runs through a district", [], "fail" if thru else "pass", f"{len(thru)} through a district" + (f": {thru[:4]}" if thru else ""), None)
+for did, ref, kinds in (("water", "water_reservoir_big", ["water_well_big", "water_pumping_station_big", "water_treatment_big"]), ("sewage", "sewage_treatment_big", ["sewage_treatment_small"])):
+    d = DISTRICT[did]
+    sup = next(x for x in d["supply"] if x["kind"] == did)
+    check(f"flow.{did}", "pipes drawn through the whole works" + (": wells, pumping station, treatment, towers, entry" if did == "water" else ": entry to the treatment plants"), ["infra.water_chain" if did == "water" else "infra.sewage_chain"],
+          "pass" if sup["targets"] and sup["reached"] == sup["targets"] else "fail", f"{sup['reached']} of {sup['targets']} pipes", did)
+
 # 3. supply: every building that draws power, water or sewage is inside a substation range box or has its own connection
 for d in DIST:
     for kind, (ref, half) in SUBS.items():
@@ -1281,7 +1374,7 @@ for d in DIST:
               [fact, "gamefiles.direct_connections"], "fail" if unc else "pass",
               f"{len(need)} building{'s' * (len(need) != 1)}, {len(subs)} substation{'s' * (len(subs) != 1)}, {len(dir_)} direct" + (f"; outside: {unc[:4]}" if unc else "") + " (F1-grid alignment not modelled)", d["id"])
 
-NAMES = {"hv": "high-voltage line", "power": "medium-voltage line", "water": "water pipe", "sewage": "sewage pipe"}
+NAMES = {"hv": "high-voltage line", "power": "medium-voltage line", "water": "water pipe", "sewage": "sewage pipe", "treated": "treated-water pipe"}
 for d in DIST:
     for sup in d["supply"]:
         if sup["targets"]:
@@ -1319,7 +1412,7 @@ over = [i for i, n in deg.items() if n + (i == first("logistics")) > hv_ports(i)
 check("grid.ports", "no high-voltage switch has more than six lines", ["gamefiles.hv_switch_6"], "fail" if over or len(HV) != len(GRID) - 1 else "pass", f"{len(GRID)} switches, {len(HV)} lines between them" + (f"; too many on {over}" if over else ""), None)
 chain = max(HV_DEPTH.values()) + 2
 check("grid.chain", f"at most {fv('elec.node_limits', 'nodes')} nodes in a chain (switches + transformer + substation)", ["elec.node_limits"], "pass" if chain <= fv("elec.node_limits", "nodes") else "fail", f"longest chain {chain} nodes", None)
-NAMES = {"hv": "high-voltage line", "power": "medium-voltage line", "water": "water pipe", "sewage": "sewage pipe"}
+NAMES = {"hv": "high-voltage line", "power": "medium-voltage line", "water": "water pipe", "sewage": "sewage pipe", "treated": "treated-water pipe"}
 
 LINK_MAX = {"conveyor": ("ind.conveyor_segment", fv("ind.conveyor_segment")), "pipe": ("ind.pipe_max", fv("ind.pipe_max"))}
 for d in DIST:

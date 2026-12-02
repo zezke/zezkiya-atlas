@@ -7,7 +7,9 @@ import { scaleBarLength, zoomBox, fitBox, placeLabels, LABEL_LINE } from "./calc
 
 export const MIN_UPP = 0.05;          // closest zoom: 5 cm per pixel, where every building has room for its name
 const MAX_HEIGHT = 900;                // px
-export const SUPPLY = { hv: { colour: "#b3400e", label: "high-voltage line", off: -2 }, power: { colour: "#e09200", label: "medium-voltage line", off: -1 }, water: { colour: "#2b7bd6", label: "water pipe", off: 0 }, sewage: { colour: "#7a5230", label: "sewage pipe", off: 1 } };
+export const SUPPLY = { hv: { colour: "#b3400e", label: "high-voltage line", off: -2 }, power: { colour: "#e09200", label: "medium-voltage line", off: -1 }, water: { colour: "#2b7bd6", label: "water pipe", off: 0 }, sewage: { colour: "#7a5230", label: "sewage pipe", off: 1 }, treated: { colour: "#2a9d8f", label: "treated-water pipe", off: 2 } };
+// map layer that switches each kind on or off
+export const LAYER_OF = { hv: "power", power: "power", water: "water", sewage: "sewage", treated: "sewage" };
 
 /** Make an SVG zoomable: wheel, drag, pinch, + / - / arrow keys. draw(box, upp) is called on every change.
  *  wide: the element takes the full width, up to MAX_HEIGHT tall (the overview map); otherwise it has the shape of `bounds`. */
@@ -70,12 +72,12 @@ export function zoomable(svg, { home, bounds, draw, wide = false }) {
 }
 
 /** Roads, paths, supply lines and buildings of a district, in district coordinates. */
-export function detail(d, upp, { selected = null, data = false, on = null } = {}) {
+export function detail(d, upp, { selected = null, data = false, on = null, layers = null } = {}) {
   const line = (l, cls, w) => `<polyline class="${cls}" points="${l.pts.map(p => p.join(",")).join(" ")}" stroke-width="${w * upp}"><title>${esc(l.surface)}</title></polyline>`;
   const off = 2.6 * upp;
   return d.roads.map(r => line(r, "road", 4)).join("") + d.paths.map(r => line(r, "path", 1.8)).join("") +
-    (d.rails || []).map(r => `<polyline points="${r.pts.map(p => p.join(",")).join(" ")}" fill="none" stroke="#1f1d1a" stroke-width="${2.5 * upp}" stroke-dasharray="${8 * upp} ${4 * upp}"><title>railway</title></polyline>`).join("") +
-    (d.supply || []).map(s => `<g transform="translate(${SUPPLY[s.kind].off * off} ${SUPPLY[s.kind].off * off})">${s.segments.map(([a, b]) =>
+    (layers && !layers.has("rail") ? [] : d.rails || []).map(r => `<polyline points="${r.pts.map(p => p.join(",")).join(" ")}" fill="none" stroke="#1f1d1a" stroke-width="${2.5 * upp}" stroke-dasharray="${8 * upp} ${4 * upp}"><title>railway</title></polyline>`).join("") +
+    (d.supply || []).filter(s => !layers || layers.has(LAYER_OF[s.kind])).map(s => `<g transform="translate(${SUPPLY[s.kind].off * off} ${SUPPLY[s.kind].off * off})">${s.segments.map(([a, b]) =>
       `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${SUPPLY[s.kind].colour}" stroke-width="${2 * upp}" stroke-linecap="round"><title>${SUPPLY[s.kind].label}</title></line>`).join("")}</g>`).join("") +
     d.buildings.map((b, i) => `<rect class="bld${b.unknown_size ? " unknown" : ""}${i === selected ? " sel" : ""}" ${data ? `data-i="${i}"` : ""} x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="${b.unknown_size || (on && !on[i]) ? "#fff" : roleColour(b.role)}"
       ${b.unknown_size ? `fill-opacity="0.4"` : ""} ${on && !on[i] ? `stroke-opacity="0.5"` : ""} stroke-width="${(i === selected ? 2.5 : 1) * upp}" ${b.unknown_size || (on && !on[i]) ? `stroke-dasharray="${(b.unknown_size ? 6 : 2) * upp} ${(b.unknown_size ? 4 : 2) * upp}"` : ""}><title>${esc(b.name)}${on && !on[i] ? " — not needed at this population" : ""}${b.unknown_size ? " — unknown size" : ""}${b.capacity ? ` — capacity ${b.capacity}` : ""}${b.residents ? ` — ${b.residents} residents` : ""}${vehicleText(b.ref) ? ` — ${esc(vehicleText(b.ref))}` : ""}</title></rect>`).join("") +

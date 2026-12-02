@@ -44,13 +44,13 @@ function activeIds(s) {
   }
   return act;
 }
-function networks(s, upp) {
+function networks(s, upp, pick) {
   const act = activeIds(s);
-  return LAYERS.filter(l => shown.has(l.id)).map(l => {
+  return LAYERS.filter(l => shown.has(l.id) && pick(l.id)).map(l => {
     const list = l.id === "bus" ? D.networks.bus.map(b => ({ ...b, from: b.stops[0] })) : D.networks[l.id];
     return `<g class="net net-${l.id}" transform="translate(${l.off * upp} ${l.off * upp})">${list.map(e => {
       const base = x => x.split("~")[0], on = act.has(base(e.from)) && act.has(base(e.to)) && (!e.stops || e.stops.every(x => act.has(x)));
-      return `<polyline points="${e.pts.map(p => p.join(",")).join(" ")}" fill="none" stroke="${l.colour}" stroke-width="${l.w * upp}" stroke-linejoin="round"
+      return `<polyline points="${e.pts.map(p => p.join(",")).join(" ")}" fill="none" stroke="${e.treated ? "#2a9d8f" : l.colour}" stroke-width="${l.w * upp}" stroke-linejoin="round"
         ${l.dash ? `stroke-dasharray="${l.dash.map(x => x * upp).join(" ")}"` : ""} opacity="${on ? 0.9 : 0.2}"><title>${esc(l.label)}: ${esc(e.from)} – ${esc(e.to)}</title></polyline>`;
     }).join("")}</g>`;
   }).join("");
@@ -89,7 +89,7 @@ function drawMap(view, upp) {
       const area = `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${on ? (close ? "#f6f3ec" : KIND[d.kind] || "#ccc") : "none"}" stroke="#1f1d1a" stroke-width="${upp}" ${on ? "" : `stroke-dasharray="${4 * upp} ${3 * upp}" opacity="0.55"`}><title>${title}${on ? "" : " — not needed at this population"}</title></rect>`;
       if (close) closeAreas += area; else areas += area;
       if (close) {
-        details += `<g transform="translate(${x} ${y})">${detail(d, upp, { on: need[i] })}</g>`;
+        details += `<g transform="translate(${x} ${y})">${detail(d, upp, { on: need[i], layers: shown })}</g>`;
         for (const bd of d.buildings) items.push({ x: x + bd.x, y: y + bd.y, w: bd.w, h: bd.h, text: labelText(bd), code: bd.unknown_size ? "unknown size" : undefined });
       }
       const short = d.id === "microdistrict" && upp > DETAIL_UPP ? inst.id : title;
@@ -105,7 +105,7 @@ function drawMap(view, upp) {
   const hudTaken = hudBoxes(view, upp), shownNames = dropOverlaps(names, hudTaken);
   const nameText = shownNames.map(n => `<text class="lab dname" x="${n.x}" y="${n.y}" font-size="${12 * upp}" stroke-width="${3 * upp}">${n.text}</text>`).join("");
   $("#mapsvg").innerHTML = `<rect width="${M.size[0]}" height="${M.size[1]}" fill="#eef0e4"/>${deps}${line(M.river, 4, "#6f9fd0")}${line(M.tributary, 4, "#6f9fd0")}${border}
-    ${areas}${networks(s, upp)}${closeAreas}${details}${items.length ? labels(items.filter(inView), view, upp, [...hudTaken, ...shownNames.map(n => n.box)]) : ""}${nameText}${badges}${marks}${hud(view, upp)}`;
+    ${areas}${networks(s, upp, id => id === "bus")}${closeAreas}${networks(s, upp, id => id !== "bus")}${details}${items.length ? labels(items.filter(inView), view, upp, [...hudTaken, ...shownNames.map(n => n.box)]) : ""}${nameText}${badges}${marks}${hud(view, upp)}`;
 }
 $("#map").innerHTML = `<div class="viewtoggle"><button type="button" data-zoom="in" aria-label="Zoom in">+</button><button type="button" data-zoom="out" aria-label="Zoom out">−</button>
     <button type="button" data-zoom="towns">Towns and industry</button><button type="button" data-zoom="whole">Whole map</button></div>
@@ -116,7 +116,7 @@ $("#map").innerHTML = `<div class="viewtoggle"><button type="button" data-zoom="
   <fieldset class="layers"><legend>Show</legend>${LAYERS.map(l => `<label><input type="checkbox" data-layer="${l.id}" ${shown.has(l.id) ? "checked" : ""}>
     <i style="background:${l.colour}"></i>${l.label}</label>`).join("")}</fieldset>
   <figcaption>Scroll, pinch or drag to zoom in on a district: first its name, then its buildings, then their labels. 1 unit = 1 m, north up, 20 × 20 km ${factLink("gamefiles.world_size", "(map size)")}. River, deposits and borders traced from my screenshots (about ±300 m).
-    Roads, pipes and the river are drawn at a fixed thickness (widths are not in docs/). Networks are a sketch, drawn slightly apart; zoomed in, they run under a district and its own roads, lines and pipes show instead. Faded: not needed at this population.</figcaption>
+    Roads, pipes and the river are drawn at a fixed thickness (widths are not in docs/). Networks are a sketch, drawn slightly apart; they go around the districts and arrive at each entry (the north-west or south-west corner); zoomed in, the lines and pipes inside start there. Teal: treated water to the outlets. The switches above also work inside the districts. Faded: not needed at this population.</figcaption>
   <ol class="dlegend" id="dlegend"></ol>`;
 function legendList(s) {
   $("#dlegend").innerHTML = D.districts.map(d => { const n = s.districts.find(x => x.id === d.id).drawn;
