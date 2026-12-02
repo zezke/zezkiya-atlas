@@ -1,7 +1,7 @@
 // Overview: map of the republic + population control. All maths in calc.js (scalePlan, perWorkersPerDay).
 import { $, esc, load, fmt, factLink, factHref } from "./common.js";
 import { zoomable, detail, labels, labelText, hud, hudBoxes } from "./plandraw.js";
-import { scalePlan, neededBuildings, textBox, dropOverlaps, perWorkersPerDay, foodChain, buildingYield, fieldYield, pickYield, polylineLength, lineVehicles, pickBus } from "./calc.js";
+import { scalePlan, neededBuildings, powerLoad, mwhPerDay, textBox, dropOverlaps, perWorkersPerDay, foodChain, buildingYield, fieldYield, pickYield, polylineLength, lineVehicles, pickBus } from "./calc.js";
 
 const [D, F, B, V] = await Promise.all([load("data/districts.json"), load("data/facts.json"), load("data/buildings.json"), load("data/vehicles.json")]);
 const fact = new Map(F.facts.map(f => [f.id, f]));
@@ -29,7 +29,7 @@ const DEP = { coal: "#222", iron: "#b5523b", oil: "#c79a1f", bauxite: "#d26fa5" 
 const LAYERS = [   // w and off in screen pixels
   { id: "road", label: "trunk roads", colour: "#6b6b6b", w: 2.5, off: 0 },
   { id: "rail", label: "railway", colour: "#1f1d1a", w: 2, off: -3, dash: [7, 4] },
-  { id: "power", label: "power lines", colour: "#e09200", w: 1.8, off: 3 },
+  { id: "power", label: "high-voltage lines", colour: "#e09200", w: 1.8, off: 3 },
   { id: "water", label: "water mains", colour: "#2b7bd6", w: 1.8, off: 6 },
   { id: "sewage", label: "sewage mains", colour: "#7a5230", w: 1.8, off: 9 },
   { id: "bus", label: "bus lines", colour: "#c0392b", w: 1.6, off: -6, dash: [4, 3] },
@@ -137,7 +137,7 @@ function summary(s) {
     ${row("Water", fmt(s.water, 0), "m³/day", factHref("water.per_100_citizens"), "1 m³ per 100 citizens (decision 1)")}
     ${row("Sewage", fmt(s.sewage, 0), "m³/day", factHref("pop.wastewater"), "same as water used")}
     ${row("Garbage", fmt(perWorkersPerDay(workers, v("pop.waste.all")), 1), "t/day", factHref("pop.waste.all"), "265 kg per 1,000 workers")}
-    ${row("Electricity", "not totalled", "", "missing.html#m-utility.per_building", "network and substations drawn; use per building has no unit in docs/")}
+    ${(() => { const e = powerLoad(s, D.power_mw, D.districts); return row("Electricity", fmt(e.total, 1), "MW known", factHref("check.eletric_mw"), `${fmt(mwhPerDay(e.total, v("elec.mwh_60")), 0)} MWh a day at full use; ${e.unknown} staffed buildings without a value; without night load`); })()}
   </tbody></table>
   <p class="sub">Unemployment per town: ${Object.entries(s.towns).filter(([, t]) => t.workers).map(([n, t]) => `${n} ${fmt(t.unemploymentPct, 1)} %`).join(", ")}.${s.missing.length ? ` <strong>Not built yet at this population</strong> (no workers for them, so import what they make): ${s.missing.map(m => `${m.count} × ${esc(m.name)}`).join(", ")}.` : ""}${s.population > D.summary.residents ? ` <strong>Beyond the 50,000 plan:</strong> reserve microdistricts and second sites come into use. Customs, waste transfer, the export point and the airport stay single.` : ""}</p>`;
 }
@@ -169,6 +169,19 @@ function busLines(s) {
     <p class="sub">Each microdistrict has two bus stops: every home is within ${fmt(Math.min(...v("walk.distance")), 0)} m walk of one ${factLink("walk.distance")}. A line calls at every microdistrict of its town, farthest first, then at its workplaces; workplaces with fewer than 150 jobs per shift share the line of the nearest bigger one.
     Bus: available in ${YEAR}, capacity nearest jobs ÷ 3.5 ${factLink("transit.capacity_fraction", "(1/3–1/4 of the jobs)")}. Buses = 3600 × circuit km ÷ (speed × ${INTERVAL} s interval) ${factLink("transit.vehicles_formula", "(formula)")} ${factLink("transit.interval_start", "(interval)")}, rounded up; the circuit is twice the route.
     Routes are a sketch: two straight legs between stops; speed is the bus's top speed, so these are minimums.</p>`;
+}
+
+// ---- power: where it comes from and how it is spread
+function power(s) {
+  const e = powerLoad(s, D.power_mw, D.districts), src = D.power_sources;
+  const count = r => s.districts.reduce((n, d) => n + neededBuildings(D.districts.find(x => x.id === d.id), d).reduce((t, row) => t + row.filter((on, i) => on && D.districts.find(x => x.id === d.id).buildings[i].ref === r).length, 0), 0);
+  const plants = count("powerplant_coal_v2"), coal = plants * src.coal_plant_mw;
+  $("#power").innerHTML = `<div class="table-wrap"><table class="data"><thead><tr><th>Source</th><th class="num">MW</th><th>How</th></tr></thead><tbody>
+    <tr><td><a href="districts/heavy.html">Coal power plants</a> (${plants})</td><td class="num">${fmt(coal, 1)}</td><td>70 MWh × 20 workers ÷ 60 each ${factLink("gamefiles.coal_plant")}, in the heavy industry, fed from its coal mines</td></tr>
+    <tr><td>From abroad, through Somhasca</td><td class="num">${fmt(src.foreign_mw, 0)}</td><td>at most; bought with rubles ${factLink("elec.foreign_connection")}</td></tr></tbody>
+    <tfoot><tr><th>Known need</th><th class="num">${fmt(e.total, 1)}</th><th>${e.unknown} staffed buildings have no value; homes about double at night ${factLink("elec.night_load")}</th></tr></tfoot></table></div>
+    <p>${count("eletric_switch_high_big")} high-voltage switches, ${count("eletric_transformator")} transformers and ${count("eletric_substation")} substations. High-voltage lines run from switch to switch; each district has its own transformer, and each substation its own medium-voltage line.
+    Two kinds of source on one grid can cause “ghost power”, which can halve what a switch carries: see the Ultimate Electrical Guide. A node carries at most 19 MW ${factLink("elec.node_limits")}, so the coal plant's full output only gets out if part of it is used in the heavy industry itself.</p>`;
 }
 
 // ---- food: crops behind the city's food, meat, alcohol and clothes (recipes from the game files)
@@ -296,7 +309,7 @@ function update() {
   const s = scalePlan(pop, D.districts, params());
   now = s;
   zoomer ? zoomer.redraw() : zoomer = zoomable($("#mapsvg"), { home: TOWNS, bounds: [0, 0, ...M.size], draw: drawMap, wide: true });
-  legendList(s); summary(s); counts(s); busLines(s); food(s); yields(s); exports_(s);
+  legendList(s); summary(s); counts(s); busLines(s); power(s); food(s); yields(s); exports_(s);
 }
 $("#pop").addEventListener("input", update);
 $("#map").addEventListener("click", e => {

@@ -124,7 +124,7 @@ export function pickYield(corrected, fallback) {
 }
 
 // Support buildings stand on every site that is in use; they do not decide how many sites are needed.
-const SUPPORT = new Set(["eletric_substation", "water_substation", "sewage_substation", "busstop"]);
+const SUPPORT = new Set(["eletric_transformator", "eletric_switch_high_big", "eletric_substation", "water_substation", "sewage_substation", "busstop"]);
 const perSite = (d, ref) => SUPPORT.has(ref) || ((d.id === "water" || d.id === "sewage") && !/well|treatment/.test(ref || ""));
 
 /** How many sites of a district are in use: the second one when some building is needed more often than one site holds. */
@@ -455,3 +455,17 @@ export function vehiclesFor(b, roles) {
   return { add: st && !st.on_line ? { ...st, slots } : null, line: st?.on_line ? st.kinds : roles.lines[b.id] || [], lineNote: st?.on_line ? st.note : null,
     calls, depot: b.types.map(t => roles.depot[t]).find(Boolean) || null };
 }
+
+// ---------------------------------------------------------------- electricity
+/** Known electricity use (MW, full use) of the scaled plan; mw = districts.json power_mw. Also counts buildings without a value. */
+export function powerLoad(scaled, mw, districts) {
+  let total = 0, unknown = 0;
+  for (const x of scaled.districts) {
+    const need = neededBuildings(districts.find(d => d.id === x.id), x), d = districts.find(y => y.id === x.id);
+    need.forEach(row => row.forEach((on, i) => { if (!on || !d.buildings[i].ref) return; const v = mw[d.buildings[i].ref]; if (v?.mw != null) total += v.mw; else if (d.buildings[i].staff) unknown += 1; }));
+  }
+  return { total, unknown };
+}
+
+/** MWh a day = MW x seconds in a day (60: fact elec.mwh_60). */
+export function mwhPerDay(mw, daySeconds) { return mw * daySeconds; }

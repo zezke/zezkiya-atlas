@@ -277,10 +277,11 @@ LAYOUT = {l["id"]: l for l in json.loads((DATA / "layouts.json").read_text())["l
 ESUB, WSUB, SSUB = "eletric_substation", "water_substation", "sewage_substation"
 SUBS = {"power": (ESUB, SUB_HALF), "water": (WSUB, WATER_SUB_HALF), "sewage": (SSUB, fv("water.sewage_substation_range", "side"))}
 SUB_REFS = {ESUB, WSUB, SSUB}
-SUPPLY_REFS = SUB_REFS
+SUPPLY_REFS = SUB_REFS | {"eletric_transformator", "eletric_switch_high_big"}
 DIRECT = {"power": ("$CONNECTION_ELETRIC_HIGH_INPUT", "$CONNECTION_ELETRIC_LOW_INPUT"),
           "water": ("$CONNECTION_WATERPIPE_INPUT",), "sewage": ("$CONNECTION_SEWAGE_OUTPUT",)}
-SUPPLIERS = {"power": {"eletric_transformator", "powerplant_coal_v2"},
+TRAFO, HVSW, PLANT = "eletric_transformator", "eletric_switch_high_big", "powerplant_coal_v2"
+SUPPLIERS = {"power": {TRAFO, HVSW, PLANT},
              "water": {"water_well_big", "water_pumping_station_big", "water_treatment_big", "water_reservoir_big"},
              "sewage": {"sewage_treatment_big", "sewage_treatment_small", "sewage_discharge"}}
 
@@ -326,6 +327,74 @@ def clear_stub(bd, buildings, segs):
     return any(not stub_hits(proj(c, a, b)[0], bd, buildings) for a, b in segs)
 
 
+# ---- electricity per building in MW (check.eletric_mw: $CONSUMPTION_PER_SECOND eletric is MW; MWh a day = MW x 60)
+DAY_S = fv("elec.mwh_60")
+LINE_MW = fv("elec.substation_capacity", "line")
+FG_POWER = {"food_factory": "fg.food_factory", "animal_farm": "fg.livestock_farm", "slaughterhouse": "fg.slaughterhouse", "fabric_factory": "fg.fabric_factory",
+            "clothing_factory": "fg.clothig_factory", "eletronic_factory": "fg.electronics_assembly_hall", "eletronic_components_factory": "fg.electrical_components_factory",
+            "mechanical_components_factory": "fg.mechanic_components_factory", "plastics_factory": "fg.plastic_factory", "iron_mine": "fg.iron_mine", "coal_mine": "fg.coal_mine",
+            "iron_processing": "fg.iron_ore_processing_plant", "brick_factory_v2": "fg.brick_factory", "asphalt_plant": "fg.asphalt_plant"}
+READ_MWH = {f["building"]: f["value"]["mwh_per_day"] for f in FACTS.values() if f.get("building") and isinstance(f["value"], dict) and "mwh_per_day" in f["value"]}
+HOME_MW = 0.001 / 10              # in-game reading: smallest brick flats, 10 residents, 0.001 MW (ingame.flats_brick)
+
+
+def power_mw(ref):
+    """(MW at full use, where from) or (None, reason)."""
+    t = BLD[ref]["tags"]
+    el = [a[1] for a in t.get("$CONSUMPTION_PER_SECOND", []) if a and a[0] == "eletric"]
+    if el:
+        return el[0], "game file $CONSUMPTION_PER_SECOND"
+    if ref in READ_MWH:
+        return READ_MWH[ref] / DAY_S, "in-game reading, max MWh a day ÷ 60"
+    if ref in FG_POWER:
+        return FACTS[FG_POWER[ref]]["value"]["inputs"].get("Power", 0) / DAY_S, f"Factory Guide ({FG_POWER[ref]}) ÷ 60"
+    if residents(ref) and "TYPE_LIVING" in BLD[ref]["types"]:
+        return residents(ref) * HOME_MW, "0.0001 MW per resident (one in-game reading)"
+    return None, "no value in docs/"
+
+
+def sub_loads(d):
+    """Known MW on each electric substation: every building that draws power goes to the least loaded substation covering it."""
+    subs = [b for b in d["buildings"] if b["ref"] == ESUB]
+    load, who = [0.0] * len(subs), [[] for _ in subs]
+    for b in sorted((b for b in d["buildings"] if needs(b, "power") and not direct(b["ref"], "power")), key=lambda b: -(power_mw(b["ref"])[0] or 0)):
+        ok = [i for i, q in enumerate(subs) if covered(b, [q], SUB_HALF)]
+        if ok:
+            i = min(ok, key=lambda i: load[i])
+            load[i] += power_mw(b["ref"])[0] or 0
+            who[i].append(b)
+    return subs, load, who
+
+
+def add_grid(d):
+    """One transformer per six substations and a six-way high-voltage switch, on the free spots nearest the entry."""
+    n = sum(b["ref"] == ESUB for b in d["buildings"])
+    W, H = d["size"]
+    segs = segs_of(d["roads"] + d["paths"] + d.get("rails", []) + d.get("links", []))
+    walk = segs_of(d["roads"] + d["paths"])
+    wells = [b for b in d["buildings"] if b["ref"] == "water_well_big"]
+    for ref, k in ((HVSW, 1 if n or d["id"] == "logistics" else 0), (TRAFO, math.ceil(n / fv("elec.transformer", "medium")))):
+        for _ in range(k):
+            best = None
+            for rot in (0, 90):
+                w, h = size(ref, rot)
+                for gx in range(0, int(W - w) + 1, 4):
+                    for gy in range(0, int(H - h) + 1, 3):
+                        key = math.hypot(gx + w / 2 - d["entry"][0], gy + h / 2 - d["entry"][1])
+                        if best and key >= best[0]:
+                            continue
+                        r = {"x": gx, "y": gy, "w": w, "h": h}
+                        if not free(r, d["buildings"], segs, (0, 0, W, H)) or any(rect_gap(r, q) < WELL_CLEAR for q in wells):
+                            continue
+                        everyone = d["buildings"] + [r]
+                        if all(clear_stub(x, everyone, walk) for x in everyone if x is r or x.get("ref") in SUPPLY_REFS):
+                            best = (key, gx, gy, rot)
+            if best is None:
+                print("no room for", ref, "in", d["id"])
+                continue
+            d["buildings"].append(place(ref, best[1], best[2], best[3], "power"))
+
+
 def add_substations(d, kinds=("power", "water", "sewage")):
     """Greedy: while a building that needs a supply is outside every range box, put a substation
     on the free spot that covers the most uncovered buildings (near the first one)."""
@@ -361,6 +430,27 @@ def add_substations(d, kinds=("power", "water", "sewage")):
                 print("no room for", ref, "in", d["id"])
                 break
             d["buildings"].append(place(ref, best[1], best[2], 0, "utility"))
+        if kind == "power":                       # more substations until each one's known load fits its medium-voltage line
+            for _ in range(8):
+                subs, load, who = sub_loads(d)
+                if not load or max(load) <= LINE_MW:
+                    break
+                i = load.index(max(load))
+                cx, cy = centre(subs[i])
+                best = None
+                for gx in range(int(max(0, cx - half)), int(min(W - w, cx + half)) + 1, 6):
+                    for gy in range(int(max(0, cy - half)), int(min(H - h, cy + half)) + 1, 6):
+                        r = {"x": gx, "y": gy, "w": w, "h": h}
+                        key = (sum(1 for u in who[i] if abs(centre(u)[0] - gx - w / 2) <= half and abs(centre(u)[1] - gy - h / 2) <= half), -math.hypot(gx - cx, gy - cy))
+                        if (best and key <= best[0]) or not free(r, d["buildings"], segs, (0, 0, W, H)):
+                            continue
+                        everyone = d["buildings"] + [r]
+                        if all(clear_stub(x, everyone, segs) for x in everyone if x is r or x.get("ref") in SUB_REFS):
+                            best = (key, gx, gy)
+                if best is None:
+                    print("no room for another substation in", d["id"])
+                    break
+                d["buildings"].append(place(ref, best[1], best[2], 0, "utility"))
 
 
 def route_supply(d):
@@ -370,26 +460,40 @@ def route_supply(d):
     adj, attach = path_graph(lines, d["buildings"], avoid=True)
     ex, ey = d["entry"]
     src = min(adj, key=lambda p: math.hypot(p[0] - ex, p[1] - ey))
-    dist, prev = dijkstra_prev(adj, src)
-    out = []
-    for kind in ("power", "water", "sewage"):
-        ref = SUBS[kind][0]
-        segs = set()
-        targets = [k for k, b in enumerate(d["buildings"]) if b["ref"] == ref or (direct(b["ref"], kind) and b["ref"] not in SUPPLIERS[kind])]
-        for k in targets:
-            qx, qy, _ = attach[k]
-            node = (qx, qy)
+    B = d["buildings"]
+
+    def run(kind, pairs):
+        """pairs: (graph node the line starts at, index of the building it starts in or None, index of the target building)"""
+        segs, reached, through = set(), 0, []
+        for start, s_i, k in pairs:
+            dist, prev = dijkstra_prev(adj, start)
+            node = attach[k][:2]
+            through += stub_hits(node, B[k], B)
             if node not in dist:
                 continue
+            reached += 1
             seq = [node]
-            while seq[-1] != src:
+            while seq[-1] != start:
                 seq.append(prev[seq[-1]])
-            for a, b in zip(seq, seq[1:]):
-                segs.add((min(a, b), max(a, b)))
-            segs.add(((qx, qy), tuple(round(v, 1) for v in centre(d["buildings"][k]))))
-        through = [h for k in targets for h in stub_hits(attach[k][:2], d["buildings"][k], d["buildings"])]
-        reached = sum(1 for k in targets if (attach[k][0], attach[k][1]) in dist)
-        out.append({"kind": kind, "segments": sorted([list(a), list(b)] for a, b in segs), "targets": len(targets), "reached": reached, "through": through})
+            for p, q in zip(seq, seq[1:]):
+                segs.add((min(p, q), max(p, q)))
+            segs.add((node, tuple(round(v, 1) for v in centre(B[k]))))
+            if s_i is not None:
+                segs.add((attach[s_i][:2], tuple(round(v, 1) for v in centre(B[s_i]))))
+        return {"kind": kind, "segments": sorted([list(p), list(q)] for p, q in segs), "targets": len(pairs), "reached": reached, "through": through}
+
+    at = lambda ref: [k for k, b in enumerate(B) if b["ref"] == ref]
+    sw, tr = at(HVSW), at(TRAFO)
+    out = []
+    if sw:
+        hv = [(src, None, sw[0])] + [(attach[sw[0]][:2], sw[0], k) for k in tr + at(PLANT) + [k for k, b in enumerate(B) if direct(b["ref"], "power") and b["ref"] not in SUPPLIERS["power"] | {ESUB}]]
+        out.append(run("hv", hv))
+    if tr:
+        cap = fv("elec.transformer", "medium")
+        out.append(run("power", [(attach[tr[i // cap]][:2], tr[i // cap], k) for i, k in enumerate(at(ESUB))]))
+    for kind in ("water", "sewage"):
+        ref = SUBS[kind][0]
+        out.append(run(kind, [(src, None, k) for k, b in enumerate(B) if b["ref"] == ref or (direct(b["ref"], kind) and b["ref"] not in SUPPLIERS[kind])]))
     d["supply"] = out
 
 
@@ -684,7 +788,7 @@ DIST.append(district("centre", "Town centre", "civic", [
      {"text": "Car dealer is optional: Population needs says car shops are not tested.", "facts": ["pop.need.shops"]}]))
 
 DIST.append(district("logistics", "Customs and logistics (Somhasca)", "logistics", [
-    ("eletric_transformator", 1, "power"), ("distribution_office_medium", 2, "distribution"),
+    ("distribution_office_medium", 2, "distribution"),
     ("construction_office3", 2, "construction"), ("technical_services", 1, "technical")], 900, [11620, 17600],
     [{"in": "imports (rubles)", "from": "Somhasca customs"}, {"out": "consumer goods", "to": "microdistrict shops (trucks)"},
      {"in": "food, meat, clothes, electronics, alcohol", "from": "food processing and light industry"},
@@ -693,7 +797,7 @@ DIST.append(district("logistics", "Customs and logistics (Somhasca)", "logistics
      {"text": "Warehouses and open storages have a track of their own running through them (game files), so trains can stop in them; they stand on one straight track with the cargo station and the train distribution office.", "facts": ["evid.warehouse_periphery", "evid.trucks_last_mile", "dist.storage_to_storage"]},
      {"text": "The meat storage (150 t, refrigerated) is connected directly to the cargo station; the shops take meat by refrigerated truck.", "facts": ["dist.rail_do"]},
      {"text": "Whether the train distribution office also counts storages with their own track, and how long a direct connection may be, is not in docs/.", "facts": ["dist.rail_do"]},
-     {"text": "Foreign power: transformer -> medium-voltage lines -> substations (max 18 MW from abroad).", "facts": ["infra.power_chain", "elec.foreign_connection"]},
+     {"text": "Foreign power (max 18 MW) arrives here at a high-voltage switch; high-voltage lines run from switch to switch, each district has its own transformer, and each substation its own medium-voltage line.", "facts": ["infra.power_chain", "elec.foreign_connection", "elec.switch", "elec.transformer", "elec.substation_no_through"]},
      {"text": "Exports (decision 18) go by train straight to customs, which takes ore, liquids and open goods (game files): fuel and bitumen from the refinery, iron ore and steel from the heavy industry.", "facts": ["gamefiles.customs_goods", "ind.refinery_trains", "profit.bitumen", "profit.fuel", "profit.iron_ore", "profit.steel"]}],
     rail=[("rail_station_cargo2", 1, "rail", 0), ("warehouse_covered_combined", 4, "storage", 90), ("warehouse_open_combined_big", 2, "storage", 0), ("distribution_office_rail", 1, "distribution", 0)],
     below=[("storage_meat", 1, "storage")], links=[("storage_meat", "rail_station_cargo2", "direct")]))
@@ -892,6 +996,7 @@ for d in DIST:
         d["roads"] = [{"surface": "asphalt road", "pts": [[0, r["pts"][0][1]], [d["size"][0], r["pts"][1][1]]]} if r["pts"][0][1] == r["pts"][1][1] else r for r in d["roads"]]
         d.pop("spread")
     add_substations(d)
+    add_grid(d)
     route_supply(d)
 
 
@@ -970,9 +1075,38 @@ def grow(sources, members):
     return tree(sources, plan) + tree(sources + plan, [m for m in members if m in SPARE])
 
 
+GRID = [i["id"] for d in DIST if any(b["ref"] == HVSW for b in d["buildings"]) for i in d["instances"]]
+DISTRICT = {d["id"]: d for d in DIST}
+
+
+def hv_ports(i):
+    """Free connections on the district's six-way switch for lines to other switches."""
+    B = DISTRICT[NODE[i]["district"]]["buildings"]
+    return 6 - sum(b["ref"] in (TRAFO, PLANT) for b in B) - sum(bool(direct(b["ref"], "power")) and b["ref"] not in SUPPLIERS["power"] | {ESUB} for b in B)
+
+
+def hv_tree(root, members):
+    """Prim's tree with at most hv_ports() lines per switch; the plan's switches first, then the reserves."""
+    free_, inside, edges, depth = {i: hv_ports(i) for i in members}, [root], [], {root: 1}
+    free_[root] -= 1                                  # the foreign line
+    for group in ([m for m in members if m != root and not NODE[m].get("reserve")], [m for m in members if NODE[m].get("reserve")]):
+        rest = list(group)
+        while rest:
+            _, t, m = min((abs(NODE[t]["pt"][0] - NODE[m]["pt"][0]) + abs(NODE[t]["pt"][1] - NODE[m]["pt"][1]), t, m)
+                          for m in rest for t in inside if free_[t] > 0 and (free_[m] > 1 or len(rest) == 1 or sum(free_[x] for x in inside) > 1))
+            edges.append({"from": t, "to": m, "pts": l_route(NODE[t], NODE[m], [x for x in (NODE[t]["rect"], NODE[m]["rect"]) if x])})
+            free_[t] -= 1
+            free_[m] -= 1
+            depth[m] = depth[t] + 1
+            inside.append(m)
+            rest.remove(m)
+    return edges, depth
+
+
+HV, HV_DEPTH = hv_tree(first("logistics"), GRID)
 NET = {
     "road": grow(["somhasca"], [n["id"] for n in NODES] + ["west_crossing"]),
-    "power": grow([first("logistics"), first("heavy")], ids_needing("power")),
+    "power": [{"from": "somhasca", "to": first("logistics"), "pts": l_route(NODE["somhasca"], NODE[first("logistics")], [NODE[first("logistics")]["rect"]])}] + HV,
     "water": grow([first("water")], ids_needing("water")),
     "sewage": grow([first("sewage")], ids_needing("sewage")),
 }
@@ -1121,18 +1255,47 @@ for d in DIST:
               [fact, "gamefiles.direct_connections"], "fail" if unc else "pass",
               f"{len(need)} building{'s' * (len(need) != 1)}, {len(subs)} substation{'s' * (len(subs) != 1)}, {len(dir_)} direct" + (f"; outside: {unc[:4]}" if unc else "") + " (F1-grid alignment not modelled)", d["id"])
 
+NAMES = {"hv": "high-voltage line", "power": "medium-voltage line", "water": "water pipe", "sewage": "sewage pipe"}
 for d in DIST:
     for sup in d["supply"]:
         if sup["targets"]:
-            check(f"route.{sup['kind']}.{d['id']}", f"a {sup['kind']} line or pipe reaches every substation and direct connection from the district entry", ["infra.power_chain" if sup["kind"] == "power" else "infra.water_chain" if sup["kind"] == "water" else "infra.sewage_chain"],
+            check(f"route.{sup['kind']}.{d['id']}", f"a {NAMES[sup['kind']]} reaches every building it should", ["infra.power_chain" if sup["kind"] in ("power", "hv") else "infra.water_chain" if sup["kind"] == "water" else "infra.sewage_chain"],
                   "pass" if sup["reached"] == sup["targets"] and not sup["through"] else "fail", f"{len(sup['through'])} run through a building; {sup['reached']} of {sup['targets']} reached along roads and footpaths", d["id"])
+
+LOADS = {}
+for d in DIST:
+    n_sub, n_tr, n_sw = (sum(b["ref"] == r for b in d["buildings"]) for r in (ESUB, TRAFO, HVSW))
+    if n_sub:
+        cap = fv("elec.transformer", "medium")
+        check(f"grid.{d['id']}", f"a high-voltage switch, and one transformer per {cap} substations (each substation has its own medium-voltage line)", ["elec.transformer", "elec.switch", "elec.substation_no_through"],
+              "pass" if n_sw >= 1 and n_tr * cap >= n_sub else "fail", f"{n_sub} substations, {n_tr} transformer(s), {n_sw} switch", d["id"])
+        _, load, _ = sub_loads(d)
+        check(f"load.{d['id']}", f"known load per substation at most {LINE_MW} MW (its medium-voltage line)", ["elec.substation_capacity", "check.eletric_mw"], "pass" if max(load) <= LINE_MW else "fail",
+              f"highest {max(load):.2f} MW", d["id"])
+    LOADS[d["id"]] = sum(power_mw(b["ref"])[0] or 0 for b in d["buildings"] if b["ref"])
+no_mw = sorted({b["name"] for d in DIST for b in d["buildings"] if needs(b, "power") and power_mw(b["ref"])[0] is None})
+TOTAL_MW = sum(LOADS[d["id"]] * sum(not i.get("reserve") for i in d["instances"]) for d in DIST)
+COAL_MW = per_day(PLANT, "$PRODUCTION", "eletric") / DAY_S
+FOREIGN_MW = fv("elec.foreign_connection", "max")
+check("grid.sources", "coal power plant plus foreign power cover the known load", ["gamefiles.coal_plant", "elec.foreign_connection", "check.eletric_mw"],
+      "pass" if COAL_MW + FOREIGN_MW >= TOTAL_MW else "fail", f"known load {TOTAL_MW:.1f} MW; coal plant {COAL_MW:.1f} MW, abroad {FOREIGN_MW} MW", None)
+check("grid.unknown", "electricity use known for every building", ["check.eletric_mw"], "unknown" if no_mw else "pass", "no value in docs/ for: " + ", ".join(no_mw) if no_mw else "all", None)
+deg = {}
+for e in HV:
+    for i in (e["from"], e["to"]):
+        deg[i] = deg.get(i, 0) + 1
+over = [i for i, n in deg.items() if n + (i == first("logistics")) > hv_ports(i)]
+check("grid.ports", "no high-voltage switch has more than six lines", ["gamefiles.hv_switch_6"], "fail" if over or len(HV) != len(GRID) - 1 else "pass", f"{len(GRID)} switches, {len(HV)} lines between them" + (f"; too many on {over}" if over else ""), None)
+chain = max(HV_DEPTH.values()) + 2
+check("grid.chain", f"at most {fv('elec.node_limits', 'nodes')} nodes in a chain (switches + transformer + substation)", ["elec.node_limits"], "pass" if chain <= fv("elec.node_limits", "nodes") else "fail", f"longest chain {chain} nodes", None)
+NAMES = {"hv": "high-voltage line", "power": "medium-voltage line", "water": "water pipe", "sewage": "sewage pipe"}
 
 LINK_MAX = {"conveyor": ("ind.conveyor_segment", fv("ind.conveyor_segment")), "pipe": ("ind.pipe_max", fv("ind.pipe_max"))}
 for d in DIST:
     if not d.get("rails"):
         continue
     (x0, Y), (x1, _) = d["rails"][0]["pts"]
-    on = [b for b in d["buildings"] if b["ref"] and b["y"] < Y < b["y"] + b["h"]]
+    on = [b for b in d["buildings"] if b["ref"] and b["y"] < Y < b["y"] + b["h"] and b["x"] < x1 and x0 < b["x"] + b["w"]]
     bad = [b["name"] for b in on if not any(x["tag"] == "$CONNECTION_RAIL_ALLOWPASS" for x in LAYOUT[b["ref"]]["layout"])]
     check(f"rail.{d['id']}", "the railway only runs through buildings that have a track of their own", [], "fail" if bad else "pass", f"{len(on)} buildings on the track" + (f"; without a track: {bad}" if bad else ""), d["id"])
     hit = [l["kind"] + " to " + l["to"] for l in d["links"] for b in d["buildings"] if b["ref"] not in l["ends"] and any(seg_rect_dist(tuple(p), tuple(q), b) < 0.01 for p, q in zip(l["pts"], l["pts"][1:]))]
@@ -1336,7 +1499,7 @@ meta = {
         {"choice": f"Clearance of {CLEAR} m between footprints and path/road centrelines", "why": "path and road widths are not in docs/ (missing: paths.surfaces)", "facts": []},
     ],
 }
-out = {"meta": meta, "map": MAP, "summary": summary, "districts": DIST, "networks": NET, "nodes": NODES, "checks": checks}
+out = {"meta": meta, "map": MAP, "summary": summary, "districts": DIST, "networks": NET, "nodes": NODES, "power_mw": {r: {"mw": round(m, 5) if m is not None else None, "from": w} for r in sorted({b["ref"] for d in DIST for b in d["buildings"] if b["ref"]}) for m, w in [power_mw(r)]}, "power_sources": {"coal_plant_mw": round(COAL_MW, 2), "foreign_mw": FOREIGN_MW}, "checks": checks}
 (DATA / "districts.json").write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n")
 fails = [c for c in checks if c["status"] == "fail"]
 print(f"{len(DIST)} districts; microdistrict: {len(M['buildings'])} buildings, {res} residents; {N_MAIN} main + {N_EAST} east; republic {total_res} residents")

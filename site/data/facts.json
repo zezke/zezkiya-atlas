@@ -7982,6 +7982,154 @@
     "Then tell whatever vehicle you want to carry it to go and load vehicles at the space for vehicles or a connected cargo station and carry it to customs or beyond the borders."
    ],
    "notes": "Written for used vehicles; Guide to Personal Cars says new cars can also be transported on other vehicles and sell at the border for full price (cars.new_full_price)."
+  },
+  {
+   "id": "elec.substation_no_through",
+   "topic": "electricity",
+   "subject": "substation",
+   "property": "power flows in, never out: a substation cannot feed another one",
+   "value": null,
+   "unit": null,
+   "kind": "guide statement",
+   "source": {
+    "file": "docs/Ultimate Electrical Guide.pdf",
+    "section": "Substations",
+    "page": 7
+   },
+   "quote": "power can only flow into these connections, not out of them, so substations only connected to other substations will not get power"
+  },
+  {
+   "id": "elec.transformer",
+   "topic": "electricity",
+   "subject": "power transformer",
+   "property": "medium-voltage connections (and one high-voltage)",
+   "value": {
+    "medium": 6
+   },
+   "unit": "connections",
+   "kind": "guide statement",
+   "source": {
+    "file": "docs/Ultimate Electrical Guide.pdf",
+    "section": "Transformers",
+    "page": 7
+   },
+   "quote": "The game has one transformer with one high voltage connection points and 6 medium voltage connection points"
+  },
+  {
+   "id": "elec.switch",
+   "topic": "electricity",
+   "subject": "switches",
+   "property": "split or join power of the same voltage",
+   "value": null,
+   "unit": null,
+   "kind": "guide statement",
+   "source": {
+    "file": "docs/Ultimate Electrical Guide.pdf",
+    "section": "Switches",
+    "page": 7
+   },
+   "quote": "Used to split or join power of the same voltage level (Medium or High)."
+  },
+  {
+   "id": "gamefiles.hv_switch_6",
+   "topic": "gamefiles",
+   "subject": "High-voltage switch 6x",
+   "property": "six high-voltage connections, no research tied to it",
+   "value": null,
+   "unit": null,
+   "kind": "game config file",
+   "source": {
+    "file": "docs/game-files/media_soviet/buildings_types/eletric_switch_high_big.ini",
+    "section": "$CONNECTION_ELETRIC_HIGH_INPUT",
+    "page": 1
+   },
+   "quote": [
+    "$CONNECTION_ELETRIC_HIGH_INPUT"
+   ],
+   "notes": "The tag appears six times in the file (site/data/layouts.json)."
+  },
+  {
+   "id": "check.eletric_mw",
+   "topic": "gamefiles",
+   "subject": "$CONSUMPTION_PER_SECOND eletric",
+   "property": "is in MW; Factory Guide 'Power' is MWh a day (60 seconds a day)",
+   "value": {
+    "mw": 0.55
+   },
+   "unit": "MW",
+   "kind": "calculated",
+   "source": {
+    "file": "docs/game-files/media_soviet/buildings_types/steel_mill_v2.ini",
+    "section": "$CONSUMPTION_PER_SECOND",
+    "page": 1
+   },
+   "quote": [
+    "$CONSUMPTION_PER_SECOND eletric 0.55"
+   ],
+   "formula": "MW × 60 = MWh a day: steel mill 0.55 × 60 = 33 (fg.steel_mill 33), big well 0.095 × 60 = 5.7 (fg.waterbig 5.7), refinery 0.21 × 60 = 12.6 (fuel 7.5 + bitumen 4.5), chemical plant 0.24 × 60 = 14.4 (14), distillery 0.17 × 60 = 10.2 (10); in-game: hospital 3.0 MWh a day = 50 kW",
+   "uses": [
+    "fg.steel_mill",
+    "fg.waterbig",
+    "fg.distillery",
+    "elec.mwh_60"
+   ]
+  },
+  {
+   "id": "elec.mwh_60",
+   "topic": "electricity",
+   "subject": "MWh and MW",
+   "property": "MWh = MW × time; a day is usually 60 seconds",
+   "value": 60,
+   "unit": "seconds",
+   "kind": "guide statement",
+   "source": {
+    "file": "docs/Ultimate Electrical Guide.pdf",
+    "section": "Units",
+    "page": 3
+   },
+   "quote": "typically this will be MWh per day, so time will usually be 60 seconds"
+  },
+  {
+   "id": "gamefiles.coal_plant",
+   "topic": "gamefiles",
+   "subject": "coal power plant",
+   "property": "output per worker a day; workers",
+   "value": {
+    "rate": 70,
+    "workers": 20
+   },
+   "unit": "MWh/worker/day; workers",
+   "kind": "game config file",
+   "source": {
+    "file": "docs/game-files/media_soviet/buildings_types/powerplant_coal_v2.ini",
+    "section": "$PRODUCTION",
+    "page": 1
+   },
+   "quote": [
+    "$PRODUCTION eletric 70",
+    "$WORKERS_NEEDED 20"
+   ],
+   "formula": "70 × 20 = 1,400 MWh a day (fg.power 1400) ÷ 60 = 23.3 MW"
+  },
+  {
+   "id": "ingame.hospital_power",
+   "topic": "ingame",
+   "subject": "Hospital",
+   "property": "max electricity",
+   "value": {
+    "mwh_per_day": 3.0
+   },
+   "unit": "MWh/day",
+   "kind": "in-game reading (me)",
+   "source": {
+    "file": "docs/ingame/readings-2026-12-01.md",
+    "section": "Hospitals",
+    "page": 1
+   },
+   "quote": [
+    "| Hospital | 30, 30 | 90 | 3.0 MWh | 50 KW | 1.20 m³/day | 1 | | 8 |"
+   ],
+   "building": "hospital_v2"
   }
  ],
  "conflicts": [

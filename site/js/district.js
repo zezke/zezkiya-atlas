@@ -110,10 +110,12 @@ function supply() {
     return c || n ? `<tr><td><i style="background:${SUPPLY[kind].colour}"></i> ${kind}</td><td class="num">${n}</td><td class="num">${sup ? sup.targets - n : 0}</td>
       <td>${c ? `<span class="chip status-${c.status === "pass" ? "planned" : "out"}">${c.status}</span> ${esc(c.detail)}` : "nothing here uses it"} ${factLink(fid, "(range)")}</td></tr>` : "";
   }).join("");
+  const count = r => d.buildings.filter(b => b.ref === r).length;
+  const subs = count("eletric_substation"), trafo = count("eletric_transformator"), sw = count("eletric_switch_high_big");
   if (!rows) return `<p class="none">No building here draws power, water or sewage by the rules used (no workers, residents or electricity tag).</p>`;
   return `<div class="table-wrap supply-key"><table class="data"><thead><tr><th>Supply</th><th class="num">Substations</th><th class="num">Own connection</th><th>Coverage</th></tr></thead><tbody>${rows}</tbody></table></div>
     <p class="sub">Homes, services and most factories have no wire or pipe of their own in the game files: they draw from a substation whose ${2 * RANGE.eletric_substation} m box covers them ${factLink("gamefiles.direct_connections")}.
-    The district is fed at its entry from the trunk network on the overview map.</p>`;
+    The district is fed at its entry from the trunk network on the overview map.</p>${trafo ? `<p class="sub">Electricity: the high-voltage line from the grid reaches ${sw} six-way switch, which feeds ${trafo} transformer${trafo > 1 ? "s" : ""}; ${subs} substation${subs > 1 ? "s each have their" : " has its"} own medium-voltage line, because power cannot pass through a substation ${factLink("elec.substation_no_through")} ${factLink("elec.transformer")} ${factLink("elec.switch")}.</p>` : ""}`;
 }
 
 const YEAR = F.facts.find(f => f.id === "my.setting.year").value;

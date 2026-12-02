@@ -7,7 +7,7 @@ import { scaleBarLength, zoomBox, fitBox, placeLabels, LABEL_LINE } from "./calc
 
 export const MIN_UPP = 0.05;          // closest zoom: 5 cm per pixel, where every building has room for its name
 const MAX_HEIGHT = 900;                // px
-export const SUPPLY = { power: { colour: "#e09200", label: "power line", off: -1 }, water: { colour: "#2b7bd6", label: "water pipe", off: 0 }, sewage: { colour: "#7a5230", label: "sewage pipe", off: 1 } };
+export const SUPPLY = { hv: { colour: "#b3400e", label: "high-voltage line", off: -2 }, power: { colour: "#e09200", label: "medium-voltage line", off: -1 }, water: { colour: "#2b7bd6", label: "water pipe", off: 0 }, sewage: { colour: "#7a5230", label: "sewage pipe", off: 1 } };
 
 /** Make an SVG zoomable: wheel, drag, pinch, + / - / arrow keys. draw(box, upp) is called on every change.
  *  wide: the element takes the full width, up to MAX_HEIGHT tall (the overview map); otherwise it has the shape of `bounds`. */

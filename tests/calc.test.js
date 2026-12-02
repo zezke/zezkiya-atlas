@@ -178,3 +178,18 @@ test("jobs follow the workers: unemployment is 5-20% in every town at every popu
   }
   assert.deepEqual(bad, []);
 });
+import { powerLoad, mwhPerDay } from "../site/js/calc.js";
+test("electricity: game-file MW x 60 matches the Factory Guide, and the plan's load is summed", () => {
+  const D = JSON.parse(readFileSync(new URL("../site/data/districts.json", import.meta.url))), day = fact("elec.mwh_60").value;
+  for (const [ref, id, tol] of [["steel_mill_v2", "fg.steel_mill", 0], ["water_well_big", "fg.waterbig", 0.01], ["chemical_plant", "fg.chemical_plant_small", 0.5], ["distillery", "fg.distillery", 0.3]])
+    assert.ok(Math.abs(mwhPerDay(D.power_mw[ref].mw, day) - fact(id).value.inputs.Power) <= tol + 1e-6, ref);
+  const s = scalePlan(50000, D.districts, P), e = powerLoad(s, D.power_mw, D.districts);
+  assert.ok(e.total > 15 && e.total < D.power_sources.coal_plant_mw + D.power_sources.foreign_mw);
+});
+test("grid: every powered district has a switch and one transformer per six substations", () => {
+  const D = JSON.parse(readFileSync(new URL("../site/data/districts.json", import.meta.url)));
+  for (const d of D.districts) {
+    const n = r => d.buildings.filter(b => b.ref === r).length;
+    if (n("eletric_substation")) assert.ok(n("eletric_switch_high_big") >= 1 && n("eletric_transformator") * fact("elec.transformer").value.medium >= n("eletric_substation"), d.id);
+  }
+});

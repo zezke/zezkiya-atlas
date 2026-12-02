@@ -1749,6 +1749,26 @@
      "h": 4.8,
      "rot": 0,
      "role": "utility"
+    },
+    {
+     "ref": "eletric_switch_high_big",
+     "name": "High-voltage switch 6x",
+     "x": 12,
+     "y": 555,
+     "w": 37.9,
+     "h": 23.3,
+     "rot": 90,
+     "role": "power"
+    },
+    {
+     "ref": "eletric_transformator",
+     "name": "Power transformer",
+     "x": 52,
+     "y": 555,
+     "w": 53.5,
+     "h": 23.3,
+     "rot": 90,
+     "role": "power"
     }
    ],
    "entry": [
@@ -1925,11 +1945,69 @@
    ],
    "supply": [
     {
-     "kind": "power",
+     "kind": "hv",
      "segments": [
       [
        [
         5.0,
+        585.0
+       ],
+       [
+        30.95,
+        585.0
+       ]
+      ],
+      [
+       [
+        30.95,
+        585.0
+       ],
+       [
+        30.9,
+        566.6
+       ]
+      ],
+      [
+       [
+        30.95,
+        585.0
+       ],
+       [
+        78.75,
+        585.0
+       ]
+      ],
+      [
+       [
+        78.75,
+        585.0
+       ],
+       [
+        78.8,
+        566.6
+       ]
+      ]
+     ],
+     "targets": 2,
+     "reached": 2,
+     "through": []
+    },
+    {
+     "kind": "power",
+     "segments": [
+      [
+       [
+        78.75,
+        585.0
+       ],
+       [
+        78.8,
+        566.6
+       ]
+      ],
+      [
+       [
+        78.75,
         585.0
        ],
        [
@@ -2198,6 +2276,26 @@
       [
        [
         5.0,
+        585.0
+       ],
+       [
+        30.95,
+        585.0
+       ]
+      ],
+      [
+       [
+        30.95,
+        585.0
+       ],
+       [
+        78.75,
+        585.0
+       ]
+      ],
+      [
+       [
+        78.75,
         585.0
        ],
        [
@@ -2479,6 +2577,26 @@
         585.0
        ],
        [
+        30.95,
+        585.0
+       ]
+      ],
+      [
+       [
+        30.95,
+        585.0
+       ],
+       [
+        78.75,
+        585.0
+       ]
+      ],
+      [
+       [
+        78.75,
+        585.0
+       ],
+       [
         223.0,
         585.0
        ]
@@ -2700,7 +2818,7 @@
     }
    ],
    "totals": {
-    "buildings": 76,
+    "buildings": 78,
     "staff_per_shift": 420,
     "residents": 4730,
     "capacity_by_role": {
@@ -2994,6 +3112,26 @@
      "h": 4.8,
      "rot": 0,
      "role": "utility"
+    },
+    {
+     "ref": "eletric_switch_high_big",
+     "name": "High-voltage switch 6x",
+     "x": 8,
+     "y": 33,
+     "w": 37.9,
+     "h": 23.3,
+     "rot": 90,
+     "role": "power"
+    },
+    {
+     "ref": "eletric_transformator",
+     "name": "Power transformer",
+     "x": 48,
+     "y": 51,
+     "w": 53.5,
+     "h": 23.3,
+     "rot": 90,
+     "role": "power"
     }
    ],
    "roads": [
@@ -3108,7 +3246,7 @@
    ],
    "supply": [
     {
-     "kind": "power",
+     "kind": "hv",
      "segments": [
       [
        [
@@ -3117,9 +3255,67 @@
        ],
        [
         0.0,
+        44.65
+       ]
+      ],
+      [
+       [
+        0.0,
+        44.65
+       ],
+       [
+        0.0,
         85.2
        ]
       ],
+      [
+       [
+        0.0,
+        44.65
+       ],
+       [
+        26.9,
+        44.6
+       ]
+      ],
+      [
+       [
+        0.0,
+        85.2
+       ],
+       [
+        68.4,
+        85.2
+       ]
+      ],
+      [
+       [
+        68.4,
+        85.2
+       ],
+       [
+        74.75,
+        85.2
+       ]
+      ],
+      [
+       [
+        74.75,
+        85.2
+       ],
+       [
+        74.8,
+        62.6
+       ]
+      ]
+     ],
+     "targets": 2,
+     "reached": 2,
+     "through": []
+    },
+    {
+     "kind": "power",
+     "segments": [
       [
        [
         0.0,
@@ -3163,6 +3359,26 @@
       [
        [
         68.4,
+        85.2
+       ],
+       [
+        74.75,
+        85.2
+       ]
+      ],
+      [
+       [
+        74.75,
+        85.2
+       ],
+       [
+        74.8,
+        62.6
+       ]
+      ],
+      [
+       [
+        74.75,
         85.2
        ],
        [
@@ -3292,6 +3508,16 @@
        [
         0.0,
         4.0
+       ],
+       [
+        0.0,
+        44.65
+       ]
+      ],
+      [
+       [
+        0.0,
+        44.65
        ],
        [
         0.0,
@@ -3443,6 +3669,16 @@
        ],
        [
         0.0,
+        44.65
+       ]
+      ],
+      [
+       [
+        0.0,
+        44.65
+       ],
+       [
+        0.0,
         85.2
        ]
       ],
@@ -3563,7 +3799,7 @@
     }
    ],
    "totals": {
-    "buildings": 24,
+    "buildings": 26,
     "staff_per_shift": 725,
     "residents": 0,
     "capacity_by_role": {
@@ -3591,19 +3827,9 @@
    ],
    "buildings": [
     {
-     "ref": "eletric_transformator",
-     "name": "Power transformer",
-     "x": 10.0,
-     "y": 10.0,
-     "w": 23.3,
-     "h": 53.5,
-     "rot": 0,
-     "role": "power"
-    },
-    {
      "ref": "distribution_office_medium",
      "name": "Medium distribution office ",
-     "x": 45.3,
+     "x": 10.0,
      "y": 10.0,
      "w": 63.2,
      "h": 81.3,
@@ -3613,7 +3839,7 @@
     {
      "ref": "distribution_office_medium",
      "name": "Medium distribution office ",
-     "x": 120.5,
+     "x": 85.2,
      "y": 10.0,
      "w": 63.2,
      "h": 81.3,
@@ -3623,7 +3849,7 @@
     {
      "ref": "construction_office3",
      "name": "Construction office",
-     "x": 195.7,
+     "x": 160.4,
      "y": 10.0,
      "w": 53.3,
      "h": 60.8,
@@ -3633,7 +3859,7 @@
     {
      "ref": "construction_office3",
      "name": "Construction office",
-     "x": 261.0,
+     "x": 225.7,
      "y": 10.0,
      "w": 53.3,
      "h": 60.8,
@@ -3643,7 +3869,7 @@
     {
      "ref": "technical_services",
      "name": "Technical services",
-     "x": 326.3,
+     "x": 291.0,
      "y": 10.0,
      "w": 59.7,
      "h": 56.9,
@@ -3739,6 +3965,16 @@
      "h": 15.0,
      "rot": 0,
      "role": "storage"
+    },
+    {
+     "ref": "eletric_switch_high_big",
+     "name": "High-voltage switch 6x",
+     "x": 8,
+     "y": 105,
+     "w": 37.9,
+     "h": 23.3,
+     "rot": 90,
+     "role": "power"
     }
    ],
    "roads": [
@@ -3856,10 +4092,13 @@
      ]
     },
     {
-     "text": "Foreign power: transformer -> medium-voltage lines -> substations (max 18 MW from abroad).",
+     "text": "Foreign power (max 18 MW) arrives here at a high-voltage switch; high-voltage lines run from switch to switch, each district has its own transformer, and each substation its own medium-voltage line.",
      "facts": [
       "infra.power_chain",
-      "elec.foreign_connection"
+      "elec.foreign_connection",
+      "elec.switch",
+      "elec.transformer",
+      "elec.substation_no_through"
      ]
     },
     {
@@ -3928,10 +4167,41 @@
    ],
    "supply": [
     {
-     "kind": "power",
-     "segments": [],
-     "targets": 0,
-     "reached": 0,
+     "kind": "hv",
+     "segments": [
+      [
+       [
+        0.0,
+        4.0
+       ],
+       [
+        0.0,
+        97.3
+       ]
+      ],
+      [
+       [
+        0.0,
+        97.3
+       ],
+       [
+        26.95,
+        97.3
+       ]
+      ],
+      [
+       [
+        26.95,
+        97.3
+       ],
+       [
+        26.9,
+        116.7
+       ]
+      ]
+     ],
+     "targets": 1,
+     "reached": 1,
      "through": []
     },
     {
@@ -4135,6 +4405,26 @@
      "h": 4.8,
      "rot": 0,
      "role": "utility"
+    },
+    {
+     "ref": "eletric_switch_high_big",
+     "name": "High-voltage switch 6x",
+     "x": 8,
+     "y": 33,
+     "w": 37.9,
+     "h": 23.3,
+     "rot": 90,
+     "role": "power"
+    },
+    {
+     "ref": "eletric_transformator",
+     "name": "Power transformer",
+     "x": 48,
+     "y": 9,
+     "w": 53.5,
+     "h": 23.3,
+     "rot": 90,
+     "role": "power"
     }
    ],
    "roads": [
@@ -4222,7 +4512,7 @@
    ],
    "supply": [
     {
-     "kind": "power",
+     "kind": "hv",
      "segments": [
       [
        [
@@ -4231,7 +4521,7 @@
        ],
        [
         0.0,
-        64.8
+        44.65
        ]
       ],
       [
@@ -4242,6 +4532,74 @@
        [
         26.0,
         4.0
+       ]
+      ],
+      [
+       [
+        0.0,
+        44.65
+       ],
+       [
+        26.9,
+        44.6
+       ]
+      ],
+      [
+       [
+        26.0,
+        4.0
+       ],
+       [
+        74.75,
+        4.0
+       ]
+      ],
+      [
+       [
+        74.75,
+        4.0
+       ],
+       [
+        74.8,
+        20.6
+       ]
+      ]
+     ],
+     "targets": 2,
+     "reached": 2,
+     "through": []
+    },
+    {
+     "kind": "power",
+     "segments": [
+      [
+       [
+        0.0,
+        4.0
+       ],
+       [
+        0.0,
+        44.65
+       ]
+      ],
+      [
+       [
+        0.0,
+        4.0
+       ],
+       [
+        26.0,
+        4.0
+       ]
+      ],
+      [
+       [
+        0.0,
+        44.65
+       ],
+       [
+        0.0,
+        64.8
        ]
       ],
       [
@@ -4257,6 +4615,26 @@
       [
        [
         26.0,
+        4.0
+       ],
+       [
+        74.75,
+        4.0
+       ]
+      ],
+      [
+       [
+        74.75,
+        4.0
+       ],
+       [
+        74.8,
+        20.6
+       ]
+      ],
+      [
+       [
+        74.75,
         4.0
        ],
        [
@@ -4366,7 +4744,7 @@
        ],
        [
         0.0,
-        64.8
+        44.65
        ]
       ],
       [
@@ -4377,6 +4755,16 @@
        [
         26.0,
         4.0
+       ]
+      ],
+      [
+       [
+        0.0,
+        44.65
+       ],
+       [
+        0.0,
+        64.8
        ]
       ],
       [
@@ -4392,6 +4780,16 @@
       [
        [
         26.0,
+        4.0
+       ],
+       [
+        74.75,
+        4.0
+       ]
+      ],
+      [
+       [
+        74.75,
         4.0
        ],
        [
@@ -4506,7 +4904,7 @@
     }
    ],
    "totals": {
-    "buildings": 15,
+    "buildings": 17,
     "staff_per_shift": 41,
     "residents": 0
    }
@@ -4588,6 +4986,26 @@
      "h": 5.1,
      "rot": 0,
      "role": "utility"
+    },
+    {
+     "ref": "eletric_switch_high_big",
+     "name": "High-voltage switch 6x",
+     "x": 8,
+     "y": 33,
+     "w": 37.9,
+     "h": 23.3,
+     "rot": 90,
+     "role": "power"
+    },
+    {
+     "ref": "eletric_transformator",
+     "name": "Power transformer",
+     "x": 8,
+     "y": 60,
+     "w": 23.3,
+     "h": 53.5,
+     "rot": 0,
+     "role": "power"
     }
    ],
    "roads": [
@@ -4657,7 +5075,7 @@
    ],
    "supply": [
     {
-     "kind": "power",
+     "kind": "hv",
      "segments": [
       [
        [
@@ -4666,7 +5084,65 @@
        ],
        [
         0.0,
+        44.65
+       ]
+      ],
+      [
+       [
+        0.0,
+        44.65
+       ],
+       [
+        0.0,
+        86.75
+       ]
+      ],
+      [
+       [
+        0.0,
+        44.65
+       ],
+       [
+        26.9,
+        44.6
+       ]
+      ],
+      [
+       [
+        0.0,
+        86.75
+       ],
+       [
+        19.6,
+        86.8
+       ]
+      ]
+     ],
+     "targets": 2,
+     "reached": 2,
+     "through": []
+    },
+    {
+     "kind": "power",
+     "segments": [
+      [
+       [
+        0.0,
+        86.75
+       ],
+       [
+        0.0,
         166.8
+       ]
+      ],
+      [
+       [
+        0.0,
+        86.75
+       ],
+       [
+        19.6,
+        86.8
        ]
       ],
       [
@@ -4751,7 +5227,7 @@
     }
    ],
    "totals": {
-    "buildings": 5,
+    "buildings": 7,
     "staff_per_shift": 30,
     "residents": 0
    }
@@ -4870,13 +5346,6 @@
     4.0
    ],
    "supply": [
-    {
-     "kind": "power",
-     "segments": [],
-     "targets": 0,
-     "reached": 0,
-     "through": []
-    },
     {
      "kind": "water",
      "segments": [],
@@ -5012,13 +5481,6 @@
     4.0
    ],
    "supply": [
-    {
-     "kind": "power",
-     "segments": [],
-     "targets": 0,
-     "reached": 0,
-     "through": []
-    },
     {
      "kind": "water",
      "segments": [],
@@ -5192,6 +5654,26 @@
      "h": 4.8,
      "rot": 0,
      "role": "utility"
+    },
+    {
+     "ref": "eletric_switch_high_big",
+     "name": "High-voltage switch 6x",
+     "x": 8,
+     "y": 33,
+     "w": 37.9,
+     "h": 23.3,
+     "rot": 90,
+     "role": "power"
+    },
+    {
+     "ref": "eletric_transformator",
+     "name": "Power transformer",
+     "x": 72,
+     "y": 87,
+     "w": 53.5,
+     "h": 23.3,
+     "rot": 90,
+     "role": "power"
     }
    ],
    "roads": [
@@ -5285,7 +5767,7 @@
    ],
    "supply": [
     {
-     "kind": "power",
+     "kind": "hv",
      "segments": [
       [
        [
@@ -5294,7 +5776,85 @@
        ],
        [
         0.0,
+        44.65
+       ]
+      ],
+      [
+       [
+        0.0,
+        44.65
+       ],
+       [
+        0.0,
         58.95
+       ]
+      ],
+      [
+       [
+        0.0,
+        44.65
+       ],
+       [
+        26.9,
+        44.6
+       ]
+      ],
+      [
+       [
+        0.0,
+        58.95
+       ],
+       [
+        0.0,
+        81.6
+       ]
+      ],
+      [
+       [
+        0.0,
+        81.6
+       ],
+       [
+        40.0,
+        81.6
+       ]
+      ],
+      [
+       [
+        40.0,
+        81.6
+       ],
+       [
+        98.75,
+        81.6
+       ]
+      ],
+      [
+       [
+        98.75,
+        81.6
+       ],
+       [
+        98.8,
+        98.7
+       ]
+      ]
+     ],
+     "targets": 2,
+     "reached": 2,
+     "through": []
+    },
+    {
+     "kind": "power",
+     "segments": [
+      [
+       [
+        0.0,
+        58.95
+       ],
+       [
+        0.0,
+        81.6
        ]
       ],
       [
@@ -5305,6 +5865,36 @@
        [
         140.3,
         59.0
+       ]
+      ],
+      [
+       [
+        0.0,
+        81.6
+       ],
+       [
+        40.0,
+        81.6
+       ]
+      ],
+      [
+       [
+        40.0,
+        81.6
+       ],
+       [
+        98.75,
+        81.6
+       ]
+      ],
+      [
+       [
+        98.75,
+        81.6
+       ],
+       [
+        98.8,
+        98.7
        ]
       ]
      ],
@@ -5322,6 +5912,16 @@
        ],
        [
         0.0,
+        44.65
+       ]
+      ],
+      [
+       [
+        0.0,
+        44.65
+       ],
+       [
+        0.0,
         58.95
        ]
       ],
@@ -5348,6 +5948,16 @@
       [
        [
         40.0,
+        81.6
+       ],
+       [
+        98.75,
+        81.6
+       ]
+      ],
+      [
+       [
+        98.75,
         81.6
        ],
        [
@@ -5380,6 +5990,16 @@
        ],
        [
         0.0,
+        44.65
+       ]
+      ],
+      [
+       [
+        0.0,
+        44.65
+       ],
+       [
+        0.0,
         58.95
        ]
       ],
@@ -5406,6 +6026,16 @@
       [
        [
         40.0,
+        81.6
+       ],
+       [
+        98.75,
+        81.6
+       ]
+      ],
+      [
+       [
+        98.75,
         81.6
        ],
        [
@@ -5440,7 +6070,7 @@
     }
    ],
    "totals": {
-    "buildings": 12,
+    "buildings": 14,
     "staff_per_shift": 175,
     "residents": 0
    }
@@ -5554,6 +6184,26 @@
      "h": 4.8,
      "rot": 0,
      "role": "utility"
+    },
+    {
+     "ref": "eletric_switch_high_big",
+     "name": "High-voltage switch 6x",
+     "x": 8,
+     "y": 33,
+     "w": 37.9,
+     "h": 23.3,
+     "rot": 90,
+     "role": "power"
+    },
+    {
+     "ref": "eletric_transformator",
+     "name": "Power transformer",
+     "x": 8,
+     "y": 60,
+     "w": 53.5,
+     "h": 23.3,
+     "rot": 90,
+     "role": "power"
     }
    ],
    "roads": [
@@ -5632,7 +6282,7 @@
    ],
    "supply": [
     {
-     "kind": "power",
+     "kind": "hv",
      "segments": [
       [
        [
@@ -5641,7 +6291,65 @@
        ],
        [
         0.0,
+        44.65
+       ]
+      ],
+      [
+       [
+        0.0,
+        44.65
+       ],
+       [
+        0.0,
+        71.65
+       ]
+      ],
+      [
+       [
+        0.0,
+        44.65
+       ],
+       [
+        26.9,
+        44.6
+       ]
+      ],
+      [
+       [
+        0.0,
+        71.65
+       ],
+       [
+        34.8,
+        71.7
+       ]
+      ]
+     ],
+     "targets": 2,
+     "reached": 2,
+     "through": []
+    },
+    {
+     "kind": "power",
+     "segments": [
+      [
+       [
+        0.0,
+        71.65
+       ],
+       [
+        0.0,
         99.4
+       ]
+      ],
+      [
+       [
+        0.0,
+        71.65
+       ],
+       [
+        34.8,
+        71.7
        ]
       ],
       [
@@ -5689,6 +6397,26 @@
        ],
        [
         0.0,
+        44.65
+       ]
+      ],
+      [
+       [
+        0.0,
+        44.65
+       ],
+       [
+        0.0,
+        71.65
+       ]
+      ],
+      [
+       [
+        0.0,
+        71.65
+       ],
+       [
+        0.0,
         99.4
        ]
       ],
@@ -5724,6 +6452,26 @@
        [
         0.0,
         4.0
+       ],
+       [
+        0.0,
+        44.65
+       ]
+      ],
+      [
+       [
+        0.0,
+        44.65
+       ],
+       [
+        0.0,
+        71.65
+       ]
+      ],
+      [
+       [
+        0.0,
+        71.65
        ],
        [
         0.0,
@@ -5777,7 +6525,7 @@
     }
    ],
    "totals": {
-    "buildings": 8,
+    "buildings": 10,
     "staff_per_shift": 370,
     "residents": 0
    }
@@ -6336,13 +7084,6 @@
    ],
    "supply": [
     {
-     "kind": "power",
-     "segments": [],
-     "targets": 0,
-     "reached": 0,
-     "through": []
-    },
-    {
      "kind": "water",
      "segments": [],
      "targets": 0,
@@ -6549,6 +7290,26 @@
      "h": 4.8,
      "rot": 0,
      "role": "utility"
+    },
+    {
+     "ref": "eletric_switch_high_big",
+     "name": "High-voltage switch 6x",
+     "x": 8,
+     "y": 33,
+     "w": 37.9,
+     "h": 23.3,
+     "rot": 90,
+     "role": "power"
+    },
+    {
+     "ref": "eletric_transformator",
+     "name": "Power transformer",
+     "x": 96,
+     "y": 135,
+     "w": 53.5,
+     "h": 23.3,
+     "rot": 90,
+     "role": "power"
     }
    ],
    "roads": [
@@ -6640,7 +7401,7 @@
    ],
    "supply": [
     {
-     "kind": "power",
+     "kind": "hv",
      "segments": [
       [
        [
@@ -6649,7 +7410,75 @@
        ],
        [
         0.0,
+        44.65
+       ]
+      ],
+      [
+       [
+        0.0,
+        44.65
+       ],
+       [
+        0.0,
         88.9
+       ]
+      ],
+      [
+       [
+        0.0,
+        44.65
+       ],
+       [
+        26.9,
+        44.6
+       ]
+      ],
+      [
+       [
+        0.0,
+        88.9
+       ],
+       [
+        0.0,
+        167.6
+       ]
+      ],
+      [
+       [
+        0.0,
+        167.6
+       ],
+       [
+        122.75,
+        167.6
+       ]
+      ],
+      [
+       [
+        122.75,
+        167.6
+       ],
+       [
+        122.8,
+        146.7
+       ]
+      ]
+     ],
+     "targets": 2,
+     "reached": 2,
+     "through": []
+    },
+    {
+     "kind": "power",
+     "segments": [
+      [
+       [
+        0.0,
+        88.9
+       ],
+       [
+        0.0,
+        167.6
        ]
       ],
       [
@@ -6660,6 +7489,16 @@
        [
         50.2,
         88.9
+       ]
+      ],
+      [
+       [
+        0.0,
+        167.6
+       ],
+       [
+        122.75,
+        167.6
        ]
       ],
       [
@@ -6680,6 +7519,16 @@
        [
         159.7,
         88.9
+       ]
+      ],
+      [
+       [
+        122.75,
+        167.6
+       ],
+       [
+        122.8,
+        146.7
        ]
       ],
       [
@@ -6795,6 +7644,16 @@
        ],
        [
         0.0,
+        44.65
+       ]
+      ],
+      [
+       [
+        0.0,
+        44.65
+       ],
+       [
+        0.0,
         88.9
        ]
       ],
@@ -6865,7 +7724,7 @@
     }
    ],
    "totals": {
-    "buildings": 15,
+    "buildings": 17,
     "staff_per_shift": 255,
     "residents": 0
    }
@@ -7516,6 +8375,26 @@
      "h": 4.8,
      "rot": 0,
      "role": "utility"
+    },
+    {
+     "ref": "eletric_switch_high_big",
+     "name": "High-voltage switch 6x",
+     "x": 72,
+     "y": 177,
+     "w": 37.9,
+     "h": 23.3,
+     "rot": 90,
+     "role": "power"
+    },
+    {
+     "ref": "eletric_transformator",
+     "name": "Power transformer",
+     "x": 112,
+     "y": 177,
+     "w": 53.5,
+     "h": 23.3,
+     "rot": 90,
+     "role": "power"
     }
    ],
    "roads": [
@@ -7792,7 +8671,7 @@
    ],
    "supply": [
     {
-     "kind": "power",
+     "kind": "hv",
      "segments": [
       [
        [
@@ -7817,6 +8696,94 @@
       [
        [
         0.0,
+        107.6
+       ],
+       [
+        0.0,
+        169.7
+       ]
+      ],
+      [
+       [
+        0.0,
+        169.7
+       ],
+       [
+        35.9,
+        169.7
+       ]
+      ],
+      [
+       [
+        35.9,
+        169.7
+       ],
+       [
+        66.35,
+        169.7
+       ]
+      ],
+      [
+       [
+        66.35,
+        169.7
+       ],
+       [
+        90.95,
+        169.7
+       ]
+      ],
+      [
+       [
+        90.95,
+        169.7
+       ],
+       [
+        91.0,
+        188.7
+       ]
+      ],
+      [
+       [
+        90.95,
+        169.7
+       ],
+       [
+        138.75,
+        169.7
+       ]
+      ],
+      [
+       [
+        138.75,
+        169.7
+       ],
+       [
+        138.8,
+        188.7
+       ]
+      ]
+     ],
+     "targets": 2,
+     "reached": 2,
+     "through": []
+    },
+    {
+     "kind": "power",
+     "segments": [
+      [
+       [
+        0.0,
+        45.5
+       ],
+       [
+        0.0,
+        107.6
+       ]
+      ],
+      [
+       [
+        0.0,
         45.5
        ],
        [
@@ -7830,8 +8797,28 @@
         107.6
        ],
        [
+        0.0,
+        169.7
+       ]
+      ],
+      [
+       [
+        0.0,
+        107.6
+       ],
+       [
         50.2,
         107.6
+       ]
+      ],
+      [
+       [
+        0.0,
+        169.7
+       ],
+       [
+        35.9,
+        169.7
        ]
       ],
       [
@@ -7852,6 +8839,16 @@
        [
         54.25,
         45.5
+       ]
+      ],
+      [
+       [
+        35.9,
+        169.7
+       ],
+       [
+        66.35,
+        169.7
        ]
       ],
       [
@@ -7876,12 +8873,32 @@
       ],
       [
        [
+        66.35,
+        169.7
+       ],
+       [
+        90.95,
+        169.7
+       ]
+      ],
+      [
+       [
         74.35,
         45.5
        ],
        [
         94.45,
         45.5
+       ]
+      ],
+      [
+       [
+        90.95,
+        169.7
+       ],
+       [
+        138.75,
+        169.7
        ]
       ],
       [
@@ -7912,6 +8929,16 @@
        [
         154.75,
         45.5
+       ]
+      ],
+      [
+       [
+        138.75,
+        169.7
+       ],
+       [
+        138.8,
+        188.7
        ]
       ],
       [
@@ -8897,7 +9924,7 @@
     }
    ],
    "totals": {
-    "buildings": 61,
+    "buildings": 63,
     "staff_per_shift": 1100,
     "residents": 0
    }
@@ -9032,6 +10059,26 @@
      "h": 4.8,
      "rot": 0,
      "role": "utility"
+    },
+    {
+     "ref": "eletric_switch_high_big",
+     "name": "High-voltage switch 6x",
+     "x": 8,
+     "y": 33,
+     "w": 37.9,
+     "h": 23.3,
+     "rot": 90,
+     "role": "power"
+    },
+    {
+     "ref": "eletric_transformator",
+     "name": "Power transformer",
+     "x": 116,
+     "y": 87,
+     "w": 53.5,
+     "h": 23.3,
+     "rot": 90,
+     "role": "power"
     }
    ],
    "roads": [
@@ -9195,7 +10242,7 @@
    ],
    "supply": [
     {
-     "kind": "power",
+     "kind": "hv",
      "segments": [
       [
        [
@@ -9204,7 +10251,27 @@
        ],
        [
         0.0,
+        44.65
+       ]
+      ],
+      [
+       [
+        0.0,
+        44.65
+       ],
+       [
+        0.0,
         81.3
+       ]
+      ],
+      [
+       [
+        0.0,
+        44.65
+       ],
+       [
+        26.9,
+        44.6
        ]
       ],
       [
@@ -9233,8 +10300,56 @@
         81.3
        ],
        [
+        142.75,
+        81.3
+       ]
+      ],
+      [
+       [
+        142.75,
+        81.3
+       ],
+       [
+        142.8,
+        98.7
+       ]
+      ]
+     ],
+     "targets": 2,
+     "reached": 2,
+     "through": []
+    },
+    {
+     "kind": "power",
+     "segments": [
+      [
+       [
+        80.3,
+        81.3
+       ],
+       [
         80.3,
         63.0
+       ]
+      ],
+      [
+       [
+        80.3,
+        81.3
+       ],
+       [
+        142.75,
+        81.3
+       ]
+      ],
+      [
+       [
+        142.75,
+        81.3
+       ],
+       [
+        142.8,
+        98.7
        ]
       ]
      ],
@@ -9252,7 +10367,7 @@
        ],
        [
         0.0,
-        81.3
+        44.65
        ]
       ],
       [
@@ -9263,6 +10378,16 @@
        [
         26.0,
         4.0
+       ]
+      ],
+      [
+       [
+        0.0,
+        44.65
+       ],
+       [
+        0.0,
+        81.3
        ]
       ],
       [
@@ -9301,7 +10426,7 @@
         81.3
        ],
        [
-        154.35,
+        142.75,
         81.3
        ]
       ],
@@ -9313,6 +10438,16 @@
        [
         81.7,
         33.4
+       ]
+      ],
+      [
+       [
+        142.75,
+        81.3
+       ],
+       [
+        154.35,
+        81.3
        ]
       ],
       [
@@ -9340,7 +10475,7 @@
        ],
        [
         0.0,
-        81.3
+        44.65
        ]
       ],
       [
@@ -9351,6 +10486,16 @@
        [
         26.0,
         4.0
+       ]
+      ],
+      [
+       [
+        0.0,
+        44.65
+       ],
+       [
+        0.0,
+        81.3
        ]
       ],
       [
@@ -9389,7 +10534,7 @@
         81.3
        ],
        [
-        154.35,
+        142.75,
         81.3
        ]
       ],
@@ -9401,6 +10546,16 @@
        [
         81.7,
         33.4
+       ]
+      ],
+      [
+       [
+        142.75,
+        81.3
+       ],
+       [
+        154.35,
+        81.3
        ]
       ],
       [
@@ -9430,7 +10585,7 @@
     }
    ],
    "totals": {
-    "buildings": 10,
+    "buildings": 12,
     "staff_per_shift": 980,
     "residents": 0
    }
@@ -9615,13 +10770,6 @@
    "links": [],
    "supply": [
     {
-     "kind": "power",
-     "segments": [],
-     "targets": 0,
-     "reached": 0,
-     "through": []
-    },
-    {
      "kind": "water",
      "segments": [],
      "targets": 0,
@@ -9772,6 +10920,26 @@
      "h": 4.8,
      "rot": 0,
      "role": "utility"
+    },
+    {
+     "ref": "eletric_switch_high_big",
+     "name": "High-voltage switch 6x",
+     "x": 8,
+     "y": 33,
+     "w": 37.9,
+     "h": 23.3,
+     "rot": 90,
+     "role": "power"
+    },
+    {
+     "ref": "eletric_transformator",
+     "name": "Power transformer",
+     "x": 48,
+     "y": 45,
+     "w": 53.5,
+     "h": 23.3,
+     "rot": 90,
+     "role": "power"
     }
    ],
    "roads": [
@@ -9847,12 +11015,22 @@
    ],
    "supply": [
     {
-     "kind": "power",
+     "kind": "hv",
      "segments": [
       [
        [
         0.0,
         4.0
+       ],
+       [
+        0.0,
+        44.65
+       ]
+      ],
+      [
+       [
+        0.0,
+        44.65
        ],
        [
         0.0,
@@ -9862,6 +11040,54 @@
       [
        [
         0.0,
+        44.65
+       ],
+       [
+        26.9,
+        44.6
+       ]
+      ],
+      [
+       [
+        0.0,
+        76.0
+       ],
+       [
+        74.75,
+        76.0
+       ]
+      ],
+      [
+       [
+        74.75,
+        76.0
+       ],
+       [
+        74.8,
+        56.6
+       ]
+      ]
+     ],
+     "targets": 2,
+     "reached": 2,
+     "through": []
+    },
+    {
+     "kind": "power",
+     "segments": [
+      [
+       [
+        74.75,
+        76.0
+       ],
+       [
+        74.8,
+        56.6
+       ]
+      ],
+      [
+       [
+        74.75,
         76.0
        ],
        [
@@ -9952,12 +11178,32 @@
        ],
        [
         0.0,
+        44.65
+       ]
+      ],
+      [
+       [
+        0.0,
+        44.65
+       ],
+       [
+        0.0,
         76.0
        ]
       ],
       [
        [
         0.0,
+        76.0
+       ],
+       [
+        74.75,
+        76.0
+       ]
+      ],
+      [
+       [
+        74.75,
         76.0
        ],
        [
@@ -9982,7 +11228,7 @@
     }
    ],
    "totals": {
-    "buildings": 11,
+    "buildings": 13,
     "staff_per_shift": 20,
     "residents": 0
    }
@@ -10268,6 +11514,26 @@
      "h": 4.8,
      "rot": 0,
      "role": "utility"
+    },
+    {
+     "ref": "eletric_switch_high_big",
+     "name": "High-voltage switch 6x",
+     "x": 8,
+     "y": 33,
+     "w": 37.9,
+     "h": 23.3,
+     "rot": 90,
+     "role": "power"
+    },
+    {
+     "ref": "eletric_transformator",
+     "name": "Power transformer",
+     "x": 8,
+     "y": 60,
+     "w": 53.5,
+     "h": 23.3,
+     "rot": 90,
+     "role": "power"
     }
    ],
    "roads": [
@@ -10476,7 +11742,7 @@
    ],
    "supply": [
     {
-     "kind": "power",
+     "kind": "hv",
      "segments": [
       [
        [
@@ -10485,7 +11751,47 @@
        ],
        [
         0.0,
+        44.65
+       ]
+      ],
+      [
+       [
+        0.0,
+        44.65
+       ],
+       [
+        0.0,
+        71.65
+       ]
+      ],
+      [
+       [
+        0.0,
+        44.65
+       ],
+       [
+        26.9,
+        44.6
+       ]
+      ],
+      [
+       [
+        0.0,
+        71.65
+       ],
+       [
+        0.0,
         94.7
+       ]
+      ],
+      [
+       [
+        0.0,
+        71.65
+       ],
+       [
+        34.8,
+        71.7
        ]
       ],
       [
@@ -10534,8 +11840,8 @@
         94.7
        ],
        [
-        260.3,
-        94.7
+        181.8,
+        143.5
        ]
       ],
       [
@@ -10570,6 +11876,74 @@
       ],
       [
        [
+        395.75,
+        192.3
+       ],
+       [
+        395.8,
+        248.2
+       ]
+      ]
+     ],
+     "targets": 5,
+     "reached": 5,
+     "through": []
+    },
+    {
+     "kind": "power",
+     "segments": [
+      [
+       [
+        0.0,
+        71.65
+       ],
+       [
+        0.0,
+        94.7
+       ]
+      ],
+      [
+       [
+        0.0,
+        71.65
+       ],
+       [
+        34.8,
+        71.7
+       ]
+      ],
+      [
+       [
+        0.0,
+        94.7
+       ],
+       [
+        56.5,
+        94.7
+       ]
+      ],
+      [
+       [
+        56.5,
+        94.7
+       ],
+       [
+        181.75,
+        94.7
+       ]
+      ],
+      [
+       [
+        181.75,
+        94.7
+       ],
+       [
+        260.3,
+        94.7
+       ]
+      ],
+      [
+       [
         260.3,
         94.7
        ],
@@ -10596,16 +11970,6 @@
        [
         565.3,
         94.7
-       ]
-      ],
-      [
-       [
-        395.75,
-        192.3
-       ],
-       [
-        395.8,
-        248.2
        ]
       ],
       [
@@ -10619,8 +11983,8 @@
        ]
       ]
      ],
-     "targets": 4,
-     "reached": 4,
+     "targets": 2,
+     "reached": 2,
      "through": []
     },
     {
@@ -10630,6 +11994,26 @@
        [
         0.0,
         4.0
+       ],
+       [
+        0.0,
+        44.65
+       ]
+      ],
+      [
+       [
+        0.0,
+        44.65
+       ],
+       [
+        0.0,
+        71.65
+       ]
+      ],
+      [
+       [
+        0.0,
+        71.65
        ],
        [
         0.0,
@@ -10771,6 +12155,26 @@
        ],
        [
         0.0,
+        44.65
+       ]
+      ],
+      [
+       [
+        0.0,
+        44.65
+       ],
+       [
+        0.0,
+        71.65
+       ]
+      ],
+      [
+       [
+        0.0,
+        71.65
+       ],
+       [
+        0.0,
         94.7
        ]
       ],
@@ -10861,7 +12265,7 @@
     }
    ],
    "totals": {
-    "buildings": 24,
+    "buildings": 26,
     "staff_per_shift": 2290,
     "residents": 0
    }
@@ -11754,6 +13158,24 @@
   ],
   "power": [
    {
+    "from": "somhasca",
+    "to": "logistics",
+    "pts": [
+     [
+      11500,
+      18000
+     ],
+     [
+      11620,
+      18000
+     ],
+     [
+      11620,
+      17736.0
+     ]
+    ]
+   },
+   {
     "from": "logistics",
     "to": "sewage",
     "pts": [
@@ -12114,6 +13536,24 @@
     ]
    },
    {
+    "from": "east1",
+    "to": "heavy",
+    "pts": [
+     [
+      16687.0,
+      13435
+     ],
+     [
+      16400,
+      13435
+     ],
+     [
+      16400,
+      10704.0
+     ]
+    ]
+   },
+   {
     "from": "food",
     "to": "food2",
     "pts": [
@@ -12204,24 +13644,6 @@
     ]
    },
    {
-    "from": "water",
-    "to": "water2",
-    "pts": [
-     [
-      12900,
-      14154.0
-     ],
-     [
-      12900,
-      14154.0
-     ],
-     [
-      12900,
-      13754.0
-     ]
-    ]
-   },
-   {
     "from": "heavy",
     "to": "heavy2",
     "pts": [
@@ -12236,6 +13658,24 @@
      [
       16400,
       11104.0
+     ]
+    ]
+   },
+   {
+    "from": "water",
+    "to": "water2",
+    "pts": [
+     [
+      12900,
+      14154.0
+     ],
+     [
+      12900,
+      14154.0
+     ],
+     [
+      12900,
+      13754.0
      ]
     ]
    },
@@ -12276,24 +13716,6 @@
     ]
    },
    {
-    "from": "md7",
-    "to": "reserve1",
-    "pts": [
-     [
-      14017.0,
-      16180
-     ],
-     [
-      14532.0,
-      16180
-     ],
-     [
-      14532.0,
-      16180
-     ]
-    ]
-   },
-   {
     "from": "east2",
     "to": "reserve7",
     "pts": [
@@ -12326,6 +13748,24 @@
      [
       17717.0,
       14030
+     ]
+    ]
+   },
+   {
+    "from": "md7",
+    "to": "reserve1",
+    "pts": [
+     [
+      14017.0,
+      16180
+     ],
+     [
+      14532.0,
+      16180
+     ],
+     [
+      14532.0,
+      16180
      ]
     ]
    },
@@ -15980,6 +17420,356 @@
    "reserve": true
   }
  ],
+ "power_mw": {
+  "airplaneparking_50": {
+   "mw": null,
+   "from": "no value in docs/"
+  },
+  "airport_road_connection": {
+   "mw": null,
+   "from": "no value in docs/"
+  },
+  "airport_terminal_small": {
+   "mw": null,
+   "from": "no value in docs/"
+  },
+  "animal_farm": {
+   "mw": 0.05,
+   "from": "Factory Guide (fg.livestock_farm) ÷ 60"
+  },
+  "asphalt_plant": {
+   "mw": 0.25,
+   "from": "Factory Guide (fg.asphalt_plant) ÷ 60"
+  },
+  "bigcontainerstand_big": {
+   "mw": null,
+   "from": "no value in docs/"
+  },
+  "brick_factory_v2": {
+   "mw": 0.05,
+   "from": "Factory Guide (fg.brick_factory) ÷ 60"
+  },
+  "bus_endstation_big": {
+   "mw": null,
+   "from": "no value in docs/"
+  },
+  "busstop": {
+   "mw": null,
+   "from": "no value in docs/"
+  },
+  "cardealer": {
+   "mw": null,
+   "from": "no value in docs/"
+  },
+  "cement_plant_v3": {
+   "mw": 0.1,
+   "from": "game file $CONSUMPTION_PER_SECOND"
+  },
+  "chemical_plant": {
+   "mw": 0.24,
+   "from": "game file $CONSUMPTION_PER_SECOND"
+  },
+  "clothing_factory": {
+   "mw": 0.06,
+   "from": "Factory Guide (fg.clothig_factory) ÷ 60"
+  },
+  "coal_mine": {
+   "mw": 0.0,
+   "from": "Factory Guide (fg.coal_mine) ÷ 60"
+  },
+  "coal_processing": {
+   "mw": 0.25,
+   "from": "game file $CONSUMPTION_PER_SECOND"
+  },
+  "concrete_plant_v2": {
+   "mw": 0.2,
+   "from": "game file $CONSUMPTION_PER_SECOND"
+  },
+  "construction_office3": {
+   "mw": null,
+   "from": "no value in docs/"
+  },
+  "containerstorage_big": {
+   "mw": null,
+   "from": "no value in docs/"
+  },
+  "control_tower": {
+   "mw": null,
+   "from": "no value in docs/"
+  },
+  "cwc/BusStationLarge": {
+   "mw": null,
+   "from": "no value in docs/"
+  },
+  "cwc/Playground1": {
+   "mw": null,
+   "from": "no value in docs/"
+  },
+  "cwc/Playground2": {
+   "mw": null,
+   "from": "no value in docs/"
+  },
+  "cwc/amphitheatre": {
+   "mw": null,
+   "from": "no value in docs/"
+  },
+  "cwc/rail_station_passenger_big": {
+   "mw": null,
+   "from": "no value in docs/"
+  },
+  "distillery": {
+   "mw": 0.17,
+   "from": "game file $CONSUMPTION_PER_SECOND"
+  },
+  "distribution_office_medium": {
+   "mw": null,
+   "from": "no value in docs/"
+  },
+  "distribution_office_rail": {
+   "mw": null,
+   "from": "no value in docs/"
+  },
+  "distribution_office_small": {
+   "mw": null,
+   "from": "no value in docs/"
+  },
+  "eletric_substation": {
+   "mw": null,
+   "from": "no value in docs/"
+  },
+  "eletric_switch_high_big": {
+   "mw": null,
+   "from": "no value in docs/"
+  },
+  "eletric_transformator": {
+   "mw": null,
+   "from": "no value in docs/"
+  },
+  "eletronic_components_factory": {
+   "mw": 0.105,
+   "from": "Factory Guide (fg.electrical_components_factory) ÷ 60"
+  },
+  "eletronic_factory": {
+   "mw": 0.09,
+   "from": "Factory Guide (fg.electronics_assembly_hall) ÷ 60"
+  },
+  "fabric_factory": {
+   "mw": 0.18,
+   "from": "game file $CONSUMPTION_PER_SECOND"
+  },
+  "farm_large": {
+   "mw": null,
+   "from": "no value in docs/"
+  },
+  "field_big": {
+   "mw": null,
+   "from": "no value in docs/"
+  },
+  "firestation": {
+   "mw": null,
+   "from": "no value in docs/"
+  },
+  "food_factory": {
+   "mw": 0.12667,
+   "from": "Factory Guide (fg.food_factory) ÷ 60"
+  },
+  "gravel_processing": {
+   "mw": 0.4,
+   "from": "game file $CONSUMPTION_PER_SECOND"
+  },
+  "hospital_v2": {
+   "mw": 0.05,
+   "from": "in-game reading, max MWh a day ÷ 60"
+  },
+  "incinerator_big": {
+   "mw": null,
+   "from": "no value in docs/"
+  },
+  "iron_mine": {
+   "mw": 0.18333,
+   "from": "Factory Guide (fg.iron_mine) ÷ 60"
+  },
+  "iron_processing": {
+   "mw": 0.28,
+   "from": "game file $CONSUMPTION_PER_SECOND"
+  },
+  "mechanical_components_factory": {
+   "mw": 0.135,
+   "from": "Factory Guide (fg.mechanic_components_factory) ÷ 60"
+  },
+  "oil_mine": {
+   "mw": 0.065,
+   "from": "game file $CONSUMPTION_PER_SECOND"
+  },
+  "oil_rafinery_v2": {
+   "mw": 0.21,
+   "from": "game file $CONSUMPTION_PER_SECOND"
+  },
+  "oil_storage": {
+   "mw": null,
+   "from": "no value in docs/"
+  },
+  "orphanage": {
+   "mw": 0.05,
+   "from": "in-game reading, max MWh a day ÷ 60"
+  },
+  "panels_factory_v3": {
+   "mw": 0.1,
+   "from": "game file $CONSUMPTION_PER_SECOND"
+  },
+  "plastics_factory": {
+   "mw": 0.26,
+   "from": "game file $CONSUMPTION_PER_SECOND"
+  },
+  "powerplant_coal_v2": {
+   "mw": null,
+   "from": "no value in docs/"
+  },
+  "production_vehicle": {
+   "mw": null,
+   "from": "no value in docs/"
+  },
+  "pub": {
+   "mw": 0.05,
+   "from": "in-game reading, max MWh a day ÷ 60"
+  },
+  "rail_pumping_station": {
+   "mw": null,
+   "from": "no value in docs/"
+  },
+  "rail_station_cargo2": {
+   "mw": null,
+   "from": "no value in docs/"
+  },
+  "rail_station_rumble_loading_v2": {
+   "mw": null,
+   "from": "no value in docs/"
+  },
+  "residental_brick_5": {
+   "mw": 0.011,
+   "from": "0.0001 MW per resident (one in-game reading)"
+  },
+  "road_depo_big": {
+   "mw": null,
+   "from": "no value in docs/"
+  },
+  "sawmill": {
+   "mw": 0.027,
+   "from": "game file $CONSUMPTION_PER_SECOND"
+  },
+  "secretpolice": {
+   "mw": 0.05,
+   "from": "in-game reading, max MWh a day ÷ 60"
+  },
+  "sewage_discharge": {
+   "mw": null,
+   "from": "no value in docs/"
+  },
+  "sewage_substation": {
+   "mw": null,
+   "from": "no value in docs/"
+  },
+  "sewage_treatment_big": {
+   "mw": 0.154,
+   "from": "game file $CONSUMPTION_PER_SECOND"
+  },
+  "sewage_treatment_small": {
+   "mw": 0.085,
+   "from": "game file $CONSUMPTION_PER_SECOND"
+  },
+  "shop_prior": {
+   "mw": 0.09333,
+   "from": "in-game reading, max MWh a day ÷ 60"
+  },
+  "slaughterhouse": {
+   "mw": 0.05667,
+   "from": "Factory Guide (fg.slaughterhouse) ÷ 60"
+  },
+  "spaceforvehicles_big": {
+   "mw": null,
+   "from": "no value in docs/"
+  },
+  "steel_mill_v2": {
+   "mw": 0.55,
+   "from": "game file $CONSUMPTION_PER_SECOND"
+  },
+  "storage_meat": {
+   "mw": null,
+   "from": "no value in docs/"
+  },
+  "technical_services": {
+   "mw": null,
+   "from": "no value in docs/"
+  },
+  "technical_services_small": {
+   "mw": null,
+   "from": "no value in docs/"
+  },
+  "university_medical": {
+   "mw": null,
+   "from": "no value in docs/"
+  },
+  "university_soviet_v2": {
+   "mw": null,
+   "from": "no value in docs/"
+  },
+  "university_technical": {
+   "mw": 0.12,
+   "from": "in-game reading, max MWh a day ÷ 60"
+  },
+  "warehouse_covered_combined": {
+   "mw": null,
+   "from": "no value in docs/"
+  },
+  "warehouse_open_combined_big": {
+   "mw": null,
+   "from": "no value in docs/"
+  },
+  "waste_generalseparation": {
+   "mw": 0.03,
+   "from": "game file $CONSUMPTION_PER_SECOND"
+  },
+  "waste_plasticrecycling": {
+   "mw": 0.07,
+   "from": "game file $CONSUMPTION_PER_SECOND"
+  },
+  "waste_steelrecycling": {
+   "mw": null,
+   "from": "no value in docs/"
+  },
+  "waste_storage_basic_big": {
+   "mw": null,
+   "from": "no value in docs/"
+  },
+  "water_pumping_station_big": {
+   "mw": null,
+   "from": "no value in docs/"
+  },
+  "water_reservoir_big": {
+   "mw": null,
+   "from": "no value in docs/"
+  },
+  "water_substation": {
+   "mw": null,
+   "from": "no value in docs/"
+  },
+  "water_treatment_big": {
+   "mw": 0.127,
+   "from": "game file $CONSUMPTION_PER_SECOND"
+  },
+  "water_well_big": {
+   "mw": 0.095,
+   "from": "game file $CONSUMPTION_PER_SECOND"
+  },
+  "woodcutting_post": {
+   "mw": null,
+   "from": "no value in docs/"
+  }
+ },
+ "power_sources": {
+  "coal_plant_mw": 23.33,
+  "foreign_mw": 18
+ },
  "checks": [
   {
    "id": "overlap.microdistrict",
@@ -16615,8 +18405,18 @@
    "district": "heavy"
   },
   {
+   "id": "route.hv.microdistrict",
+   "rule": "a high-voltage line reaches every building it should",
+   "facts": [
+    "infra.power_chain"
+   ],
+   "status": "pass",
+   "detail": "0 run through a building; 2 of 2 reached along roads and footpaths",
+   "district": "microdistrict"
+  },
+  {
    "id": "route.power.microdistrict",
-   "rule": "a power line or pipe reaches every substation and direct connection from the district entry",
+   "rule": "a medium-voltage line reaches every building it should",
    "facts": [
     "infra.power_chain"
    ],
@@ -16626,7 +18426,7 @@
   },
   {
    "id": "route.water.microdistrict",
-   "rule": "a water line or pipe reaches every substation and direct connection from the district entry",
+   "rule": "a water pipe reaches every building it should",
    "facts": [
     "infra.water_chain"
    ],
@@ -16636,7 +18436,7 @@
   },
   {
    "id": "route.sewage.microdistrict",
-   "rule": "a sewage line or pipe reaches every substation and direct connection from the district entry",
+   "rule": "a sewage pipe reaches every building it should",
    "facts": [
     "infra.sewage_chain"
    ],
@@ -16645,8 +18445,18 @@
    "district": "microdistrict"
   },
   {
+   "id": "route.hv.centre",
+   "rule": "a high-voltage line reaches every building it should",
+   "facts": [
+    "infra.power_chain"
+   ],
+   "status": "pass",
+   "detail": "0 run through a building; 2 of 2 reached along roads and footpaths",
+   "district": "centre"
+  },
+  {
    "id": "route.power.centre",
-   "rule": "a power line or pipe reaches every substation and direct connection from the district entry",
+   "rule": "a medium-voltage line reaches every building it should",
    "facts": [
     "infra.power_chain"
    ],
@@ -16656,7 +18466,7 @@
   },
   {
    "id": "route.water.centre",
-   "rule": "a water line or pipe reaches every substation and direct connection from the district entry",
+   "rule": "a water pipe reaches every building it should",
    "facts": [
     "infra.water_chain"
    ],
@@ -16666,7 +18476,7 @@
   },
   {
    "id": "route.sewage.centre",
-   "rule": "a sewage line or pipe reaches every substation and direct connection from the district entry",
+   "rule": "a sewage pipe reaches every building it should",
    "facts": [
     "infra.sewage_chain"
    ],
@@ -16675,8 +18485,28 @@
    "district": "centre"
   },
   {
+   "id": "route.hv.logistics",
+   "rule": "a high-voltage line reaches every building it should",
+   "facts": [
+    "infra.power_chain"
+   ],
+   "status": "pass",
+   "detail": "0 run through a building; 1 of 1 reached along roads and footpaths",
+   "district": "logistics"
+  },
+  {
+   "id": "route.hv.water",
+   "rule": "a high-voltage line reaches every building it should",
+   "facts": [
+    "infra.power_chain"
+   ],
+   "status": "pass",
+   "detail": "0 run through a building; 2 of 2 reached along roads and footpaths",
+   "district": "water"
+  },
+  {
    "id": "route.power.water",
-   "rule": "a power line or pipe reaches every substation and direct connection from the district entry",
+   "rule": "a medium-voltage line reaches every building it should",
    "facts": [
     "infra.power_chain"
    ],
@@ -16686,7 +18516,7 @@
   },
   {
    "id": "route.sewage.water",
-   "rule": "a sewage line or pipe reaches every substation and direct connection from the district entry",
+   "rule": "a sewage pipe reaches every building it should",
    "facts": [
     "infra.sewage_chain"
    ],
@@ -16695,8 +18525,18 @@
    "district": "water"
   },
   {
+   "id": "route.hv.sewage",
+   "rule": "a high-voltage line reaches every building it should",
+   "facts": [
+    "infra.power_chain"
+   ],
+   "status": "pass",
+   "detail": "0 run through a building; 2 of 2 reached along roads and footpaths",
+   "district": "sewage"
+  },
+  {
    "id": "route.power.sewage",
-   "rule": "a power line or pipe reaches every substation and direct connection from the district entry",
+   "rule": "a medium-voltage line reaches every building it should",
    "facts": [
     "infra.power_chain"
    ],
@@ -16706,7 +18546,7 @@
   },
   {
    "id": "route.water.sewage",
-   "rule": "a water line or pipe reaches every substation and direct connection from the district entry",
+   "rule": "a water pipe reaches every building it should",
    "facts": [
     "infra.water_chain"
    ],
@@ -16715,8 +18555,18 @@
    "district": "sewage"
   },
   {
+   "id": "route.hv.waste",
+   "rule": "a high-voltage line reaches every building it should",
+   "facts": [
+    "infra.power_chain"
+   ],
+   "status": "pass",
+   "detail": "0 run through a building; 2 of 2 reached along roads and footpaths",
+   "district": "waste"
+  },
+  {
    "id": "route.power.waste",
-   "rule": "a power line or pipe reaches every substation and direct connection from the district entry",
+   "rule": "a medium-voltage line reaches every building it should",
    "facts": [
     "infra.power_chain"
    ],
@@ -16726,7 +18576,7 @@
   },
   {
    "id": "route.water.waste",
-   "rule": "a water line or pipe reaches every substation and direct connection from the district entry",
+   "rule": "a water pipe reaches every building it should",
    "facts": [
     "infra.water_chain"
    ],
@@ -16736,7 +18586,7 @@
   },
   {
    "id": "route.sewage.waste",
-   "rule": "a sewage line or pipe reaches every substation and direct connection from the district entry",
+   "rule": "a sewage pipe reaches every building it should",
    "facts": [
     "infra.sewage_chain"
    ],
@@ -16745,8 +18595,18 @@
    "district": "waste"
   },
   {
+   "id": "route.hv.food",
+   "rule": "a high-voltage line reaches every building it should",
+   "facts": [
+    "infra.power_chain"
+   ],
+   "status": "pass",
+   "detail": "0 run through a building; 2 of 2 reached along roads and footpaths",
+   "district": "food"
+  },
+  {
    "id": "route.power.food",
-   "rule": "a power line or pipe reaches every substation and direct connection from the district entry",
+   "rule": "a medium-voltage line reaches every building it should",
    "facts": [
     "infra.power_chain"
    ],
@@ -16756,7 +18616,7 @@
   },
   {
    "id": "route.water.food",
-   "rule": "a water line or pipe reaches every substation and direct connection from the district entry",
+   "rule": "a water pipe reaches every building it should",
    "facts": [
     "infra.water_chain"
    ],
@@ -16766,7 +18626,7 @@
   },
   {
    "id": "route.sewage.food",
-   "rule": "a sewage line or pipe reaches every substation and direct connection from the district entry",
+   "rule": "a sewage pipe reaches every building it should",
    "facts": [
     "infra.sewage_chain"
    ],
@@ -16775,8 +18635,18 @@
    "district": "food"
   },
   {
+   "id": "route.hv.materials",
+   "rule": "a high-voltage line reaches every building it should",
+   "facts": [
+    "infra.power_chain"
+   ],
+   "status": "pass",
+   "detail": "0 run through a building; 2 of 2 reached along roads and footpaths",
+   "district": "materials"
+  },
+  {
    "id": "route.power.materials",
-   "rule": "a power line or pipe reaches every substation and direct connection from the district entry",
+   "rule": "a medium-voltage line reaches every building it should",
    "facts": [
     "infra.power_chain"
    ],
@@ -16786,7 +18656,7 @@
   },
   {
    "id": "route.water.materials",
-   "rule": "a water line or pipe reaches every substation and direct connection from the district entry",
+   "rule": "a water pipe reaches every building it should",
    "facts": [
     "infra.water_chain"
    ],
@@ -16796,7 +18666,7 @@
   },
   {
    "id": "route.sewage.materials",
-   "rule": "a sewage line or pipe reaches every substation and direct connection from the district entry",
+   "rule": "a sewage pipe reaches every building it should",
    "facts": [
     "infra.sewage_chain"
    ],
@@ -16805,8 +18675,18 @@
    "district": "materials"
   },
   {
+   "id": "route.hv.oil",
+   "rule": "a high-voltage line reaches every building it should",
+   "facts": [
+    "infra.power_chain"
+   ],
+   "status": "pass",
+   "detail": "0 run through a building; 2 of 2 reached along roads and footpaths",
+   "district": "oil"
+  },
+  {
    "id": "route.power.oil",
-   "rule": "a power line or pipe reaches every substation and direct connection from the district entry",
+   "rule": "a medium-voltage line reaches every building it should",
    "facts": [
     "infra.power_chain"
    ],
@@ -16816,7 +18696,7 @@
   },
   {
    "id": "route.water.oil",
-   "rule": "a water line or pipe reaches every substation and direct connection from the district entry",
+   "rule": "a water pipe reaches every building it should",
    "facts": [
     "infra.water_chain"
    ],
@@ -16826,7 +18706,7 @@
   },
   {
    "id": "route.sewage.oil",
-   "rule": "a sewage line or pipe reaches every substation and direct connection from the district entry",
+   "rule": "a sewage pipe reaches every building it should",
    "facts": [
     "infra.sewage_chain"
    ],
@@ -16835,8 +18715,18 @@
    "district": "oil"
   },
   {
+   "id": "route.hv.light",
+   "rule": "a high-voltage line reaches every building it should",
+   "facts": [
+    "infra.power_chain"
+   ],
+   "status": "pass",
+   "detail": "0 run through a building; 2 of 2 reached along roads and footpaths",
+   "district": "light"
+  },
+  {
    "id": "route.power.light",
-   "rule": "a power line or pipe reaches every substation and direct connection from the district entry",
+   "rule": "a medium-voltage line reaches every building it should",
    "facts": [
     "infra.power_chain"
    ],
@@ -16846,7 +18736,7 @@
   },
   {
    "id": "route.water.light",
-   "rule": "a water line or pipe reaches every substation and direct connection from the district entry",
+   "rule": "a water pipe reaches every building it should",
    "facts": [
     "infra.water_chain"
    ],
@@ -16856,7 +18746,7 @@
   },
   {
    "id": "route.sewage.light",
-   "rule": "a sewage line or pipe reaches every substation and direct connection from the district entry",
+   "rule": "a sewage pipe reaches every building it should",
    "facts": [
     "infra.sewage_chain"
    ],
@@ -16865,8 +18755,18 @@
    "district": "light"
   },
   {
+   "id": "route.hv.airport",
+   "rule": "a high-voltage line reaches every building it should",
+   "facts": [
+    "infra.power_chain"
+   ],
+   "status": "pass",
+   "detail": "0 run through a building; 2 of 2 reached along roads and footpaths",
+   "district": "airport"
+  },
+  {
    "id": "route.power.airport",
-   "rule": "a power line or pipe reaches every substation and direct connection from the district entry",
+   "rule": "a medium-voltage line reaches every building it should",
    "facts": [
     "infra.power_chain"
    ],
@@ -16876,7 +18776,7 @@
   },
   {
    "id": "route.water.airport",
-   "rule": "a water line or pipe reaches every substation and direct connection from the district entry",
+   "rule": "a water pipe reaches every building it should",
    "facts": [
     "infra.water_chain"
    ],
@@ -16886,7 +18786,7 @@
   },
   {
    "id": "route.sewage.airport",
-   "rule": "a sewage line or pipe reaches every substation and direct connection from the district entry",
+   "rule": "a sewage pipe reaches every building it should",
    "facts": [
     "infra.sewage_chain"
    ],
@@ -16895,18 +18795,28 @@
    "district": "airport"
   },
   {
-   "id": "route.power.heavy",
-   "rule": "a power line or pipe reaches every substation and direct connection from the district entry",
+   "id": "route.hv.heavy",
+   "rule": "a high-voltage line reaches every building it should",
    "facts": [
     "infra.power_chain"
    ],
    "status": "pass",
-   "detail": "0 run through a building; 4 of 4 reached along roads and footpaths",
+   "detail": "0 run through a building; 5 of 5 reached along roads and footpaths",
+   "district": "heavy"
+  },
+  {
+   "id": "route.power.heavy",
+   "rule": "a medium-voltage line reaches every building it should",
+   "facts": [
+    "infra.power_chain"
+   ],
+   "status": "pass",
+   "detail": "0 run through a building; 2 of 2 reached along roads and footpaths",
    "district": "heavy"
   },
   {
    "id": "route.water.heavy",
-   "rule": "a water line or pipe reaches every substation and direct connection from the district entry",
+   "rule": "a water pipe reaches every building it should",
    "facts": [
     "infra.water_chain"
    ],
@@ -16916,13 +18826,308 @@
   },
   {
    "id": "route.sewage.heavy",
-   "rule": "a sewage line or pipe reaches every substation and direct connection from the district entry",
+   "rule": "a sewage pipe reaches every building it should",
    "facts": [
     "infra.sewage_chain"
    ],
    "status": "pass",
    "detail": "0 run through a building; 2 of 2 reached along roads and footpaths",
    "district": "heavy"
+  },
+  {
+   "id": "grid.microdistrict",
+   "rule": "a high-voltage switch, and one transformer per 6 substations (each substation has its own medium-voltage line)",
+   "facts": [
+    "elec.transformer",
+    "elec.switch",
+    "elec.substation_no_through"
+   ],
+   "status": "pass",
+   "detail": "4 substations, 1 transformer(s), 1 switch",
+   "district": "microdistrict"
+  },
+  {
+   "id": "load.microdistrict",
+   "rule": "known load per substation at most 2.35 MW (its medium-voltage line)",
+   "facts": [
+    "elec.substation_capacity",
+    "check.eletric_mw"
+   ],
+   "status": "pass",
+   "detail": "highest 0.28 MW",
+   "district": "microdistrict"
+  },
+  {
+   "id": "grid.centre",
+   "rule": "a high-voltage switch, and one transformer per 6 substations (each substation has its own medium-voltage line)",
+   "facts": [
+    "elec.transformer",
+    "elec.switch",
+    "elec.substation_no_through"
+   ],
+   "status": "pass",
+   "detail": "2 substations, 1 transformer(s), 1 switch",
+   "district": "centre"
+  },
+  {
+   "id": "load.centre",
+   "rule": "known load per substation at most 2.35 MW (its medium-voltage line)",
+   "facts": [
+    "elec.substation_capacity",
+    "check.eletric_mw"
+   ],
+   "status": "pass",
+   "detail": "highest 0.37 MW",
+   "district": "centre"
+  },
+  {
+   "id": "grid.water",
+   "rule": "a high-voltage switch, and one transformer per 6 substations (each substation has its own medium-voltage line)",
+   "facts": [
+    "elec.transformer",
+    "elec.switch",
+    "elec.substation_no_through"
+   ],
+   "status": "pass",
+   "detail": "3 substations, 1 transformer(s), 1 switch",
+   "district": "water"
+  },
+  {
+   "id": "load.water",
+   "rule": "known load per substation at most 2.35 MW (its medium-voltage line)",
+   "facts": [
+    "elec.substation_capacity",
+    "check.eletric_mw"
+   ],
+   "status": "pass",
+   "detail": "highest 0.25 MW",
+   "district": "water"
+  },
+  {
+   "id": "grid.sewage",
+   "rule": "a high-voltage switch, and one transformer per 6 substations (each substation has its own medium-voltage line)",
+   "facts": [
+    "elec.transformer",
+    "elec.switch",
+    "elec.substation_no_through"
+   ],
+   "status": "pass",
+   "detail": "1 substations, 1 transformer(s), 1 switch",
+   "district": "sewage"
+  },
+  {
+   "id": "load.sewage",
+   "rule": "known load per substation at most 2.35 MW (its medium-voltage line)",
+   "facts": [
+    "elec.substation_capacity",
+    "check.eletric_mw"
+   ],
+   "status": "pass",
+   "detail": "highest 0.24 MW",
+   "district": "sewage"
+  },
+  {
+   "id": "grid.waste",
+   "rule": "a high-voltage switch, and one transformer per 6 substations (each substation has its own medium-voltage line)",
+   "facts": [
+    "elec.transformer",
+    "elec.switch",
+    "elec.substation_no_through"
+   ],
+   "status": "pass",
+   "detail": "1 substations, 1 transformer(s), 1 switch",
+   "district": "waste"
+  },
+  {
+   "id": "load.waste",
+   "rule": "known load per substation at most 2.35 MW (its medium-voltage line)",
+   "facts": [
+    "elec.substation_capacity",
+    "check.eletric_mw"
+   ],
+   "status": "pass",
+   "detail": "highest 0.13 MW",
+   "district": "waste"
+  },
+  {
+   "id": "grid.food",
+   "rule": "a high-voltage switch, and one transformer per 6 substations (each substation has its own medium-voltage line)",
+   "facts": [
+    "elec.transformer",
+    "elec.switch",
+    "elec.substation_no_through"
+   ],
+   "status": "pass",
+   "detail": "1 substations, 1 transformer(s), 1 switch",
+   "district": "food"
+  },
+  {
+   "id": "load.food",
+   "rule": "known load per substation at most 2.35 MW (its medium-voltage line)",
+   "facts": [
+    "elec.substation_capacity",
+    "check.eletric_mw"
+   ],
+   "status": "pass",
+   "detail": "highest 0.40 MW",
+   "district": "food"
+  },
+  {
+   "id": "grid.materials",
+   "rule": "a high-voltage switch, and one transformer per 6 substations (each substation has its own medium-voltage line)",
+   "facts": [
+    "elec.transformer",
+    "elec.switch",
+    "elec.substation_no_through"
+   ],
+   "status": "pass",
+   "detail": "1 substations, 1 transformer(s), 1 switch",
+   "district": "materials"
+  },
+  {
+   "id": "load.materials",
+   "rule": "known load per substation at most 2.35 MW (its medium-voltage line)",
+   "facts": [
+    "elec.substation_capacity",
+    "check.eletric_mw"
+   ],
+   "status": "pass",
+   "detail": "highest 1.13 MW",
+   "district": "materials"
+  },
+  {
+   "id": "grid.oil",
+   "rule": "a high-voltage switch, and one transformer per 6 substations (each substation has its own medium-voltage line)",
+   "facts": [
+    "elec.transformer",
+    "elec.switch",
+    "elec.substation_no_through"
+   ],
+   "status": "pass",
+   "detail": "2 substations, 1 transformer(s), 1 switch",
+   "district": "oil"
+  },
+  {
+   "id": "load.oil",
+   "rule": "known load per substation at most 2.35 MW (its medium-voltage line)",
+   "facts": [
+    "elec.substation_capacity",
+    "check.eletric_mw"
+   ],
+   "status": "pass",
+   "detail": "highest 1.43 MW",
+   "district": "oil"
+  },
+  {
+   "id": "grid.light",
+   "rule": "a high-voltage switch, and one transformer per 6 substations (each substation has its own medium-voltage line)",
+   "facts": [
+    "elec.transformer",
+    "elec.switch",
+    "elec.substation_no_through"
+   ],
+   "status": "pass",
+   "detail": "1 substations, 1 transformer(s), 1 switch",
+   "district": "light"
+  },
+  {
+   "id": "load.light",
+   "rule": "known load per substation at most 2.35 MW (its medium-voltage line)",
+   "facts": [
+    "elec.substation_capacity",
+    "check.eletric_mw"
+   ],
+   "status": "pass",
+   "detail": "highest 0.43 MW",
+   "district": "light"
+  },
+  {
+   "id": "grid.airport",
+   "rule": "a high-voltage switch, and one transformer per 6 substations (each substation has its own medium-voltage line)",
+   "facts": [
+    "elec.transformer",
+    "elec.switch",
+    "elec.substation_no_through"
+   ],
+   "status": "pass",
+   "detail": "1 substations, 1 transformer(s), 1 switch",
+   "district": "airport"
+  },
+  {
+   "id": "load.airport",
+   "rule": "known load per substation at most 2.35 MW (its medium-voltage line)",
+   "facts": [
+    "elec.substation_capacity",
+    "check.eletric_mw"
+   ],
+   "status": "pass",
+   "detail": "highest 0.00 MW",
+   "district": "airport"
+  },
+  {
+   "id": "grid.heavy",
+   "rule": "a high-voltage switch, and one transformer per 6 substations (each substation has its own medium-voltage line)",
+   "facts": [
+    "elec.transformer",
+    "elec.switch",
+    "elec.substation_no_through"
+   ],
+   "status": "pass",
+   "detail": "2 substations, 1 transformer(s), 1 switch",
+   "district": "heavy"
+  },
+  {
+   "id": "load.heavy",
+   "rule": "known load per substation at most 2.35 MW (its medium-voltage line)",
+   "facts": [
+    "elec.substation_capacity",
+    "check.eletric_mw"
+   ],
+   "status": "pass",
+   "detail": "highest 1.50 MW",
+   "district": "heavy"
+  },
+  {
+   "id": "grid.sources",
+   "rule": "coal power plant plus foreign power cover the known load",
+   "facts": [
+    "gamefiles.coal_plant",
+    "elec.foreign_connection",
+    "check.eletric_mw"
+   ],
+   "status": "pass",
+   "detail": "known load 23.1 MW; coal plant 23.3 MW, abroad 18 MW",
+   "district": null
+  },
+  {
+   "id": "grid.unknown",
+   "rule": "electricity use known for every building",
+   "facts": [
+    "check.eletric_mw"
+   ],
+   "status": "unknown",
+   "detail": "no value in docs/ for: Amphitheatre, Basketball and volleyball court, Car dealer, Control tower, Fire station, Headquarters of the Communist Party , Incinerator (large), Medical university, Oil/fuel loading & unloading, Steel recycling plant, Train aggregate loading, Vehicle production line, Woodcutting post",
+   "district": null
+  },
+  {
+   "id": "grid.ports",
+   "rule": "no high-voltage switch has more than six lines",
+   "facts": [
+    "gamefiles.hv_switch_6"
+   ],
+   "status": "pass",
+   "detail": "42 switches, 41 lines between them",
+   "district": null
+  },
+  {
+   "id": "grid.chain",
+   "rule": "at most 22 nodes in a chain (switches + transformer + substation)",
+   "facts": [
+    "elec.node_limits"
+   ],
+   "status": "pass",
+   "detail": "longest chain 15 nodes",
+   "district": null
   },
   {
    "id": "rail.logistics",
@@ -17476,7 +19681,7 @@
     "poll.standoff.300"
    ],
    "status": "unknown",
-   "detail": "no distance in docs/ for: Asphalt plant, Brick factory, Cement plant, Clothing factory, Coal mine, Coal power plant, Coal processing plant, Concrete plant, Distillery, Fabric factory, Food factory, Iron processing plant, Livestock farm, Mechanical components factory, Oil/fuel loading & unloading, Oil/fuel storage, Plastics factory, Prefab panels factory, Slaughterhouse, Space for vehicles/containers (large), Steel mill, Train aggregate loading, Vehicle production line, Woodcutting post",
+   "detail": "no distance in docs/ for: Asphalt plant, Brick factory, Cement plant, Clothing factory, Coal mine, Coal power plant, Coal processing plant, Concrete plant, Distillery, Fabric factory, Food factory, High-voltage switch 6x, Iron processing plant, Livestock farm, Mechanical components factory, Oil/fuel loading & unloading, Oil/fuel storage, Plastics factory, Power transformer, Prefab panels factory, Slaughterhouse, Space for vehicles/containers (large), Steel mill, Train aggregate loading, Vehicle production line, Woodcutting post",
    "district": null
   },
   {

@@ -98,12 +98,10 @@
   {
    "rank": 10,
    "id": "utility.per_building",
-   "item": "Utility use per building",
-   "detail": "Water: residents × 0.045 + staff × 0.02 m³/day (facts check.water_home_rule, check.service_water). Electricity: read in game for 12 buildings; the Factory Guide gives Power per factory recipe without a unit, and the game files have $CONSUMPTION_PER_SECOND eletric, whose unit docs/ does not explain. So the atlas draws the power network and substations but gives no MW totals.",
+   "item": "Electricity use of some buildings",
+   "detail": "Solved 2026-12-02: $CONSUMPTION_PER_SECOND eletric is MW, and the Factory Guide's Power is MWh a day = MW × 60 (fact check.eletric_mw). Homes use one in-game reading (0.001 MW for 10 residents). Still without a value: amphitheatre, sport courts, fire station, medical university, Party headquarters, car dealer, incinerator, steel recycling, vehicle production line, control tower and loading stations. Night load is not included (the guide says homes about double). Water: residents × 0.045 + staff × 0.02 m³/day.",
    "blocks": [
-    "electricity totals",
-    "heating plant sizing",
-    "per-district utility totals"
+    "exact electricity totals"
    ],
    "status": "partly filled"
   },
@@ -176,7 +174,7 @@
   {
    "id": "gamefiles.tag_meanings",
    "item": "Meaning and units of some config tags",
-   "detail": "Not explained in docs/: $CITIZEN_ABLE_SERVE, $STORAGE … PASSANGER on houses, $CONSUMPTION_PER_SECOND, $YEAR and $AVAILABLE in research.ini, $PRODUCTION on power/heating plants, $OBSOLETE, $CIVIL_BUILDING, and the speed unit of non-ship vehicles.",
+   "detail": "Not explained in docs/: $CITIZEN_ABLE_SERVE, $STORAGE … PASSANGER on houses, $YEAR and $AVAILABLE in research.ini, $PRODUCTION on power/heating plants, $OBSOLETE, $CIVIL_BUILDING, and the speed unit of non-ship vehicles.",
    "blocks": [
     "capacities",
     "power and heat totals"
