@@ -402,11 +402,14 @@ ORPH, HOSP, FIRE = "orphanage", "hospital_v2", "firestation"
 SPOL, BUS = "secretpolice", "busstop"
 GARB = "bigcontainerstand_big"
 
-MD_W, MD_RES, MD_H0 = 500, 500, 640
+MD_W, MD_RES, MD_H0 = 500, 500, 550
 MD_OX, MD_OY = 15, 45                 # room for the west and north roads
 MD_SW, MD_H = MD_W + MD_OX, MD_H0 + MD_OY
-WALK_ROLES = ("shop", "culture", "sport", "pub", "transit")   # homes beyond walking distance of a bus stop cannot reach work
+WALK_ROLES = ("shop", "culture", "sport", "pub", "transit", "hospital", "orphanage", "fire")   # homes beyond walking distance of a bus stop cannot reach work
 CELL = 100
+
+
+SPUR = 208
 
 
 def microdistrict():
@@ -416,22 +419,30 @@ def microdistrict():
         paths.append({"surface": "asphalt footpath with lamps", "pts": [[0, k], [MD_RES, k]]})
     for a, b in [((0, 0), (200, 200)), ((500, 0), (300, 200)), ((500, 500), (300, 300)), ((0, 500), (200, 300))]:
         paths.append({"surface": "asphalt footpath with lamps", "pts": [list(a), list(b)]})
-    paths.append({"surface": "asphalt footpath with lamps", "pts": [[250, 500], [250, 575]]})   # to the bus stop and the road
-    road_y = 575
-    roads = [{"surface": "asphalt road", "pts": [[0, road_y], [MD_W, road_y]]}]
+    paths.append({"surface": "asphalt footpath with lamps", "pts": [[250, 500], [250, 540]]})   # to the bus stop and the road
+    road_y = 540
+    roads = [{"surface": "asphalt road", "pts": [[0, road_y], [MD_W, road_y]]},
+             {"surface": "asphalt road", "pts": [[SPUR, road_y], [SPUR, 320]]},          # service roads to the two hospital cells
+             {"surface": "asphalt road", "pts": [[SPUR, 10 - MD_OY], [SPUR, 180]]}]
     segs = segs_of(paths) + segs_of(roads)
     placed = []
     for y, top in [(205, True), (295, False)]:
         for ref, x, rot, role in [(PUB, 206, 0, "pub"), (CINEMA, 228, 0, "culture"), (SPORT_SMALL, 264, 90, "sport")]:
             w, h = size(ref, rot)
             placed.append(place(ref, x, y if top else y - h, rot, role))
-    for cx, cy in [(200, 100), (200, 300)]:
+    # north (2,1) and south (2,3) cells: orphanage, hospital and fire station on a service road; every home
+    # must be able to walk to one of each, so a single set at the edge is not enough
+    for cy in (100, 300):
+        for ref, role in [(ORPH, "orphanage"), (HOSP, "hospital"), (FIRE, "fire")]:
+            if not pack(ref, (200, cy, 200 + CELL, cy + CELL), placed, segs, 1, rots=(0,), role=role):
+                print("did not fit:", ref)
+    for cx, cy in [(100, 200), (300, 200)]:              # west and east of the core: one shopping centre each
         pack(SHOP, (cx, cy, cx + CELL, cy + CELL), placed, segs, 1, rots=(0,), role="shop")
     for ref, cell in [(ESUB, (1, 1)), (WSUB, (1, 1)), (ESUB, (3, 1)), (WSUB, (3, 1)), (SSUB, (3, 1)),
                       (ESUB, (1, 3)), (WSUB, (1, 3)), (SSUB, (1, 3)), (ESUB, (3, 3)), (WSUB, (3, 3))]:
         x0, y0 = cell[0] * CELL, cell[1] * CELL
         pack(ref, (x0, y0, x0 + CELL, y0 + CELL), placed, segs, 1, rots=(0,), role="utility")
-    for i, j in [(0, 2), (4, 2), (1, 2), (3, 2)]:       # sport fields first, homes fill the rest
+    for i, j in [(0, 2), (4, 2)]:       # sport fields first, homes fill the rest
         x0, y0 = i * CELL, j * CELL
         pack(SPORT, (x0, y0, x0 + CELL, y0 + CELL), placed, segs, 2, role="sport")
     for j in range(5):
@@ -442,10 +453,9 @@ def microdistrict():
             pack(HOME, (x0, y0, x0 + CELL, y0 + CELL), placed, segs, 4, rots=(0,), role="home")
             pack(HOME, (x0, y0, x0 + CELL, y0 + CELL), placed, segs, 2, rots=(90,), role="home")
     placed.append(place(BUS, 250 + CLEAR + 1, MD_RES + 6, 0, "transit"))
-    strip_n, strip_s = (0, MD_RES + 4, MD_W, road_y - 2), (0, road_y + 2, MD_W, MD_H0)
-    for ref, box, role in [(HOSP, strip_n, "hospital"), (HOSP, strip_n, "hospital"), (ORPH, strip_n, "orphanage"),
-                           (FIRE, strip_n, "fire"), (GARB, strip_n, "garbage"), (GARB, strip_n, "garbage"),
-                           (HOSP, strip_s, "hospital"), (ORPH, strip_s, "orphanage")]:
+    # a garbage stand beside each bus stop, on the road
+    south, north = (290, MD_RES + 4, MD_W, road_y - 2), (290, 10 - MD_OY + CLEAR, MD_W, -CLEAR)
+    for ref, box, role in [(GARB, south, "garbage"), (GARB, north, "garbage")]:
         if not pack(ref, box, placed, segs, 1, role=role):
             print("did not fit:", ref)
     # shift east/south to make room for a north road with a second bus stop and a west road joining both
@@ -751,12 +761,12 @@ DIST.insert(0, {"id": "microdistrict", "name": "Microdistrict", "kind": "residen
                        {"in": "electricity", "from": "Somhasca transformer and the coal power plant (lines to the electric substations)"},
                        {"out": "sewage", "to": "sewage treatment (pipe from the sewage substations)"}, {"out": "garbage", "to": "waste transfer"},
                        {"out": "workers", "to": "workplaces by bus from the stop on the service road (see the overview map)"}],
-             "notes": [{"text": "Services in the middle, homes around them, all within walking distance.", "facts": ["city.services_centre", "walk.distance", "evid.microrayon_all_services"]},
+             "notes": [{"text": "Shops, pubs, culture, sport, hospitals, orphanages and fire stations in the middle, homes around them: every home is within walking distance of one of each, and of a bus stop.", "facts": ["city.services_centre", "walk.distance", "evid.microrayon_all_services"]},
                        {"text": "Homes are brick flats: no research is tied to them in the game files, and prefab flats are not available yet.", "facts": ["ingame.prefab_unavailable"]},
-                       {"text": "Homes on footpaths only; the road runs along the service strip.", "facts": ["road.residential_no_road", "road.footpath_only_services"]},
+                       {"text": "Homes on footpaths only; roads run around the edge, with two short service roads to the hospital cells.", "facts": ["road.residential_no_road", "road.footpath_only_services"]},
                        {"text": "Homes and services have no wire or pipe of their own: they draw power, water and sewage from substations whose range box covers them.", "facts": ["gamefiles.direct_connections", "elec.substation_range", "water.substation_range"]},
                        {"text": "Never a single substation per area.", "facts": ["evid.no_single_substation"]},
-                       {"text": "Big garbage stands by the road (big trucks cannot use footpaths).", "facts": ["evid.industry_stands_residential", "waste.stand_on_paths"]},
+                       {"text": "One big garbage stand beside each bus stop, on the road: big stands cannot be built on footpaths.", "facts": ["evid.industry_stands_residential", "waste.stand_on_paths"]},
                        {"text": "No school or kindergarten: education is simple.", "facts": ["ingame.education_simple_rule"]}]})
 
 DIST.append(district("heavy", "Heavy industry (east hills)", "industry", HEAVY, 900, HEAVY_O,
@@ -984,7 +994,7 @@ for d in DIST:
 M = DIST[0]
 adj, attach = path_graph(M["paths"], M["buildings"])
 homes = [k for k, b in enumerate(M["buildings"]) if b.get("role") == "home"]
-for role in ("shop", "culture", "sport", "pub", "transit"):
+for role in WALK_ROLES:
     targets = [k for k, b in enumerate(M["buildings"]) if b.get("role") == role]
     best = {}
     for t in targets:
@@ -998,6 +1008,12 @@ for role in ("shop", "culture", "sport", "pub", "transit"):
     what = "the bus stop" if role == "transit" else f"a {role} building"
     check(f"walk.{role}", f"every home within {WALK} m walk of {what} (along footpaths)", ["walk.distance"],
           "pass" if n_bad == 0 else "fail", f"{len(homes)} homes; worst {worst:.0f} m; {n_bad} too far", "microdistrict")
+
+gaps = {b["name"]: attach[k][2] for k, b in enumerate(M["buildings"]) if b.get("residents") or b.get("capacity") or b.get("staff") or b.get("role") == "transit"}
+far = {n: round(g) for n, g in gaps.items() if g > 10}
+through = [b["name"] for k, b in enumerate(M["buildings"]) if b["name"] in gaps and not clear_stub(b, M["buildings"], segs_of(M["paths"]))]
+check("walk.access", "every home and service is at most 10 m from a footpath, with no building in between", ["road.footpath_only_services"],
+      "fail" if far or through else "pass", f"farthest {max(gaps.values()):.0f} m from a footpath" + (f"; too far: {far}" if far else "") + (f"; blocked: {through[:3]}" if through else ""), "microdistrict")
 
 # 5. capacities per microdistrict
 res = sum(b.get("residents", 0) for b in M["buildings"])
@@ -1147,7 +1163,7 @@ meta = {
     "coordinates": "metres; district-local x east, y south from the NW corner; map x from the west edge, y from the north edge",
     "design_choices": [
         {"choice": f"Home: {BLD[HOME]['name']} ({HOME}), {residents(HOME)} residents, {size(HOME)[0]} × {size(HOME)[1]} m", "why": "the largest brick flat with no research tied to it in the game files; prefab flats are not available yet (decision 16)", "facts": ["check.residents_tag", "ingame.prefab_unavailable", "ingame.brick_menu"]},
-        {"choice": f"Microdistrict {MD_W} × {MD_RES} m of homes in 100 m cells, plus a {MD_H - MD_RES} m service strip with a road", "why": "every home within 380 m walk of the services in the middle; diagonal footpaths shorten corner walks", "facts": ["walk.distance", "city.services_centre"]},
+        {"choice": f"Microdistrict {MD_W} × {MD_RES} m of homes in 100 m cells, plus roads and bus stops on the north and south edges", "why": "every home within 380 m walk of the services in the middle; diagonal footpaths shorten corner walks", "facts": ["walk.distance", "city.services_centre"]},
         {"choice": f"{N_MAIN} microdistricts in the main town by Somhasca, {N_EAST} in the east town by the heavy industry", "why": "decision 15: a second town so heavy-industry workers commute under 2 km", "facts": ["evid.commute_2km", "city.start_near_customs"]},
         {"choice": "Substations placed greedily until every building that uses power, water or sewage is inside a range box; lines and pipes follow the roads and footpaths", "why": "homes, services and most factories have no wire or pipe connection in the game files", "facts": ["gamefiles.direct_connections", "elec.substation_range"]},
         {"choice": "A building is taken to draw power if it has workers, residents or an $ELETRIC_CONSUMPTION tag, and water/sewage if it has workers or residents (unless a *_DISABLE tag says otherwise)", "why": "my reading of the game-file tags; what each tag does is not in docs/ (missing: gamefiles.tag_meanings)", "facts": ["water.worker", "water.citizen_home"]},
