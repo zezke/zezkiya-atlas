@@ -8908,7 +8908,7 @@
    "kind": "industry",
    "size": [
     700,
-    132.1
+    250.1
    ],
    "instances": [
     {
@@ -8922,7 +8922,7 @@
      "id": "light2",
      "origin": [
       15160,
-      13870
+      14030
      ],
      "reserve": true
     }
@@ -8983,10 +8983,20 @@
      "staff": 150
     },
     {
+     "ref": "spaceforvehicles_big",
+     "name": "Space for vehicles/containers (large)",
+     "x": 10.0,
+     "y": 87.3,
+     "w": 99.8,
+     "h": 28.7,
+     "rot": 0,
+     "role": "vehicle storage"
+    },
+    {
      "ref": "production_vehicle",
      "name": "Vehicle production line",
-     "x": 352.1,
-     "y": 10.0,
+     "x": 10.0,
+     "y": 128.0,
      "w": 181.3,
      "h": 106.1,
      "rot": 0,
@@ -8996,8 +9006,8 @@
     {
      "ref": "eletric_substation",
      "name": "Electric substation",
-     "x": 192,
-     "y": 80,
+     "x": 76,
+     "y": 60,
      "w": 8.6,
      "h": 5.9,
      "rot": 0,
@@ -9006,8 +9016,8 @@
     {
      "ref": "water_substation",
      "name": "Water substation",
-     "x": 192,
-     "y": 28,
+     "x": 152,
+     "y": 56,
      "w": 4.7,
      "h": 5.1,
      "rot": 0,
@@ -9016,7 +9026,7 @@
     {
      "ref": "sewage_substation",
      "name": "Sewage tank",
-     "x": 192,
+     "x": 160,
      "y": 56,
      "w": 5.5,
      "h": 4.8,
@@ -9043,11 +9053,11 @@
      "pts": [
       [
        0,
-       122.1
+       81.3
       ],
       [
        700,
-       122.1
+       81.3
       ]
      ]
     },
@@ -9060,7 +9070,33 @@
       ],
       [
        0,
-       122.1
+       81.3
+      ]
+     ]
+    },
+    {
+     "surface": "asphalt road",
+     "pts": [
+      [
+       0,
+       240.1
+      ],
+      [
+       700,
+       240.1
+      ]
+     ]
+    },
+    {
+     "surface": "asphalt road",
+     "pts": [
+      [
+       0,
+       81.3
+      ],
+      [
+       0,
+       240.1
       ]
      ]
     }
@@ -9092,15 +9128,70 @@
      ]
     },
     {
-     "text": "Vehicle production line for Trabi Maker (needs Road Vehicle Production Line research).",
+     "text": "Vehicle production line for Trabi Maker (needs Road Vehicle Production Line and Modern industry research).",
      "facts": [
       "ach.trabi"
+     ]
+    },
+    {
+     "text": "New cars go straight from the plant into the large space for vehicles, which has a track of its own; a train with flatcars loads them there and sells them at the western customs house. That an ordinary flatcar carries them is my reading.",
+     "facts": [
+      "vehicle.sell_by_carrier",
+      "cars.new_full_price"
      ]
     }
    ],
    "entry": [
     0,
     4.0
+   ],
+   "rails": [
+    {
+     "pts": [
+      [
+       0,
+       92.7
+      ],
+      [
+       109.8,
+       92.7
+      ]
+     ]
+    }
+   ],
+   "rail_entry": [
+    0,
+    92.7
+   ],
+   "links": [
+    {
+     "kind": "direct",
+     "pts": [
+      [
+       100.7,
+       128.0
+      ],
+      [
+       100.7,
+       122.0
+      ],
+      [
+       100.7,
+       122.0
+      ],
+      [
+       100.7,
+       116.0
+      ]
+     ],
+     "from": "Vehicle production line",
+     "to": "Space for vehicles/containers (large)",
+     "ends": [
+      "production_vehicle",
+      "spaceforvehicles_big"
+     ],
+     "m": 12.0
+    }
    ],
    "supply": [
     {
@@ -9113,37 +9204,37 @@
        ],
        [
         0.0,
-        58.4
+        81.3
        ]
       ],
       [
        [
         0.0,
-        58.4
+        81.3
        ],
        [
-        0.0,
-        122.1
+        59.9,
+        81.3
        ]
       ],
       [
        [
-        0.0,
-        122.1
+        59.9,
+        81.3
        ],
        [
-        196.3,
-        122.1
+        80.3,
+        81.3
        ]
       ],
       [
        [
-        196.3,
-        122.1
+        80.3,
+        81.3
        ],
        [
-        196.3,
-        83.0
+        80.3,
+        63.0
        ]
       ]
      ],
@@ -9160,8 +9251,28 @@
         4.0
        ],
        [
+        0.0,
+        81.3
+       ]
+      ],
+      [
+       [
+        0.0,
+        4.0
+       ],
+       [
         26.0,
         4.0
+       ]
+      ],
+      [
+       [
+        0.0,
+        81.3
+       ],
+       [
+        59.9,
+        81.3
        ]
       ],
       [
@@ -9172,6 +9283,26 @@
        [
         81.65,
         4.0
+       ]
+      ],
+      [
+       [
+        59.9,
+        81.3
+       ],
+       [
+        80.3,
+        81.3
+       ]
+      ],
+      [
+       [
+        80.3,
+        81.3
+       ],
+       [
+        154.35,
+        81.3
        ]
       ],
       [
@@ -9186,32 +9317,12 @@
       ],
       [
        [
-        81.65,
-        4.0
+        154.35,
+        81.3
        ],
        [
-        155.15,
-        4.0
-       ]
-      ],
-      [
-       [
-        155.15,
-        4.0
-       ],
-       [
-        194.35,
-        4.0
-       ]
-      ],
-      [
-       [
-        194.35,
-        4.0
-       ],
-       [
-        194.3,
-        30.6
+        154.3,
+        58.5
        ]
       ]
      ],
@@ -9229,7 +9340,7 @@
        ],
        [
         0.0,
-        58.4
+        81.3
        ]
       ],
       [
@@ -9245,11 +9356,11 @@
       [
        [
         0.0,
-        58.4
+        81.3
        ],
        [
-        194.8,
-        58.4
+        59.9,
+        81.3
        ]
       ],
       [
@@ -9260,6 +9371,26 @@
        [
         81.65,
         4.0
+       ]
+      ],
+      [
+       [
+        59.9,
+        81.3
+       ],
+       [
+        80.3,
+        81.3
+       ]
+      ],
+      [
+       [
+        80.3,
+        81.3
+       ],
+       [
+        154.35,
+        81.3
        ]
       ],
       [
@@ -9271,6 +9402,26 @@
         81.7,
         33.4
        ]
+      ],
+      [
+       [
+        154.35,
+        81.3
+       ],
+       [
+        162.75,
+        81.3
+       ]
+      ],
+      [
+       [
+        162.75,
+        81.3
+       ],
+       [
+        162.8,
+        58.4
+       ]
       ]
      ],
      "targets": 2,
@@ -9279,7 +9430,7 @@
     }
    ],
    "totals": {
-    "buildings": 9,
+    "buildings": 10,
     "staff_per_shift": 980,
     "residents": 0
    }
@@ -9290,7 +9441,7 @@
    "kind": "logistics",
    "size": [
     500,
-    101.5
+    165.8
    ],
    "instances": [
     {
@@ -9315,10 +9466,20 @@
      "role": "customs"
     },
     {
-     "ref": "rail_station_cargo2",
-     "name": "Cargo train station",
+     "ref": "distribution_office_small",
+     "name": "Small distribution office ",
      "x": 82.0,
      "y": 10.0,
+     "w": 41.5,
+     "h": 50.0,
+     "rot": 0,
+     "role": "distribution"
+    },
+    {
+     "ref": "rail_station_cargo2",
+     "name": "Cargo train station",
+     "x": 10.0,
+     "y": 93.2,
      "w": 91.0,
      "h": 56.6,
      "rot": 0,
@@ -9327,22 +9488,12 @@
     {
      "ref": "warehouse_covered_combined",
      "name": "Warehouse",
-     "x": 185.0,
-     "y": 10.0,
-     "w": 30.9,
-     "h": 75.5,
-     "rot": 0,
+     "x": 113.0,
+     "y": 82.0,
+     "w": 75.5,
+     "h": 30.9,
+     "rot": 90,
      "role": "storage"
-    },
-    {
-     "ref": "distribution_office_small",
-     "name": "Small distribution office ",
-     "x": 227.9,
-     "y": 10.0,
-     "w": 41.5,
-     "h": 50.0,
-     "rot": 0,
-     "role": "distribution"
     }
    ],
    "roads": [
@@ -9364,11 +9515,11 @@
      "pts": [
       [
        0,
-       91.5
+       76.0
       ],
       [
        500,
-       91.5
+       76.0
       ]
      ]
     },
@@ -9381,7 +9532,33 @@
       ],
       [
        0,
-       91.5
+       76.0
+      ]
+     ]
+    },
+    {
+     "surface": "asphalt road",
+     "pts": [
+      [
+       0,
+       155.8
+      ],
+      [
+       500,
+       155.8
+      ]
+     ]
+    },
+    {
+     "surface": "asphalt road",
+     "pts": [
+      [
+       0,
+       76.0
+      ],
+      [
+       0,
+       155.8
       ]
      ]
     }
@@ -9406,9 +9583,10 @@
      ]
     },
     {
-     "text": "Only new cars sell at the border for full price.",
+     "text": "Only new cars sell at the border for full price. The train takes them straight to customs; the cargo station and warehouse are for other goods.",
      "facts": [
-      "cars.new_full_price"
+      "cars.new_full_price",
+      "vehicle.sell_by_carrier"
      ]
     }
    ],
@@ -9416,6 +9594,25 @@
     0,
     4.0
    ],
+   "rails": [
+    {
+     "pts": [
+      [
+       0,
+       109.0
+      ],
+      [
+       188.5,
+       109.0
+      ]
+     ]
+    }
+   ],
+   "rail_entry": [
+    0,
+    109.0
+   ],
+   "links": [],
    "supply": [
     {
      "kind": "power",
@@ -11177,24 +11374,6 @@
     ]
    },
    {
-    "from": "light",
-    "to": "light2",
-    "pts": [
-     [
-      15160,
-      13704.0
-     ],
-     [
-      15160,
-      13704.0
-     ],
-     [
-      15160,
-      13874.0
-     ]
-    ]
-   },
-   {
     "from": "sewage_outlet",
     "to": "sewage_outlet2",
     "pts": [
@@ -11263,6 +11442,24 @@
      [
       10500,
       16004.0
+     ]
+    ]
+   },
+   {
+    "from": "light",
+    "to": "light2",
+    "pts": [
+     [
+      15160,
+      13704.0
+     ],
+     [
+      15160,
+      13704.0
+     ],
+     [
+      15160,
+      14034.0
      ]
     ]
    },
@@ -11935,24 +12132,6 @@
     ]
    },
    {
-    "from": "light",
-    "to": "light2",
-    "pts": [
-     [
-      15160,
-      13704.0
-     ],
-     [
-      15160,
-      13704.0
-     ],
-     [
-      15160,
-      13874.0
-     ]
-    ]
-   },
-   {
     "from": "waste",
     "to": "waste2",
     "pts": [
@@ -12003,6 +12182,24 @@
      [
       10500,
       16004.0
+     ]
+    ]
+   },
+   {
+    "from": "light",
+    "to": "light2",
+    "pts": [
+     [
+      15160,
+      13704.0
+     ],
+     [
+      15160,
+      13704.0
+     ],
+     [
+      15160,
+      14034.0
      ]
     ]
    },
@@ -12657,24 +12854,6 @@
     ]
    },
    {
-    "from": "light",
-    "to": "light2",
-    "pts": [
-     [
-      15160,
-      13704.0
-     ],
-     [
-      15160,
-      13704.0
-     ],
-     [
-      15160,
-      13874.0
-     ]
-    ]
-   },
-   {
     "from": "waste",
     "to": "waste2",
     "pts": [
@@ -12725,6 +12904,24 @@
      [
       10500,
       16004.0
+     ]
+    ]
+   },
+   {
+    "from": "light",
+    "to": "light2",
+    "pts": [
+     [
+      15160,
+      13704.0
+     ],
+     [
+      15160,
+      13704.0
+     ],
+     [
+      15160,
+      14034.0
      ]
     ]
    },
@@ -13361,24 +13558,6 @@
     ]
    },
    {
-    "from": "light",
-    "to": "light2",
-    "pts": [
-     [
-      15160,
-      13704.0
-     ],
-     [
-      15160,
-      13704.0
-     ],
-     [
-      15160,
-      13874.0
-     ]
-    ]
-   },
-   {
     "from": "waste",
     "to": "waste2",
     "pts": [
@@ -13411,6 +13590,24 @@
      [
       15110,
       15324.0
+     ]
+    ]
+   },
+   {
+    "from": "light",
+    "to": "light2",
+    "pts": [
+     [
+      15160,
+      13704.0
+     ],
+     [
+      15160,
+      13704.0
+     ],
+     [
+      15160,
+      14034.0
      ]
     ]
    },
@@ -13808,7 +14005,25 @@
      ],
      [
       10700,
-      2154.0
+      2259.0
+     ]
+    ]
+   },
+   {
+    "from": "oil",
+    "to": "light",
+    "pts": [
+     [
+      11300,
+      13488.9
+     ],
+     [
+      15160,
+      13488.9
+     ],
+     [
+      15160,
+      13792.7
      ]
     ]
    },
@@ -13845,6 +14060,24 @@
      [
       16400,
       11391.5
+     ]
+    ]
+   },
+   {
+    "from": "light",
+    "to": "light2",
+    "pts": [
+     [
+      15160,
+      13792.7
+     ],
+     [
+      15160,
+      13792.7
+     ],
+     [
+      15160,
+      14122.7
      ]
     ]
    }
@@ -14939,7 +15172,7 @@
      ],
      [
       15160,
-      13874.0
+      14034.0
      ]
     ],
     "jobs_per_shift": 980,
@@ -15665,7 +15898,7 @@
     "x": 15160,
     "y": 13700,
     "w": 700,
-    "h": 132.1
+    "h": 250.1
    },
    "town": null
   },
@@ -15674,13 +15907,13 @@
    "district": "light",
    "pt": [
     15160,
-    13874.0
+    14034.0
    ],
    "rect": {
     "x": 15160,
-    "y": 13870,
+    "y": 14030,
     "w": 700,
-    "h": 132.1
+    "h": 250.1
    },
    "town": null,
    "reserve": true
@@ -15696,7 +15929,7 @@
     "x": 10700,
     "y": 2150,
     "w": 500,
-    "h": 101.5
+    "h": 165.8
    },
    "town": null
   },
@@ -16734,6 +16967,38 @@
    "district": "oil"
   },
   {
+   "id": "rail.light",
+   "rule": "the railway only runs through buildings that have a track of their own",
+   "facts": [],
+   "status": "pass",
+   "detail": "1 buildings on the track",
+   "district": "light"
+  },
+  {
+   "id": "links.light",
+   "rule": "conveyors, pipes and direct connections do not run through buildings",
+   "facts": [],
+   "status": "pass",
+   "detail": "1 drawn",
+   "district": "light"
+  },
+  {
+   "id": "rail.west_export",
+   "rule": "the railway only runs through buildings that have a track of their own",
+   "facts": [],
+   "status": "pass",
+   "detail": "2 buildings on the track",
+   "district": "west_export"
+  },
+  {
+   "id": "links.west_export",
+   "rule": "conveyors, pipes and direct connections do not run through buildings",
+   "facts": [],
+   "status": "pass",
+   "detail": "0 drawn",
+   "district": "west_export"
+  },
+  {
    "id": "rail.heavy",
    "rule": "the railway only runs through buildings that have a track of their own",
    "facts": [],
@@ -16798,6 +17063,16 @@
    "status": "pass",
    "detail": "Meat storage",
    "district": "logistics"
+  },
+  {
+   "id": "cargo.cars.light",
+   "rule": "cars: a building in the plan that handles it (RESOURCE_TRANSPORT_VEHICLES)",
+   "facts": [
+    "vehicle.sell_by_carrier"
+   ],
+   "status": "pass",
+   "detail": "Space for vehicles/containers (large)",
+   "district": "light"
   },
   {
    "id": "walk.shop",
@@ -17201,7 +17476,7 @@
     "poll.standoff.300"
    ],
    "status": "unknown",
-   "detail": "no distance in docs/ for: Asphalt plant, Brick factory, Cement plant, Clothing factory, Coal mine, Coal power plant, Coal processing plant, Concrete plant, Distillery, Fabric factory, Food factory, Iron processing plant, Livestock farm, Mechanical components factory, Oil/fuel loading & unloading, Oil/fuel storage, Plastics factory, Prefab panels factory, Slaughterhouse, Steel mill, Train aggregate loading, Vehicle production line, Woodcutting post",
+   "detail": "no distance in docs/ for: Asphalt plant, Brick factory, Cement plant, Clothing factory, Coal mine, Coal power plant, Coal processing plant, Concrete plant, Distillery, Fabric factory, Food factory, Iron processing plant, Livestock farm, Mechanical components factory, Oil/fuel loading & unloading, Oil/fuel storage, Plastics factory, Prefab panels factory, Slaughterhouse, Space for vehicles/containers (large), Steel mill, Train aggregate loading, Vehicle production line, Woodcutting post",
    "district": null
   },
   {
@@ -17411,7 +17686,7 @@
     "evid.commute_2km"
    ],
    "status": "pass",
-   "detail": "1235 m from the main town",
+   "detail": "1124 m from the main town",
    "district": "light"
   },
   {
@@ -17421,7 +17696,7 @@
     "evid.commute_2km"
    ],
    "status": "pass",
-   "detail": "1075 m from the main town",
+   "detail": "824 m from the main town",
    "district": "light"
   },
   {

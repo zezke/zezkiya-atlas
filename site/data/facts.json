@@ -7964,6 +7964,24 @@
     "page": 29
    },
    "quote": "Liquid Pipes - No longer than 337m"
+  },
+  {
+   "id": "vehicle.sell_by_carrier",
+   "topic": "vehicles",
+   "subject": "selling vehicles",
+   "property": "a carrier loads vehicles at a space for vehicles (or a connected cargo station) and sells them at customs; do not tick 'wait until unloaded' there",
+   "value": null,
+   "unit": null,
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Ultimate Train Guide.pdf",
+    "section": "Realistic Mode - Selling Used Vehicles",
+    "page": 28
+   },
+   "quote": [
+    "Then tell whatever vehicle you want to carry it to go and load vehicles at the space for vehicles or a connected cargo station and carry it to customs or beyond the borders."
+   ],
+   "notes": "Written for used vehicles; Guide to Personal Cars says new cars can also be transported on other vehicles and sell at the border for full price (cars.new_full_price)."
   }
  ],
  "conflicts": [

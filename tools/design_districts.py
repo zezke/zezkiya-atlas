@@ -775,18 +775,21 @@ DIST.append(district("oil", "Oil and chemicals", "industry", [
 
 DIST.append(district("light", "Light industry and vehicle production", "industry", [
     ("fabric_factory", FC["fabric_factory"], "fabric"), ("clothing_factory", FC["clothing_factory"], "clothes"),
-    ("eletronic_components_factory", 1, "components"), ("eletronic_factory", 1, "electronics"), ("production_vehicle", 1, "vehicles")], 700, [CITY_E + 400, 13700],
+    ("eletronic_components_factory", 1, "components"), ("eletronic_factory", 1, "electronics")], 700, [CITY_E + 400, 13700],
     [{"in": "steel, plastics, mechanical components", "from": "heavy industry, oil and chemicals"}, {"out": "clothes, electronics, Trabi cars", "to": "logistics, export"}],
     [{"text": "Electronics 700 m from homes.", "facts": ["poll.standoff.700"]},
      {"text": "Fabric and clothing sized to the city's need.", "facts": ["pop.use.clothes", "fg.fabric_factory", "fg.clothig_factory"]},
-     {"text": "Vehicle production line for Trabi Maker (needs Road Vehicle Production Line research).", "facts": ["ach.trabi"]}]))
+     {"text": "Vehicle production line for Trabi Maker (needs Road Vehicle Production Line and Modern industry research).", "facts": ["ach.trabi"]},
+     {"text": "New cars go straight from the plant into the large space for vehicles, which has a track of its own; a train with flatcars loads them there and sells them at the western customs house. That an ordinary flatcar carries them is my reading.", "facts": ["vehicle.sell_by_carrier", "cars.new_full_price"]}],
+    rail=[("spaceforvehicles_big", 1, "vehicle storage", 0)], below=[("production_vehicle", 1, "vehicles")], links=[("production_vehicle", "spaceforvehicles_big", "direct")]))
 
 DIST.append(district("west_export", "Western export (north border)", "logistics", [
     ("UNKNOWN:Western customs house|position and model of the north-border crossing not known yet", 1, "customs"),
-    ("rail_station_cargo2", 1, "rail"), ("warehouse_covered_combined", 1, "storage"), ("distribution_office_small", 1, "distribution")], 500, [10700, 2150],
+    ("distribution_office_small", 1, "distribution")], 500, [10700, 2150],
     [{"in": "new Trabi cars, export goods", "from": "light industry by rail, about 13 km"}, {"out": "exports", "to": "western countries"}],
     [{"text": "Western borders are at the north; needed to sell Trabis to western countries (Trabi Maker).", "facts": ["ingame.western_border_north", "ach.trabi"]},
-     {"text": "Only new cars sell at the border for full price.", "facts": ["cars.new_full_price"]}]))
+     {"text": "Only new cars sell at the border for full price. The train takes them straight to customs; the cargo station and warehouse are for other goods.", "facts": ["cars.new_full_price", "vehicle.sell_by_carrier"]}],
+    rail=[("rail_station_cargo2", 1, "rail", 0), ("warehouse_covered_combined", 1, "storage", 90)]))
 
 DIST.append(district("airport", "Airport", "transport", [
     ("airport_terminal_small", 1, "terminal"), ("control_tower", 1, "tower"), ("airplaneparking_50", 3, "parking"),
@@ -869,7 +872,7 @@ DIST.append(district("heavy", "Heavy industry (east hills)", "industry", [h for 
 
 # second sites for populations above the plan, up to 100,000: offset (dx, dy) from the first site
 SECOND = {"sewage_outlet": (20, -160), "centre": (0, 420), "water": (0, -400), "sewage": (0, -300), "waste": (0, 200), "food": (0, 140), "farmland": (0, -950),
-          "materials": (0, 220), "oil": (0, -440), "light": (0, 170), "heavy": (0, 400)}
+          "materials": (0, 220), "oil": (0, -440), "light": (0, 330), "heavy": (0, 400)}
 for d in DIST:
     if d["id"] in SECOND:
         (x, y), (dx, dy) = d["instances"][0]["origin"], SECOND[d["id"]]
@@ -988,7 +991,7 @@ def rail_node(i):
     return {**n, "pt": [round(n["rect"]["x"] + d["rail_entry"][0], 1), round(n["rect"]["y"] + d["rail_entry"][1], 1)]}
 
 
-for a, b in [("somhasca", "logistics"), ("logistics", "oil"), ("logistics", "heavy"), ("logistics", "centre"), ("oil", "west_export"), ("oil", "oil2"), ("heavy", "heavy2")]:
+for a, b in [("somhasca", "logistics"), ("logistics", "oil"), ("logistics", "heavy"), ("logistics", "centre"), ("oil", "west_export"), ("oil", "light"), ("oil", "oil2"), ("heavy", "heavy2"), ("light", "light2")]:
     na, nb = rail_node(a), rail_node(b)
     NET["rail"].append({"from": a, "to": b, "pts": l_route(na, nb, [x for x in (na["rect"], nb["rect"]) if x])})
 
@@ -1140,9 +1143,9 @@ for d in DIST:
             check(f"link.{kind}.{d['id']}", f"each {kind} at most {mx} m", [fid], "pass" if max(ls) <= mx else "fail", f"longest {max(ls):.0f} m", d["id"])
 carries = lambda ref, t: any(a and a[0] == t for k, v in BLD[ref]["tags"].items() if k.startswith("$STORAGE") and k != "$STORAGE_FUEL" for a in v)
 for what, did, ref, t in [("iron ore", "heavy", "rail_station_rumble_loading_v2", "RESOURCE_TRANSPORT_GRAVEL"), ("steel", "heavy", "steel_mill_v2", "RESOURCE_TRANSPORT_OPEN"),
-                          ("fuel and bitumen", "oil", "rail_pumping_station", "RESOURCE_TRANSPORT_OIL"), ("meat", "logistics", "storage_meat", "RESOURCE_TRANSPORT_COOLER")]:
+                          ("fuel and bitumen", "oil", "rail_pumping_station", "RESOURCE_TRANSPORT_OIL"), ("meat", "logistics", "storage_meat", "RESOURCE_TRANSPORT_COOLER"), ("cars", "light", "spaceforvehicles_big", "RESOURCE_TRANSPORT_VEHICLES")]:
     here = any(b["ref"] == ref for d in DIST if d["id"] == did for b in d["buildings"])
-    check(f"cargo.{what.split()[0]}.{did}", f"{what}: a building in the plan that handles it ({t})", ["gamefiles.customs_goods"], "pass" if here and carries(ref, t) else "fail", BLD[ref]["name"], did)
+    check(f"cargo.{what.split()[0]}.{did}", f"{what}: a building in the plan that handles it ({t})", ["vehicle.sell_by_carrier" if what == "cars" else "gamefiles.customs_goods"], "pass" if here and carries(ref, t) else "fail", BLD[ref]["name"], did)
 
 # 4. walking distance in the microdistrict, along the footpath graph
 M = DIST[0]

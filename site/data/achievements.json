@@ -289,7 +289,8 @@
     "west_export"
    ],
    "buildings": [
-    "production_vehicle"
+    "production_vehicle",
+    "spaceforvehicles_big"
    ],
    "research": [
     "road_production_line",
@@ -298,7 +299,7 @@
    "vehicle": "personal_trabi",
    "conflicts": [
     {
-     "text": "The western border is in the north, about 13 km from the vehicle plant: cars go north by rail; the exact crossing is not located yet.",
+     "text": "The western border is in the north, about 13 km from the vehicle plant: cars go north by train from the large space for vehicles beside the plant; the exact crossing is not located yet.",
      "facts": [
       "ingame.western_border_north"
      ],
