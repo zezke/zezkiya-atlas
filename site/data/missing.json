@@ -323,6 +323,25 @@
     "choosing between old and new values"
    ],
    "status": "filled"
+  },
+  {
+   "rank": 34,
+   "id": "customs.somhasca_model",
+   "item": "Which customs house Somhasca is",
+   "detail": "3 tracks and power (told by me in chat 2026-12-02), so trains can reach it; by its three tracks it is probably the large customs house (inferred).",
+   "blocks": [
+    "export trains (decision 18)"
+   ],
+   "status": "filled"
+  },
+  {
+   "rank": 35,
+   "id": "do.free_research",
+   "item": "Whether the free distribution office needs research",
+   "detail": "'Distribution office (free)' (3 vehicles, $COUNT_LIMIT 5 in its game file) is the same building type as the others, but docs/ does not say whether the Distribution Office research applies to it, or what the limit means.",
+   "blocks": [
+    "what can be dispatched before the research"
+   ]
   }
  ]
 }

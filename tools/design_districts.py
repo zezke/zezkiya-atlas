@@ -806,6 +806,9 @@ DIST.append(district("logistics", "Customs and logistics (Somhasca)", "logistics
      {"in": "food, meat, clothes, electronics, alcohol", "from": "food processing and light industry"},
      {"out": "steel, iron ore, fuel, bitumen", "to": "Somhasca customs, by train straight from the heavy industry and the refinery"}],
     [{"text": "Somhasca, the existing customs house on the south border, is just west of this district: do not build it. Distribution offices go next to customs.", "facts": ["ingame.customs_somhasca", "evid.do_at_customs"]},
+     {"text": "Distribution offices need research first: Logistics Optimization, Distribution Office, and Railway Distribution Office for trains, at the Headquarters of the Communist Party. Whether the free distribution office needs it is not in docs/.", "facts": ["gamefiles.do_research"]},
+     {"text": "Until then, put trucks and trains on lines (docs/ names no research for lines): load at the plant or warehouse, unload at customs or the shop. Wait until loaded, then a second stop that just loads. The first trains are simple export trains.", "facts": ["vehicle.need_route", "dist.line_wait", "dist.first_trains"]},
+     {"text": "The customs house has no workers (game files). Somhasca has 3 tracks and power, so export trains can reach it; three tracks matches the large model (inferred).", "facts": ["gamefiles.customs_no_staff", "my.somhasca_tracks", "gamefiles.customs_rail"]},
      {"text": "Warehouses and open storages have a track of their own running through them (game files), so trains can stop in them; they stand on one straight track with the cargo station and the train distribution office.", "facts": ["evid.warehouse_periphery", "evid.trucks_last_mile", "dist.storage_to_storage"]},
      {"text": "The meat storage (150 t, refrigerated) is connected directly to the cargo station; the shops take meat by refrigerated truck.", "facts": ["dist.rail_do"]},
      {"text": "Whether the train distribution office also counts storages with their own track, and how long a direct connection may be, is not in docs/.", "facts": ["dist.rail_do"]},
@@ -904,6 +907,7 @@ DIST.append(district("west_export", "Western export (north border)", "logistics"
     ("distribution_office_small", 1, "distribution")], 500, [10700, 2150],
     [{"in": "new Trabi cars, export goods", "from": "light industry by rail, about 13 km"}, {"out": "exports", "to": "western countries"}],
     [{"text": "Western borders are at the north; needed to sell Trabis to western countries (Trabi Maker).", "facts": ["ingame.western_border_north", "ach.trabi"]},
+     {"text": "The distribution office needs research; until then use lines (see Customs and logistics).", "facts": ["gamefiles.do_research", "dist.first_trains"]},
      {"text": "Only new cars sell at the border for full price. The train takes them straight to customs; the cargo station and warehouse are for other goods.", "facts": ["cars.new_full_price", "vehicle.sell_by_carrier"]}],
     rail=[("rail_station_cargo2", 1, "rail", 0), ("warehouse_covered_combined", 1, "storage", 90)]))
 

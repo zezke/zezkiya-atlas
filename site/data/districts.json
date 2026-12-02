@@ -4071,6 +4071,28 @@
      ]
     },
     {
+     "text": "Distribution offices need research first: Logistics Optimization, Distribution Office, and Railway Distribution Office for trains, at the Headquarters of the Communist Party. Whether the free distribution office needs it is not in docs/.",
+     "facts": [
+      "gamefiles.do_research"
+     ]
+    },
+    {
+     "text": "Until then, put trucks and trains on lines (docs/ names no research for lines): load at the plant or warehouse, unload at customs or the shop. Wait until loaded, then a second stop that just loads. The first trains are simple export trains.",
+     "facts": [
+      "vehicle.need_route",
+      "dist.line_wait",
+      "dist.first_trains"
+     ]
+    },
+    {
+     "text": "The customs house has no workers (game files). Somhasca has 3 tracks and power, so export trains can reach it; three tracks matches the large model (inferred).",
+     "facts": [
+      "gamefiles.customs_no_staff",
+      "my.somhasca_tracks",
+      "gamefiles.customs_rail"
+     ]
+    },
+    {
      "text": "Warehouses and open storages have a track of their own running through them (game files), so trains can stop in them; they stand on one straight track with the cargo station and the train distribution office.",
      "facts": [
       "evid.warehouse_periphery",
@@ -11122,6 +11144,13 @@
      "facts": [
       "ingame.western_border_north",
       "ach.trabi"
+     ]
+    },
+    {
+     "text": "The distribution office needs research; until then use lines (see Customs and logistics).",
+     "facts": [
+      "gamefiles.do_research",
+      "dist.first_trains"
      ]
     },
     {

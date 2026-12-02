@@ -309,6 +309,7 @@ $("#rules").innerHTML = `<ul>
   <li>Above the plan a second site of each growing district comes into use, with only the buildings that are needed; pumps, water towers and outlets come once per site.</li>
   <li>Town centre, customs, export point, airport and waste transfer: one each; secret police in the centre scale with the population (7 per 1,000 workers ${factLink("pop.need.secret_police")}).</li>
   <li>Two towns (decision 15): ${D.summary.towns.main} microdistricts by Somhasca and ${D.summary.towns.east} by the heavy industry, so heavy-industry workers live near it; rides are in <a href="#buses">Getting to work</a>. Both grow together.</li>
+  <li>Distribution offices are drawn from the start, but need research first ${factLink("gamefiles.do_research")}: until then trucks and trains run on lines ${factLink("dist.first_trains")}.</li>
   <li>Workers = population ÷ 1.5 ${factLink("pop.ratio")}; workers needed = jobs × 3 ${factLink("evid.workers_x3")}.</li></ul>`;
 
 function s0() { return scalePlan(GOAL, D.districts, P); }

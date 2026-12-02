@@ -126,3 +126,7 @@ beginning", "You're overfocussing on that achievement, relax"), and Claude's pro
 - Population slider: from 1,000 to 100,000.
 - Map full width; show which kind of vehicle to add to each building.
 - Unemployment within 5–20% at every population; industry follows the workers. In the main town food comes before secret police, and building materials come last (realistic mode is off, so they are optional).
+
+## Somhasca (2026-12-02)
+
+- "Somhasca has 3 tracks and power." (told to Claude in chat on 2026-12-02)

@@ -7930,7 +7930,7 @@
     "$STORAGE RESOURCE_TRANSPORT_OIL 1",
     "$STORAGE RESOURCE_TRANSPORT_COOLER 1"
    ],
-   "notes": "Which model Somhasca is, is not known."
+   "notes": "Which model Somhasca is: probably the large one (3 tracks, see my.somhasca_tracks)."
   },
   {
    "id": "ind.refinery_trains",
@@ -8130,6 +8130,131 @@
     "| Hospital | 30, 30 | 90 | 3.0 MWh | 50 KW | 1.20 m³/day | 1 | | 8 |"
    ],
    "building": "hospital_v2"
+  },
+  {
+   "id": "gamefiles.do_research",
+   "topic": "gamefiles",
+   "subject": "Distribution offices",
+   "property": "research to build them, in order: Logistics Optimization, Distribution Office, Railway Distribution Office (cost, unit unknown)",
+   "value": {
+    "logistic_optimization": 700,
+    "distribution_office": 600,
+    "railway_distribution_office": 1000
+   },
+   "unit": null,
+   "kind": "game config file",
+   "source": {
+    "file": "docs/game-files/media_soviet/research/research.ini",
+    "section": "logistic_optimization, distribution_office, railway_distribution_office",
+    "page": 1
+   },
+   "quote": [
+    "$RESEARCH logistic_optimization",
+    "$UNLOCK_RESEARCH distribution_office",
+    "$UNLOCK_BUILDING_TYPE 43",
+    "$COST 700",
+    "$COST 600",
+    "$COST 1000",
+    "$UNLOCK_RESEARCH railway_distribution_office"
+   ],
+   "notes": "All three are $TYPE_SOVIET; the Headquarters of the Communist Party is the Soviet-type university ($SUBTYPE_SOVIET). That building type 43 is the distribution office is inferred from the research name and description; the code table is not in docs/ (missing: gamefiles.type_codes)."
+  },
+  {
+   "id": "gamefiles.customs_no_staff",
+   "topic": "gamefiles",
+   "subject": "Customs houses",
+   "property": "no workers in the game files (small, medium, large)",
+   "value": null,
+   "unit": null,
+   "kind": "game config file",
+   "source": {
+    "file": "docs/game-files/media_soviet/buildings_types/zoll_siatre.ini",
+    "section": "$TYPE_CUSTOMHOUSE",
+    "page": 1
+   },
+   "quote": [
+    "$TYPE_CUSTOMHOUSE"
+   ],
+   "notes": "No $WORKERS_NEEDED in zoll_sahy.ini, zoll_siatre.ini or zoll_milhost.ini."
+  },
+  {
+   "id": "gamefiles.customs_rail",
+   "topic": "gamefiles",
+   "subject": "Customs houses",
+   "property": "rail connection: medium and large have one, the small one has none",
+   "value": null,
+   "unit": null,
+   "kind": "game config file",
+   "source": {
+    "file": "docs/game-files/media_soviet/buildings_types/zoll_siatre.ini",
+    "section": "$CONNECTION_RAIL",
+    "page": 1
+   },
+   "quote": [
+    "$CONNECTION_RAIL"
+   ],
+   "notes": "zoll_sahy.ini (small) has no $CONNECTION_RAIL, zoll_siatre.ini (medium) one, zoll_milhost.ini (large) three. Somhasca has 3 tracks (my.somhasca_tracks), so it is probably the large one (inferred)."
+  },
+  {
+   "id": "dist.first_trains",
+   "topic": "logistics",
+   "subject": "first trains",
+   "property": "simple export trains; a train distribution office comes with the second or third industry",
+   "value": null,
+   "unit": null,
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Simple Series - Distribution Offices Guide.pdf",
+    "section": "Train Distribution Offices",
+    "page": 2
+   },
+   "quote": "your first few trains will be simple export trains so you'll probably not have to build a train distribution office until your second or third industry."
+  },
+  {
+   "id": "dist.line_wait",
+   "topic": "logistics",
+   "subject": "vehicles on a line",
+   "property": "wait until loaded, then a second stop that just loads",
+   "value": null,
+   "unit": null,
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Cargo Lines",
+    "page": 5
+   },
+   "quote": "I recommend setting them to wait until loaded, and then follow them with another stop to just load."
+  },
+  {
+   "id": "vehicle.need_route",
+   "topic": "vehicles",
+   "subject": "vehicles",
+   "property": "do not move without a route",
+   "value": null,
+   "unit": null,
+   "kind": "guide statement",
+   "source": {
+    "file": "docs/Guide __ Workers & Resources_ Soviet Republic Beginner's Guide.pdf",
+    "section": "Logistics",
+    "page": 10
+   },
+   "quote": "your vehicles will not move without them."
+  },
+  {
+   "id": "my.somhasca_tracks",
+   "topic": "my game",
+   "subject": "Somhasca customs house",
+   "property": "3 tracks and power",
+   "value": 3,
+   "unit": "tracks",
+   "kind": "my requirement",
+   "source": {
+    "file": "docs/my-game.md",
+    "section": "Somhasca (2026-12-02)",
+    "page": 1
+   },
+   "quote": "Somhasca has 3 tracks and power.",
+   "notes": "The large customs house file (zoll_milhost.ini) has three $CONNECTION_RAIL, the medium one has one, the small none, so Somhasca is probably the large one (inferred)."
   }
  ],
  "conflicts": [
