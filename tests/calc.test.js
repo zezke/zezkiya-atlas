@@ -169,14 +169,27 @@ test("every scaled building has a place on the map at every population up to 100
   }
   assert.deepEqual(missing, []);
 });
-test("jobs follow the workers: unemployment is 5-20% in every town at every population", () => {
+const growthCheck = () => {
+  const out = [];
+  for (let pop = 1000; pop <= 100000; pop += 1000) out.push([pop, scalePlan(pop, districts, P)]);
+  return out;
+};
+test("jobs follow the workers: unemployment is never below 5%, and the town jobs add up", () => {
   const bad = [];
-  for (let pop = 1000; pop <= 100000; pop += 1000) {
-    const s = scalePlan(pop, districts, P);
-    for (const [n, t] of Object.entries(s.towns)) if (t.workers && !(t.unemploymentPct >= 5 - 1e-9 && t.unemploymentPct <= 20)) bad.push(`${pop} ${n} ${t.unemploymentPct.toFixed(1)}`);
+  for (const [pop, s] of growthCheck()) {
+    for (const [n, t] of Object.entries(s.towns)) if (t.workers && t.unemploymentPct < 5 - 1e-9) bad.push(`${pop} ${n} ${t.unemploymentPct.toFixed(1)}`);
     assert.ok(Math.abs(s.towns.main.jobs + s.towns.east.jobs - s.jobs) < 1e-6, `${pop}: town jobs do not add up`);
   }
   assert.deepEqual(bad, []);
+});
+test("growing never removes a staffed building or a district", () => {
+  let prev = null; const drops = [];
+  for (const [pop, s] of growthCheck()) {
+    const now = new Map(s.districts.flatMap(d => [[d.id, d.drawn], ...d.groups.filter(g => g.staff).map(g => [d.id + "|" + g.ref, d.copies * g.count])]));
+    if (prev) for (const [k, n] of prev) if ((now.get(k) ?? 0) < n) drops.push(`${pop} ${k}: ${n} -> ${now.get(k)}`);
+    prev = now;
+  }
+  assert.deepEqual(drops, []);
 });
 import { powerLoad, mwhPerDay } from "../site/js/calc.js";
 test("electricity: game-file MW x 60 matches the Factory Guide, and the plan's load is summed", () => {

@@ -21,7 +21,7 @@ what each one contains, and where every number comes from.
 
 - **One zoomable map.** Zoom from the whole 20 × 20 km map down to single labelled buildings, with
   roads, power lines, water and sewage pipes and bus lines. The population slider redraws it:
-  industry grows only as far as each town has workers (unemployment 5–20%).
+  industry grows only as far as each town has workers (unemployment 5–20%), and nothing built is lost again.
 - **Correctable yields.** The overview lists the yield of every resource with its source; type over
   one to correct it (kept in your browser) and the building counts and map follow.
 

@@ -11,7 +11,7 @@ const wellOutput = bld.get("water_well_big").tags["$PRODUCTION"][0][1];
 const P = {
   wellOutput, wtpBigPop: v("water.wtp_big_pop"), stpBigPop: v("water.stp_big_pop"), stpSmallPop: v("water.stp_small_pop"),
   waterPer100: v("water.per_100_citizens", "m3_per_day") / v("water.per_100_citizens", "citizens") * 100,
-  popPerWorker: v("pop.ratio", "population") / v("pop.ratio", "workers"), workersPerJob: v("evid.workers_x3", "factor"), minUnemployment: Math.min(...Object.values(v("evid.unemployment_band")).filter(x => typeof x === "number")),
+  popPerWorker: v("pop.ratio", "population") / v("pop.ratio", "workers"), workersPerJob: v("evid.workers_x3", "factor"), maxUnemployment: Math.max(...Object.values(v("evid.unemployment_band")).filter(x => typeof x === "number")), minUnemployment: Math.min(...Object.values(v("evid.unemployment_band")).filter(x => typeof x === "number")),
 };
 
 // Population control: range from docs/my-game.md, default my goal; ticks at the two achievements.
@@ -293,7 +293,7 @@ function counts(s) {
 $("#rules").innerHTML = `<ul>
   <li>Microdistricts = population ÷ ${fmt(s0().housed / Math.max(1, s0().microdistricts), 0)} residents each, rounded up ${factLink("check.residents_tag", "(residents per block)")}.</li>
   <li>Water wells = water per day ÷ ${wellOutput} m³ per big well (or your corrected yield) ${factLink("water.per_100_citizens", "(decision 1)")}; water treatment = population ÷ ${fmt(P.wtpBigPop)} ${factLink("water.wtp_big_pop")}; sewage = big plants (${fmt(P.stpBigPop)}) plus a small one (${fmt(P.stpSmallPop)}) ${factLink("water.stp_big_pop")}.</li>
-  <li>Industry and waste buildings = their count in the 50,000 plan × population ÷ ${fmt(D.summary.residents)}, rounded up, as far as there are workers: each town adds jobs until unemployment is ${P.minUnemployment} % ${factLink("evid.unemployment_band")}.
+  <li>Industry and waste buildings = their count in the 50,000 plan × population ÷ ${fmt(D.summary.residents)}, rounded up, as far as there are workers: the plan grows in steps of 1,000 and never loses a building; each town adds jobs, in order, as long as unemployment stays at ${P.minUnemployment} % or more, and skips ahead in the order only when it would be above ${P.maxUnemployment} % ${factLink("evid.unemployment_band")}.
     Main town (food first and building materials last are my choices): food, secret police, waste, clothes, wood and chemicals, universities, recycling, refinery, plastics, electronics, vehicles, airport, car dealer, building materials. East town: whole steel lines, then extra iron and coal mines for export ${factLink("evid.expand_with_industry")}.</li>
   <li>Food-chain factories = city need ÷ <a href="#yields">yield</a>; chemical plants, woodcutting posts and pumpjacks = what the plants use ÷ yield; fields = both ÷ yield; rounded up.</li>
   <li>Above the plan a second site of each growing district comes into use, with only the buildings that are needed; pumps, water towers and outlets come once per site.</li>

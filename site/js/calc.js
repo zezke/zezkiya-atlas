@@ -161,74 +161,117 @@ const JOB_ORDER = [["food", "food_factory"], ["food", "animal_farm"], ["food", "
 const FOLLOWS_USE = new Set(["chemical_plant", "woodcutting_post"]);      // staffed, and sized by what other plants use
 const STEEL = "steel_mill_v2", EAST_EXTRA = ["iron_mine", "coal_mine"];   // extra mines: ore for export
 
-/** Keep buildings only as far as each town has workers for them: unemployment stays at or above p.minUnemployment (5%).
- *  caps = the sized list; towns = {main: {workers, jobs}, east: ...} with the microdistricts' own jobs. */
-function balanceJobs(caps, workers, towns, districts, p) {
-  const limit = t => towns[t].workers * (1 - (p.minUnemployment ?? 5) / 100);
-  const flexible = new Set([...JOB_ORDER.map(x => x.join("|"))]);
-  const state = new Map([...flexible].map(k => [k, 0]));
-  const followers = (p.chain || []).filter(c => c.use);
-  const follows = new Set(followers.map(c => c.ref));
-  const build = heavy => {
-    const l = caps.map(d => ({ ...d, groups: d.groups.map(g => {
-      if (d.id === "heavy") return { ...g, count: heavy ? heavy(g) : 0 };
-      const k = d.id + "|" + g.ref;
-      return state.has(k) ? { ...g, count: state.get(k) } : g;
-    }) }));
-    return sizeByYield(l, workers, { chain: followers.filter(c => !FOLLOWS_USE.has(c.ref) || state.get(`${c.ref === "chemical_plant" ? "oil" : "materials"}|${c.ref}`) > 0) });
-  };
-  const jobs = (l, east) => l.filter(d => d.id !== "microdistrict" && (d.id === "heavy") === east).reduce((t, d) => t + d.copies * d.groups.reduce((a, g) => a + g.count * g.staff, 0), 0);
-  const fits = () => (towns.main.jobs + jobs(build(null), false)) * p.workersPerJob <= limit("main") + 1e-6;
-  for (const [did, ref] of JOB_ORDER) {
-    const key = did + "|" + ref, cap = caps.find(d => d.id === did)?.groups.find(g => g.ref === ref)?.count || 0;
-    const step = follows.has(ref) ? 1 : cap;        // a follower is switched on once; its count then follows the use
-    for (let n = 0; n < step; n++) {
-      state.set(key, state.get(key) + 1);
-      if (!fits()) { state.set(key, state.get(key) - 1); break; }
+/** One growth step. caps = the sized list at this population; prev = the state after the previous step (or null).
+ *  Nothing in prev is taken away. Main town: in order, as long as unemployment stays at or above p.minUnemployment (5%);
+ *  a building that does not fit stops the list, unless unemployment would be above p.maxUnemployment (20%): then the next
+ *  ones in the order may fill the gap (and are kept from then on). East town: whole steel lines, then extra ore mines. */
+function growStep(caps, towns, districts, p, prev, ahead = []) {
+  const lo = (p.minUnemployment ?? 5) / 100, hi = (p.maxUnemployment ?? 20) / 100;
+  const groupOf = new Map(caps.flatMap(d => d.groups.map(g => [d.id + "|" + g.ref, g])));
+  const keyOf = (d, g) => d.id + "|" + (g.ref || g.name);
+  const prevN = k => prev?.counts.get(k) || 0;
+  const order = JOB_ORDER.map(x => x.join("|")), inOrder = new Set(order);
+  const followers = (p.chain || []).filter(c => c.use && FOLLOWS_USE.has(c.ref)).map(c => ({ ...c, key: `${c.ref === "chemical_plant" ? "oil" : "materials"}|${c.ref}` }));
+  const followKey = new Set(followers.map(c => c.key));
+  const on = new Set(prev?.on || []);
+  // fixed groups: everything that is not decided here (water, sewage, stations ...)
+  const fixed = new Map();
+  for (const d of caps) if (d.id !== "microdistrict" && d.id !== "heavy") for (const g of d.groups) if (!inOrder.has(d.id + "|" + g.ref)) fixed.set(keyOf(d, g), { n: Math.max(g.count * d.copies, prevN(keyOf(d, g))), staff: g.staff, ref: g.ref });
+  // jobs the fixed buildings (water, sewage) will need before the main town's next microdistrict are kept free
+  const later = new Map([...fixed].map(([k, f]) => [k, f.n]));
+  for (const c of ahead) for (const d of c) for (const g of d.groups) if (later.has(keyOf(d, g))) later.set(keyOf(d, g), Math.max(later.get(keyOf(d, g)), g.count * d.copies));
+  const state = new Map(order.map(k => [k, followKey.has(k) ? 0 : prevN(k)]));
+  const heavy = new Map(prev?.heavy || []);
+  const md = caps.find(d => d.id === "microdistrict");
+  const derive = (st, look = false) => {                  // followers: what the plants built here use / yield
+    const n = new Map(st);
+    for (const c of followers) {
+      if (!on.has(c.key)) { n.set(c.key, 0); continue; }
+      let use = 0;
+      for (const [ref, u] of Object.entries(c.use)) {
+        for (const [k, v] of n) if (k.split("|")[1] === ref) use += u * v;
+        for (const [k, f] of fixed) if (f.ref === ref) use += u * (look ? later.get(k) : f.n);
+      }
+      n.set(c.key, Math.max(prevN(c.key), Math.ceil(use / c.yield - 1e-9)));
     }
+    return n;
+  };
+  const mainJobs = (look = false) => {
+    let t = towns.main.jobs;
+    for (const [k, f] of fixed) t += (look ? later.get(k) : f.n) * (f.staff || 0);
+    for (const [k, v] of derive(state, look)) t += v * (groupOf.get(k)?.staff || 0);
+    return t;
+  };
+  const free = (t, jobs) => t.workers > 0 ? 1 - jobs * p.workersPerJob / t.workers : 0;
+  for (const key of order) {
+    const cap = Math.max(groupOf.get(key)?.count || 0, prevN(key));
+    let blocked = false;
+    if (followKey.has(key)) {
+      if (!on.has(key) && groupOf.has(key)) { on.add(key); if (free(towns.main, mainJobs(true)) < lo - 1e-9) { on.delete(key); blocked = true; } }
+    } else for (let n = state.get(key); n < cap; n++) {
+      state.set(key, n + 1);
+      if (free(towns.main, mainJobs(true)) < lo - 1e-9) { state.set(key, n); blocked = true; break; }
+    }
+    if (blocked && free(towns.main, mainJobs()) <= hi) break;           // in order, no skipping, unless too many are unemployed
   }
-  // East town: whole steel lines (a steel mill with its share of the plan's mines and plants), then extra ore mines for export.
+  // East town
   const hd = districts.find(d => d.id === "heavy"), plan = new Map(groupBuildings(hd.buildings).map(g => [g.ref, g.count]));
+  const staffOf = new Map(groupBuildings(hd.buildings).map(g => [g.ref, g.staff]));
   const per = plan.get(STEEL), sites = hd.instances.length;
-  let best = null;
-  for (let level = per * sites; level >= 0 && !best; level--) {
-    const extra = new Map(EAST_EXTRA.map(r => [r, 0]));
-    const count = g => { const base = level ? Math.ceil(plan.get(g.ref) * level / per) : 0; return extra.has(g.ref) ? Math.min(plan.get(g.ref) * sites, base + extra.get(g.ref)) : base; };
-    const ok = () => (towns.east.jobs + jobs(build(count), true)) * p.workersPerJob <= limit("east") + 1e-6;
-    if (!ok()) continue;
-    for (let site = 1; site <= sites; site++) for (const r of EAST_EXTRA) for (;;) {      // fill one site before opening the next
-      const before = count({ ref: r });
-      if (before >= plan.get(r) * site) break;
-      extra.set(r, extra.get(r) + 1);
-      if (count({ ref: r }) === before || !ok()) { extra.set(r, extra.get(r) - 1); break; }
+  const counts = (level, extra) => {
+    const m = new Map();
+    for (const ref of plan.keys()) {
+      let n = level ? Math.ceil(plan.get(ref) * level / per) : 0;
+      if (extra.has(ref)) n = Math.min(plan.get(ref) * sites, n + extra.get(ref));
+      m.set(ref, Math.max(n, heavy.get(ref) || 0));
     }
-    best = { level, extra: new Map(extra) };
-  }
-  const any = best && (best.level || [...best.extra.values()].some(n => n));
-  const heavyCount = g => {
-    if (!any) return 0;
-    const base = best.level ? Math.ceil(plan.get(g.ref) * best.level / per) : 0;
-    if (best.extra.has(g.ref)) return Math.min(plan.get(g.ref) * sites, base + best.extra.get(g.ref));
-    return base || (g.staff ? 0 : 1);                  // an ore-only start still has its station, stop and substations
+    return m;
   };
-  const done = build(heavyCount).map(d => {
-    const staffed = d.groups.some(g => g.staff > 0), used = d.groups.some(g => g.staff > 0 && g.count > 0);
-    const closed = staffed && !used && d.id !== "microdistrict" && d.id !== "centre";
-    return closed ? { ...d, copies: 0 } : d;
-  });
-  const missing = [];
-  for (const d of caps) for (const g of d.groups) {
-    const got = done.find(x => x.id === d.id).groups.find(x => x.ref === g.ref && x.name === g.name)?.count ?? 0;
-    if (follows.has(g.ref) && state.get(d.id + "|" + g.ref) > 0) continue;       // switched on: fewer only because less is used
-    if (g.staff > 0 && d.id !== "microdistrict" && d.id !== "heavy" && got < g.count) missing.push({ district: d.name, name: g.name, ref: g.ref, count: g.count - got });
+  const eastJobs = m => { let t = towns.east.jobs; for (const [r, n] of m) t += n * (staffOf.get(r) || 0); return t; };
+  const eastFits = m => free(towns.east, eastJobs(m)) >= lo - 1e-9;
+  const none = () => new Map(EAST_EXTRA.map(r => [r, 0]));
+  let level = per * sites;
+  while (level > 0 && !eastFits(counts(level, none()))) level--;
+  let cur = counts(level, none());
+  if (towns.east.workers > 0 && eastFits(cur)) for (let site = 1; site <= sites; site++) for (const r of EAST_EXTRA) for (;;) {
+    const next = new Map(cur).set(r, cur.get(r) + 1);
+    if (next.get(r) > plan.get(r) * site || !eastFits(next)) break;
+    cur = next;
   }
-  const tj = { main: towns.main.jobs + jobs(done, false), east: towns.east.jobs + jobs(done, true) };
-  return { list: done, missing, towns: Object.fromEntries(Object.entries(towns).map(([t, v]) => [t, { workers: v.workers, jobs: tj[t],
-    unemploymentPct: v.workers > 0 ? (v.workers - tj[t] * p.workersPerJob) / v.workers * 100 : null }])) };
+  const any = [...cur].some(([r, n]) => n > 0 && staffOf.get(r) > 0);
+  for (const r of plan.keys()) if (any && !cur.get(r) && !staffOf.get(r)) cur.set(r, 1);     // an ore-only start still has its station and stop
+  const all = derive(state);
+  for (const [k, f] of fixed) all.set(k, f.n);
+  return { counts: all, on, heavy: cur, main: mainJobs(), east: eastJobs(cur) };
 }
 
-/** Scale the 50k plan to `population`. p = {wellOutput, wtpBigPop, stpBigPop, stpSmallPop, waterPer100, popPerWorker, workersPerJob} */
-export function scalePlan(population, districts, p) {
+const GROWTH = new Map();
+/** Growth states per 1,000 citizens up to `population` (kept between calls with the same inputs). */
+function growth(population, districts, p) {
+  const key = JSON.stringify(p);
+  const aheadOf = (pop, at) => {          // the sized lists up to the main town's next microdistrict
+    const out = [];
+    const last = districts.find(d => d.id === "microdistrict").instances.length;
+    for (let q = pop + 1000; q < pop + 20000; q += 1000) {
+      const x = sizedList(q, districts, p);
+      if (x.towns.main.workers > at.towns.main.workers || x.nMd > last) break;
+      out.push(x.caps);
+    }
+    return out;
+  };
+  let cache = GROWTH.get(key);
+  if (!cache || cache.districts !== districts) { cache = { districts, states: [] }; GROWTH.clear(); GROWTH.set(key, cache); }
+  const whole = Math.floor(population / 1000);
+  for (let i = cache.states.length; i < whole; i++) {
+    const at = sizedList((i + 1) * 1000, districts, p);
+    cache.states.push(growStep(at.caps, at.towns, districts, p, cache.states[i - 1] || null, aheadOf((i + 1) * 1000, at)));
+  }
+  if (population % 1000 === 0 && whole) return cache.states[whole - 1];
+  const at = sizedList(population, districts, p);
+  return growStep(at.caps, at.towns, districts, p, cache.states[whole - 1] || null, aheadOf(population, at));
+}
+
+function sizedList(population, districts, p) {
   const md = districts.find(d => d.id === "microdistrict");
   const mdRes = sumResidents(md);
   const planPop = mdRes * md.instances.filter(i => !i.reserve).length;      // reserve copies are room to grow beyond the plan
@@ -264,20 +307,46 @@ export function scalePlan(population, districts, p) {
   const mdStaff = md.buildings.reduce((t, b) => t + (b.staff || 0), 0);
   const inTown = t => md.instances.slice(0, nMd).filter(i => (i.town || "main") === t).length;
   const towns = Object.fromEntries(["main", "east"].map(t => [t, { workers: inTown(t) * mdRes / p.popPerWorker, jobs: inTown(t) * mdStaff }]));
-  const balanced = balanceJobs(sizeByYield(list, workersHoused, p), workersHoused, towns, districts, p);
+  return { caps: sizeByYield(list, workersHoused, p), towns, nMd, mdRes, planPop, factor, housed, water, workersHoused };
+}
+
+/** Scale the 50k plan to `population`. p = {wellOutput, wtpBigPop, stpBigPop, stpSmallPop, waterPer100, popPerWorker, workersPerJob} */
+export function scalePlan(population, districts, p) {
+  const at = sizedList(population, districts, p), { nMd, planPop, factor, housed, water, workersHoused } = at;
+  const st = population > 0 ? growth(population, districts, p) : null;
+  const keyOf = (d, g) => d.id + "|" + (g.ref || g.name);
+  let list = at.caps.map(d => {
+    if (d.id === "microdistrict" || !st) return d;
+    const groups = d.groups.map(g => ({ ...g, count: d.id === "heavy" ? st.heavy.get(g.ref) || 0 : st.counts.has(keyOf(d, g)) ? st.counts.get(keyOf(d, g)) : st.counts.get(d.id + "|" + g.ref) ?? g.count }));
+    const staffed = groups.some(g => g.staff > 0), used = groups.some(g => g.staff > 0 && g.count > 0);
+    return { ...d, groups, copies: staffed && !used && d.id !== "centre" ? 0 : d.copies };
+  });
+  list = sizeByYield(list, workersHoused, { chain: (p.chain || []).filter(c => c.use && !FOLLOWS_USE.has(c.ref)) });
   const sum = (d, k) => d.groups.reduce((t, g) => t + g.count * g[k], 0) * d.copies;
-  const out = balanced.list.map(x => {
+  const out = list.map(x => {
     const d = districts.find(y => y.id === x.id), drawn = d.id === "microdistrict" ? x.copies : sitesNeeded(d, x);
     // water and sewage: pumps, towers, outlets and the like come once per site
     const groups = drawn > 1 && (d.id === "water" || d.id === "sewage") ? x.groups.map(g => g.rule ? g : { ...g, count: g.count * drawn }) : x.groups;
     return { ...x, groups, drawn };
   }).map(d => ({ ...d, staff: sum(d, "staff"), residents: sum(d, "residents") }));
+  const missing = [];
+  for (const d of at.caps) for (const g of d.groups) {
+    if (!(g.staff > 0) || d.id === "microdistrict" || d.id === "heavy") continue;
+    const got = out.find(x => x.id === d.id).groups.find(x => x.ref === g.ref && x.name === g.name)?.count ?? 0;
+    if (got < g.count && !(FOLLOWS_USE.has(g.ref) && st?.on.has(`${d.id}|${g.ref}`))) missing.push({ district: d.name, name: g.name, ref: g.ref, count: g.count - got });
+  }
+  const jobsIn = { main: 0, east: 0 };
+  for (const d of out) if (d.id !== "microdistrict") jobsIn[d.id === "heavy" ? "east" : "main"] += d.staff;
+  const towns = Object.fromEntries(Object.entries(at.towns).map(([t, v]) => {
+    const jobs = v.jobs + jobsIn[t];
+    return [t, { workers: v.workers, jobs, unemploymentPct: v.workers > 0 ? (v.workers - jobs * p.workersPerJob) / v.workers * 100 : null }];
+  }));
   const jobs = out.reduce((s, d) => s + d.staff, 0);
   const workers = housed / p.popPerWorker;
   const workersNeeded = jobs * p.workersPerJob;
   return {
     population, microdistricts: nMd, housed, planPop, factor, water, sewage: water, workers, jobs, workersNeeded,
-    unemploymentPct: workers > 0 ? (workers - workersNeeded) / workers * 100 : null, districts: out, towns: balanced.towns, missing: balanced.missing,
+    unemploymentPct: workers > 0 ? (workers - workersNeeded) / workers * 100 : null, districts: out, towns, missing,
   };
 }
 
