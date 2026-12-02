@@ -1,6 +1,7 @@
 // District page: to-scale plan (1 SVG unit = 1 m, north up), capacities, build order, notes, checks.
 import { $, $$, esc, load, fmt, factLink, roleColour, BASE } from "./common.js";
-import { groupBuildings, scaleBarLength, polylineLength, lineVehicles, pickBus } from "./calc.js";
+import { zoomable, detail, labels, labelText, hud, SUPPLY } from "./plandraw.js";
+import { groupBuildings, polylineLength, lineVehicles, pickBus } from "./calc.js";
 
 const id = document.documentElement.dataset.district;
 const [D, F, V] = await Promise.all([load("data/districts.json"), load("data/facts.json"), load("data/vehicles.json")]);
@@ -17,58 +18,45 @@ const ORDER = [
 ];
 
 // Supply lines and pipes (tools/design_districts.py: shortest route along roads and footpaths from the entry).
-const SUPPLY = { power: { colour: "#e09200", label: "power line", off: -1 }, water: { colour: "#2b7bd6", label: "water pipe", off: 0 }, sewage: { colour: "#7a5230", label: "sewage pipe", off: 1 } };
 const SUBS = { eletric_substation: ["power", "elec.substation_range"], water_substation: ["water", "water.substation_range"], sewage_substation: ["sewage", "water.sewage_substation_range"] };
 const RANGE = Object.fromEntries(Object.entries(SUBS).map(([ref, [k, fid]]) => [ref, F.facts.find(f => f.id === fid).value.side]));
 
-function supplyLines(m) {
-  const w = Math.max(3, m / 260), off = Math.max(3.5, m / 200);
-  return (d.supply || []).map(sup => `<g class="supply supply-${sup.kind}" transform="translate(${SUPPLY[sup.kind].off * off} ${SUPPLY[sup.kind].off * off})">${sup.segments.map(([a, b]) =>
-    `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${SUPPLY[sup.kind].colour}" stroke-width="${w}" stroke-linecap="round"><title>${SUPPLY[sup.kind].label}</title></line>`).join("")}</g>`).join("");
-}
 function ranges(sw) {
   return d.buildings.filter(b => SUBS[b.ref]).map(b => {
     const h = RANGE[b.ref], cx = b.x + b.w / 2, cy = b.y + b.h / 2, c = SUPPLY[SUBS[b.ref][0]].colour;
-    return `<rect class="range range-${SUBS[b.ref][0]}" x="${cx - h}" y="${cy - h}" width="${2 * h}" height="${2 * h}" fill="${c}" fill-opacity="0.04" stroke="${c}" stroke-width="${sw}" stroke-dasharray="${sw * 6} ${sw * 4}"><title>${esc(b.name)} range: ${2 * h} m box</title></rect>`;
+    return `<rect class="range range-${SUBS[b.ref][0]}" x="${cx - h}" y="${cy - h}" width="${2 * h}" height="${2 * h}" fill="${c}" fill-opacity="0.04" stroke="${c}" stroke-width="${sw}" stroke-dasharray="${sw * 6} ${sw * 4}" pointer-events="none"><title>${esc(b.name)} range: ${2 * h} m box</title></rect>`;
   }).join("");
 }
 
+// Every building type has a number: the code in the plan and in the table below it.
+const keyOf = b => b.ref || "unknown:" + b.name;
+const CODE = new Map([...new Set(d.buildings.map(keyOf))].map((k, i) => [k, String(i + 1)]));
+const [W, H] = d.size, PAD = Math.max(W, H) * 0.04 + 10, MAXWH = Math.max(W, H);
+const BOUNDS = [-PAD, -PAD, W + 2 * PAD, H + 2 * PAD + MAXWH * 0.05 + 15];
+const ITEMS = d.buildings.map(b => ({ x: b.x, y: b.y, w: b.w, h: b.h, text: labelText(b), code: CODE.get(keyOf(b)) + (b.unknown_size ? " unknown size" : "") }));
+let pinned = null, showRanges = false;
+function drawPlan(view, upp) {
+  $("#plan").innerHTML = `<clipPath id="clip"><rect x="0" y="0" width="${W}" height="${H}"/></clipPath>
+    <rect x="0" y="0" width="${W}" height="${H}" class="area" stroke-width="${upp}"/>
+    ${showRanges ? `<g clip-path="url(#clip)">${ranges(upp)}</g>` : ""}${detail(d, upp, { selected: pinned, data: true })}${labels(ITEMS, view, upp)}
+    <g font-size="${11 * upp}"><text x="${W / 2}" y="${-6 * upp}" text-anchor="middle">${fmt(W)} m</text>
+    <text x="${-6 * upp}" y="${H / 2}" text-anchor="middle" transform="rotate(-90 ${-6 * upp} ${H / 2})">${fmt(H)} m</text></g>${hud(view, upp)}`;
+}
+
 function plan() {
-  const [W, H] = d.size;
-  const m = Math.max(W, H);
-  const pad = m * 0.04 + 10, foot = m * 0.12 + 20;
-  const sw = m / 700;
-  const fs = m / 55;
-  const vb = [-pad, -pad, W + 2 * pad, H + 2 * pad + foot];
-  const showRanges = d.buildings.some(b => SUBS[b.ref]);
-  const bar = scaleBarLength(W * 0.35);
-  const by = H + pad + foot * 0.25;
-  const roads = d.roads.map(r => `<polyline class="road" points="${r.pts.map(p => p.join(",")).join(" ")}" stroke-width="${Math.max(6, m / 400)}"><title>${esc(r.surface)}</title></polyline>`).join("");
-  const paths = d.paths.map(r => `<polyline class="path" points="${r.pts.map(p => p.join(",")).join(" ")}" stroke-width="${Math.max(2.5, m / 900)}"><title>${esc(r.surface)}</title></polyline>`).join("");
-  const blds = d.buildings.map((b, i) => `<rect class="bld${b.unknown_size ? " unknown" : ""}" data-i="${i}" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}"
-      fill="${b.unknown_size ? "none" : roleColour(b.role)}" stroke-width="${sw}" ${b.unknown_size ? `stroke-dasharray="${sw * 6} ${sw * 4}"` : ""}><title>${esc(b.name)}${b.capacity ? ` — capacity ${b.capacity}` : ""}${b.residents ? ` — ${b.residents} residents` : ""}</title></rect>`).join("");
-  const unknownLabels = d.buildings.filter(b => b.unknown_size).map(b =>
-    `<text x="${b.x + b.w / 2}" y="${b.y + b.h / 2}" font-size="${Math.min(fs, b.w / 6)}" text-anchor="middle" dominant-baseline="middle" class="unk">unknown size</text>`).join("");
-  const scale = `<g class="scale" font-size="${fs}"><rect x="0" y="${by}" width="${bar / 2}" height="${fs * 0.4}" fill="#1f1d1a"/>
-      <rect x="${bar / 2}" y="${by}" width="${bar / 2}" height="${fs * 0.4}" fill="#fff" stroke="#1f1d1a" stroke-width="${sw * 0.8}"/>
-      <text x="0" y="${by + fs * 1.6}">0</text><text x="${bar}" y="${by + fs * 1.6}" text-anchor="end">${bar} m</text></g>`;
-  const ax = W - fs * 1.2, ay = by + fs * 2;
-  const north = `<g class="north" font-size="${fs}"><path d="M${ax} ${ay - fs * 2.8} l${-fs * 0.5} ${fs * 1.2} h${fs}z" fill="#1f1d1a"/>
-      <line x1="${ax}" y1="${ay - fs * 1.6}" x2="${ax}" y2="${ay}" stroke="#1f1d1a" stroke-width="${sw * 1.5}"/>
-      <text x="${ax - fs * 0.9}" y="${ay - fs * 1.3}" text-anchor="end">N</text></g>`;
-  const dims = `<g class="dims" font-size="${fs * 0.9}"><text x="${W / 2}" y="${-pad * 0.3}" text-anchor="middle">${fmt(W)} m</text>
-      <text x="${-pad * 0.3}" y="${H / 2}" text-anchor="middle" transform="rotate(-90 ${-pad * 0.3} ${H / 2})">${fmt(H)} m</text></g>`;
+  const hasSubs = d.buildings.some(b => SUBS[b.ref]);
   const roles = [...new Set(d.buildings.map(b => b.role).filter(Boolean))];
   return `<figure class="plan big">
-    <svg viewBox="${vb.map(v => Math.round(v * 10) / 10).join(" ")}" role="img" aria-label="Plan of ${esc(d.name)}">
-      <rect x="0" y="0" width="${W}" height="${H}" class="area" stroke-width="${sw}"/><clipPath id="clip"><rect x="0" y="0" width="${W}" height="${H}"/></clipPath>
-      <g class="ranges" clip-path="url(#clip)" style="display:none">${ranges(sw)}</g>${roads}${paths}${supplyLines(m)}${blds}${unknownLabels}${dims}${scale}${north}</svg>
+    <div class="viewtoggle"><button type="button" data-zoom="in" aria-label="Zoom in">+</button><button type="button" data-zoom="out" aria-label="Zoom out">−</button><button type="button" data-zoom="home">Whole district</button>
+      <span class="sub">Scroll, pinch or drag to move around.</span></div>
+    <svg id="plan" viewBox="${BOUNDS.join(" ")}" role="img" aria-label="Plan of ${esc(d.name)}"></svg>
     <div class="legend">${roles.map(r => `<span><i style="background:${roleColour(r)};height:10px"></i>${esc(r)}</span>`).join("")}
       ${d.roads.length ? `<span><i style="background:#6b6b6b"></i>road</span>` : ""}${d.paths.length ? `<span><i style="background:#3f7a3a"></i>footpath</span>` : ""}
       ${(d.supply || []).filter(x => x.segments.length).map(x => `<span><i style="background:${SUPPLY[x.kind].colour}"></i>${SUPPLY[x.kind].label}</span>`).join("")}
       ${d.buildings.some(b => b.unknown_size) ? `<span>dashed: unknown size</span>` : ""}</div>
-    ${showRanges ? `<label class="sub"><input type="checkbox" id="ranges"> Show substation range boxes (dashed, clipped to the district)</label>` : ""}
+    ${hasSubs ? `<label class="sub"><input type="checkbox" id="ranges"> Show substation range boxes (dashed, clipped to the district)</label>` : ""}
     <figcaption>To scale: 1 unit = 1 m, north up. Footprints from the game's <code>.bbox</code> files. Hover or tap a building for its capacity.
+      A number on a building is its row in the table below; zoom in and it becomes the name.
       Power lines and pipes run from the district entry (west end of the first road) along the roads and footpaths to each substation; they are drawn slightly apart.</figcaption>
   </figure>`;
 }
@@ -88,14 +76,14 @@ function info(b) {
 function capacityTable() {
   const copies = d.instances.length;
   const g = groupBuildings(d.buildings);
-  const rows = g.map(x => `<tr><td><span class="swatch" style="background:${roleColour(x.role)}"></span>${esc(x.name)}<span class="sub">${esc(x.ref || "unknown model")}</span></td>
+  const rows = g.map(x => `<tr><td class="num">${CODE.get(x.ref || "unknown:" + x.name)}</td><td><span class="swatch" style="background:${roleColour(x.role)}"></span>${esc(x.name)}<span class="sub">${esc(x.ref || "unknown model")}</span></td>
     <td>${esc(x.role || "")}</td><td class="num">${x.count}</td><td class="num">${x.capacity ? fmt(x.capacity) : x.residents ? fmt(x.residents) + " res." : "—"}</td>
     <td class="num">${x.capacity ? fmt(x.capacity * x.count) : x.residents ? fmt(x.residents * x.count) : "—"}</td><td class="num">${x.staff ? fmt(x.staff * x.count) : "—"}</td></tr>`).join("");
   const t = d.totals;
-  return `<div class="table-wrap"><table class="data"><thead><tr><th>Building</th><th>Role</th><th class="num">Count</th><th class="num">Each</th><th class="num">Total</th><th class="num">Staff/shift</th></tr></thead>
-    <tbody>${rows}</tbody><tfoot><tr><th colspan="2">Per ${copies > 1 ? "copy" : "district"}</th><th class="num">${t.buildings}</th><th></th>
+  return `<div class="table-wrap"><table class="data"><thead><tr><th class="num">#</th><th>Building</th><th>Role</th><th class="num">Count</th><th class="num">Each</th><th class="num">Total</th><th class="num">Staff/shift</th></tr></thead>
+    <tbody>${rows}</tbody><tfoot><tr><th colspan="3">Per ${copies > 1 ? "copy" : "district"}</th><th class="num">${t.buildings}</th><th></th>
     <th class="num">${t.residents ? fmt(t.residents) + " residents" : ""}</th><th class="num">${fmt(t.staff_per_shift)}</th></tr>
-    ${copies > 1 ? `<tr><th colspan="2">All ${copies} copies</th><th class="num">${t.buildings * copies}</th><th></th><th class="num">${t.residents ? fmt(t.residents * copies) + " residents" : ""}</th><th class="num">${fmt(t.staff_per_shift * copies)}</th></tr>` : ""}
+    ${copies > 1 ? `<tr><th colspan="3">All ${copies} copies</th><th class="num">${t.buildings * copies}</th><th></th><th class="num">${t.residents ? fmt(t.residents * copies) + " residents" : ""}</th><th class="num">${fmt(t.staff_per_shift * copies)}</th></tr>` : ""}
     </tfoot></table></div>
     ${t.capacity_by_role ? `<p class="sub">Capacity by role: ${Object.entries(t.capacity_by_role).map(([r, v]) => `${esc(r)} ${fmt(v)}`).join(", ")}.</p>` : ""}`;
 }
@@ -166,14 +154,17 @@ $("#content").innerHTML = `
   ${d.dropped?.length ? `<p class="sub">${d.dropped.length} home sites were left empty because they are farther than the walking distance from a service or a bus stop.</p>` : ""}
   <h2>Placement checks</h2>${checks()}`;
 
-$("#ranges")?.addEventListener("change", e => { $("g.ranges").style.display = e.target.checked ? "" : "none"; });
-let pinned = null;
-const svg = $("#content svg");
+const svg = $("#plan");
+const zoomer = zoomable(svg, { home: BOUNDS, bounds: BOUNDS, draw: drawPlan });
+$("#ranges")?.addEventListener("change", e => { showRanges = e.target.checked; zoomer.redraw(); });
+$("#content").addEventListener("click", e => {
+  const z = e.target.closest("button[data-zoom]")?.dataset.zoom;
+  if (z === "in") zoomer.zoom(0.6); else if (z === "out") zoomer.zoom(1 / 0.6); else if (z === "home") zoomer.home();
+});
 svg.addEventListener("mouseover", e => { const r = e.target.closest("rect.bld"); if (r && pinned === null) $("#info").innerHTML = info(d.buildings[+r.dataset.i]); });
 svg.addEventListener("click", e => {
   const r = e.target.closest("rect.bld");
-  $$("rect.bld.sel", svg).forEach(x => x.classList.remove("sel"));
   pinned = r ? +r.dataset.i : null;
-  if (r) r.classList.add("sel");
   $("#info").innerHTML = info(r ? d.buildings[pinned] : null);
+  zoomer.redraw();
 });

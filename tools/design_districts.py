@@ -614,7 +614,7 @@ DIST.append(district("logistics", "Customs and logistics (Somhasca)", "logistics
     ("UNKNOWN:Somhasca customs house (existing)|which customs model it is is not known", 1, "customs"),
     ("eletric_transformator", 1, "power"), ("distribution_office_medium", 2, "distribution"), ("distribution_office_rail", 1, "distribution"),
     ("warehouse_covered_combined", 4, "storage"), ("warehouse_open_combined_big", 2, "storage"), ("rail_station_cargo2", 1, "rail"),
-    ("construction_office3", 2, "construction"), ("technical_services", 1, "technical")], 900, [11000, 17150],
+    ("construction_office3", 2, "construction"), ("technical_services", 1, "technical")], 900, [11700, 17150],
     [{"in": "imports (rubles)", "from": "Somhasca customs"}, {"out": "consumer goods", "to": "microdistrict shops (trucks)"},
      {"in": "steel, iron ore, fuel, bitumen", "from": "heavy industry and the refinery (rail)"}, {"out": "exports", "to": "Somhasca customs"}],
     [{"text": "Distribution offices next to customs.", "facts": ["evid.do_at_customs"]},
@@ -953,6 +953,13 @@ for d in DIST:
 ov = [(NODES[i]["id"], NODES[j]["id"]) for i in range(len(NODES)) for j in range(i + 1, len(NODES)) if overlap(NODES[i]["rect"], NODES[j]["rect"])]
 check("map.overlap", "no two districts overlap on the map", [], "fail" if ov else "pass", f"{len(ov)} overlaps" + (f": {ov[:4]}" if ov else ""), None)
 
+# 2b. no district on the river (traced, about ±300 m)
+RIVERS = [[[10100, 100], [9600, 2200], [7900, 3300], [6300, 3300], [7100, 4900], [8200, 6300], [8400, 7300], [8900, 8500], [9800, 10100],
+           [10100, 11100], [9200, 12500], [9000, 12800], [10400, 13300], [10300, 14900], [10100, 16500], [11400, 17600], [12000, 20000]],
+          [[15200, 7600], [13600, 7600], [12300, 8000], [11100, 6600], [10800, 6500], [8400, 6900]]]
+wet = [n["id"] for n in NODES if n["district"] != "sewage" and any(seg_rect_dist(tuple(p), tuple(q), n["rect"]) < 0.01 for r in RIVERS for p, q in zip(r, r[1:]))]
+check("map.river", "no district (except the sewage discharge) lies on the traced river", [], "fail" if wet else "pass", f"{len(wet)} on the river" + (f": {wet}" if wet else ""), None)
+
 # 3. supply: every building that draws power, water or sewage is inside a substation range box or has its own connection
 for d in DIST:
     for kind, (ref, half) in SUBS.items():
@@ -1123,9 +1130,8 @@ MAP = {
     "size": [20000, 20000], "size_fact": "gamefiles.world_size",
     "traced_from": "docs/ingame/map-*.png and minimap.png (screenshots, not committed); positions traced by Claude, about ±300 m",
     "border": {"x0": 2000, "y0": 2000, "x1": 18000, "y1": 18000, "soviet": ["west", "south"], "western": ["north", "east"], "fact": "ingame.soviet_border"},
-    "river": [[10100, 100], [9600, 2200], [7900, 3300], [6300, 3300], [7100, 4900], [8200, 6300], [8400, 7300], [8900, 8500], [9800, 10100],
-              [10100, 11100], [9200, 12500], [9000, 12800], [10400, 13300], [10300, 14900], [10100, 16500], [11400, 17600], [12000, 20000]],
-    "tributary": [[15200, 7600], [13600, 7600], [12300, 8000], [11100, 6600], [10800, 6500], [8400, 6900]],
+    "river": RIVERS[0],
+    "tributary": RIVERS[1],
     "customs": {"name": "Somhasca", "x": 11500, "y": 18000, "fact": "ingame.customs_somhasca"},
     "western_crossing": {"x": 10700, "y": 2000, "approximate": "8.5–11 km from the west edge", "fact": "ingame.western_border_north"},
     "deposits": {

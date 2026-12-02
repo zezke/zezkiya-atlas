@@ -116,9 +116,6 @@ footer { max-width: 1400px; margin: 24px auto; padding: 0 16px; color: var(--mut
 .overview-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(280px, 1fr); gap: 16px; align-items: start; }
 .overview-grid > * { min-width: 0; }
 .plan.map svg { max-height: 760px; }
-.plan .dist rect { cursor: pointer; }
-.plan .dist:hover rect { stroke: var(--red); stroke-width: 70; }
-.plan .dist.inactive { opacity: 0.55; }
 .plan text { font-family: var(--sans); fill: #1f1d1a; }
 ol.dlegend { columns: 2; font-size: 0.85rem; margin: 6px 0 0; padding: 6px 8px 6px 2.2em; border-top: 1px solid var(--line); }
 ol.dlegend li { break-inside: avoid; }
@@ -133,7 +130,7 @@ tr.muted td { color: var(--muted); }
 .plan .road { fill: none; stroke: #6b6b6b; stroke-linecap: round; stroke-linejoin: round; }
 .plan .path { fill: none; stroke: #3f7a3a; stroke-linecap: round; }
 .plan rect.bld { stroke: #3b362e; cursor: pointer; }
-.plan rect.bld:hover, .plan rect.bld.sel { stroke: var(--red); stroke-width: 2.5; }
+.plan rect.bld:hover, .plan rect.bld.sel { stroke: var(--red); }
 .plan rect.bld.unknown { stroke: #6b4307; }
 .plan text.unk { fill: #6b4307; }
 aside.info { background: var(--card); border: 1px solid var(--line); padding: 10px 12px; position: sticky; top: 10px; }
@@ -160,3 +157,11 @@ fieldset.layers i { display: inline-block; width: 16px; height: 4px; }
 .viewtoggle button[aria-pressed="true"] { background: #1f1d1a; color: #fff; border-color: #1f1d1a; }
 #yields input { width: 6.5em; font: inherit; text-align: right; }
 #yields tr.changed td { background: var(--red-soft); }
+.plan svg[tabindex] { cursor: grab; user-select: none; -webkit-user-select: none; }
+.plan svg[tabindex]:active { cursor: grabbing; }
+.plan text.lab { paint-order: stroke; stroke: #fff; stroke-opacity: 0.75; stroke-linejoin: round; pointer-events: none; }
+.plan text.dname { font-weight: 600; }
+.viewtoggle { flex-wrap: wrap; align-items: center; }
+button.link { font: inherit; color: var(--blue); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; text-align: left; }
+.plan svg[tabindex] { margin: 0 auto; }
+figure.plan { margin-left: 0; margin-right: 0; }

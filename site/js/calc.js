@@ -214,3 +214,90 @@ export function pickBus(buses, year, jobs) {
   const target = jobs / 3.5;
   return ok.reduce((best, b) => Math.abs(b.capacity - target) < Math.abs(best.capacity - target) ? b : best);
 }
+
+// ---------------------------------------------------------------- zoomable drawings and labels
+/** Smallest box [x, y, w, h] with height/width = aspect that contains `box`, same centre. */
+export function fitBox([x, y, w, h], aspect) {
+  const nw = Math.max(w, h / aspect), nh = nw * aspect;
+  return [x + w / 2 - nw / 2, y + h / 2 - nh / 2, nw, nh];
+}
+
+/** Zoom a view box by `factor` (<1 = in) keeping (cx, cy) in place; width stays in [minW, maxW], the box inside bounds. */
+export function zoomBox([x, y, w, h], factor, cx, cy, [bx, by, bw, bh], minW, maxW) {
+  const nw = Math.max(minW, Math.min(maxW, w * factor)), f = nw / w, nh = h * f;
+  const keep = (p, n, b0, bn) => n >= bn ? b0 + (bn - n) / 2 : Math.max(b0, Math.min(b0 + bn - n, p));
+  return [keep(cx - (cx - x) * f, nw, bx, bw), keep(cy - (cy - y) * f, nh, by, bh), nw, nh];
+}
+
+const LABEL_CHAR = 0.58;              // average letter width / font size (system sans)
+export const LABEL_LINE = 1.15;       // line height / font size
+
+/** Do two boxes {x, y, w, h} overlap? */
+export function boxesHit(a, b) { return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h; }
+
+/** Box of one line of text whose baseline starts at (x, y). */
+export function textBox(text, x, y, fs) { return { x, y: y - fs, w: text.length * fs * LABEL_CHAR, h: fs * 1.25 }; }
+
+/** Keep entries whose box touches neither a reserved box nor an entry kept before it. */
+export function dropOverlaps(list, reserved = []) {
+  const kept = [];
+  for (const e of list) if (![...reserved, ...kept.map(k => k.box)].some(o => boxesHit(e.box, o))) kept.push(e);
+  return kept;
+}
+
+/** Wrap text into lines that fit maxW x maxH at font size fs, or null. */
+export function wrapText(text, maxW, maxH, fs) {
+  const lines = [];
+  for (const word of String(text).trim().split(/\s+/)) {
+    if (word.length * fs * LABEL_CHAR > maxW) return null;
+    const last = lines.length - 1;
+    if (last >= 0 && (lines[last].length + 1 + word.length) * fs * LABEL_CHAR <= maxW) lines[last] += " " + word;
+    else lines.push(word);
+  }
+  const kept = lines.filter(t => t !== "-");            // a dash alone on a line ("Flats - brick") is dropped
+  return kept.length && kept.length * fs * LABEL_LINE <= maxH ? kept : null;
+}
+
+/** Place a label on each box [{x, y, w, h, text, code}] seen in `view` at `upp` metres per pixel.
+ *  Order: full name inside (across, then upright); code inside; then beside the box, where it may not touch another
+ *  box or label: the full name when zoomed in (upp <= 0.5), otherwise the code (further out: with `lead`, the point its leader line goes to). A box with no room gets none at this zoom. */
+export function placeLabels(items, view, upp, reserved = []) {
+  const [vx, vy, vw, vh] = view, out = [], taken = [...reserved], rest = [], pad = 2 * upp;
+  const clear = (l, w, h) => !reserved.some(o => boxesHit({ x: l.x - w / 2, y: l.y - h / 2, w, h }, o));
+  const put = (l, w, h) => { out.push(l); taken.push({ x: l.x - w / 2, y: l.y - h / 2, w, h }); };
+  const size = (lines, fs) => [Math.max(...lines.map(t => t.length)) * fs * LABEL_CHAR, lines.length * fs * LABEL_LINE];
+  const seen = items.map((b, i) => {
+    const x = Math.max(b.x, vx), y = Math.max(b.y, vy);
+    return { i, b, x, y, w: Math.min(b.x + b.w, vx + vw) - x, h: Math.min(b.y + b.h, vy + vh) - y };
+  }).filter(s => s.w > 0 && s.h > 0);
+  for (const s of seen) {
+    const inside = text => {
+      for (const p of [11, 9.5, 8.5]) {
+        const fs = p * upp, W = s.w - 2 * pad, H = s.h - 2 * pad;
+        const across = wrapText(text, W, H, fs);
+        if (across) { const l = { i: s.i, lines: across, x: s.x + s.w / 2, y: s.y + s.h / 2, fs, rot: false }, z = size(across, fs); if (clear(l, ...z)) { put(l, ...z); return true; } }
+        const up = s.h > s.w && wrapText(text, H, W, fs);
+        if (up) { const [a, b] = size(up, fs), l = { i: s.i, lines: up, x: s.x + s.w / 2, y: s.y + s.h / 2, fs, rot: true }; if (clear(l, b, a)) { put(l, b, a); return true; } }
+      }
+      return false;
+    };
+    if (!inside(s.b.text) && !(s.b.code && inside(s.b.code))) rest.push(s);
+  }
+  for (const s of rest) {
+    const { b } = s, fs = 8.5 * upp, cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+    const texts = [...(upp <= 0.5 ? [b.text] : []), ...(b.code ? [b.code] : [])];
+    beside: for (const t of texts) for (const lines of [[t], wrapText(t, 14 * fs * LABEL_CHAR, 1e9, fs)]) for (const far of [0, 1, 2]) {
+      if (!lines) continue;
+      const [w, h] = size(lines, fs), dx = b.w / 2 + w / 2 + pad + far * h, dy = b.h / 2 + h / 2 + pad + far * h;
+      for (const [x, y] of [[cx + dx, cy], [cx - dx, cy], [cx, cy + dy], [cx, cy - dy], [cx + dx, cy + dy], [cx - dx, cy + dy], [cx + dx, cy - dy], [cx - dx, cy - dy],
+        [cx + dx, cy + dy / 2], [cx + dx, cy - dy / 2], [cx - dx, cy + dy / 2], [cx - dx, cy - dy / 2], [cx + dx / 2, cy + dy], [cx - dx / 2, cy + dy], [cx + dx / 2, cy - dy], [cx - dx / 2, cy - dy]]) {
+        const box = { x: x - w / 2, y: y - h / 2, w, h };
+        if (box.x < vx || box.y < vy || box.x + w > vx + vw || box.y + h > vy + vh) continue;
+        if (items.some(o => boxesHit(box, o)) || taken.some(o => boxesHit(box, o))) continue;
+        put({ i: s.i, lines, x, y, fs, rot: false, ...(far ? { lead: [cx, cy] } : {}) }, w, h);
+        break beside;
+      }
+    }
+  }
+  return out;
+}

@@ -1,6 +1,7 @@
 // Overview: map of the republic + population control. All maths in calc.js (scalePlan, perWorkersPerDay).
 import { $, esc, load, fmt, factLink, factHref } from "./common.js";
-import { scalePlan, perWorkersPerDay, scaleBarLength, foodChain, buildingYield, fieldYield, pickYield, polylineLength, lineVehicles, pickBus } from "./calc.js";
+import { zoomable, detail, labels, labelText, hud, hudBoxes } from "./plandraw.js";
+import { scalePlan, textBox, dropOverlaps, perWorkersPerDay, foodChain, buildingYield, fieldYield, pickYield, polylineLength, lineVehicles, pickBus } from "./calc.js";
 
 const [D, F, B, V] = await Promise.all([load("data/districts.json"), load("data/facts.json"), load("data/buildings.json"), load("data/vehicles.json")]);
 const fact = new Map(F.facts.map(f => [f.id, f]));
@@ -28,13 +29,13 @@ const KIND = { farm: "#cfe0a8", residential: "#d9c9a3", civic: "#c27b62", logist
 const DEP = { coal: "#222", iron: "#b5523b", oil: "#c79a1f", bauxite: "#d26fa5" };
 
 // Network layers (designed in tools/design_districts.py; drawn offset so they do not hide each other).
-const LAYERS = [
-  { id: "road", label: "trunk roads", colour: "#6b6b6b", w: 70, dx: 0 },
-  { id: "rail", label: "railway", colour: "#1f1d1a", w: 60, dx: -90, dash: "200 120" },
-  { id: "power", label: "power lines", colour: "#e09200", w: 50, dx: 90 },
-  { id: "water", label: "water mains", colour: "#2b7bd6", w: 50, dx: 180 },
-  { id: "sewage", label: "sewage mains", colour: "#7a5230", w: 50, dx: 270 },
-  { id: "bus", label: "bus lines", colour: "#c0392b", w: 45, dx: -180, dash: "120 80" },
+const LAYERS = [   // w and off in screen pixels
+  { id: "road", label: "trunk roads", colour: "#6b6b6b", w: 2.5, off: 0 },
+  { id: "rail", label: "railway", colour: "#1f1d1a", w: 2, off: -3, dash: [7, 4] },
+  { id: "power", label: "power lines", colour: "#e09200", w: 1.8, off: 3 },
+  { id: "water", label: "water mains", colour: "#2b7bd6", w: 1.8, off: 6 },
+  { id: "sewage", label: "sewage mains", colour: "#7a5230", w: 1.8, off: 9 },
+  { id: "bus", label: "bus lines", colour: "#c0392b", w: 1.6, off: -6, dash: [4, 3] },
 ];
 const shown = new Set(["road", "power", "water", "sewage", "bus", "rail"]);
 const nodeDistrict = new Map(D.nodes.map(n => [n.id, n]));
@@ -46,76 +47,83 @@ function activeIds(s) {
   }
   return act;
 }
-function networks(s, k) {
+function networks(s, upp) {
   const act = activeIds(s);
   return LAYERS.filter(l => shown.has(l.id)).map(l => {
     const list = l.id === "bus" ? D.networks.bus.map(b => ({ ...b, from: b.stops[0] })) : D.networks[l.id];
-    return `<g class="net net-${l.id}" transform="translate(${l.dx * k} ${l.dx * k})">${list.map(e => {
+    return `<g class="net net-${l.id}" transform="translate(${l.off * upp} ${l.off * upp})">${list.map(e => {
       const on = act.has(e.from) && act.has(e.to) && (!e.stops || e.stops.every(x => act.has(x)));
-      return `<polyline points="${e.pts.map(p => p.join(",")).join(" ")}" fill="none" stroke="${l.colour}" stroke-width="${l.w * k}" stroke-linejoin="round"
-        ${l.dash ? `stroke-dasharray="${l.dash.split(" ").map(x => x * k).join(" ")}"` : ""} opacity="${on ? 0.9 : 0.2}"><title>${esc(l.label)}: ${esc(e.from)} – ${esc(e.to)}</title></polyline>`;
+      return `<polyline points="${e.pts.map(p => p.join(",")).join(" ")}" fill="none" stroke="${l.colour}" stroke-width="${l.w * upp}" stroke-linejoin="round"
+        ${l.dash ? `stroke-dasharray="${l.dash.map(x => x * upp).join(" ")}"` : ""} opacity="${on ? 0.9 : 0.2}"><title>${esc(l.label)}: ${esc(e.from)} – ${esc(e.to)}</title></polyline>`;
     }).join("")}</g>`;
   }).join("");
 }
 
-// Two views: the towns and industry (default) or the whole 20 km map.
-let view = "towns";
-function viewBox() {
-  const [W, H] = D.map.size;
-  if (view === "whole") return [0, 0, W, H];
+// ---- one zoomable map: districts -> their names -> every building with its label
+const M = D.map;
+const TOWNS = (() => {
   const rs = D.nodes.filter(n => n.district !== "west_export").map(n => n.rect);
   const x0 = Math.min(...rs.map(r => r.x)) - 700, y0 = Math.min(...rs.map(r => r.y)) - 700;
-  const x1 = Math.max(...rs.map(r => r.x + r.w)) + 700, y1 = Math.max(D.map.customs.y + 600, ...rs.map(r => r.y + r.h + 700));
-  return [x0, y0, x1 - x0, y1 - y0];
-}
-function map(s) {
-  const M = D.map, [W, H] = M.size;
-  const [vx, vy, vw, vh] = viewBox(), k = vw / W;
-  const sw = 40 * Math.max(k, 0.45), fs = 330 * Math.max(k, 0.45);
-  const river = pts => `<polyline points="${pts.map(p => p.join(",")).join(" ")}" fill="none" stroke="#6f9fd0" stroke-width="${sw * 3}" stroke-linejoin="round" stroke-linecap="round"/>`;
+  return [x0, y0, Math.max(...rs.map(r => r.x + r.w)) + 700 - x0, Math.max(M.customs.y + 600, ...rs.map(r => r.y + r.h + 700)) - y0];
+})();
+const NAME_UPP = 7, DETAIL_UPP = 4;     // metres per pixel below which names, and buildings with labels, show
+let now = null;                                            // the scaled plan being shown
+function drawMap(view, upp) {
+  const s = now, [vx, vy, vw, vh] = view;
+  const inView = r => r.x < vx + vw && vx < r.x + r.w && r.y < vy + vh && vy < r.y + r.h;
+  const line = (pts, w, colour) => `<polyline points="${pts.map(p => p.join(",")).join(" ")}" fill="none" stroke="${colour}" stroke-width="${w * upp}" stroke-linejoin="round" stroke-linecap="round"/>`;
   const b = M.border;
-  const border = ["west", "south", "north", "east"].map(side => {
+  const border = Object.entries({ west: [b.x0, b.y0, b.x0, b.y1], south: [b.x0, b.y1, b.x1, b.y1], north: [b.x0, b.y0, b.x1, b.y0], east: [b.x1, b.y0, b.x1, b.y1] }).map(([side, [x1, y1, x2, y2]]) => {
     const soviet = b.soviet.includes(side);
-    const [x1, y1, x2, y2] = { west: [b.x0, b.y0, b.x0, b.y1], south: [b.x0, b.y1, b.x1, b.y1], north: [b.x0, b.y0, b.x1, b.y0], east: [b.x1, b.y0, b.x1, b.y1] }[side];
-    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${soviet ? "#b3261e" : "#2457c5"}" stroke-width="${sw * 1.5}" stroke-dasharray="${sw * 8} ${sw * 4}"><title>${soviet ? "Soviet" : "western"} border (${side})</title></line>`;
+    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${soviet ? "#b3261e" : "#2457c5"}" stroke-width="${2 * upp}" stroke-dasharray="${10 * upp} ${5 * upp}"><title>${soviet ? "Soviet" : "western"} border (${side})</title></line>`;
   }).join("");
   const deps = Object.entries(M.deposits).map(([k, list]) => list.map(([x, y, r]) =>
-    `<circle cx="${x}" cy="${y}" r="${r}" fill="${DEP[k]}" fill-opacity="0.22" stroke="${DEP[k]}" stroke-opacity="0.5" stroke-width="${sw * 0.6}"><title>${k} deposit (traced)</title></circle>`).join("")).join("");
-  const legend = [];
-  const shapes = D.districts.map(d => {
-    const sd = s.districts.find(x => x.id === d.id);
-    return d.instances.map((inst, i) => {
-      const active = i < sd.copies;
-      const [x, y] = inst.origin, [w, h] = d.size;
-      if (i === 0) legend.push({ d, copies: sd.copies, total: d.instances.length });
-      return `<a href="districts/${d.id}.html" class="dist${active ? "" : " inactive"}"><title>${esc(d.name)}${d.instances.length > 1 ? ` (${inst.id})` : ""}${active ? "" : " — not needed at this population"}</title>
-        <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${active ? KIND[d.kind] || "#ccc" : "none"}" stroke="#1f1d1a" stroke-width="${sw * 0.8}" ${active ? "" : `stroke-dasharray="${sw * 3} ${sw * 2}"`}/>
-        ${i === 0 || d.instances.length === 1 ? `<circle cx="${x + w / 2}" cy="${y + h / 2}" r="${fs * 0.75}" fill="#fff" stroke="#1f1d1a" stroke-width="${sw * 0.6}"/><text x="${x + w / 2}" y="${y + h / 2}" font-size="${fs}" text-anchor="middle" dominant-baseline="central">${legend.length}</text>` : ""}</a>`;
-    }).join("");
-  }).join("");
-  const c = M.customs, wc = M.western_crossing;
-  const t = fs * 1.27;
-  const marks = `<g font-size="${fs * 0.9}"><path d="M${c.x} ${c.y - t} l${-t * 0.62} ${t} h${t * 1.24}z" fill="#b3261e"><title>${esc(c.name)} customs (Soviet)</title></path>
-      <text x="${c.x + t * 0.85}" y="${c.y - t * 0.2}">${esc(c.name)}</text>
-      <path d="M${wc.x} ${wc.y + t} l${-t * 0.62} ${-t} h${t * 1.24}z" fill="#2457c5"><title>western border crossing (approximate)</title></path>
-      <text x="${wc.x - t * 0.85}" y="${wc.y + t * 0.8}" text-anchor="end">west (approx.)</text></g>`;
-  const bar = scaleBarLength(vw * 0.3), bx = vx + vw * 0.03, by = vy + vh - vh * 0.045;
-  const scale = `<g font-size="${fs}"><rect x="${bx - fs * 0.4}" y="${by - fs * 1.2}" width="${bar + fs * 0.8}" height="${fs * 2.9}" fill="#fff" fill-opacity="0.8"/>
-      <rect x="${bx}" y="${by - fs * 0.9}" width="${bar / 2}" height="${fs * 0.5}" fill="#1f1d1a"/><rect x="${bx + bar / 2}" y="${by - fs * 0.9}" width="${bar / 2}" height="${fs * 0.5}" fill="#fff" stroke="#1f1d1a" stroke-width="${sw * 0.7}"/>
-      <text x="${bx}" y="${by + fs * 0.9}">0</text><text x="${bx + bar}" y="${by + fs * 0.9}" text-anchor="end">${bar >= 1000 ? bar / 1000 + " km" : bar + " m"}</text></g>`;
-  const nx = vx + vw - fs * 2.5, ny = vy + fs * 1.2;
-  const north = `<g font-size="${fs * 1.1}"><path d="M${nx} ${ny} l${-fs * 0.85} ${fs * 2} h${fs * 1.7}z" fill="#1f1d1a"/><text x="${nx}" y="${ny + fs * 3.3}" text-anchor="middle">N</text></g>`;
-  $("#map").innerHTML = `<div class="viewtoggle"><button type="button" data-view="towns" ${view === "towns" ? 'aria-pressed="true"' : ""}>Towns and industry</button><button type="button" data-view="whole" ${view === "whole" ? 'aria-pressed="true"' : ""}>Whole map</button></div>
-    <svg viewBox="${vx} ${vy} ${vw} ${vh}" role="img" aria-label="Map of the republic">
-      <rect width="${W}" height="${H}" fill="#eef0e4"/>${deps}${river(M.river)}${river(M.tributary)}${border}${shapes}${networks(s, Math.max(k, 0.4))}${marks}${scale}${north}</svg>
-    <div class="legend">${Object.entries(DEP).map(([k, c]) => `<span><i style="background:${c};opacity:.5;height:10px"></i>${k}</span>`).join("")}
-      <span><i style="background:#b3261e"></i>Soviet border</span><span><i style="background:#2457c5"></i>western border</span><span><i style="background:#6f9fd0"></i>river</span>
-      <span>dashed box: not needed at this population</span></div>
-    <fieldset class="layers"><legend>Show</legend>${LAYERS.map(l => `<label><input type="checkbox" data-layer="${l.id}" ${shown.has(l.id) ? "checked" : ""}>
-      <i style="background:${l.colour}"></i>${l.label}</label>`).join("")}</fieldset>
-    <figcaption>1 unit = 1 m, north up, 20 × 20 km ${factLink("gamefiles.world_size", "(map size)")}. River, deposits and borders traced from my screenshots (about ±300 m).
-      Networks are a sketch: trees from the sources (Somhasca transformer and the coal power plant; the water works; the sewage works), drawn slightly apart. Faded: not needed at this population.</figcaption>
-    <ol class="dlegend">${legend.map((l, k) => `<li value="${k + 1}"><a href="districts/${l.d.id}.html">${esc(l.d.name)}</a>${l.total > 1 ? ` <span class="sub">${l.copies} of ${l.total} needed</span>` : ""}</li>`).join("")}</ol>`;
+    `<circle cx="${x}" cy="${y}" r="${r}" fill="${DEP[k]}" fill-opacity="0.22" stroke="${DEP[k]}" stroke-opacity="0.5" stroke-width="${upp}"><title>${k} deposit (traced)</title></circle>`).join("")).join("");
+  let areas = "", closeAreas = "", details = "", badges = "";
+  const names = [];
+  const items = [];
+  D.districts.forEach((d, n) => {
+    const copies = s.districts.find(x => x.id === d.id).copies;
+    d.instances.forEach((inst, i) => {
+      const [x, y] = inst.origin, [w, h] = d.size, on = i < copies;
+      if (!inView({ x: x - 200 * upp, y: y - 30 * upp, w: w + 400 * upp, h: h + 60 * upp })) return;
+      const title = esc(d.name) + (d.instances.length > 1 ? ` (${esc(inst.id)})` : "");
+      const close = on && (upp <= DETAIL_UPP || w > vw / 2 || h > vh / 2);
+      const area = `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${on ? (close ? "#f6f3ec" : KIND[d.kind] || "#ccc") : "none"}" stroke="#1f1d1a" stroke-width="${upp}" ${on ? "" : `stroke-dasharray="${4 * upp} ${3 * upp}" opacity="0.55"`}><title>${title}${on ? "" : " — not needed at this population"}</title></rect>`;
+      if (close) closeAreas += area; else areas += area;
+      if (close) {
+        details += `<g transform="translate(${x} ${y})">${detail(d, upp)}</g>`;
+        for (const bd of d.buildings) items.push({ x: x + bd.x, y: y + bd.y, w: bd.w, h: bd.h, text: labelText(bd), code: bd.unknown_size ? "unknown size" : undefined });
+      }
+      const short = d.id === "microdistrict" && upp > DETAIL_UPP ? inst.id : title;
+      if (upp <= NAME_UPP) names.push({ text: short, x: x + 2 * upp, y: y - 5 * upp, box: textBox(short, x + 2 * upp, y - 5 * upp, 12 * upp) });
+      else if (i === 0) badges += `<circle cx="${x + w / 2}" cy="${y + h / 2}" r="${9 * upp}" fill="#fff" stroke="#1f1d1a" stroke-width="${upp}"/><text x="${x + w / 2}" y="${y + h / 2 + 4 * upp}" font-size="${11 * upp}" text-anchor="middle">${n + 1}</text>`;
+    });
+  });
+  const c = M.customs, wc = M.western_crossing, t = 14 * upp;
+  const marks = `<g font-size="${12 * upp}"><path d="M${c.x} ${c.y - t} l${-t * 0.62} ${t} h${t * 1.24}z" fill="#b3261e"><title>${esc(c.name)} customs (Soviet)</title></path>
+    <text class="lab" stroke-width="${3 * upp}" x="${c.x + t * 0.85}" y="${c.y + t}">${esc(c.name)}</text>
+    <path d="M${wc.x} ${wc.y + t} l${-t * 0.62} ${-t} h${t * 1.24}z" fill="#2457c5"><title>western border crossing (approximate)</title></path>
+    <text class="lab" stroke-width="${3 * upp}" x="${wc.x - t * 0.85}" y="${wc.y + t * 0.8}" text-anchor="end">west (approx.)</text></g>`;
+  const hudTaken = hudBoxes(view, upp), shownNames = dropOverlaps(names, hudTaken);
+  const nameText = shownNames.map(n => `<text class="lab dname" x="${n.x}" y="${n.y}" font-size="${12 * upp}" stroke-width="${3 * upp}">${n.text}</text>`).join("");
+  $("#mapsvg").innerHTML = `<rect width="${M.size[0]}" height="${M.size[1]}" fill="#eef0e4"/>${deps}${line(M.river, 4, "#6f9fd0")}${line(M.tributary, 4, "#6f9fd0")}${border}
+    ${areas}${networks(s, upp)}${closeAreas}${details}${items.length ? labels(items.filter(inView), view, upp, [...hudTaken, ...shownNames.map(n => n.box)]) : ""}${nameText}${badges}${marks}${hud(view, upp)}`;
+}
+$("#map").innerHTML = `<div class="viewtoggle"><button type="button" data-zoom="in" aria-label="Zoom in">+</button><button type="button" data-zoom="out" aria-label="Zoom out">−</button>
+    <button type="button" data-zoom="towns">Towns and industry</button><button type="button" data-zoom="whole">Whole map</button></div>
+  <svg id="mapsvg" viewBox="0 0 ${M.size.join(" ")}" role="img" aria-label="Map of the republic"></svg>
+  <div class="legend">${Object.entries(DEP).map(([k, c]) => `<span><i style="background:${c};opacity:.5;height:10px"></i>${k}</span>`).join("")}
+    <span><i style="background:#b3261e"></i>Soviet border</span><span><i style="background:#2457c5"></i>western border</span><span><i style="background:#6f9fd0"></i>river</span><span><i style="background:#3f7a3a"></i>footpath</span>
+    <span>dashed district: not needed at this population</span><span>dashed building: unknown size</span></div>
+  <fieldset class="layers"><legend>Show</legend>${LAYERS.map(l => `<label><input type="checkbox" data-layer="${l.id}" ${shown.has(l.id) ? "checked" : ""}>
+    <i style="background:${l.colour}"></i>${l.label}</label>`).join("")}</fieldset>
+  <figcaption>Scroll, pinch or drag to zoom in on a district: first its name, then its buildings, then their labels. 1 unit = 1 m, north up, 20 × 20 km ${factLink("gamefiles.world_size", "(map size)")}. River, deposits and borders traced from my screenshots (about ±300 m).
+    Roads, pipes and the river are drawn at a fixed thickness (widths are not in docs/). Networks are a sketch, drawn slightly apart; zoomed in, they run under a district and its own roads, lines and pipes show instead. Faded: not needed at this population.</figcaption>
+  <ol class="dlegend" id="dlegend"></ol>`;
+function legendList(s) {
+  $("#dlegend").innerHTML = D.districts.map(d => { const n = s.districts.find(x => x.id === d.id).copies;
+    return `<li><button type="button" class="link" data-goto="${d.id}">${esc(d.name)}</button> <a href="districts/${d.id}.html" class="sub">tables</a>${d.instances.length > 1 ? ` <span class="sub">${n} of ${d.instances.length} needed</span>` : ""}</li>`; }).join("");
 }
 
 function summary(s) {
@@ -277,16 +285,25 @@ $("#rules").innerHTML = `<ul>
   <li>Workers = population ÷ 1.5 ${factLink("pop.ratio")}; workers needed = jobs × 3 ${factLink("evid.workers_x3")}.</li></ul>`;
 
 function s0() { return scalePlan(GOAL, D.districts, P); }
+let zoomer = null;
 function update() {
   const pop = +$("#pop").value;
   $("#popout").textContent = fmt(pop, 0);
   const s = scalePlan(pop, D.districts, params());
-  map(s); summary(s); counts(s); busLines(s); food(s); yields(s); exports_(s);
+  now = s;
+  zoomer ? zoomer.redraw() : zoomer = zoomable($("#mapsvg"), { home: TOWNS, bounds: [0, 0, ...M.size], draw: drawMap });
+  legendList(s); summary(s); counts(s); busLines(s); food(s); yields(s); exports_(s);
 }
 $("#pop").addEventListener("input", update);
 $("#map").addEventListener("click", e => {
-  const b = e.target.closest("button[data-view]");
-  if (b) { view = b.dataset.view; update(); }
+  const z = e.target.closest("button[data-zoom]")?.dataset.zoom, g = e.target.closest("button[data-goto]")?.dataset.goto;
+  if (z === "in") zoomer.zoom(0.6); else if (z === "out") zoomer.zoom(1 / 0.6);
+  else if (z === "towns") zoomer.go(TOWNS); else if (z === "whole") zoomer.go([0, 0, ...M.size]);
+  if (g) {
+    const d = D.districts.find(x => x.id === g), [x, y] = d.instances[0].origin, [w, h] = d.size, m = Math.max(w, h) * 0.03;
+    zoomer.go([x - m, y - m, w + 2 * m, h + 2 * m]);
+    $("#mapsvg").scrollIntoView({ block: "nearest" });
+  }
 });
 $("#map").addEventListener("change", e => {
   const l = e.target.dataset.layer;
