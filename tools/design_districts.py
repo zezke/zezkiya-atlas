@@ -373,7 +373,7 @@ def add_grid(d):
     segs = segs_of(d["roads"] + d["paths"] + d.get("rails", []) + d.get("links", []))
     walk = segs_of(d["roads"] + d["paths"])
     wells = [b for b in d["buildings"] if b["ref"] == "water_well_big"]
-    for ref, k in ((HVSW, 1 if n or d["id"] == "logistics" else 0), (TRAFO, math.ceil(n / fv("elec.transformer", "medium")))):
+    for ref, k in ((HVSW, max(1, sum(b["ref"] == PLANT for b in d["buildings"])) if n or d["id"] == "logistics" else 0), (TRAFO, math.ceil(n / fv("elec.transformer", "medium")))):
         for _ in range(k):
             best = None
             for rot in (0, 90):
@@ -486,7 +486,9 @@ def route_supply(d):
     sw, tr = at(HVSW), at(TRAFO)
     out = []
     if sw:
-        hv = [(src, None, sw[0])] + [(attach[sw[0]][:2], sw[0], k) for k in tr + at(PLANT) + [k for k, b in enumerate(B) if direct(b["ref"], "power") and b["ref"] not in SUPPLIERS["power"] | {ESUB}]]
+        # each coal plant has a switch of its own (a switch carries at most 19 MW); the first one also feeds the district
+        hv = [(src, None, k) for k in sw] + [(attach[sw[0]][:2], sw[0], k) for k in tr + [k for k, b in enumerate(B) if direct(b["ref"], "power") and b["ref"] not in SUPPLIERS["power"] | {ESUB}]]
+        hv += [(attach[sw[i % len(sw)]][:2], sw[i % len(sw)], k) for i, k in enumerate(at(PLANT))]
         out.append(run("hv", hv))
     if tr:
         cap = fv("elec.transformer", "medium")
@@ -763,13 +765,14 @@ CHEM_CROPS = N_CHEM * per_day("chemical_plant", "$CONSUMPTION", "plants")
 CROPS_NEED = FOOD["crops_total"] + CHEM_CROPS
 N_FIELDS = math.ceil(CROPS_NEED / FIELD_T)                 # decision 19
 N_STEEL = 2
+N_PLANT = 2                 # decision 20: a second coal power plant for margin (night load, buildings without a value)
 IRON_NEED = N_STEEL * per_day("steel_mill_v2", "$CONSUMPTION", "iron")
-COAL_NEED = N_STEEL * per_day("steel_mill_v2", "$CONSUMPTION", "coal") + sum(
-    per_day(r, "$CONSUMPTION", "coal") for r in ("powerplant_coal_v2", "cement_plant_v3", "brick_factory_v2"))
+COAL_NEED = N_STEEL * per_day("steel_mill_v2", "$CONSUMPTION", "coal") + N_PLANT * per_day("powerplant_coal_v2", "$CONSUMPTION", "coal") + sum(
+    per_day(r, "$CONSUMPTION", "coal") for r in ("cement_plant_v3", "brick_factory_v2"))
 N_IRON_PROC = math.ceil(IRON_NEED / per_day("iron_processing", "$PRODUCTION", "iron"))
 N_COAL_PROC = math.ceil(COAL_NEED / per_day("coal_processing", "$PRODUCTION", "coal"))
 HEAVY = [("coal_mine", 2, "coal"), ("coal_processing", N_COAL_PROC, "coal"), ("iron_mine", 2, "iron"), ("iron_processing", N_IRON_PROC, "iron"),
-         ("steel_mill_v2", N_STEEL, "steel"), ("mechanical_components_factory", 1, "components"), ("powerplant_coal_v2", 1, "power"),
+         ("steel_mill_v2", N_STEEL, "steel"), ("mechanical_components_factory", 1, "components"), ("powerplant_coal_v2", N_PLANT, "power"),
          ("rail_station_rumble_loading_v2", 1, "rail")]
 md_staff = sum(b.get("staff", 0) for b in md["buildings"])
 MD_WORKERS = MD_RESIDENTS / POP_PER_1000_WORKERS
@@ -1075,21 +1078,30 @@ def grow(sources, members):
     return tree(sources, plan) + tree(sources + plan, [m for m in members if m in SPARE])
 
 
-GRID = [i["id"] for d in DIST if any(b["ref"] == HVSW for b in d["buildings"]) for i in d["instances"]]
 DISTRICT = {d["id"]: d for d in DIST}
+GRID = []                       # one entry per high-voltage switch: the district's first is its id, the second id~2
+for d in DIST:
+    for i in d["instances"]:
+        for k in range(sum(b["ref"] == HVSW for b in d["buildings"])):
+            gid = i["id"] if k == 0 else f"{i['id']}~{k + 1}"
+            NODE.setdefault(gid, {**NODE[i["id"]], "id": gid})
+            GRID.append(gid)
 
 
 def hv_ports(i):
-    """Free connections on the district's six-way switch for lines to other switches."""
+    """Free connections on a six-way switch for lines to other switches."""
     B = DISTRICT[NODE[i]["district"]]["buildings"]
-    return 6 - sum(b["ref"] in (TRAFO, PLANT) for b in B) - sum(bool(direct(b["ref"], "power")) and b["ref"] not in SUPPLIERS["power"] | {ESUB} for b in B)
+    if "~" in i:
+        return 6 - 1                                  # the second coal plant
+    return 6 - sum(b["ref"] == TRAFO for b in B) - min(1, sum(b["ref"] == PLANT for b in B)) \
+        - sum(bool(direct(b["ref"], "power")) and b["ref"] not in SUPPLIERS["power"] | {ESUB} for b in B)
 
 
 def hv_tree(root, members):
     """Prim's tree with at most hv_ports() lines per switch; the plan's switches first, then the reserves."""
     free_, inside, edges, depth = {i: hv_ports(i) for i in members}, [root], [], {root: 1}
     free_[root] -= 1                                  # the foreign line
-    for group in ([m for m in members if m != root and not NODE[m].get("reserve")], [m for m in members if NODE[m].get("reserve")]):
+    for group in ([m for m in members if m != root and "~" not in m and not NODE[m].get("reserve")], [m for m in members if "~" not in m and NODE[m].get("reserve")]):
         rest = list(group)
         while rest:
             _, t, m = min((abs(NODE[t]["pt"][0] - NODE[m]["pt"][0]) + abs(NODE[t]["pt"][1] - NODE[m]["pt"][1]), t, m)
@@ -1100,6 +1112,20 @@ def hv_tree(root, members):
             depth[m] = depth[t] + 1
             inside.append(m)
             rest.remove(m)
+    # the switch of a second coal plant: a line of its own to a switch that is not on the first plant's way to the root
+    up = {e["to"]: e["from"] for e in edges}
+    for m in (x for x in members if "~" in x):
+        path, i = set(), m.split("~")[0]
+        while i:
+            path.add(i)
+            i = up.get(i)
+        ok = [t for t in inside if t not in path and free_[t] > 0 and "~" not in t and (NODE[t].get("reserve") is None or NODE[m].get("reserve")) and NODE[t]["town"] != "east" and NODE[t]["district"] != "heavy"]
+        t = min(ok, key=lambda t: math.dist(NODE[t]["pt"], NODE[m]["pt"]))
+        edges.append({"from": t, "to": m, "pts": l_route(NODE[t], NODE[m], [x for x in (NODE[t]["rect"], NODE[m]["rect"]) if x])})
+        free_[t] -= 1
+        free_[m] -= 1
+        depth[m] = depth[t] + 1
+        inside.append(m)
     return edges, depth
 
 
@@ -1268,7 +1294,7 @@ for d in DIST:
     if n_sub:
         cap = fv("elec.transformer", "medium")
         check(f"grid.{d['id']}", f"a high-voltage switch, and one transformer per {cap} substations (each substation has its own medium-voltage line)", ["elec.transformer", "elec.switch", "elec.substation_no_through"],
-              "pass" if n_sw >= 1 and n_tr * cap >= n_sub else "fail", f"{n_sub} substations, {n_tr} transformer(s), {n_sw} switch", d["id"])
+              "pass" if n_sw >= max(1, sum(b["ref"] == PLANT for b in d["buildings"])) and n_tr * cap >= n_sub else "fail", f"{n_sub} substations, {n_tr} transformer(s), {n_sw} switch(es)", d["id"])
         _, load, _ = sub_loads(d)
         check(f"load.{d['id']}", f"known load per substation at most {LINE_MW} MW (its medium-voltage line)", ["elec.substation_capacity", "check.eletric_mw"], "pass" if max(load) <= LINE_MW else "fail",
               f"highest {max(load):.2f} MW", d["id"])
@@ -1278,7 +1304,12 @@ TOTAL_MW = sum(LOADS[d["id"]] * sum(not i.get("reserve") for i in d["instances"]
 COAL_MW = per_day(PLANT, "$PRODUCTION", "eletric") / DAY_S
 FOREIGN_MW = fv("elec.foreign_connection", "max")
 check("grid.sources", "coal power plant plus foreign power cover the known load", ["gamefiles.coal_plant", "elec.foreign_connection", "check.eletric_mw"],
-      "pass" if COAL_MW + FOREIGN_MW >= TOTAL_MW else "fail", f"known load {TOTAL_MW:.1f} MW; coal plant {COAL_MW:.1f} MW, abroad {FOREIGN_MW} MW", None)
+      "pass" if N_PLANT * COAL_MW + FOREIGN_MW >= TOTAL_MW else "fail", f"known load {TOTAL_MW:.1f} MW; {N_PLANT} coal plants {N_PLANT * COAL_MW:.1f} MW, abroad {FOREIGN_MW} MW", None)
+NODE_MW = fv("elec.node_limits", "mw")
+out_mw = TOTAL_MW - LOADS["heavy"]
+heavy_lines = sum(g.split("~")[0] == "heavy" for g in GRID)
+check("grid.plants_out", f"lines out of the heavy industry carry what the rest of the republic needs ({NODE_MW} MW per switch)", ["elec.node_limits"], "pass" if min(heavy_lines * NODE_MW, N_PLANT * COAL_MW - LOADS["heavy"]) + FOREIGN_MW >= out_mw else "fail",
+      f"rest needs {out_mw:.1f} MW (known); {heavy_lines} switches pass {heavy_lines * NODE_MW} MW, abroad {FOREIGN_MW} MW", None)
 check("grid.unknown", "electricity use known for every building", ["check.eletric_mw"], "unknown" if no_mw else "pass", "no value in docs/ for: " + ", ".join(no_mw) if no_mw else "all", None)
 deg = {}
 for e in HV:

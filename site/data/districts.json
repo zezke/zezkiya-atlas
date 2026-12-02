@@ -370,9 +370,9 @@
  "summary": {
   "residents": 52030,
   "workers": 34687,
-  "jobs_per_shift": 10606,
-  "workers_needed": 31818,
-  "unemployment_pct": 8.3,
+  "jobs_per_shift": 10626,
+  "workers_needed": 31878,
+  "unemployment_pct": 8.1,
   "microdistricts": 11,
   "towns": {
    "main": 7,
@@ -11402,6 +11402,17 @@
      "staff": 20
     },
     {
+     "ref": "powerplant_coal_v2",
+     "name": "Coal power plant",
+     "x": 260.5,
+     "y": 100.7,
+     "w": 133.5,
+     "h": 85.6,
+     "rot": 0,
+     "role": "power",
+     "staff": 20
+    },
+    {
      "ref": "rail_station_rumble_loading_v2",
      "name": "Train aggregate loading",
      "x": 10.0,
@@ -11458,8 +11469,8 @@
     {
      "ref": "eletric_substation",
      "name": "Electric substation",
-     "x": 256,
-     "y": 104,
+     "x": 72,
+     "y": 168,
      "w": 8.6,
      "h": 5.9,
      "rot": 0,
@@ -11468,7 +11479,7 @@
     {
      "ref": "eletric_substation",
      "name": "Electric substation",
-     "x": 561,
+     "x": 567,
      "y": 104,
      "w": 8.6,
      "h": 5.9,
@@ -11478,7 +11489,17 @@
     {
      "ref": "water_substation",
      "name": "Water substation",
-     "x": 256,
+     "x": 232,
+     "y": 24,
+     "w": 4.7,
+     "h": 5.1,
+     "rot": 0,
+     "role": "utility"
+    },
+    {
+     "ref": "water_substation",
+     "name": "Water substation",
+     "x": 569,
      "y": 112,
      "w": 4.7,
      "h": 5.1,
@@ -11488,8 +11509,8 @@
     {
      "ref": "water_substation",
      "name": "Water substation",
-     "x": 577,
-     "y": 104,
+     "x": 56,
+     "y": 331,
      "w": 4.7,
      "h": 5.1,
      "rot": 0,
@@ -11498,8 +11519,8 @@
     {
      "ref": "sewage_substation",
      "name": "Sewage tank",
-     "x": 264,
-     "y": 112,
+     "x": 232,
+     "y": 16,
      "w": 5.5,
      "h": 4.8,
      "rot": 0,
@@ -11508,8 +11529,18 @@
     {
      "ref": "sewage_substation",
      "name": "Sewage tank",
-     "x": 569,
-     "y": 112,
+     "x": 585,
+     "y": 104,
+     "w": 5.5,
+     "h": 4.8,
+     "rot": 0,
+     "role": "utility"
+    },
+    {
+     "ref": "sewage_substation",
+     "name": "Sewage tank",
+     "x": 8,
+     "y": 331,
      "w": 5.5,
      "h": 4.8,
      "rot": 0,
@@ -11526,10 +11557,20 @@
      "role": "power"
     },
     {
-     "ref": "eletric_transformator",
-     "name": "Power transformer",
+     "ref": "eletric_switch_high_big",
+     "name": "High-voltage switch 6x",
      "x": 8,
      "y": 60,
+     "w": 37.9,
+     "h": 23.3,
+     "rot": 90,
+     "role": "power"
+    },
+    {
+     "ref": "eletric_transformator",
+     "name": "Power transformer",
+     "x": 48,
+     "y": 39,
      "w": 53.5,
      "h": 23.3,
      "rot": 90,
@@ -11647,7 +11688,7 @@
      ]
     },
     {
-     "text": "4 iron and 4 coal processing plants: the steel mills use 400 t of iron a day, and the mills, power plant, cement plant and brick factory 830.25 t of coal (game files, full staff).",
+     "text": "4 iron and 4 coal processing plants: the steel mills use 400 t of iron a day, and the mills, power plant, cement plant and brick factory 854.25 t of coal (game files, full staff).",
      "facts": []
     },
     {
@@ -11790,7 +11831,7 @@
         71.65
        ],
        [
-        34.8,
+        26.9,
         71.7
        ]
       ],
@@ -11820,7 +11861,7 @@
         192.3
        ],
        [
-        209.05,
+        76.3,
         192.3
        ]
       ],
@@ -11830,8 +11871,38 @@
         94.7
        ],
        [
+        74.75,
+        94.7
+       ]
+      ],
+      [
+       [
+        74.75,
+        94.7
+       ],
+       [
+        74.8,
+        50.6
+       ]
+      ],
+      [
+       [
+        74.75,
+        94.7
+       ],
+       [
         181.75,
         94.7
+       ]
+      ],
+      [
+       [
+        76.3,
+        192.3
+       ],
+       [
+        209.05,
+        192.3
        ]
       ],
       [
@@ -11842,6 +11913,16 @@
        [
         181.8,
         143.5
+       ]
+      ],
+      [
+       [
+        181.75,
+        94.7
+       ],
+       [
+        234.35,
+        94.7
        ]
       ],
       [
@@ -11860,18 +11941,28 @@
         192.3
        ],
        [
-        258.35,
+        395.75,
         192.3
        ]
       ],
       [
        [
-        258.35,
-        192.3
+        234.35,
+        94.7
        ],
        [
-        395.75,
-        192.3
+        327.25,
+        94.7
+       ]
+      ],
+      [
+       [
+        327.25,
+        94.7
+       ],
+       [
+        327.2,
+        143.5
        ]
       ],
       [
@@ -11885,8 +11976,8 @@
        ]
       ]
      ],
-     "targets": 5,
-     "reached": 5,
+     "targets": 7,
+     "reached": 7,
      "through": []
     },
     {
@@ -11895,21 +11986,11 @@
       [
        [
         0.0,
-        71.65
-       ],
-       [
-        0.0,
         94.7
-       ]
-      ],
-      [
-       [
-        0.0,
-        71.65
        ],
        [
-        34.8,
-        71.7
+        0.0,
+        192.3
        ]
       ],
       [
@@ -11924,61 +12005,91 @@
       ],
       [
        [
+        0.0,
+        192.3
+       ],
+       [
+        76.3,
+        192.3
+       ]
+      ],
+      [
+       [
         56.5,
         94.7
        ],
        [
+        74.75,
+        94.7
+       ]
+      ],
+      [
+       [
+        74.75,
+        94.7
+       ],
+       [
+        74.8,
+        50.6
+       ]
+      ],
+      [
+       [
+        74.75,
+        94.7
+       ],
+       [
         181.75,
         94.7
        ]
       ],
       [
        [
+        76.3,
+        192.3
+       ],
+       [
+        76.3,
+        170.9
+       ]
+      ],
+      [
+       [
         181.75,
         94.7
        ],
        [
-        260.3,
+        234.35,
         94.7
        ]
       ],
       [
        [
-        260.3,
+        234.35,
         94.7
        ],
        [
-        260.3,
-        107.0
-       ]
-      ],
-      [
-       [
-        260.3,
-        94.7
-       ],
-       [
-        266.75,
+        327.25,
         94.7
        ]
       ],
       [
        [
-        266.75,
+        327.25,
         94.7
        ],
        [
-        565.3,
+        571.3,
         94.7
        ]
       ],
       [
        [
-        565.3,
+        571.3,
         94.7
        ],
        [
-        565.3,
+        571.3,
         107.0
        ]
       ]
@@ -12046,8 +12157,58 @@
         192.3
        ],
        [
-        209.05,
+        0.0,
+        290.65
+       ]
+      ],
+      [
+       [
+        0.0,
         192.3
+       ],
+       [
+        76.3,
+        192.3
+       ]
+      ],
+      [
+       [
+        0.0,
+        290.65
+       ],
+       [
+        0.0,
+        333.4
+       ]
+      ],
+      [
+       [
+        0.0,
+        333.4
+       ],
+       [
+        0.0,
+        351.4
+       ]
+      ],
+      [
+       [
+        0.0,
+        351.4
+       ],
+       [
+        35.4,
+        351.4
+       ]
+      ],
+      [
+       [
+        35.4,
+        351.4
+       ],
+       [
+        58.35,
+        351.4
        ]
       ],
       [
@@ -12056,8 +12217,38 @@
         94.7
        ],
        [
+        74.75,
+        94.7
+       ]
+      ],
+      [
+       [
+        58.35,
+        351.4
+       ],
+       [
+        58.4,
+        333.6
+       ]
+      ],
+      [
+       [
+        74.75,
+        94.7
+       ],
+       [
         181.75,
         94.7
+       ]
+      ],
+      [
+       [
+        76.3,
+        192.3
+       ],
+       [
+        209.05,
+        192.3
        ]
       ],
       [
@@ -12066,7 +12257,7 @@
         94.7
        ],
        [
-        260.3,
+        234.35,
         94.7
        ]
       ],
@@ -12076,73 +12267,43 @@
         192.3
        ],
        [
-        258.35,
+        395.75,
         192.3
        ]
       ],
       [
        [
-        258.35,
+        234.35,
+        94.7
+       ],
+       [
+        234.3,
+        26.6
+       ]
+      ],
+      [
+       [
+        395.75,
         192.3
        ],
        [
-        258.4,
+        571.35,
+        192.3
+       ]
+      ],
+      [
+       [
+        571.35,
+        192.3
+       ],
+       [
+        571.4,
         114.5
-       ]
-      ],
-      [
-       [
-        260.3,
-        94.7
-       ],
-       [
-        266.75,
-        94.7
-       ]
-      ],
-      [
-       [
-        266.75,
-        94.7
-       ],
-       [
-        565.3,
-        94.7
-       ]
-      ],
-      [
-       [
-        565.3,
-        94.7
-       ],
-       [
-        571.75,
-        94.7
-       ]
-      ],
-      [
-       [
-        571.75,
-        94.7
-       ],
-       [
-        579.35,
-        94.7
-       ]
-      ],
-      [
-       [
-        579.35,
-        94.7
-       ],
-       [
-        579.4,
-        106.5
        ]
       ]
      ],
-     "targets": 2,
-     "reached": 2,
+     "targets": 3,
+     "reached": 3,
      "through": []
     },
     {
@@ -12161,6 +12322,16 @@
       [
        [
         0.0,
+        4.0
+       ],
+       [
+        26.0,
+        4.0
+       ]
+      ],
+      [
+       [
+        0.0,
         44.65
        ],
        [
@@ -12184,13 +12355,83 @@
         94.7
        ],
        [
+        0.0,
+        192.3
+       ]
+      ],
+      [
+       [
+        0.0,
+        94.7
+       ],
+       [
         56.5,
         94.7
        ]
       ],
       [
        [
+        0.0,
+        192.3
+       ],
+       [
+        0.0,
+        290.65
+       ]
+      ],
+      [
+       [
+        0.0,
+        290.65
+       ],
+       [
+        0.0,
+        333.4
+       ]
+      ],
+      [
+       [
+        0.0,
+        333.4
+       ],
+       [
+        10.8,
+        333.4
+       ]
+      ],
+      [
+       [
+        26.0,
+        4.0
+       ],
+       [
+        72.5,
+        4.0
+       ]
+      ],
+      [
+       [
         56.5,
+        94.7
+       ],
+       [
+        74.75,
+        94.7
+       ]
+      ],
+      [
+       [
+        72.5,
+        4.0
+       ],
+       [
+        121.5,
+        4.0
+       ]
+      ],
+      [
+       [
+        74.75,
         94.7
        ],
        [
@@ -12200,73 +12441,93 @@
       ],
       [
        [
+        121.5,
+        4.0
+       ],
+       [
+        190.55,
+        4.0
+       ]
+      ],
+      [
+       [
         181.75,
         94.7
        ],
        [
-        260.3,
+        234.35,
         94.7
        ]
       ],
       [
        [
-        260.3,
+        190.55,
+        4.0
+       ],
+       [
+        234.75,
+        4.0
+       ]
+      ],
+      [
+       [
+        234.35,
         94.7
        ],
        [
-        266.75,
+        327.25,
         94.7
        ]
       ],
       [
        [
-        266.75,
-        94.7
+        234.75,
+        4.0
        ],
        [
-        266.8,
-        114.4
+        234.8,
+        18.4
        ]
       ],
       [
        [
-        266.75,
+        327.25,
         94.7
        ],
        [
-        565.3,
-        94.7
-       ]
-      ],
-      [
-       [
-        565.3,
-        94.7
-       ],
-       [
-        571.75,
+        571.3,
         94.7
        ]
       ],
       [
        [
-        571.75,
+        571.3,
         94.7
        ],
        [
-        571.8,
-        114.4
+        587.75,
+        94.7
+       ]
+      ],
+      [
+       [
+        587.75,
+        94.7
+       ],
+       [
+        587.8,
+        106.4
        ]
       ]
      ],
-     "targets": 2,
-     "reached": 2,
+     "targets": 3,
+     "reached": 3,
      "through": []
     }
    ],
    "totals": {
-    "buildings": 26,
-    "staff_per_shift": 2290,
+    "buildings": 30,
+    "staff_per_shift": 2310,
     "residents": 0
    }
   }
@@ -13910,6 +14171,42 @@
      [
       13502.0,
       17370
+     ]
+    ]
+   },
+   {
+    "from": "water",
+    "to": "heavy~2",
+    "pts": [
+     [
+      12900,
+      14154.0
+     ],
+     [
+      12900,
+      10704.0
+     ],
+     [
+      16400,
+      10704.0
+     ]
+    ]
+   },
+   {
+    "from": "light2",
+    "to": "heavy2~2",
+    "pts": [
+     [
+      15160,
+      14034.0
+     ],
+     [
+      15160,
+      11104.0
+     ],
+     [
+      16400,
+      11104.0
      ]
     ]
    }
@@ -16098,7 +16395,7 @@
       10704.0
      ]
     ],
-    "jobs_per_shift": 2290
+    "jobs_per_shift": 2310
    },
    {
     "id": "bus.centre2",
@@ -16671,7 +16968,7 @@
       11104.0
      ]
     ],
-    "jobs_per_shift": 2290,
+    "jobs_per_shift": 2310,
     "reserve": true
    }
   ]
@@ -18390,7 +18687,7 @@
     "gamefiles.direct_connections"
    ],
    "status": "pass",
-   "detail": "16 buildings, 2 substations, 0 direct (F1-grid alignment not modelled)",
+   "detail": "17 buildings, 3 substations, 0 direct (F1-grid alignment not modelled)",
    "district": "heavy"
   },
   {
@@ -18401,7 +18698,7 @@
     "gamefiles.direct_connections"
    ],
    "status": "pass",
-   "detail": "16 buildings, 2 substations, 0 direct (F1-grid alignment not modelled)",
+   "detail": "17 buildings, 3 substations, 0 direct (F1-grid alignment not modelled)",
    "district": "heavy"
   },
   {
@@ -18801,7 +19098,7 @@
     "infra.power_chain"
    ],
    "status": "pass",
-   "detail": "0 run through a building; 5 of 5 reached along roads and footpaths",
+   "detail": "0 run through a building; 7 of 7 reached along roads and footpaths",
    "district": "heavy"
   },
   {
@@ -18821,7 +19118,7 @@
     "infra.water_chain"
    ],
    "status": "pass",
-   "detail": "0 run through a building; 2 of 2 reached along roads and footpaths",
+   "detail": "0 run through a building; 3 of 3 reached along roads and footpaths",
    "district": "heavy"
   },
   {
@@ -18831,7 +19128,7 @@
     "infra.sewage_chain"
    ],
    "status": "pass",
-   "detail": "0 run through a building; 2 of 2 reached along roads and footpaths",
+   "detail": "0 run through a building; 3 of 3 reached along roads and footpaths",
    "district": "heavy"
   },
   {
@@ -18843,7 +19140,7 @@
     "elec.substation_no_through"
    ],
    "status": "pass",
-   "detail": "4 substations, 1 transformer(s), 1 switch",
+   "detail": "4 substations, 1 transformer(s), 1 switch(es)",
    "district": "microdistrict"
   },
   {
@@ -18866,7 +19163,7 @@
     "elec.substation_no_through"
    ],
    "status": "pass",
-   "detail": "2 substations, 1 transformer(s), 1 switch",
+   "detail": "2 substations, 1 transformer(s), 1 switch(es)",
    "district": "centre"
   },
   {
@@ -18889,7 +19186,7 @@
     "elec.substation_no_through"
    ],
    "status": "pass",
-   "detail": "3 substations, 1 transformer(s), 1 switch",
+   "detail": "3 substations, 1 transformer(s), 1 switch(es)",
    "district": "water"
   },
   {
@@ -18912,7 +19209,7 @@
     "elec.substation_no_through"
    ],
    "status": "pass",
-   "detail": "1 substations, 1 transformer(s), 1 switch",
+   "detail": "1 substations, 1 transformer(s), 1 switch(es)",
    "district": "sewage"
   },
   {
@@ -18935,7 +19232,7 @@
     "elec.substation_no_through"
    ],
    "status": "pass",
-   "detail": "1 substations, 1 transformer(s), 1 switch",
+   "detail": "1 substations, 1 transformer(s), 1 switch(es)",
    "district": "waste"
   },
   {
@@ -18958,7 +19255,7 @@
     "elec.substation_no_through"
    ],
    "status": "pass",
-   "detail": "1 substations, 1 transformer(s), 1 switch",
+   "detail": "1 substations, 1 transformer(s), 1 switch(es)",
    "district": "food"
   },
   {
@@ -18981,7 +19278,7 @@
     "elec.substation_no_through"
    ],
    "status": "pass",
-   "detail": "1 substations, 1 transformer(s), 1 switch",
+   "detail": "1 substations, 1 transformer(s), 1 switch(es)",
    "district": "materials"
   },
   {
@@ -19004,7 +19301,7 @@
     "elec.substation_no_through"
    ],
    "status": "pass",
-   "detail": "2 substations, 1 transformer(s), 1 switch",
+   "detail": "2 substations, 1 transformer(s), 1 switch(es)",
    "district": "oil"
   },
   {
@@ -19027,7 +19324,7 @@
     "elec.substation_no_through"
    ],
    "status": "pass",
-   "detail": "1 substations, 1 transformer(s), 1 switch",
+   "detail": "1 substations, 1 transformer(s), 1 switch(es)",
    "district": "light"
   },
   {
@@ -19050,7 +19347,7 @@
     "elec.substation_no_through"
    ],
    "status": "pass",
-   "detail": "1 substations, 1 transformer(s), 1 switch",
+   "detail": "1 substations, 1 transformer(s), 1 switch(es)",
    "district": "airport"
   },
   {
@@ -19073,7 +19370,7 @@
     "elec.substation_no_through"
    ],
    "status": "pass",
-   "detail": "2 substations, 1 transformer(s), 1 switch",
+   "detail": "2 substations, 1 transformer(s), 2 switch(es)",
    "district": "heavy"
   },
   {
@@ -19084,7 +19381,7 @@
     "check.eletric_mw"
    ],
    "status": "pass",
-   "detail": "highest 1.50 MW",
+   "detail": "highest 1.62 MW",
    "district": "heavy"
   },
   {
@@ -19096,7 +19393,17 @@
     "check.eletric_mw"
    ],
    "status": "pass",
-   "detail": "known load 23.1 MW; coal plant 23.3 MW, abroad 18 MW",
+   "detail": "known load 23.1 MW; 2 coal plants 46.7 MW, abroad 18 MW",
+   "district": null
+  },
+  {
+   "id": "grid.plants_out",
+   "rule": "lines out of the heavy industry carry what the rest of the republic needs (19 MW per switch)",
+   "facts": [
+    "elec.node_limits"
+   ],
+   "status": "pass",
+   "detail": "rest needs 19.4 MW (known); 2 switches pass 38 MW, abroad 18 MW",
    "district": null
   },
   {
@@ -19116,7 +19423,7 @@
     "gamefiles.hv_switch_6"
    ],
    "status": "pass",
-   "detail": "42 switches, 41 lines between them",
+   "detail": "44 switches, 43 lines between them",
    "district": null
   },
   {
@@ -20034,7 +20341,7 @@
     "ind.mines_100pct"
    ],
    "status": "pass",
-   "detail": "960 t/day made, 830.25 t/day used",
+   "detail": "960 t/day made, 854.25 t/day used",
    "district": "heavy"
   },
   {
@@ -20092,7 +20399,7 @@
     "pop.ratio"
    ],
    "status": "pass",
-   "detail": "10606 jobs × 3 = 31818 workers needed; 34687 workers; unemployment 8.3%",
+   "detail": "10626 jobs × 3 = 31878 workers needed; 34687 workers; unemployment 8.1%",
    "district": null
   },
   {
@@ -20103,7 +20410,7 @@
     "pop.ratio"
    ],
    "status": "pass",
-   "detail": "4 microdistricts, 18920 residents; 11910 workers needed; unemployment 5.6%",
+   "detail": "4 microdistricts, 18920 residents; 11970 workers needed; unemployment 5.1%",
    "district": "heavy"
   },
   {

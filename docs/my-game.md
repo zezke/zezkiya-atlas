@@ -119,6 +119,7 @@ beginning", "You're overfocussing on that achievement, relax"), and Claude's pro
 | 16 | Homes are brick flats (residental_brick_5, no research tied to it in the game files) until prefab flats are available. Confirmed in my build menu (2026-12-02). |
 | 17 | No cableway stations or passenger heliports in the plan; Cableway Lover and Very Important Soviets are left for later. |
 | 18 | Exports: refinery fuel and bitumen, iron ore and steel, by rail through Somhasca (Factory Guide profit per factory, 1960 prices). |
+| 20 | Two coal power plants at 50,000, for margin (2026-12-02). |
 
 ## Site requests (2026-12-02)
 

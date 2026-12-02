@@ -49,7 +49,7 @@ function networks(s, upp) {
   return LAYERS.filter(l => shown.has(l.id)).map(l => {
     const list = l.id === "bus" ? D.networks.bus.map(b => ({ ...b, from: b.stops[0] })) : D.networks[l.id];
     return `<g class="net net-${l.id}" transform="translate(${l.off * upp} ${l.off * upp})">${list.map(e => {
-      const on = act.has(e.from) && act.has(e.to) && (!e.stops || e.stops.every(x => act.has(x)));
+      const base = x => x.split("~")[0], on = act.has(base(e.from)) && act.has(base(e.to)) && (!e.stops || e.stops.every(x => act.has(x)));
       return `<polyline points="${e.pts.map(p => p.join(",")).join(" ")}" fill="none" stroke="${l.colour}" stroke-width="${l.w * upp}" stroke-linejoin="round"
         ${l.dash ? `stroke-dasharray="${l.dash.map(x => x * upp).join(" ")}"` : ""} opacity="${on ? 0.9 : 0.2}"><title>${esc(l.label)}: ${esc(e.from)} – ${esc(e.to)}</title></polyline>`;
     }).join("")}</g>`;
@@ -181,7 +181,7 @@ function power(s) {
     <tr><td>From abroad, through Somhasca</td><td class="num">${fmt(src.foreign_mw, 0)}</td><td>at most; bought with rubles ${factLink("elec.foreign_connection")}</td></tr></tbody>
     <tfoot><tr><th>Known need</th><th class="num">${fmt(e.total, 1)}</th><th>${e.unknown} staffed buildings have no value; homes about double at night ${factLink("elec.night_load")}</th></tr></tfoot></table></div>
     <p>${count("eletric_switch_high_big")} high-voltage switches, ${count("eletric_transformator")} transformers and ${count("eletric_substation")} substations. High-voltage lines run from switch to switch; each district has its own transformer, and each substation its own medium-voltage line.
-    Two kinds of source on one grid can cause “ghost power”, which can halve what a switch carries: see the Ultimate Electrical Guide. A node carries at most 19 MW ${factLink("elec.node_limits")}, so the coal plant's full output only gets out if part of it is used in the heavy industry itself.</p>`;
+    Two kinds of source on one grid can cause “ghost power”, which can halve what a switch carries: see the Ultimate Electrical Guide. A node carries at most 19 MW ${factLink("elec.node_limits")}, so each coal plant has a switch and a line of its own; what a switch cannot pass is used in the heavy industry itself.</p>`;
 }
 
 // ---- food: crops behind the city's food, meat, alcohol and clothes (recipes from the game files)
