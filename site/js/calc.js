@@ -75,7 +75,7 @@ export function daysToTarget(target, perDay) {
 //   water treatment  = ceil(population / citizens one big plant serves)   (water.wtp_big_pop)
 //   sewage treatment = big plants for whole 44,000s, small ones for the rest (water.stp_*_pop)
 //   other districts  = each building: ceil(count in the 50k plan x population / plan population)
-//   yield-sized      = fields, food-chain factories: ceil(city need / yield); pumpjacks: ceil(oil use / yield)
+//   yield-sized      = food chain, chemical plants, woodcutting posts, pumpjacks, fields: ceil((city need + plant use) / yield)
 //   one-off districts (centre, customs, export point, airport, transfer) = 1 copy
 
 const ONE_OFF = new Set(["centre", "logistics", "west_export", "airport", "waste_transfer"]);
@@ -94,20 +94,17 @@ export function groupBuildings(buildings) {
   return [...m.values()];
 }
 
-/** Buildings sized by a yield: count = ceil(need / yield per building).
- *  p.yields {ref: output per building per day}, p.needPerWorker {ref: city need per worker per day},
- *  p.oilUse {ref: oil per building per day}: pumpjacks = ceil(oil used by the district's plants / oil yield). */
-function applyYields(groups, workers, p) {
-  if (!p.yields) return groups;
-  const up = x => Math.ceil(x - 1e-9);
-  const oil = groups.reduce((t, g) => t + (p.oilUse?.[g.ref] || 0) * g.count, 0);
-  return groups.map(g => {
-    const y = p.yields[g.ref];
-    if (!(y > 0)) return g;
-    if (p.needPerWorker?.[g.ref] !== undefined) return { ...g, count: up(workers * p.needPerWorker[g.ref] / y), rule: "yield" };
-    if (g.ref === "oil_mine" && oil > 0) return { ...g, count: up(oil / y), rule: "yield" };
-    return g;
-  });
+/** Buildings sized by a yield, worked through in the order of p.chain (users before producers):
+ *  count = ceil((workers x perWorker + sum of use[ref] x buildings of ref) / yield).
+ *  p.chain [{ref, yield, perWorker, use: {ref: amount per building per day}}]. Returns new districts. */
+function sizeByYield(list, workers, p) {
+  const total = use => list.reduce((t, d) => t + d.copies * d.groups.reduce((a, g) => a + (use?.[g.ref] || 0) * g.count, 0), 0);
+  for (const c of p.chain || []) {
+    if (!(c.yield > 0)) continue;
+    const count = Math.ceil((workers * (c.perWorker || 0) + total(c.use)) / c.yield - 1e-9);
+    list = list.map(d => ({ ...d, groups: d.groups.map(g => g.ref === c.ref ? { ...g, count, rule: "yield" } : g) }));
+  }
+  return list;
 }
 
 /** Output per building per day: $PRODUCTION rate x $WORKERS_NEEDED; `flat` (wells, pumpjacks) is already per building. */
@@ -135,7 +132,7 @@ export function scalePlan(population, districts, p) {
   const housed = nMd * mdRes;
   const water = housed / 100 * p.waterPer100;
   const workersHoused = housed / p.popPerWorker;
-  const out = [];
+  const list = [];
   for (const d of districts) {
     let groups = groupBuildings(d.buildings);
     let copies = 1;
@@ -156,11 +153,11 @@ export function scalePlan(population, districts, p) {
     } else {
       groups = groups.map(g => ({ ...g, count: population > 0 ? Math.ceil(g.count * factor) : 0, rule: "proportional" }));
     }
-    groups = applyYields(groups, workersHoused, p);
     if (population <= 0) copies = 0;
-    const staff = groups.reduce((s, g) => s + g.count * g.staff, 0) * copies;
-    out.push({ id: d.id, name: d.name, copies, groups, staff, residents: groups.reduce((s, g) => s + g.count * g.residents, 0) * copies });
+    list.push({ id: d.id, name: d.name, copies, groups });
   }
+  const sum = (d, k) => d.groups.reduce((t, g) => t + g.count * g[k], 0) * d.copies;
+  const out = sizeByYield(list, workersHoused, p).map(d => ({ ...d, staff: sum(d, "staff"), residents: sum(d, "residents") }));
   const jobs = out.reduce((s, d) => s + d.staff, 0);
   const workers = housed / p.popPerWorker;
   const workersNeeded = jobs * p.workersPerJob;

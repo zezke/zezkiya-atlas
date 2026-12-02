@@ -563,7 +563,6 @@ N_TOTAL = math.ceil(GOAL / MD_RESIDENTS)
 WORKERS = N_TOTAL * MD_RESIDENTS / POP_PER_1000_WORKERS
 FOOD = food_chain(WORKERS)
 FC = FOOD["factories"]
-N_FIELDS = FOOD["fields_handbook"]           # decision 19
 N_SPOL = math.ceil(WORKERS / 1000 * NEED["secret_police"][0] / staff(SPOL))
 
 DIST = []
@@ -572,6 +571,20 @@ def per_day(ref, tag_, res):
     return sum(a[1] for a in BLD[ref]["tags"].get(tag_, []) if a[0] == res) * staff(ref)
 
 
+def count_for(need, ref, res):
+    return math.ceil(need / per_day(ref, "$PRODUCTION", res) - 1e-9)
+
+
+# chemicals -> wood -> crops (game files, every plant at full staff); chemical plants take wood, oil and crops themselves
+CHEM_USERS = {"water_treatment_big": 2, "sewage_treatment_big": 1, "sewage_treatment_small": 1, "fabric_factory": FC["fabric_factory"],
+              "plastics_factory": 1, "eletronic_components_factory": 1}
+CHEM_NEED = sum(n * per_day(r, "$CONSUMPTION", "chemicals") for r, n in CHEM_USERS.items())
+N_CHEM = count_for(CHEM_NEED, "chemical_plant", "chemicals")
+WOOD_NEED = per_day("sawmill", "$CONSUMPTION", "wood") + N_CHEM * per_day("chemical_plant", "$CONSUMPTION", "wood")
+N_WOOD = count_for(WOOD_NEED, "woodcutting_post", "wood")
+CHEM_CROPS = N_CHEM * per_day("chemical_plant", "$CONSUMPTION", "plants")
+CROPS_NEED = FOOD["crops_total"] + CHEM_CROPS
+N_FIELDS = math.ceil(CROPS_NEED / FIELD_T)                 # decision 19
 N_STEEL = 2
 IRON_NEED = N_STEEL * per_day("steel_mill_v2", "$CONSUMPTION", "iron")
 COAL_NEED = N_STEEL * per_day("steel_mill_v2", "$CONSUMPTION", "coal") + sum(
@@ -645,8 +658,8 @@ DIST.append(district("food", "Food processing", "industry", [
     [{"text": f"Sized to the city's need: {FOOD['food']:.1f} t food, {FOOD['meat']:.1f} t meat, {FOOD['alcohol']:.1f} t alcohol a day.", "facts": ["pop.use.food", "pop.use.meat", "pop.use.alcohol", "fg.food_factory", "fg.slaughterhouse", "fg.distillery", "fg.livestock_farm"]}]))
 
 DIST.append(district("farmland", "Farmland", "farm", [("farm_large", 2, "farm"), ("field_big", N_FIELDS, "field")], 2400, [12300, 9600],
-    [{"out": f"{FOOD['crops_total']:.0f} t crops a day", "to": "food processing, fabric factory"}],
-    [{"text": f"{N_FIELDS} big fields for {FOOD['crops_total']:.1f} t of crops a day (decision 19, Stats Handbook): 25 t per ha per harvest × 4.81 ha ÷ 53 days = {FIELD_T:.2f} t per field per day. Best case: 100% fertility, machines, and no days lost between harvests.", "facts": ["farm.yield_noseasons", "farm.field_sizes", "farm.xls_constants"]},
+    [{"out": f"{CROPS_NEED:.0f} t crops a day", "to": "food processing, fabric factory, chemical plants"}],
+    [{"text": f"{N_FIELDS} big fields for {CROPS_NEED:.1f} t of crops a day, {CHEM_CROPS:.1f} of them for chemicals (decision 19, Stats Handbook): 25 t per ha per harvest × 4.81 ha ÷ 53 days = {FIELD_T:.2f} t per field per day. Best case: 100% fertility, machines, and no days lost between harvests.", "facts": ["farm.yield_noseasons", "farm.field_sizes", "farm.xls_constants"]},
      {"text": "Fields worked with machines need no workers.", "facts": ["ind.farms_no_workers", "gamefiles.field_big_workers"]},
      {"text": "Farmland is not affected by pollution: a filler between industry and homes.", "facts": ["poll.farmland_filler"]},
      {"text": "How many farm buildings the field area needs is not in docs/ (the farm calculator's 'level' is not explained): 2 is a guess.", "facts": ["farm.xls_constants"]}]))
@@ -654,10 +667,11 @@ DIST.append(district("farmland", "Farmland", "farm", [("farm_large", 2, "farm"),
 DIST.append(district("materials", "Building materials", "industry", [
     ("gravel_processing", 1, "gravel"), ("cement_plant_v3", 1, "cement"), ("concrete_plant_v2", 1, "concrete"),
     ("brick_factory_v2", 1, "bricks"), ("panels_factory_v3", 1, "prefab panels (later)"), ("asphalt_plant", 1, "asphalt"),
-    ("sawmill", 1, "boards"), ("woodcutting_post", 2, "wood")], 500, [CITY_E + 350, 15100],
+    ("sawmill", 1, "boards"), ("woodcutting_post", N_WOOD, "wood")], 500, [CITY_E + 350, 15100],
     [{"out": "bricks, concrete, asphalt, boards (prefab panels later)", "to": "construction offices"}],
     [{"text": "300 m standoff for sawmill and gravel.", "facts": ["poll.standoff.300"]},
      {"text": "Bricks first: the city is built of brick flats until prefab panels are available.", "facts": ["ingame.prefab_unavailable"]},
+     {"text": f"{N_WOOD} woodcutting posts: the sawmill and the chemical plants use {WOOD_NEED:.1f} t of wood a day, a post gives 62.5 (game files, full staff).", "facts": []},
      {"text": "Gravel deposits are not on the map screenshots yet; quarry position unknown.", "facts": []}]))
 
 def oil_use(ref):
@@ -665,15 +679,16 @@ def oil_use(ref):
 
 
 REF_OIL = oil_use("oil_rafinery_v2")                                    # 0.5 t per worker x 500 = 250 t/day
-OIL_NEED = REF_OIL + oil_use("plastics_factory") + oil_use("chemical_plant")
+OIL_NEED = REF_OIL + oil_use("plastics_factory") + N_CHEM * oil_use("chemical_plant")
 N_PUMP = math.ceil(OIL_NEED / tag("oil_mine", "$PRODUCTION", 1))
 DIST.append(district("oil", "Oil and chemicals", "industry", [
-    ("oil_mine", N_PUMP, "oil"), ("oil_rafinery_v2", 1, "refinery"), ("chemical_plant", 1, "chemicals"), ("plastics_factory", 1, "plastics"),
+    ("oil_mine", N_PUMP, "oil"), ("oil_rafinery_v2", 1, "refinery"), ("chemical_plant", N_CHEM, "chemicals"), ("plastics_factory", 1, "plastics"),
     ("rail_station_cargo2", 1, "rail")], 600, [11300, 13250],
     [{"out": "fuel and bitumen for export", "to": "Somhasca by rail"}, {"out": "chemicals, plastics", "to": "water treatment, light industry"}],
     [{"text": "Refinery and chemicals 1,250 m from homes; pumpjacks 500 m.", "facts": ["poll.standoff.1250", "poll.standoff.500a"]},
      {"text": "Fuel and bitumen are the main exports (decision 18): the most profit per factory in the Factory Guide.", "facts": ["profit.bitumen", "profit.fuel"]},
-     {"text": f"{N_PUMP} pumpjacks: the refinery takes 0.5 t of oil per worker a day × 500 workers = {REF_OIL:g} t, plastics and chemicals {OIL_NEED - REF_OIL:g} t more; a pumpjack gives 7 t a day at best, so this is the minimum.", "facts": ["gamefiles.refinery_oil", "gamefiles.pumpjack_oil", "ingame.pumpjack_best"]}]))
+     {"text": f"{N_CHEM} chemical plants: water and sewage treatment, fabric, plastics and electronic components use {CHEM_NEED:.2f} t of chemicals a day, a plant gives 0.81 (game files, full staff). Needs the chemistry_init research.", "facts": []},
+     {"text": f"{N_PUMP} pumpjacks: the refinery takes 0.5 t of oil per worker a day × 500 workers = {REF_OIL:g} t, plastics and chemicals {OIL_NEED - REF_OIL:.1f} t more; a pumpjack gives 7 t a day at best, so this is the minimum.", "facts": ["gamefiles.refinery_oil", "gamefiles.pumpjack_oil", "ingame.pumpjack_best"]}]))
 
 DIST.append(district("light", "Light industry and vehicle production", "industry", [
     ("fabric_factory", FC["fabric_factory"], "fabric"), ("clothing_factory", FC["clothing_factory"], "clothes"),
@@ -1052,8 +1067,8 @@ check("waste.local", "waste handled locally, within 2 km", ["waste.local_2km"], 
 
 # 11. food
 crops_grown = N_FIELDS * FIELD_T
-check("food.crops", "fields grow the crops for food, meat, alcohol and clothes (Stats Handbook yield, best case)", ["pop.use.food", "farm.yield_noseasons", "farm.xls_constants"],
-      "pass" if crops_grown >= FOOD["crops_total"] else "fail", f"{N_FIELDS} big fields × {FIELD_T:.2f} t = {crops_grown:.1f} t/day for {FOOD['crops_total']:.1f} t/day", "farmland")
+check("food.crops", "fields grow the crops for food, meat, alcohol, clothes and chemicals (Stats Handbook yield, best case)", ["pop.use.food", "farm.yield_noseasons", "farm.xls_constants"],
+      "pass" if crops_grown >= CROPS_NEED else "fail", f"{N_FIELDS} big fields × {FIELD_T:.2f} t = {crops_grown:.1f} t/day for {CROPS_NEED:.1f} t/day", "farmland")
 
 # 12. steel chain: each step covers the next (game files, full staff, full deposit quality)
 hv = [b["ref"] for d in DIST for b in d["buildings"] if d["id"] == "heavy" and b["ref"]]
@@ -1062,6 +1077,14 @@ for item, use in [("iron", IRON_NEED), ("coal", COAL_NEED), ("rawiron", N_IRON_P
     made = sum(per_day(r, "$PRODUCTION", item) for r in hv)
     check(f"chain.{item}", f"enough {item} for the plants that use it (full staff, full deposit quality)", ["ind.mines_100pct"], "pass" if made >= use else "fail",
           f"{made:g} t/day made, {use:g} t/day used", "heavy")
+
+# 13. chemicals, wood, oil: over every building in the plan
+every = [b["ref"] for d in DIST for b in d["buildings"] for _ in d["instances"] if b["ref"]]
+for item, did in [("chemicals", "oil"), ("wood", "materials"), ("oil", "oil")]:
+    made = sum(a[1] * (staff(r) or 1) for r in every for a in BLD[r]["tags"].get("$PRODUCTION", []) if a[0] == item)
+    use = sum(per_day(r, "$CONSUMPTION", item) for r in every)
+    check(f"chain.{item}", f"enough {item} for the plants that use it (full staff)", ["ingame.pumpjack_best"] if item == "oil" else [],
+          "pass" if made >= use - 1e-9 else "fail", f"{made:.2f} t/day made, {use:.2f} t/day used", did)
 
 # ---------------------------------------------------------------- totals and jobs
 for d in DIST:
@@ -1091,7 +1114,7 @@ check("cap.secret_police", "secret police staff (7 per 1,000 workers)", ["pop.ne
 
 summary = {"residents": total_res, "workers": round(workers_total), "jobs_per_shift": jobs, "workers_needed": need_workers,
            "unemployment_pct": round(unemp, 1), "microdistricts": len(MDS), "towns": {t: len(v) for t, v in TOWNS.items()},
-           "food": {k: (round(v, 3) if isinstance(v, float) else v) for k, v in FOOD.items() if k != "crops"} | {"crops": {k: round(v, 3) for k, v in FOOD["crops"].items()}},
+           "food": {k: (round(v, 3) if isinstance(v, float) else v) for k, v in FOOD.items() if k != "crops"} | {"crops": {k: round(v, 3) for k, v in FOOD["crops"].items()}, "crops_chemicals": round(CHEM_CROPS, 3)},
            "formula": {"workers": "residents ÷ 1.5 (pop.ratio)", "workers_needed": "jobs × 3 (evid.workers_x3)",
                        "unemployment": "(workers − workers_needed) ÷ workers",
                        "east_town": "ceil(heavy staff × 3 ÷ (0.9 × (microdistrict residents ÷ 1.5 − microdistrict staff × 3)))"}}
