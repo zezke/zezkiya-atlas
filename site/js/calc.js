@@ -398,6 +398,104 @@ export function pickBus(buses, year, jobs) {
   return ok.reduce((best, b) => Math.abs(b.capacity - target) < Math.abs(best.capacity - target) ? b : best);
 }
 
+/** Road graph from trunk edges [{from, to, pts}] and nodes [{id, pt, port}] (every stop is joined to its district's port). */
+export function roadGraph(edges, nodes) {
+  const key = p => p[0] + "," + p[1], adj = new Map(), at = new Map();
+  const join = (a, b) => {
+    const d = Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]);
+    if (!d) return;
+    for (const [x, y] of [[a, b], [b, a]]) { at.set(key(x), x); if (!adj.has(key(x))) adj.set(key(x), new Map()); adj.get(key(x)).set(key(y), d); }
+  };
+  const stops = nodes.map(n => n.pt);
+  for (const e of edges) for (let i = 1; i < e.pts.length; i++) {
+    const a = e.pts[i - 1], b = e.pts[i];
+    const on = stops.filter(p => Math.min(a[0], b[0]) <= p[0] && p[0] <= Math.max(a[0], b[0]) && Math.min(a[1], b[1]) <= p[1] && p[1] <= Math.max(a[1], b[1]) && (a[0] === b[0] || a[1] === b[1]));
+    const run = [a, ...on.sort((p, q) => Math.abs(p[0] - a[0]) + Math.abs(p[1] - a[1]) - Math.abs(q[0] - a[0]) - Math.abs(q[1] - a[1])), b];
+    for (let k = 1; k < run.length; k++) join(run[k - 1], run[k]);
+  }
+  for (const n of nodes) if (n.port) join(n.pt, n.port);
+  return { adj, at, key };
+}
+
+/** Shortest road distances from a point: {dist: Map key -> m, prev}. */
+export function roadFrom(g, pt) {
+  const s = g.key(pt), dist = new Map([[s, 0]]), prev = new Map(), open = new Set([s]);
+  while (open.size) {
+    let u = null;
+    for (const k of open) if (u === null || dist.get(k) < dist.get(u)) u = k;
+    open.delete(u);
+    for (const [v, d] of g.adj.get(u) || []) if (dist.get(u) + d < (dist.get(v) ?? Infinity)) { dist.set(v, dist.get(u) + d); prev.set(v, u); open.add(v); }
+  }
+  return { dist, prev };
+}
+
+/** Which microdistrict works where: minimum-cost flow in jobs, cost = distance cubed (long rides weigh most).
+ *  supply: jobs each microdistrict can fill; demand: jobs per workplace; dist[m][w] in metres. Returns flow[m][w]. */
+export function assignJobs(supply, demand, dist) {
+  const M = supply.length, W = demand.length, flow = supply.map(() => Array(W).fill(0));
+  const s = [...supply], d = [...demand], cost = dist.map(r => r.map(x => (x / 1000) ** 3));
+  for (let guard = 0; guard < 1000; guard++) {
+    // Bellman-Ford from all microdistricts with jobs left to a workplace still short
+    const dm = s.map(x => x > 1e-6 ? 0 : Infinity), dw = Array(W).fill(Infinity), pm = Array(M).fill(-1), pw = Array(W).fill(-1);
+    for (let ch = true, n = 0; ch && n < M + W + 2; n++) {
+      ch = false;
+      for (let m = 0; m < M; m++) for (let w = 0; w < W; w++) {
+        if (dm[m] + cost[m][w] < dw[w] - 1e-9) { dw[w] = dm[m] + cost[m][w]; pw[w] = m; ch = true; }
+        if (flow[m][w] > 1e-6 && dw[w] - cost[m][w] < dm[m] - 1e-9) { dm[m] = dw[w] - cost[m][w]; pm[m] = w; ch = true; }
+      }
+    }
+    let t = -1;
+    for (let w = 0; w < W; w++) if (d[w] > 1e-6 && dw[w] < Infinity && (t < 0 || dw[w] < dw[t])) t = w;
+    if (t < 0) break;
+    const path = [];
+    let w = t, m = pw[w], amount = d[t];
+    for (;;) { path.push([m, w, 1]); if (pm[m] < 0) break; path.push([m, pm[m], -1]); amount = Math.min(amount, flow[m][pm[m]]); w = pm[m]; m = pw[w]; }
+    amount = Math.min(amount, s[m]);
+    s[m] -= amount; d[t] -= amount;
+    for (const [a, b, sign] of path) flow[a][b] += sign * amount;
+  }
+  return flow;
+}
+
+/** Bus lines for one population. mds: [{id, pt, town, jobs}] (jobs = workers it can send ÷ workers per job); works: [{id, pt, town, jobs}].
+ *  A line calls at microdistricts, farthest first, then at its workplaces. Stops share a line only while every ride stays under
+ *  `detour` × its own road distance; workplaces under `small` jobs may join another line under the same rule. */
+export function busPlan(mds, works, g, { detour = 1.2, small = 150 } = {}) {
+  const trees = new Map(), tree = n => { if (!trees.has(n.id)) trees.set(n.id, roadFrom(g, n.pt)); return trees.get(n.id); };
+  const len = (a, b) => tree(a).dist.get(g.key(b.pt)) ?? Infinity;
+  const route = (a, b) => { const { prev } = tree(a), out = []; for (let k = g.key(b.pt); k !== undefined; k = prev.get(k)) out.push(g.at.get(k)); return out.reverse(); };
+  const ridesOf = (stops, ws) => {                    // metres from each microdistrict to each workplace on the line
+    const seq = [...stops, ...ws], cum = [0];
+    for (let i = 1; i < seq.length; i++) cum.push(cum[i - 1] + len(seq[i - 1], seq[i]));
+    return stops.flatMap((m, i) => ws.map((w, k) => ({ m, w, metres: cum[stops.length + k] - cum[i] })));
+  };
+  const ok = (stops, ws) => ridesOf(stops, ws).every(r => r.metres <= detour * len(r.m, r.w) + 1);
+  const lines = [];
+  for (const town of new Set(works.map(w => w.town))) {
+    const ms = mds.filter(m => m.town === town), ws = works.filter(w => w.town === town && w.jobs > 0);
+    const flow = assignJobs(ms.map(m => m.jobs), ws.map(w => w.jobs), ms.map(m => ws.map(w => len(m, w))));
+    const order = ws.map((w, k) => ({ w, k })).sort((a, b) => b.w.jobs - a.w.jobs);
+    for (const { w, k } of order) {
+      const from = ms.map((m, i) => ({ m, jobs: flow[i][k] })).filter(x => x.jobs > 1e-6).sort((a, b) => len(b.m, w) - len(a.m, w));
+      for (const x of from) {
+        const joined = w.jobs < small && lines.find(l => l.town === town && l.mds.some(m => m.id === x.m.id) && !l.works.includes(w) && ok(l.mds, [...l.works, w]));
+        if (joined) { joined.works.push(w); joined.jobs += x.jobs; continue; }
+        const same = lines.find(l => l.works.length === 1 && l.works[0] === w && ok([...l.mds, x.m], l.works));
+        if (same) { same.mds.push(x.m); same.jobs += x.jobs; } else lines.push({ town, mds: [x.m], works: [w], jobs: x.jobs });
+      }
+    }
+  }
+  return lines.map(l => {
+    const seq = [...l.mds, ...l.works], pts = [];
+    for (let i = 1; i < seq.length; i++) pts.push(...route(seq[i - 1], seq[i]).slice(i > 1 ? 1 : 0));
+    const rides = ridesOf(l.mds, l.works);
+    return { town: l.town, stops: seq.map(x => x.id), mds: l.mds.map(m => m.id), works: l.works.map(w => w.id), jobs: Math.round(l.jobs), pts, longest: Math.max(...rides.map(r => r.metres)) };
+  });
+}
+
+/** Seconds from bus stop to bus stop at slow speed: the wait plus the ride at the bus's top speed (km/h ÷ 3.6 = m/s). */
+export function rideSeconds(metres, speedKmh, waitS) { return waitS + metres / (speedKmh / 3.6); }
+
 // ---------------------------------------------------------------- zoomable drawings and labels
 /** Smallest box [x, y, w, h] with height/width = aspect that contains `box`, same centre. */
 export function fitBox([x, y, w, h], aspect) {

@@ -1,7 +1,7 @@
 // Overview: map of the republic + population control. All maths in calc.js (scalePlan, perWorkersPerDay).
 import { $, esc, load, fmt, factLink, factHref } from "./common.js";
 import { zoomable, detail, labels, labelText, hud, hudBoxes } from "./plandraw.js";
-import { scalePlan, neededBuildings, powerLoad, mwhPerDay, textBox, dropOverlaps, perWorkersPerDay, foodChain, buildingYield, fieldYield, pickYield, polylineLength, lineVehicles, pickBus } from "./calc.js";
+import { scalePlan, neededBuildings, powerLoad, mwhPerDay, textBox, dropOverlaps, perWorkersPerDay, foodChain, buildingYield, fieldYield, pickYield, polylineLength, lineVehicles, pickBus, roadGraph, busPlan, rideSeconds } from "./calc.js";
 
 const [D, F, B, V] = await Promise.all([load("data/districts.json"), load("data/facts.json"), load("data/buildings.json"), load("data/vehicles.json")]);
 const fact = new Map(F.facts.map(f => [f.id, f]));
@@ -44,10 +44,24 @@ function activeIds(s) {
   }
   return act;
 }
+const ROADS = roadGraph(D.networks.road, D.nodes);
+let busCache = null;
+/** Bus lines for the plan being shown (calc.js busPlan): microdistricts in use, and the jobs of the buildings needed. */
+function linesOf(s) {
+  if (busCache?.s === s) return busCache.lines;
+  const md = D.districts.find(d => d.id === "microdistrict"), spare = s.housed / s.microdistricts / P.popPerWorker / P.workersPerJob - md.buildings.reduce((t, b) => t + (b.staff || 0), 0);
+  const mds = md.instances.slice(0, s.microdistricts).map(i => ({ ...nodeDistrict.get(i.id), jobs: spare })), works = [];
+  for (const d of D.districts) if (d.id !== "microdistrict") neededBuildings(d, s.districts.find(x => x.id === d.id)).forEach((row, i) => {
+    const jobs = row.reduce((t, on, k) => t + (on ? d.buildings[k].staff || 0 : 0), 0);
+    if (jobs) works.push({ ...nodeDistrict.get(d.instances[i].id), town: d.id === "heavy" ? "east" : "main", jobs });
+  });
+  busCache = { s, lines: s.microdistricts ? busPlan(mds, works, ROADS) : [] };
+  return busCache.lines;
+}
 function networks(s, upp, pick) {
   const act = activeIds(s);
   return LAYERS.filter(l => shown.has(l.id) && pick(l.id)).map(l => {
-    const list = l.id === "bus" ? D.networks.bus.map(b => ({ ...b, from: b.stops[0] })) : D.networks[l.id];
+    const list = l.id === "bus" ? linesOf(s).map(b => ({ ...b, from: b.stops[0], to: b.stops.at(-1) })) : D.networks[l.id];
     return `<g class="net net-${l.id}" transform="translate(${l.off * upp} ${l.off * upp})">${list.map(e => {
       const base = x => x.split("~")[0], on = act.has(base(e.from)) && act.has(base(e.to)) && (!e.stops || e.stops.every(x => act.has(x)));
       return `<polyline points="${e.pts.map(p => p.join(",")).join(" ")}" fill="none" stroke="${e.treated ? "#2a9d8f" : l.colour}" stroke-width="${l.w * upp}" stroke-linejoin="round"
@@ -149,26 +163,22 @@ const BUSES = V.vehicles.filter(x => x.id.startsWith("bus") && x.tags["$RESOURCE
   .map(x => ({ id: x.id, name: x.name, capacity: x.tags["$RESOURCE_CAPACITY"]?.[0]?.[0], speed: x.tags["$MOVEMENT_SPEED"]?.[0]?.[0],
     from: x.tags["$AVAILABLE"]?.[0]?.[0], to: x.tags["$AVAILABLE"]?.[0]?.[1] }));
 function busLines(s) {
-  const act = activeIds(s);
-  const jobsAt = new Map();
-  for (const d of D.districts) neededBuildings(d, s.districts.find(x => x.id === d.id)).forEach((row, i) => jobsAt.set(d.instances[i].id, row.reduce((t, on, k) => t + (on ? d.buildings[k].staff || 0 : 0), 0)));
-  const isMd = x => D.nodes.find(n => n.id === x).district === "microdistrict";
-  const lineJobs = l => l.stops.filter(x => !isMd(x)).reduce((t, x) => t + jobsAt.get(x), 0);
-  const rows = D.networks.bus.filter(l => lineJobs(l) > 0 && l.stops.some(x => act.has(x) && D.nodes.find(n => n.id === x)?.district === "microdistrict")).map(l => {
-    const len = polylineLength(l.pts), circuit = 2 * len / 1000;
-    const bus = pickBus(BUSES, YEAR, lineJobs(l));
-    const n = bus ? lineVehicles(circuit, bus.speed, INTERVAL) : null;
-    const d = D.districts.find(x => x.id === l.district);
-    const serves = l.serves.map(x => D.districts.find(y => y.id === x));
-    return `<tr><td>${serves.map(x => `<a href="districts/${x.id}.html">${esc(x.name)}</a>`).join(", ")}</td><td>${esc(l.town)} town · ${l.stops.length} stops</td>
-      <td class="num">${fmt(lineJobs(l), 0)}</td><td class="num">${fmt(circuit, 1)} km</td>
-      <td>${bus ? `${esc(bus.name)} <span class="sub">${bus.capacity} seats, ${bus.speed} km/h</span>` : "—"}</td><td class="num">${n ?? "—"}</td></tr>`;
-  }).join("");
-  $("#buses").innerHTML = `<div class="table-wrap"><table class="data"><thead><tr><th>Workplaces on the line</th><th>Line starts in</th><th class="num">Jobs/shift</th><th class="num">Circuit</th><th>Bus (${YEAR})</th><th class="num">Buses</th></tr></thead>
+  const limit = v("jobs.travel_5h", "seconds");
+  const list = linesOf(s).map(l => {
+    const bus = pickBus(BUSES, YEAR, l.jobs), circuit = 2 * polylineLength(l.pts) / 1000;
+    return { ...l, bus, circuit, n: bus && lineVehicles(circuit, bus.speed, INTERVAL), sec: bus && rideSeconds(l.longest, bus.speed, INTERVAL) };
+  });
+  const over = list.filter(l => l.sec > limit).length, far = list.filter(l => l.longest > v("evid.commute_2km") * 1000).length;
+  const name = x => { const n = nodeDistrict.get(x); return `<a href="districts/${n.district}.html">${esc(x)}</a>`; };
+  const rows = list.map(l => `<tr><td>${l.works.map(name).join(", ")}</td><td>${l.mds.map(name).join(" → ")}</td>
+      <td class="num">${fmt(l.jobs, 0)}</td><td class="num">${fmt(l.longest / 1000, 1)} km</td><td class="num">${fmt(l.sec, 0)} s</td><td class="num">${fmt(l.circuit, 1)} km</td>
+      <td>${l.bus ? `${esc(l.bus.name)} <span class="sub">${l.bus.capacity} seats, ${l.bus.speed} km/h</span>` : "—"}</td><td class="num">${l.n ?? "—"}</td></tr>`).join("");
+  $("#buses").innerHTML = `<p>${list.length} lines. Longest ride ${fmt(Math.max(0, ...list.map(l => l.sec)), 0)} s; ${over} above the ${limit} s at which citizens get upset ${factLink("jobs.travel_5h")}; ${far} of ${list.length} above the ${v("evid.commute_2km")} km the guide advises ${factLink("evid.commute_2km")}.</p>
+    <div class="table-wrap"><table class="data"><thead><tr><th>Workplaces</th><th>Calls at</th><th class="num">Jobs/shift</th><th class="num">Longest ride</th><th class="num">Time</th><th class="num">Circuit</th><th>Bus (${YEAR})</th><th class="num">Buses</th></tr></thead>
     <tbody>${rows}</tbody></table></div>
-    <p class="sub">Each microdistrict has two bus stops: every home is within ${fmt(Math.min(...v("walk.distance")), 0)} m walk of one ${factLink("walk.distance")}. A line calls at every microdistrict of its town, farthest first, then at its workplaces; workplaces with fewer than 150 jobs per shift share the line of the nearest bigger one.
-    Bus: available in ${YEAR}, capacity nearest jobs ÷ 3.5 ${factLink("transit.capacity_fraction", "(1/3–1/4 of the jobs)")}. Buses = 3600 × circuit km ÷ (speed × ${INTERVAL} s interval) ${factLink("transit.vehicles_formula", "(formula)")} ${factLink("transit.interval_start", "(interval)")}, rounded up; the circuit is twice the route.
-    Routes are a sketch: two straight legs between stops; speed is the bus's top speed, so these are minimums.</p>`;
+    <p class="sub">Each microdistrict has two bus stops: every home is within ${fmt(Math.min(...v("walk.distance")), 0)} m walk of one ${factLink("walk.distance")}. Each workplace gets only as many microdistricts as it needs, the nearest along the trunk roads (longest rides weigh most). Stops share a line only while every ride stays within 1.2 × its own road distance (my choice).
+    Time = ${INTERVAL} s wait + ride ÷ (bus top speed ÷ 3.6), without stops, traffic or slower roads, so it is a minimum ${factLink("time.speed_km_per_day")}.
+    Bus: available in ${YEAR}, capacity nearest jobs ÷ 3.5 ${factLink("transit.capacity_fraction", "(1/3–1/4 of the jobs)")}. Buses = 3600 × circuit km ÷ (speed × ${INTERVAL} s interval) ${factLink("transit.vehicles_formula", "(formula)")} ${factLink("transit.interval_start", "(interval)")}, rounded up; the circuit is twice the route.</p>`;
 }
 
 // ---- power: where it comes from and how it is spread
@@ -298,7 +308,7 @@ $("#rules").innerHTML = `<ul>
   <li>Food-chain factories = city need ÷ <a href="#yields">yield</a>; chemical plants, woodcutting posts and pumpjacks = what the plants use ÷ yield; fields = both ÷ yield; rounded up.</li>
   <li>Above the plan a second site of each growing district comes into use, with only the buildings that are needed; pumps, water towers and outlets come once per site.</li>
   <li>Town centre, customs, export point, airport and waste transfer: one each; secret police in the centre scale with the population (7 per 1,000 workers ${factLink("pop.need.secret_police")}).</li>
-  <li>Two towns (decision 15): ${D.summary.towns.main} microdistricts by Somhasca and ${D.summary.towns.east} by the heavy industry, so every workplace is within 2 km of homes ${factLink("evid.commute_2km")}. Both grow together.</li>
+  <li>Two towns (decision 15): ${D.summary.towns.main} microdistricts by Somhasca and ${D.summary.towns.east} by the heavy industry, so heavy-industry workers live near it; rides are in <a href="#buses">Getting to work</a>. Both grow together.</li>
   <li>Workers = population ÷ 1.5 ${factLink("pop.ratio")}; workers needed = jobs × 3 ${factLink("evid.workers_x3")}.</li></ul>`;
 
 function s0() { return scalePlan(GOAL, D.districts, P); }

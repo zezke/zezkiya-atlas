@@ -206,3 +206,35 @@ test("grid: every powered district has a switch and one transformer per six subs
     if (n("eletric_substation")) assert.ok(n("eletric_switch_high_big") >= 1 && n("eletric_transformator") * fact("elec.transformer").value.medium >= n("eletric_substation"), d.id);
   }
 });
+
+import { roadGraph, busPlan, assignJobs, rideSeconds, pickBus as pick, neededBuildings as needed } from "../site/js/calc.js";
+test("assignJobs: nearest first, reroutes when that shortens the long rides, never more than a supply", () => {
+  assert.deepEqual(assignJobs([10], [4, 6], [[1000, 2000]]), [[4, 6]]);
+  const f = assignJobs([5, 5], [5, 5], [[1000, 2000], [1000, 9000]]);
+  assert.deepEqual(f, [[0, 5], [5, 0]]);
+});
+test("rideSeconds: 40 s wait + 1 km at 60 km/h (60 s)", () => assert.equal(Math.round(rideSeconds(1000, 60, 40)), 100));
+test("bus lines: every job is served, along roads, within the 450 s travel limit at every population", () => {
+  const D = JSON.parse(readFileSync(new URL("../site/data/districts.json", import.meta.url)));
+  const V = JSON.parse(readFileSync(new URL("../site/data/vehicles.json", import.meta.url)));
+  const buses = V.vehicles.filter(x => x.id.startsWith("bus") && x.tags["$RESOURCE_TRANSPORT_TYPE"]?.[0]?.[0] === "RESOURCE_TRANSPORT_PASSANGER")
+    .map(x => ({ capacity: x.tags["$RESOURCE_CAPACITY"]?.[0]?.[0], speed: x.tags["$MOVEMENT_SPEED"]?.[0]?.[0], from: x.tags["$AVAILABLE"]?.[0]?.[0], to: x.tags["$AVAILABLE"]?.[0]?.[1] }));
+  const g = roadGraph(D.networks.road, D.nodes), N = new Map(D.nodes.map(n => [n.id, n])), md = D.districts.find(d => d.id === "microdistrict");
+  const own = md.buildings.reduce((t, b) => t + (b.staff || 0), 0), bad = [];
+  for (let n = 1000; n <= 100000; n += 1000) {
+    const s = scalePlan(n, D.districts, { ...P, minUnemployment: 5, maxUnemployment: 20 });
+    const mds = md.instances.slice(0, s.microdistricts).map(i => ({ ...N.get(i.id), jobs: s.housed / s.microdistricts / P.popPerWorker / P.workersPerJob - own }));
+    const works = [];
+    for (const d of D.districts) if (d.id !== "microdistrict") needed(d, s.districts.find(x => x.id === d.id)).forEach((row, i) => {
+      const jobs = row.reduce((t, on, k) => t + (on ? d.buildings[k].staff || 0 : 0), 0);
+      if (jobs) works.push({ ...N.get(d.instances[i].id), town: d.id === "heavy" ? "east" : "main", jobs });
+    });
+    const lines = busPlan(mds, works, g), want = works.reduce((t, w) => t + w.jobs, 0), got = lines.reduce((t, l) => t + l.jobs, 0);
+    if (Math.abs(want - got) > lines.length) bad.push(`${n}: ${got} of ${want} jobs`);
+    for (const l of lines) {
+      const sec = rideSeconds(l.longest, pick(buses, 1970, l.jobs).speed, fact("transit.interval_start").value.start);
+      if (!(sec <= fact("jobs.travel_5h").value.seconds)) bad.push(`${n} ${l.stops.join(">")}: ${Math.round(sec)} s`);
+    }
+  }
+  assert.deepEqual(bad, []);
+});

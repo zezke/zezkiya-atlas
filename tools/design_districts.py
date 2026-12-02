@@ -31,7 +31,6 @@ SUB_HALF = fv("elec.substation_range", "side")        # 249 m to the sides
 WATER_SUB_HALF = fv("water.substation_range", "side")
 WORKERS_PER_JOB = fv("evid.workers_x3", "factor")     # 3
 EXTRA_MIN, EXTRA_MAX = fv("evid.workers_x3", "extra_min"), fv("evid.workers_x3", "extra_max")
-COMMUTE = fv("evid.commute_2km") * 1000
 WELL_CLEAR = fv("water.well_quality", "radius_m")     # 200 m
 NEED = {  # per 1,000 workers (Population needs), with reserve
     "sport": (fv("pop.need.sport"), 0), "culture": (fv("pop.need.culture"), 0),
@@ -979,7 +978,7 @@ ON_RAIL = {"steel_mill_v2", "rail_station_rumble_loading_v2", "iron_mine"}
 DIST.append(district("heavy", "Heavy industry (east hills)", "industry", [h for h in HEAVY if h[0] not in ON_RAIL], 900, HEAVY_O,
     [{"out": "steel and iron ore for export, electricity", "to": "Somhasca by rail; power lines"}, {"out": "mechanical components", "to": "light industry"}],
     [{"text": "On the east-hill coal and iron deposits; iron mines 1,000 m from homes.", "facts": ["poll.standoff.1000"]},
-     {"text": "Workers live in the east town just south (decision 15), within 2 km.", "facts": ["evid.commute_2km"]},
+     {"text": "Workers live in the east town just south (decision 15).", "facts": []},
      {"text": "Steel mills take a high-voltage line of their own (game file); the rest draw from substations.", "facts": ["gamefiles.direct_connections"]},
      {"text": f"{N_IRON_PROC} iron and {N_COAL_PROC} coal processing plants: the steel mills use {IRON_NEED:g} t of iron a day, and the mills, power plant, cement plant and brick factory {COAL_NEED:g} t of coal (game files, full staff).", "facts": []},
      {"text": "Steel and iron ore are exports (decision 18). Steel loads on the mills' own tracks (game files); iron ore goes by conveyor from the mines to the train aggregate loading station. One conveyor engine moves at most 600 t a day, a mine makes up to 1,000.", "facts": ["profit.steel", "profit.iron_ore", "ind.conveyor_segment", "ind.conveyor_600"]}],
@@ -1110,19 +1109,6 @@ def around(a, b):
     return [list(a), list(b)]
 
 
-def l_route(a, b, skip):
-    """Two-leg route from node a to node b; the leg order that crosses fewer district areas wins."""
-    pa, pb = a["pt"], b["pt"]
-    best = None
-    for mid in ([pb[0], pa[1]], [pa[0], pb[1]]):
-        pts = [pa, mid, pb]
-        hits = sum(1 for r in RECTS if not any(r is s for s in skip) and
-                   any(seg_rect_dist(tuple(p), tuple(q), r) < 0.01 for p, q in zip(pts, pts[1:])))
-        if best is None or hits < best[0]:
-            best = (hits, pts)
-    return [list(p) for p in best[1] if True]
-
-
 def tree(sources, members):
     """Prim's tree grown from the sources: each step joins the member closest (L-distance) to the tree."""
     inside, edges = list(sources), []
@@ -1238,69 +1224,11 @@ for a, b in [("somhasca", "logistics"), ("logistics", "oil"), ("logistics", "hea
     na, nb = rail_node(a), rail_node(b)
     NET["rail"].append({"from": a, "to": b, "pts": (add_grid_line(na["port"]), add_grid_line(nb["port"]), around(na["port"], nb["port"]))[2]})
 
-# bus lines: one per workplace; it calls at every stop of the nearest town, farthest first, then runs to the workplace
-road_adj = {}
-for e in NET["road"]:
-    road_adj.setdefault(e["from"], []).append((e["to"], e["pts"]))
-    road_adj.setdefault(e["to"], []).append((e["from"], e["pts"][::-1]))
-
-
-def road_path(a, b):
-    stack, seen = [(a, [NODE[a]["pt"]])], {a}
-    while stack:
-        u, pts = stack.pop()
-        if u == b:
-            return pts
-        for v, seg in road_adj.get(u, []):
-            if v not in seen:
-                seen.add(v)
-                stack.append((v, pts + seg[1:]))
-    return None
-
-
+# bus lines depend on the population: site/js/calc.js busPlan() works them out along the trunk roads
 TOWNS, TOWNS2 = {}, {}
 for n in NODES:
     if n["district"] == "microdistrict":
         (TOWNS2 if n.get("reserve") else TOWNS).setdefault(n["town"], []).append(n["id"])
-NET["bus"] = []
-BIG_LINE = 150      # workplaces with fewer jobs per shift join the line of the nearest bigger workplace (my choice)
-work = [(d, inst) for d in DIST if d["id"] != "microdistrict" and any(b.get("staff") for b in d["buildings"]) for inst in d["instances"]]
-jobs_of = {inst["id"]: sum(b.get("staff", 0) for b in d["buildings"]) for d, inst in work}
-dist_of = {inst["id"]: d["id"] for d, inst in work}
-town_of = {i: ("east" if dist_of[i] == "heavy" else "main") for i in jobs_of}
-SECOND_IDS = {i["id"] for d in DIST if d["id"] != "microdistrict" for i in d["instances"] if i.get("reserve")}
-
-
-def bus_lines(ids, towns, extra):
-    """Lines from a town's microdistricts to its workplaces. The plan's lines use the plan's microdistricts;
-    the second sites are served by the reserve microdistricts."""
-    big = [i for i in ids if jobs_of[i] >= BIG_LINE]
-    groups = {i: [i] for i in big}
-    for i in ids:
-        if i not in groups:
-            hosts = [h for h in big if town_of[h] == town_of[i]]
-            groups[min(hosts, key=lambda h: math.dist(NODE[h]["pt"], NODE[i]["pt"]))].append(i)
-    for host, members in groups.items():
-        town = town_of[host]
-        left = list(towns[town])
-        seq = [max(left, key=lambda m: math.dist(NODE[m]["pt"], NODE[host]["pt"]))]     # start at the far end of the town
-        left.remove(seq[0])
-        left += members
-        while left:                                   # then the nearest stop next: the town's microdistricts first, then workplaces
-            pool = [m for m in left if m in towns[town]] or left
-            nxt = min(pool, key=lambda m: math.dist(NODE[m]["pt"], NODE[seq[-1]]["pt"]))
-            seq.append(nxt)
-            left.remove(nxt)
-        pts = [NODE[seq[0]]["pt"]]
-        for u, v in zip(seq, seq[1:]):
-            pts += l_route(NODE[u], NODE[v], [x for x in (NODE[u]["rect"], NODE[v]["rect"]) if x])[1:]
-        NET["bus"].append({"id": f"bus.{host}", "district": dist_of[host], "to": host, "serves": [dist_of[m] for m in seq if m in members], "town": town,
-                           "stops": seq, "pts": pts, "jobs_per_shift": sum(jobs_of[m] for m in members), **extra})
-
-
-bus_lines([i for i in jobs_of if i not in SECOND_IDS], TOWNS, {})
-bus_lines([i for i in jobs_of if i in SECOND_IDS], TOWNS2, {"reserve": True})
-
 
 # ---------------------------------------------------------------- checks
 checks = []
@@ -1498,17 +1426,12 @@ for _, b, r in abs_rects(W):
         check(f"well.{int(b['x'])}", "water well at least 200 m from other buildings", ["water.well_quality"],
               "pass" if near >= WELL_CLEAR else "fail", f"{near:.0f} m to the nearest building", "water")
 
-# 8. commute: workplaces within 2 km of the town their bus line starts in
+# each town's area
 town_rect = {}
 for t, ids in TOWNS.items():
-    ids = ids + TOWNS2.get(t, [])
-    rs = [NODE[i]["rect"] for i in ids]
+    rs = [NODE[i]["rect"] for i in ids + TOWNS2.get(t, [])]
     x0, y0 = min(r["x"] for r in rs), min(r["y"] for r in rs)
     town_rect[t] = {"x": x0, "y": y0, "w": max(r["x"] + r["w"] for r in rs) - x0, "h": max(r["y"] + r["h"] for r in rs) - y0}
-for wid in jobs_of:
-    gap = rect_gap(NODE[wid]["rect"], town_rect[town_of[wid]])
-    check(f"commute.{wid}", "workplaces within 2 km of homes (direct commute)", ["evid.commute_2km"],
-          "pass" if gap <= COMMUTE else "fail", f"{gap:.0f} m from the {town_of[wid]} town", dist_of[wid])
 
 # 9. water, sewage, pipe lengths
 total_res = res * len(MDS)
@@ -1615,11 +1538,11 @@ meta = {
     "design_choices": [
         {"choice": f"Home: {BLD[HOME]['name']} ({HOME}), {residents(HOME)} residents, {size(HOME)[0]} × {size(HOME)[1]} m", "why": "the largest brick flat with no research tied to it in the game files; prefab flats are not available yet (decision 16)", "facts": ["check.residents_tag", "ingame.prefab_unavailable", "ingame.brick_menu"]},
         {"choice": f"Microdistrict {MD_W} × {MD_RES} m of homes in 100 m cells, plus roads and bus stops on the north and south edges", "why": "every home within 380 m walk of the services in the middle; diagonal footpaths shorten corner walks", "facts": ["walk.distance", "city.services_centre"]},
-        {"choice": f"{N_MAIN} microdistricts in the main town by Somhasca, {N_EAST} in the east town by the heavy industry", "why": "decision 15: a second town so heavy-industry workers commute under 2 km", "facts": ["evid.commute_2km", "city.start_near_customs"]},
+        {"choice": f"{N_MAIN} microdistricts in the main town by Somhasca, {N_EAST} in the east town by the heavy industry", "why": "decision 15: a second town so heavy-industry workers live near it", "facts": ["city.start_near_customs"]},
         {"choice": f"{len(RESERVE)} reserve microdistricts and {len(SECOND)} second sites for populations up to 100,000", "why": "the slider goes to 100,000; twice the plan, so a second site of each growing district; buildings not needed at a population are drawn faded", "facts": ["my.slider.range"]},
         {"choice": "Substations placed greedily until every building that uses power, water or sewage is inside a range box; lines and pipes follow the roads and footpaths", "why": "homes, services and most factories have no wire or pipe connection in the game files", "facts": ["gamefiles.direct_connections", "elec.substation_range"]},
         {"choice": "A building is taken to draw power if it has workers, residents or an $ELETRIC_CONSUMPTION tag, and water/sewage if it has workers or residents (unless a *_DISABLE tag says otherwise)", "why": "my reading of the game-file tags; what each tag does is not in docs/ (missing: gamefiles.tag_meanings)", "facts": ["water.worker", "water.citizen_home"]},
-        {"choice": f"Trunk networks are trees grown from the sources, with two-leg routes. Bus lines call at every stop of the town, then at the workplaces; workplaces under {BIG_LINE} jobs per shift share the line of the nearest bigger one. The heavy industry is served from the east town, everything else from the main town", "why": "a sketch of the connections: exact routes depend on the terrain in the game", "facts": ["city.transit_first", "evid.commute_2km"]},
+        {"choice": f"Trunk networks are trees grown from the sources, routed around the districts. Bus lines follow the trunk roads; each workplace gets the nearest microdistricts it needs (calc.js busPlan). The heavy industry is served from the east town, everything else from the main town", "why": "a sketch of the connections: exact routes depend on the terrain in the game", "facts": ["city.transit_first", "evid.commute_2km"]},
         {"choice": f"Clearance of {CLEAR} m between footprints and path/road centrelines", "why": "path and road widths are not in docs/ (missing: paths.surfaces)", "facts": []},
     ],
 }
