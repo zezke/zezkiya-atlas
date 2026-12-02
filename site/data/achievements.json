@@ -6,6 +6,7 @@
    "allowed": "settings allow it, nothing to build",
    "separate": "separate campaign missions",
    "unclear": "allowed, but the mechanics are not in docs/",
+   "later": "possible, but not in the plan for now",
    "out": "not possible with my settings",
    "dlc": "needs the Space Program DLC"
   }
@@ -99,6 +100,7 @@
     "waste_transfer",
     "waste",
     "food",
+    "farmland",
     "materials",
     "heavy",
     "oil",
@@ -124,9 +126,9 @@
      "missing": "households"
     },
     {
-     "text": "The planned homes (prefab) need Brutalism and panel research; early homes are brick flats.",
+     "text": "Homes are brick flats until prefab flats are available (decision 16).",
      "facts": [
-      "check.residents_tag"
+      "ingame.prefab_unavailable"
      ]
     }
    ],
@@ -240,11 +242,9 @@
    "id": "VeryImportantSoviets",
    "name": "Very Important Soviets",
    "fact": "ach.vip",
-   "status": "planned",
-   "needs": "Operate 5 domestic passenger helicopter lines: one passenger heliport per microdistrict.",
-   "districts": [
-    "microdistrict"
-   ],
+   "status": "later",
+   "needs": "Operate 5 domestic passenger helicopter lines. Not in the plan for now (decision 17): add heliports later.",
+   "districts": [],
    "buildings": [
     "passengerheliport"
    ],
@@ -258,12 +258,9 @@
    "id": "CablewayLover",
    "name": "Cableway Lover",
    "fact": "ach.cableway",
-   "status": "planned",
-   "needs": "Operate at least 10 working cableways: a cableway station in every microdistrict and the town centre, linked in a ring.",
-   "districts": [
-    "microdistrict",
-    "centre"
-   ],
+   "status": "later",
+   "needs": "Operate at least 10 working cableways. Not in the plan for now (decision 17).",
+   "districts": [],
    "buildings": [
     "cableway_station_small"
    ],
@@ -272,7 +269,7 @@
    ],
    "conflicts": [
     {
-     "text": "docs/ does not say whether one 'cableway' is a line or a station; the ring gives as many lines as stations.",
+     "text": "docs/ does not say whether one 'cableway' is a line or a station.",
      "facts": [
       "ach.cableway"
      ],

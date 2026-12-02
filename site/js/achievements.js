@@ -11,7 +11,7 @@ const dist = new Map(D.districts.map(d => [d.id, d]));
 const bld = new Map(B.buildings.map(b => [b.id, b]));
 const res = new Map(R.research.map(r => [r.id, r]));
 const miss = new Map(M.missing.map(m => [m.id, m]));
-const LABEL = { planned: "Planned", allowed: "Allowed", separate: "Separate missions", unclear: "Unclear", out: "Out of reach", dlc: "Needs DLC" };
+const LABEL = { planned: "Planned", allowed: "Allowed", separate: "Separate missions", unclear: "Unclear", later: "Later", out: "Out of reach", dlc: "Needs DLC" };
 const KEY = "zezkiya.achievements.done";
 const done = new Set(JSON.parse(localStorage.getItem(KEY) || "[]"));
 

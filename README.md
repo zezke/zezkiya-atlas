@@ -26,7 +26,7 @@ and where every number comes from.
 | 0 | Read the guides, extract facts, list missing data | Done |
 | 1 | Read the game files: buildings (size, layout, research, inputs, workers), vehicles, research; wiki page | Done |
 | 2 | Design districts and microdistricts (data), placement checks, achievements page | Done |
-| 3 | Build the site: overview map with population slider, district pages, sources, missing data | Done, waiting for review |
+| 3 | Build the site: overview map with population slider, district pages, sources, missing data; second round: brick homes, east town, power/water/sewage networks, bus lines, food chain, exports | Done, waiting for review |
 | 4 | Tests, screenshot checks, GitHub Pages deploy | Planned |
 
 Building sizes, workers, inputs, research and vehicle stats come from the game's config files

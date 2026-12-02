@@ -88,3 +88,36 @@ test("groupBuildings counts by ref; perWorkersPerDay", () => {
   assert.deepEqual(g.map(x => [x.ref, x.count]), [["a", 2], ["b", 1]]);
   assert.equal(perWorkersPerDay(2000, fact("pop.use.food").value), 0.88);
 });
+import { foodChain, fieldsHandbook, polylineLength, lineVehicles, pickBus } from "../site/js/calc.js";
+const RECIPES = { food_factory: "fg.food_factory", slaughterhouse: "fg.slaughterhouse", livestock_farm: "fg.livestock_farm", distillery: "fg.distillery",
+  fabric_factory: "fg.fabric_factory", clothing_factory: "fg.clothig_factory", field_big: "fg.field_big" };
+const R = Object.fromEntries(Object.entries(RECIPES).map(([k, id]) => [k, fact(id).value]));
+const USE = Object.fromEntries(["food", "meat", "alcohol", "clothes"].map(k => [k, fact(`pop.use.${k}`).value]));
+test("foodChain reproduces the plan's food and field count (districts.json summary)", () => {
+  const D = JSON.parse(readFileSync(new URL("../site/data/districts.json", import.meta.url)));
+  const f = foodChain(D.summary.residents / P.popPerWorker, USE, R);
+  assert.equal(round(f.cropsTotal, 3), D.summary.food.crops_total);
+  assert.equal(f.fieldsFactoryGuide, D.summary.food.fields_factoryguide);
+  const farm = D.districts.find(d => d.id === "farmland");
+  assert.equal(farm.buildings.filter(b => b.ref === "field_big").length, f.fieldsFactoryGuide);
+});
+test("foodChain: 1,000 workers eat 0.44 t food = 0.924 t crops (42 t crops per 20 t food)", () => {
+  const f = foodChain(1000, USE, R);
+  assert.equal(round(f.food, 3), 0.44);
+  assert.equal(round(f.crops.food, 3), 0.924);
+});
+test("fieldsHandbook: 25 t/ha per harvest, 53-day growth, 4.81 ha fields", () => {
+  // 64 t/day x 365 / (25 x 365/53 x 4.81) = 28.2 -> 29
+  assert.equal(fieldsHandbook(64, 25, 53, 4.81), 29);
+});
+test("polylineLength and lineVehicles (N = 3600 D / (S i))", () => {
+  assert.equal(polylineLength([[0, 0], [300, 0], [300, 400]]), 700);
+  assert.equal(lineVehicles(10, 70, 40), 13);            // 3600*10/(70*40) = 12.86
+  assert.equal(lineVehicles(0, 70, 40), null);
+});
+test("pickBus: available in 1970, capacity nearest jobs / 3.5", () => {
+  const buses = [{ id: "a", capacity: 45, from: 1974, to: 2002 }, { id: "b", capacity: 80, from: 1967, to: 1994 }, { id: "c", capacity: 135, from: 1970, to: 1980 }];
+  assert.equal(pickBus(buses, 1970, 300).id, "b");      // 300/3.5 = 86
+  assert.equal(pickBus(buses, 1970, 2000).id, "c");
+  assert.equal(pickBus([], 1970, 10), null);
+});

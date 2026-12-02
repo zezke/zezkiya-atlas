@@ -27,10 +27,15 @@ const states = {
   ],
   "index.html": [
     ["25k", async p => { await p.fill("#pop", "25000"); await p.dispatchEvent("#pop", "input"); }],
-    ["full", async p => { await p.setViewportSize({ width: p.viewportSize().width, height: 2600 }); }],
+    ["full", async p => { await p.setViewportSize({ width: p.viewportSize().width, height: 5200 }); }],
   ],
   "districts/microdistrict.html": [
     ["hover", async p => { await p.hover("rect.bld >> nth=5"); }],
+    ["ranges", async p => { await p.check("#ranges"); }],
+    ["full", async p => { await p.setViewportSize({ width: p.viewportSize().width, height: 4200 }); }],
+  ],
+  "districts/heavy.html": [
+    ["ranges", async p => { await p.check("#ranges"); }],
   ],
   "achievements.html": [
     ["districts", async p => { await p.locator("#districts").scrollIntoViewIfNeeded(); }],

@@ -74,6 +74,7 @@ Starting population: left to Claude. Choice: the smallest option the game offers
 | 12 | Bauxite mine (game files vs FactoryGuide) | Use the game files: 45 workers × 0.5 per worker = 22.5/day |
 | 14 | Shop capacity (revisits decision 2) | Use Population needs: 60 visitors per 1,000 workers + 25% reserve. Replaces row 2: the 50% rule needed 72 shopping centres, 27% of the workforce. |
 | 13 | Large water well (game files vs decision 9) | Use the game files: $PRODUCTION water 215 (the Water Management guide's 215 m³/day). Replaces row 9. |
+| — | Crops per big field (Factory Guide 300 t/year vs Stats Handbook 25 t/ha per harvest) | **Open.** Claude asked on 2026-12-01; until decided the plan uses the Factory Guide (more fields). |
 
 ### Pass over decisions 1–9 against the game files (2026-12-01)
 
@@ -106,3 +107,15 @@ Approved as proposed by Claude in chat, with these additions:
 - Customs and logistics (south, at Somhasca), water and sewage (by the river), waste (away from homes),
   industry clusters by pollution standoff, achievement add-ons (airport, heliports, cableways).
 - Car shops: optional (Population needs: "Not tested"); only if personal cars are used.
+
+## Plan changes (2026-12-02)
+
+Asked by me in chat on 2026-12-01 ("Second town", "I don't have access to prefab buildings in the
+beginning", "You're overfocussing on that achievement, relax"), and Claude's proposals answered "OK".
+
+| # | Decision |
+|---|---|
+| 15 | A second town next to the heavy industry so its workers commute under 2 km. |
+| 16 | Homes are brick flats (residental_brick_5, no research tied to it in the game files) until prefab flats are available. To be confirmed that it is in my build menu. |
+| 17 | No cableway stations or passenger heliports in the plan; Cableway Lover and Very Important Soviets are left for later. |
+| 18 | Exports: refinery fuel and bitumen, iron ore and steel, by rail through Somhasca (Factory Guide profit per factory, 1960 prices). |

@@ -7258,6 +7258,210 @@
     "Western borders are at the north.",
     "(about 8.5–11 km from the west edge,"
    ]
+  },
+  {
+   "id": "gamefiles.direct_connections",
+   "topic": "gamefiles",
+   "subject": "wire and pipe connections",
+   "property": "which buildings take a power line or a water/sewage pipe of their own; all others draw from substations in range",
+   "value": {
+    "power_high_input": [
+     "steel_mill",
+     "steel_mill_v2"
+    ],
+    "water_pipe_input": "water buildings, chemical/fabric/concrete plants (some), nuclear plants",
+    "sewage_output": "sewage buildings, alumina, chemical, fabric, fertilizer, nuclear plants"
+   },
+   "unit": null,
+   "kind": "game config file",
+   "source": {
+    "file": "docs/game-files/media_soviet/buildings_types/steel_mill_v2.ini",
+    "section": "$CONNECTION_ELETRIC_HIGH_INPUT",
+    "page": 1
+   },
+   "quote": [
+    "$CONNECTION_ELETRIC_HIGH_INPUT"
+   ],
+   "notes": "Found by searching every buildings_types/*.ini for $CONNECTION_ELETRIC_*_INPUT, $CONNECTION_WATERPIPE_INPUT and $CONNECTION_SEWAGE_OUTPUT. Homes (e.g. panelakl4_dlhyC.ini, residental_brick_5.ini) and service buildings have none of these tags. The atlas reads the per-building list from site/data/layouts.json."
+  },
+  {
+   "id": "gamefiles.field_big_workers",
+   "topic": "gamefiles",
+   "subject": "big field",
+   "property": "workers needed (manual farming)",
+   "value": 250,
+   "unit": "workers",
+   "kind": "game config file",
+   "source": {
+    "file": "docs/game-files/media_soviet/buildings_types/field_big.ini",
+    "section": "$WORKERS_NEEDED",
+    "page": 1
+   },
+   "quote": [
+    "$WORKERS_NEEDED 250"
+   ]
+  },
+  {
+   "id": "gamefiles.refinery_oil",
+   "topic": "gamefiles",
+   "subject": "oil refinery (v2)",
+   "property": "oil per worker per day; workers",
+   "value": {
+    "oil_per_worker": 0.5,
+    "workers": 500
+   },
+   "unit": "t/worker/day; workers",
+   "kind": "game config file",
+   "source": {
+    "file": "docs/game-files/media_soviet/buildings_types/oil_rafinery_v2.ini",
+    "section": "$CONSUMPTION",
+    "page": 1
+   },
+   "quote": [
+    "$WORKERS_NEEDED 500",
+    "$CONSUMPTION oil 0.5"
+   ],
+   "formula": "oil per day = 0.5 × 500 = 250 t (check.per_worker rule)"
+  },
+  {
+   "id": "gamefiles.pumpjack_oil",
+   "topic": "gamefiles",
+   "subject": "oil pumpjack",
+   "property": "$PRODUCTION oil (no workers; taken as per day)",
+   "value": 7,
+   "unit": "t/day (assumed)",
+   "kind": "game config file",
+   "source": {
+    "file": "docs/game-files/media_soviet/buildings_types/oil_mine.ini",
+    "section": "$PRODUCTION",
+    "page": 1
+   },
+   "quote": [
+    "$PRODUCTION oil 7"
+   ],
+   "notes": "Pumpjacks have no $WORKERS_NEEDED, so the per-worker rule cannot apply; 7 t/day per pumpjack is my reading and is listed as missing data."
+  },
+  {
+   "id": "ingame.prefab_unavailable",
+   "topic": "ingame",
+   "subject": "prefab flats",
+   "property": "not available to me yet",
+   "value": null,
+   "unit": null,
+   "kind": "in-game reading (me)",
+   "source": {
+    "file": "docs/ingame/readings-2026-12-01.md",
+    "section": "Buildings",
+    "page": 1
+   },
+   "quote": [
+    "Prefab flats (items 2 and 3): not available to me yet."
+   ]
+  },
+  {
+   "id": "profit.bitumen",
+   "topic": "economy",
+   "subject": "Oil refinery (bitumen)",
+   "property": "profit for the production chain per factory and per worker, per day (1960 prices, all inputs imported)",
+   "value": {
+    "per_factory": 10294.455,
+    "per_worker": 54.90376
+   },
+   "unit": "rubles per day (sheet: 'Profit for production Chain')",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!AG67:AH67",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "AG67 10294.455 AH67 54.90376"
+   ],
+   "notes": "Prices change during the game; these are the sheet's 1960 prices."
+  },
+  {
+   "id": "profit.fuel",
+   "topic": "economy",
+   "subject": "Oil refinery (fuel)",
+   "property": "profit for the production chain per factory and per worker, per day (1960 prices, all inputs imported)",
+   "value": {
+    "per_factory": 7450.05,
+    "per_worker": 23.84016
+   },
+   "unit": "rubles per day (sheet: 'Profit for production Chain')",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!AG69:AH69",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "AG69 7450.05 AH69 23.84016"
+   ],
+   "notes": "Prices change during the game; these are the sheet's 1960 prices."
+  },
+  {
+   "id": "profit.iron_ore",
+   "topic": "economy",
+   "subject": "Iron mine",
+   "property": "profit for the production chain per factory and per worker, per day (1960 prices, all inputs imported)",
+   "value": {
+    "per_factory": 4545.49,
+    "per_worker": 18.18196
+   },
+   "unit": "rubles per day (sheet: 'Profit for production Chain')",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!AG59:AH59",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "AG59 4545.49 AH59 18.18196"
+   ],
+   "notes": "Prices change during the game; these are the sheet's 1960 prices."
+  },
+  {
+   "id": "profit.steel",
+   "topic": "economy",
+   "subject": "Steel mill",
+   "property": "profit for the production chain per factory and per worker, per day (1960 prices, all inputs imported)",
+   "value": {
+    "per_factory": 3408.5699999999997,
+    "per_worker": 6.817139999999999
+   },
+   "unit": "rubles per day (sheet: 'Profit for production Chain')",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!AG62:AH62",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "AG62 3408.5699999999997 AH62 6.817139999999999"
+   ],
+   "notes": "Prices change during the game; these are the sheet's 1960 prices."
+  },
+  {
+   "id": "profit.coal_ore",
+   "topic": "economy",
+   "subject": "Coal mine",
+   "property": "profit for the production chain per factory and per worker, per day (1960 prices, all inputs imported)",
+   "value": {
+    "per_factory": 2762.32,
+    "per_worker": 12.556000000000001
+   },
+   "unit": "rubles per day (sheet: 'Profit for production Chain')",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!AG15:AH15",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "AG15 2762.32 AH15 12.556000000000001"
+   ],
+   "notes": "Prices change during the game; these are the sheet's 1960 prices."
   }
  ],
  "conflicts": [
@@ -7503,6 +7707,18 @@
     "section": "Decisions on conflicting sources",
     "row": 13
    }
+  },
+  {
+   "id": "field_yield",
+   "topic": "farming",
+   "question": "Crops per big field with seasons off: Factory Guide 300 t a year per big field (0.82 t/day) vs Stats Handbook 25 t/ha per harvest (harvests per year not given; at most 365 ÷ 53 days of growth).",
+   "facts": [
+    "fg.field_big",
+    "farm.yield_noseasons",
+    "farm.xls_constants"
+   ],
+   "status": "open",
+   "note": "Until you decide, the plan uses the Factory Guide figure: it needs more fields, so food does not run short."
   }
  ],
  "conflict_rule": {

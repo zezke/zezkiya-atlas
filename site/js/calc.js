@@ -107,7 +107,10 @@ export function scalePlan(population, districts, p) {
     let groups = groupBuildings(d.buildings);
     let copies = 1;
     if (d.id === "microdistrict") copies = nMd;
-    else if (ONE_OFF.has(d.id)) copies = population > 0 ? 1 : 0;
+    else if (ONE_OFF.has(d.id)) {
+      copies = population > 0 ? 1 : 0;
+      groups = groups.map(g => g.role === "secret_police" ? { ...g, count: Math.ceil(g.count * factor), rule: "proportional" } : g);
+    }
     else if (d.id === "water") {
       groups = groups.map(g => g.ref === "water_well_big" ? { ...g, count: Math.ceil(water / p.wellOutput), rule: "wells" }
         : g.ref === "water_treatment_big" ? { ...g, count: Math.ceil(housed / p.wtpBigPop), rule: "wtp" } : g);
@@ -136,4 +139,54 @@ export function scalePlan(population, districts, p) {
 /** Daily use per 1,000 workers -> daily total in tonnes. */
 export function perWorkersPerDay(workers, kgPer1000) {
   return workers / 1000 * kgPer1000 / 1000;
+}
+
+// ---------------------------------------------------------------- food chain
+/** Daily food, meat, alcohol and clothes for `workers`, and the crops behind them.
+ *  use = {food, meat, alcohol, clothes} kg/day per 1,000 workers (pop.use.*);
+ *  r = Factory Guide recipes {food_factory, slaughterhouse, livestock_farm, distillery, fabric_factory, clothing_factory, field_big}
+ *  each {output, inputs}. Mirrors food_chain() in tools/design_districts.py. */
+export function foodChain(workers, use, r) {
+  const t = kg => workers / 1000 * kg / 1000;
+  const food = t(use.food), meat = t(use.meat), alcohol = t(use.alcohol), clothes = t(use.clothes);
+  const livestock = meat / r.slaughterhouse.output * r.slaughterhouse.inputs.Livestock;
+  const fabric = clothes / r.clothing_factory.output * r.clothing_factory.inputs.Fabric;
+  const crops = {
+    food: food / r.food_factory.output * r.food_factory.inputs.Crops,
+    meat: livestock / r.livestock_farm.output * r.livestock_farm.inputs.Crops,
+    alcohol: alcohol / r.distillery.output * r.distillery.inputs.Crops,
+    clothes: fabric / r.fabric_factory.output * r.fabric_factory.inputs.Crops,
+  };
+  const total = crops.food + crops.meat + crops.alcohol + crops.clothes;
+  return { food, meat, alcohol, clothes, livestock, fabric, crops, cropsTotal: total, fieldsFactoryGuide: Math.ceil(total / r.field_big.output) };
+}
+
+/** Big fields by the Stats Handbook (seasons off): crops a year / (t per ha per harvest x harvests a year x ha per field).
+ *  Harvests a year is not in docs/; the farm calculator's 53-day growth gives at most 365 / 53. */
+export function fieldsHandbook(cropsPerDay, tPerHaHarvest, growthDays, haPerField) {
+  const harvests = 365 / growthDays;
+  return Math.ceil(cropsPerDay * 365 / (tPerHaHarvest * harvests * haPerField));
+}
+
+// ---------------------------------------------------------------- transit
+/** Length of a polyline [[x, y], ...] in metres. */
+export function polylineLength(pts) {
+  let s = 0;
+  for (let i = 1; i < pts.length; i++) s += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+  return s;
+}
+
+/** Minimum vehicles on a line: N = 3600 x D / (S x i); D circuit km, S km/h, i interval in s (transit.vehicles_formula). */
+export function lineVehicles(circuitKm, speedKmh, intervalS) {
+  if (!(circuitKm > 0 && speedKmh > 0 && intervalS > 0)) return null;
+  return Math.ceil(3600 * circuitKm / (speedKmh * intervalS));
+}
+
+/** Pick a bus for a line: available in `year`, capacity closest to jobs / 3.5 (transit.capacity_fraction: 1/3 to 1/4 of the jobs).
+ *  buses: [{id, name, capacity, speed, from, to}] */
+export function pickBus(buses, year, jobs) {
+  const ok = buses.filter(b => availableIn(year, b.from, b.to) && b.capacity > 0);
+  if (!ok.length) return null;
+  const target = jobs / 3.5;
+  return ok.reduce((best, b) => Math.abs(b.capacity - target) < Math.abs(best.capacity - target) ? b : best);
 }

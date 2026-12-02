@@ -1,8 +1,8 @@
 // Overview: map of the republic + population control. All maths in calc.js (scalePlan, perWorkersPerDay).
 import { $, esc, load, fmt, factLink, factHref } from "./common.js";
-import { scalePlan, perWorkersPerDay, scaleBarLength } from "./calc.js";
+import { scalePlan, perWorkersPerDay, scaleBarLength, foodChain, fieldsHandbook, polylineLength, lineVehicles, pickBus } from "./calc.js";
 
-const [D, F, B] = await Promise.all([load("data/districts.json"), load("data/facts.json"), load("data/buildings.json")]);
+const [D, F, B, V] = await Promise.all([load("data/districts.json"), load("data/facts.json"), load("data/buildings.json"), load("data/vehicles.json")]);
 const fact = new Map(F.facts.map(f => [f.id, f]));
 const v = (id, k) => (k ? fact.get(id).value[k] : fact.get(id).value);
 const bld = new Map(B.buildings.map(b => [b.id, b]));
@@ -24,12 +24,54 @@ $("#control").innerHTML = `<label for="pop"><strong>Population</strong></label>
   <span class="sub" id="popnote">Range ${STEP.toLocaleString("en-GB")}–${GOAL.toLocaleString("en-GB")}: up to my target population ${factLink("my.goal.population", "(goal)")};
     mark at ${fmt(SOCIETY)} for Soviet Society ${factLink("ach.soviet_society", "(achievement)")}.</span>`;
 
-const KIND = { residential: "#d9c9a3", civic: "#c27b62", logistics: "#7d8fa3", utility: "#5aa0c8", waste: "#8d969b", industry: "#a86a52", transport: "#6b6b6b" };
+const KIND = { farm: "#cfe0a8", residential: "#d9c9a3", civic: "#c27b62", logistics: "#7d8fa3", utility: "#5aa0c8", waste: "#8d969b", industry: "#a86a52", transport: "#6b6b6b" };
 const DEP = { coal: "#222", iron: "#b5523b", oil: "#c79a1f", bauxite: "#d26fa5" };
 
+// Network layers (designed in tools/design_districts.py; drawn offset so they do not hide each other).
+const LAYERS = [
+  { id: "road", label: "trunk roads", colour: "#6b6b6b", w: 70, dx: 0 },
+  { id: "rail", label: "railway", colour: "#1f1d1a", w: 60, dx: -90, dash: "200 120" },
+  { id: "power", label: "power lines", colour: "#e09200", w: 50, dx: 90 },
+  { id: "water", label: "water mains", colour: "#2b7bd6", w: 50, dx: 180 },
+  { id: "sewage", label: "sewage mains", colour: "#7a5230", w: 50, dx: 270 },
+  { id: "bus", label: "bus lines", colour: "#c0392b", w: 45, dx: -180, dash: "120 80" },
+];
+const shown = new Set(["road", "power", "water", "sewage", "bus", "rail"]);
+const nodeDistrict = new Map(D.nodes.map(n => [n.id, n]));
+function activeIds(s) {
+  const act = new Set(["somhasca", "west_crossing"]);
+  for (const d of D.districts) {
+    const sd = s.districts.find(x => x.id === d.id);
+    d.instances.forEach((inst, i) => { if (i < sd.copies) act.add(inst.id); });
+  }
+  return act;
+}
+function networks(s, k) {
+  const act = activeIds(s);
+  return LAYERS.filter(l => shown.has(l.id)).map(l => {
+    const list = l.id === "bus" ? D.networks.bus.map(b => ({ ...b, from: b.stops[0] })) : D.networks[l.id];
+    return `<g class="net net-${l.id}" transform="translate(${l.dx * k} ${l.dx * k})">${list.map(e => {
+      const on = act.has(e.from) && act.has(e.to) && (!e.stops || e.stops.every(x => act.has(x)));
+      return `<polyline points="${e.pts.map(p => p.join(",")).join(" ")}" fill="none" stroke="${l.colour}" stroke-width="${l.w * k}" stroke-linejoin="round"
+        ${l.dash ? `stroke-dasharray="${l.dash.split(" ").map(x => x * k).join(" ")}"` : ""} opacity="${on ? 0.9 : 0.2}"><title>${esc(l.label)}: ${esc(e.from)} – ${esc(e.to)}</title></polyline>`;
+    }).join("")}</g>`;
+  }).join("");
+}
+
+// Two views: the towns and industry (default) or the whole 20 km map.
+let view = "towns";
+function viewBox() {
+  const [W, H] = D.map.size;
+  if (view === "whole") return [0, 0, W, H];
+  const rs = D.nodes.filter(n => n.district !== "west_export").map(n => n.rect);
+  const x0 = Math.min(...rs.map(r => r.x)) - 700, y0 = Math.min(...rs.map(r => r.y)) - 700;
+  const x1 = Math.max(...rs.map(r => r.x + r.w)) + 700, y1 = Math.max(D.map.customs.y + 600, ...rs.map(r => r.y + r.h + 700));
+  return [x0, y0, x1 - x0, y1 - y0];
+}
 function map(s) {
   const M = D.map, [W, H] = M.size;
-  const sw = 40, fs = 330;
+  const [vx, vy, vw, vh] = viewBox(), k = vw / W;
+  const sw = 40 * Math.max(k, 0.45), fs = 330 * Math.max(k, 0.45);
   const river = pts => `<polyline points="${pts.map(p => p.join(",")).join(" ")}" fill="none" stroke="#6f9fd0" stroke-width="${sw * 3}" stroke-linejoin="round" stroke-linecap="round"/>`;
   const b = M.border;
   const border = ["west", "south", "north", "east"].map(side => {
@@ -52,20 +94,27 @@ function map(s) {
     }).join("");
   }).join("");
   const c = M.customs, wc = M.western_crossing;
-  const marks = `<g font-size="${fs * 0.9}"><path d="M${c.x} ${c.y - 420} l-260 420 h520z" fill="#b3261e"><title>${esc(c.name)} customs (Soviet)</title></path>
-      <text x="${c.x + 360}" y="${c.y - 80}">${esc(c.name)}</text>
-      <path d="M${wc.x} ${wc.y + 420} l-260 -420 h520z" fill="#2457c5"><title>western border crossing (approximate)</title></path>
-      <text x="${wc.x - 360}" y="${wc.y + 330}" text-anchor="end">west (approx.)</text></g>`;
-  const bar = scaleBarLength(W * 0.3);
-  const scale = `<g font-size="${fs}"><rect x="600" y="${H - 900}" width="${bar / 2}" height="160" fill="#1f1d1a"/><rect x="${600 + bar / 2}" y="${H - 900}" width="${bar / 2}" height="160" fill="#fff" stroke="#1f1d1a" stroke-width="30"/>
-      <text x="600" y="${H - 380}">0</text><text x="${600 + bar}" y="${H - 380}" text-anchor="end">${bar / 1000} km</text></g>`;
-  const north = `<g font-size="${fs * 1.1}"><path d="M${W - 900} ${400} l-280 650 h560z" fill="#1f1d1a"/><text x="${W - 900}" y="${1450}" text-anchor="middle">N</text></g>`;
-  $("#map").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Map of the republic">
-      <rect width="${W}" height="${H}" fill="#eef0e4"/>${deps}${river(M.river)}${river(M.tributary)}${border}${shapes}${marks}${scale}${north}</svg>
+  const t = fs * 1.27;
+  const marks = `<g font-size="${fs * 0.9}"><path d="M${c.x} ${c.y - t} l${-t * 0.62} ${t} h${t * 1.24}z" fill="#b3261e"><title>${esc(c.name)} customs (Soviet)</title></path>
+      <text x="${c.x + t * 0.85}" y="${c.y - t * 0.2}">${esc(c.name)}</text>
+      <path d="M${wc.x} ${wc.y + t} l${-t * 0.62} ${-t} h${t * 1.24}z" fill="#2457c5"><title>western border crossing (approximate)</title></path>
+      <text x="${wc.x - t * 0.85}" y="${wc.y + t * 0.8}" text-anchor="end">west (approx.)</text></g>`;
+  const bar = scaleBarLength(vw * 0.3), bx = vx + vw * 0.03, by = vy + vh - vh * 0.045;
+  const scale = `<g font-size="${fs}"><rect x="${bx - fs * 0.4}" y="${by - fs * 1.2}" width="${bar + fs * 0.8}" height="${fs * 2.9}" fill="#fff" fill-opacity="0.8"/>
+      <rect x="${bx}" y="${by - fs * 0.9}" width="${bar / 2}" height="${fs * 0.5}" fill="#1f1d1a"/><rect x="${bx + bar / 2}" y="${by - fs * 0.9}" width="${bar / 2}" height="${fs * 0.5}" fill="#fff" stroke="#1f1d1a" stroke-width="${sw * 0.7}"/>
+      <text x="${bx}" y="${by + fs * 0.9}">0</text><text x="${bx + bar}" y="${by + fs * 0.9}" text-anchor="end">${bar >= 1000 ? bar / 1000 + " km" : bar + " m"}</text></g>`;
+  const nx = vx + vw - fs * 2.5, ny = vy + fs * 1.2;
+  const north = `<g font-size="${fs * 1.1}"><path d="M${nx} ${ny} l${-fs * 0.85} ${fs * 2} h${fs * 1.7}z" fill="#1f1d1a"/><text x="${nx}" y="${ny + fs * 3.3}" text-anchor="middle">N</text></g>`;
+  $("#map").innerHTML = `<div class="viewtoggle"><button type="button" data-view="towns" ${view === "towns" ? 'aria-pressed="true"' : ""}>Towns and industry</button><button type="button" data-view="whole" ${view === "whole" ? 'aria-pressed="true"' : ""}>Whole map</button></div>
+    <svg viewBox="${vx} ${vy} ${vw} ${vh}" role="img" aria-label="Map of the republic">
+      <rect width="${W}" height="${H}" fill="#eef0e4"/>${deps}${river(M.river)}${river(M.tributary)}${border}${shapes}${networks(s, Math.max(k, 0.4))}${marks}${scale}${north}</svg>
     <div class="legend">${Object.entries(DEP).map(([k, c]) => `<span><i style="background:${c};opacity:.5;height:10px"></i>${k}</span>`).join("")}
       <span><i style="background:#b3261e"></i>Soviet border</span><span><i style="background:#2457c5"></i>western border</span><span><i style="background:#6f9fd0"></i>river</span>
       <span>dashed box: not needed at this population</span></div>
-    <figcaption>1 unit = 1 m, north up, 20 × 20 km ${factLink("gamefiles.world_size", "(map size)")}. River, deposits and borders traced from my screenshots (about ±300 m).</figcaption>
+    <fieldset class="layers"><legend>Show</legend>${LAYERS.map(l => `<label><input type="checkbox" data-layer="${l.id}" ${shown.has(l.id) ? "checked" : ""}>
+      <i style="background:${l.colour}"></i>${l.label}</label>`).join("")}</fieldset>
+    <figcaption>1 unit = 1 m, north up, 20 × 20 km ${factLink("gamefiles.world_size", "(map size)")}. River, deposits and borders traced from my screenshots (about ±300 m).
+      Networks are a sketch: trees from the sources (Somhasca transformer and the coal power plant; the water works; the sewage works), drawn slightly apart. Faded: not needed at this population.</figcaption>
     <ol class="dlegend">${legend.map((l, k) => `<li value="${k + 1}"><a href="districts/${l.d.id}.html">${esc(l.d.name)}</a>${l.total > 1 ? ` <span class="sub">${l.copies} of ${l.total} needed</span>` : ""}</li>`).join("")}</ol>`;
 }
 
@@ -83,9 +132,67 @@ function summary(s) {
     ${row("Water", fmt(s.water, 0), "m³/day", factHref("water.per_100_citizens"), "1 m³ per 100 citizens (decision 1)")}
     ${row("Sewage", fmt(s.sewage, 0), "m³/day", factHref("pop.wastewater"), "same as water used")}
     ${row("Garbage", fmt(perWorkersPerDay(workers, v("pop.waste.all")), 1), "t/day", factHref("pop.waste.all"), "265 kg per 1,000 workers")}
-    ${row("Electricity", "unknown", "", "missing.html", "base use per building not in docs/")}
+    ${row("Electricity", "not totalled", "", "missing.html#m-utility.per_building", "network and substations drawn; use per building has no unit in docs/")}
   </tbody></table>
   <p class="sub">${s.unemploymentPct !== null && (s.unemploymentPct < 5 || s.unemploymentPct > 20) ? `<strong class="warn">Unemployment is outside 5–20 %.</strong> Industry is scaled in whole buildings, so small populations get relatively many jobs.` : ""}</p>`;
+}
+
+// ---- getting to work: one bus line per workplace (route from districts.json, maths in calc.js)
+const YEAR = v("my.setting.year");
+const INTERVAL = v("transit.interval_start", "start");
+const BUSES = V.vehicles.filter(x => x.id.startsWith("bus") && x.tags["$RESOURCE_TRANSPORT_TYPE"]?.[0]?.[0] === "RESOURCE_TRANSPORT_PASSANGER")
+  .map(x => ({ id: x.id, name: x.name, capacity: x.tags["$RESOURCE_CAPACITY"]?.[0]?.[0], speed: x.tags["$MOVEMENT_SPEED"]?.[0]?.[0],
+    from: x.tags["$AVAILABLE"]?.[0]?.[0], to: x.tags["$AVAILABLE"]?.[0]?.[1] }));
+function busLines(s) {
+  const act = activeIds(s);
+  const rows = D.networks.bus.filter(l => act.has(l.to)).map(l => {
+    const len = polylineLength(l.pts), circuit = 2 * len / 1000;
+    const bus = pickBus(BUSES, YEAR, l.jobs_per_shift);
+    const n = bus ? lineVehicles(circuit, bus.speed, INTERVAL) : null;
+    const d = D.districts.find(x => x.id === l.district);
+    const serves = l.serves.map(x => D.districts.find(y => y.id === x));
+    return `<tr><td>${serves.map(x => `<a href="districts/${x.id}.html">${esc(x.name)}</a>`).join(", ")}</td><td>${esc(l.town)} town · ${l.stops.length} stops</td>
+      <td class="num">${fmt(l.jobs_per_shift, 0)}</td><td class="num">${fmt(circuit, 1)} km</td>
+      <td>${bus ? `${esc(bus.name)} <span class="sub">${bus.capacity} seats, ${bus.speed} km/h</span>` : "—"}</td><td class="num">${n ?? "—"}</td></tr>`;
+  }).join("");
+  $("#buses").innerHTML = `<div class="table-wrap"><table class="data"><thead><tr><th>Workplaces on the line</th><th>Line starts in</th><th class="num">Jobs/shift</th><th class="num">Circuit</th><th>Bus (${YEAR})</th><th class="num">Buses</th></tr></thead>
+    <tbody>${rows}</tbody></table></div>
+    <p class="sub">Each microdistrict has two bus stops: every home is within ${fmt(Math.min(...v("walk.distance")), 0)} m walk of one ${factLink("walk.distance")}. A line calls at every microdistrict of its town, farthest first, then at its workplaces; workplaces with fewer than 150 jobs per shift share the line of the nearest bigger one.
+    Bus: available in ${YEAR}, capacity nearest jobs ÷ 3.5 ${factLink("transit.capacity_fraction", "(1/3–1/4 of the jobs)")}. Buses = 3600 × circuit km ÷ (speed × ${INTERVAL} s interval) ${factLink("transit.vehicles_formula", "(formula)")} ${factLink("transit.interval_start", "(interval)")}, rounded up; the circuit is twice the route.
+    Routes are a sketch along the trunk roads; speed is the bus's top speed, so these are minimums.</p>`;
+}
+
+// ---- food: crops behind the city's food, meat, alcohol and clothes
+const RECIPES = { food_factory: "fg.food_factory", slaughterhouse: "fg.slaughterhouse", livestock_farm: "fg.livestock_farm", distillery: "fg.distillery",
+  fabric_factory: "fg.fabric_factory", clothing_factory: "fg.clothig_factory", field_big: "fg.field_big" };
+const R = Object.fromEntries(Object.entries(RECIPES).map(([k, id]) => [k, v(id)]));
+const USE = Object.fromEntries(["food", "meat", "alcohol", "clothes"].map(k => [k, v(`pop.use.${k}`)]));
+function food(s) {
+  const f = foodChain(s.workers, USE, R);
+  const hb = fieldsHandbook(f.cropsTotal, v("farm.yield_noseasons"), v("farm.xls_constants", "growth_days"), v("farm.field_sizes", "big"));
+  const row = (l, amt, crops, ids) => `<tr><td>${l}</td><td class="num">${fmt(amt, 2)} t</td><td class="num">${fmt(crops, 1)} t</td><td>${ids.map(id => factLink(id)).join(" ")}</td></tr>`;
+  $("#food").innerHTML = `<div class="table-wrap"><table class="data"><thead><tr><th>Need</th><th class="num">Per day</th><th class="num">Crops per day</th><th>Sources</th></tr></thead><tbody>
+    ${row("Food", f.food, f.crops.food, ["pop.use.food", "fg.food_factory"])}
+    ${row("Meat (via livestock)", f.meat, f.crops.meat, ["pop.use.meat", "fg.slaughterhouse", "fg.livestock_farm"])}
+    ${row("Alcohol", f.alcohol, f.crops.alcohol, ["pop.use.alcohol", "fg.distillery"])}
+    ${row("Clothes (via fabric)", f.clothes, f.crops.clothes, ["pop.use.clothes", "fg.clothig_factory", "fg.fabric_factory"])}
+    </tbody><tfoot><tr><th>Crops</th><th></th><th class="num">${fmt(f.cropsTotal, 1)} t</th><th></th></tr></tfoot></table></div>
+    <p><strong>${f.fieldsFactoryGuide} big fields</strong> by the Factory Guide (300 t a year per big field) ${factLink("fg.field_big")}; <strong>${hb}</strong> by the Stats Handbook
+    (25 t/ha per harvest, a harvest every ${v("farm.xls_constants", "growth_days")} days at best) ${factLink("farm.yield_noseasons")} ${factLink("farm.xls_constants")}.
+    <span class="chip warn">conflict open</span> The plan uses the Factory Guide count until you decide. Fields worked with machines need no workers ${factLink("ind.farms_no_workers")}.</p>
+    <p class="sub">Crops = need ÷ recipe output × crops in the recipe (meat: livestock first, clothes: fabric first). Fields = crops per day ÷ 0.822 t per big field per day.</p>`;
+}
+
+// ---- exports (decision 18)
+const EXPORTS = [["profit.bitumen", "oil_rafinery_v2", "Oil refinery: bitumen"], ["profit.fuel", "oil_rafinery_v2", "Oil refinery: fuel"],
+  ["profit.iron_ore", "iron_mine", "Iron mine: iron ore"], ["profit.steel", "steel_mill_v2", "Steel mill: steel"]];
+function exports_(s) {
+  const count = ref => s.districts.reduce((n, d) => n + d.copies * d.groups.filter(g => g.ref === ref).reduce((a, g) => a + g.count, 0), 0);
+  $("#exports").innerHTML = `<div class="table-wrap"><table class="data"><thead><tr><th>Export</th><th class="num">Factories in the plan</th><th class="num">Profit per factory a day</th><th class="num">Per worker</th></tr></thead><tbody>
+    ${EXPORTS.map(([id, ref, l]) => `<tr><td>${l}</td><td class="num">${count(ref)}</td><td class="num"><a href="${factHref(id)}">${fmt(v(id, "per_factory"), 0)}</a></td><td class="num">${fmt(v(id, "per_worker"), 1)}</td></tr>`).join("")}
+    </tbody></table></div>
+    <p class="sub">Factory Guide, 1960 prices, all inputs imported; the plan makes its own inputs and also uses some steel and fuel itself, and prices in a 1970 game differ, so this ranks the options rather than predicting income.
+    Fuel and bitumen come from the same refinery. Exports go by rail through Somhasca (decision 18). How much to sell is open ${`<a href="missing.html#m-export.amounts">(missing data)</a>`}.</p>`;
 }
 
 function counts(s) {
@@ -99,7 +206,8 @@ $("#rules").innerHTML = `<ul>
   <li>Microdistricts = population ÷ ${fmt(s0().housed / Math.max(1, s0().microdistricts), 0)} residents each, rounded up ${factLink("check.residents_tag", "(residents per block)")}.</li>
   <li>Water wells = water per day ÷ ${wellOutput} m³ per big well ${factLink("water.per_100_citizens", "(decision 1)")}; water treatment = population ÷ ${fmt(P.wtpBigPop)} ${factLink("water.wtp_big_pop")}; sewage = big plants (${fmt(P.stpBigPop)}) plus a small one (${fmt(P.stpSmallPop)}) ${factLink("water.stp_big_pop")}.</li>
   <li>Industry and waste buildings = their count in the 50,000 plan × population ÷ ${fmt(D.summary.residents)}, rounded up.</li>
-  <li>Town centre, customs, export point, airport and waste transfer: one each.</li>
+  <li>Town centre, customs, export point, airport and waste transfer: one each; secret police in the centre scale with the population (7 per 1,000 workers ${factLink("pop.need.secret_police")}).</li>
+  <li>Two towns (decision 15): ${D.summary.towns.main} microdistricts by Somhasca and ${D.summary.towns.east} by the heavy industry, so every workplace is within 2 km of homes ${factLink("evid.commute_2km")}. The slider fills the main town first.</li>
   <li>Workers = population ÷ 1.5 ${factLink("pop.ratio")}; workers needed = jobs × 3 ${factLink("evid.workers_x3")}.</li></ul>`;
 
 function s0() { return scalePlan(GOAL, D.districts, P); }
@@ -107,7 +215,17 @@ function update() {
   const pop = +$("#pop").value;
   $("#popout").textContent = fmt(pop, 0);
   const s = scalePlan(pop, D.districts, P);
-  map(s); summary(s); counts(s);
+  map(s); summary(s); counts(s); busLines(s); food(s); exports_(s);
 }
 $("#pop").addEventListener("input", update);
+$("#map").addEventListener("click", e => {
+  const b = e.target.closest("button[data-view]");
+  if (b) { view = b.dataset.view; update(); }
+});
+$("#map").addEventListener("change", e => {
+  const l = e.target.dataset.layer;
+  if (!l) return;
+  e.target.checked ? shown.add(l) : shown.delete(l);
+  update();
+});
 update();
