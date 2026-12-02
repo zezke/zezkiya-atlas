@@ -158,3 +158,5 @@ fieldset.layers i { display: inline-block; width: 16px; height: 4px; }
 .viewtoggle { display: flex; gap: 6px; margin-bottom: 6px; }
 .viewtoggle button { font: inherit; font-size: 0.85rem; padding: 3px 10px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
 .viewtoggle button[aria-pressed="true"] { background: #1f1d1a; color: #fff; border-color: #1f1d1a; }
+#yields input { width: 6.5em; font: inherit; text-align: right; }
+#yields tr.changed td { background: var(--red-soft); }

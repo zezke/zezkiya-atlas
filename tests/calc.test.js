@@ -88,10 +88,14 @@ test("groupBuildings counts by ref; perWorkersPerDay", () => {
   assert.deepEqual(g.map(x => [x.ref, x.count]), [["a", 2], ["b", 1]]);
   assert.equal(perWorkersPerDay(2000, fact("pop.use.food").value), 0.88);
 });
-import { foodChain, fieldsHandbook, polylineLength, lineVehicles, pickBus } from "../site/js/calc.js";
-const RECIPES = { food_factory: "fg.food_factory", slaughterhouse: "fg.slaughterhouse", livestock_farm: "fg.livestock_farm", distillery: "fg.distillery",
-  fabric_factory: "fg.fabric_factory", clothing_factory: "fg.clothig_factory", field_big: "fg.field_big" };
-const R = Object.fromEntries(Object.entries(RECIPES).map(([k, id]) => [k, fact(id).value]));
+import { foodChain, buildingYield, fieldYield, pickYield, polylineLength, lineVehicles, pickBus } from "../site/js/calc.js";
+const BLD = new Map(JSON.parse(readFileSync(new URL("../site/data/buildings.json", import.meta.url))).buildings.map(b => [b.id, b]));
+const amount = (ref, tag, res) => { const b = BLD.get(ref); return buildingYield(b.tags[tag].find(a => a[0] === res)[1], b.tags["$WORKERS_NEEDED"][0][0], false); };
+const rec = (ref, out, inp, name) => ({ output: amount(ref, "$PRODUCTION", out), inputs: { [name]: amount(ref, "$CONSUMPTION", inp) } });
+const R = { food_factory: rec("food_factory", "food", "plants", "Crops"), slaughterhouse: rec("slaughterhouse", "meat", "livestock", "Livestock"),
+  livestock_farm: rec("animal_farm", "livestock", "plants", "Crops"), distillery: rec("distillery", "alcohol", "plants", "Crops"),
+  fabric_factory: rec("fabric_factory", "fabric", "plants", "Crops"), clothing_factory: rec("clothing_factory", "clothes", "fabric", "Fabric"), field_big: fact("fg.field_big").value };
+const FIELD_T = fieldYield(fact("farm.yield_noseasons").value, fact("farm.field_sizes").value.big, fact("farm.xls_constants").value.growth_days);
 const USE = Object.fromEntries(["food", "meat", "alcohol", "clothes"].map(k => [k, fact(`pop.use.${k}`).value]));
 test("foodChain reproduces the plan's food and field count (districts.json summary)", () => {
   const D = JSON.parse(readFileSync(new URL("../site/data/districts.json", import.meta.url)));
@@ -99,16 +103,31 @@ test("foodChain reproduces the plan's food and field count (districts.json summa
   assert.equal(round(f.cropsTotal, 3), D.summary.food.crops_total);
   assert.equal(f.fieldsFactoryGuide, D.summary.food.fields_factoryguide);
   const farm = D.districts.find(d => d.id === "farmland");
-  assert.equal(farm.buildings.filter(b => b.ref === "field_big").length, f.fieldsFactoryGuide);
+  assert.equal(farm.buildings.filter(b => b.ref === "field_big").length, Math.ceil(f.cropsTotal / FIELD_T));
 });
-test("foodChain: 1,000 workers eat 0.44 t food = 0.924 t crops (42 t crops per 20 t food)", () => {
+test("foodChain: 1,000 workers eat 0.44 t food = 0.917 t crops (game files: 42.5 t crops per 20.4 t food)", () => {
   const f = foodChain(1000, USE, R);
   assert.equal(round(f.food, 3), 0.44);
-  assert.equal(round(f.crops.food, 3), 0.924);
+  assert.equal(round(f.crops.food, 3), 0.917);
 });
-test("fieldsHandbook: 25 t/ha per harvest, 53-day growth, 4.81 ha fields", () => {
-  // 64 t/day x 365 / (25 x 365/53 x 4.81) = 28.2 -> 29
-  assert.equal(fieldsHandbook(64, 25, 53, 4.81), 29);
+test("yields: field 25 x 4.81 / 53, flat and per-worker buildings, bad corrections ignored", () => {
+  assert.equal(round(FIELD_T, 3), 2.269);
+  assert.equal(buildingYield(7, undefined, true), 7);
+  assert.equal(buildingYield(0.25, 500, false), 125);
+  for (const bad of [0, -1, NaN, undefined, "5"]) assert.equal(pickYield(bad, 7), 7);
+  assert.equal(pickYield(5, 7), 5);
+});
+test("scalePlan: yields give the drawn plan's counts; half the yield doubles fields and pumpjacks", () => {
+  const D = JSON.parse(readFileSync(new URL("../site/data/districts.json", import.meta.url)));
+  const oilUse = Object.fromEntries(["oil_rafinery_v2", "chemical_plant", "plastics_factory"].map(r => [r, amount(r, "$CONSUMPTION", "oil")]));
+  const run = k => {
+    const s = scalePlan(50000, D.districts, { ...P, oilUse, needPerWorker: { field_big: foodChain(1, USE, R).cropsTotal }, yields: { field_big: FIELD_T * k, oil_mine: 7 * k } });
+    const n = (d, r) => s.districts.find(x => x.id === d).groups.find(g => g.ref === r).count;
+    return [n("farmland", "field_big"), n("oil", "oil_mine")];
+  };
+  const drawn = (d, r) => D.districts.find(x => x.id === d).buildings.filter(b => b.ref === r).length;
+  assert.deepEqual(run(1), [drawn("farmland", "field_big"), drawn("oil", "oil_mine")]);
+  assert.deepEqual(run(0.5), [57, 80]);
 });
 test("polylineLength and lineVehicles (N = 3600 D / (S i))", () => {
   assert.equal(polylineLength([[0, 0], [300, 0], [300, 400]]), 700);

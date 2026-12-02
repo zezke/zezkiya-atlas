@@ -7327,9 +7327,9 @@
    "id": "gamefiles.pumpjack_oil",
    "topic": "gamefiles",
    "subject": "oil pumpjack",
-   "property": "$PRODUCTION oil (no workers; taken as per day)",
+   "property": "$PRODUCTION oil (no workers)",
    "value": 7,
-   "unit": "t/day (assumed)",
+   "unit": "t/day at best",
    "kind": "game config file",
    "source": {
     "file": "docs/game-files/media_soviet/buildings_types/oil_mine.ini",
@@ -7339,7 +7339,7 @@
    "quote": [
     "$PRODUCTION oil 7"
    ],
-   "notes": "Pumpjacks have no $WORKERS_NEEDED, so the per-worker rule cannot apply; 7 t/day per pumpjack is my reading and is listed as missing data."
+   "notes": "Confirmed as t/day, best case, by my reading (ingame.pumpjack_best)."
   },
   {
    "id": "ingame.prefab_unavailable",
@@ -7462,6 +7462,40 @@
     "AG15 2762.32 AH15 12.556000000000001"
    ],
    "notes": "Prices change during the game; these are the sheet's 1960 prices."
+  },
+  {
+   "id": "ingame.brick_menu",
+   "topic": "ingame",
+   "subject": "Flats - brick (residental_brick_5)",
+   "property": "in my build menu",
+   "value": null,
+   "unit": null,
+   "kind": "in-game reading (me)",
+   "source": {
+    "file": "docs/ingame/readings-2026-12-01.md",
+    "section": "Fifth round (2026-12-02)",
+    "page": 1
+   },
+   "quote": [
+    "is \"Flats - brick\" with 110 residents (residental_brick_5) in your build menu? Answer: \"Yes\""
+   ]
+  },
+  {
+   "id": "ingame.pumpjack_best",
+   "topic": "ingame",
+   "subject": "oil pumpjack",
+   "property": "output, best case",
+   "value": 7,
+   "unit": "t/day",
+   "kind": "in-game reading (me)",
+   "source": {
+    "file": "docs/ingame/readings-2026-12-01.md",
+    "section": "Fifth round (2026-12-02)",
+    "page": 1
+   },
+   "quote": [
+    "7t per day in best case scenario"
+   ]
   }
  ],
  "conflicts": [
@@ -7717,8 +7751,14 @@
     "farm.yield_noseasons",
     "farm.xls_constants"
    ],
-   "status": "open",
-   "note": "Until you decide, the plan uses the Factory Guide figure: it needs more fields, so food does not run short."
+   "status": "resolved",
+   "note": "Calculated: 25 t/ha × 4.81 ha ÷ 53 days = t per big field per day. Best case: harvests back to back, 100% fertility.",
+   "use": "farm.yield_noseasons",
+   "decided_in": {
+    "file": "docs/my-game.md",
+    "section": "Decisions on conflicting sources",
+    "row": 19
+   }
   }
  ],
  "conflict_rule": {

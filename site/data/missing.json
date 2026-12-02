@@ -28,8 +28,8 @@
   },
   {
    "id": "farm.buildings_per_area",
-   "item": "Farm buildings per field area",
-   "detail": "The plan needs 78 big fields (about 375 ha). How many farm buildings (machines) that takes is not in docs/: the farm calculator's sowing and harvesting factors are 'ha per level', and 'level' is not explained. The plan has 2 farms as a guess.",
+   "item": "Farm buildings per field area, and days between harvests",
+   "detail": "How many farm buildings the planned fields take is not in docs/: the farm calculator's sowing and harvesting factors are 'ha per level', and 'level' is not explained. The plan has 2 farms as a guess. The days lost to sowing and harvesting are not in docs/ either, so the crop yield is a best case (a harvest every 53 days). farm_large.ini also has $PRODUCTION plants 10, whose meaning is not explained.",
    "blocks": [
     "farmland size",
     "food supply"
@@ -38,22 +38,14 @@
   },
   {
    "id": "oil.pumpjack_rate",
-   "item": "Pumpjack output",
-   "detail": "oil_mine.ini says $PRODUCTION oil 7 but a pumpjack has no workers, so the per-worker rule cannot apply. The plan reads it as 7 t per day per pumpjack, which gives 40 pumpjacks for the refinery, plastics and chemicals. A reading from one pumpjack in the game would settle it.",
+   "item": "Pumpjack output below the best case",
+   "detail": "7 t per day is the best case (fact ingame.pumpjack_best). How far output drops on a poorer deposit is not in docs/, so the plan's pumpjack count is a minimum. Correct the oil yield on the overview page once read.",
    "blocks": [
     "oil district size",
     "fuel and bitumen exports"
    ],
-   "rank": 4
-  },
-  {
-   "id": "building.brick_menu",
-   "item": "Which brick flats are in my build menu",
-   "detail": "The plan uses residental_brick_5 (110 residents). The game files tie no research to it, but whether it is buildable in my 1970 start is not confirmed.",
-   "blocks": [
-    "microdistrict homes"
-   ],
-   "rank": 5
+   "rank": 4,
+   "status": "partly filled"
   },
   {
    "id": "export.amounts",
@@ -63,10 +55,10 @@
     "export income",
     "industry size"
    ],
-   "rank": 6
+   "rank": 5
   },
   {
-   "rank": 7,
+   "rank": 6,
    "id": "ranges.services",
    "item": "Service ranges of road-based services",
    "detail": "Range of fire station, police, hospital ambulances (road), technical office, construction office, distribution office, garbage collection. Known: walking 380–400 m, substations 498 m box, emergency helicopters 3 km, personal cars 2.5 km.",
@@ -75,7 +67,7 @@
    ]
   },
   {
-   "rank": 8,
+   "rank": 7,
    "id": "utility.per_building",
    "item": "Utility use per building",
    "detail": "Water: residents × 0.045 + staff × 0.02 m³/day (facts check.water_home_rule, check.service_water). Electricity: read in game for 12 buildings; the Factory Guide gives Power per factory recipe without a unit, and the game files have $CONSUMPTION_PER_SECOND eletric, whose unit docs/ does not explain. So the atlas draws the power network and substations but gives no MW totals.",
@@ -87,7 +79,7 @@
    "status": "partly filled"
   },
   {
-   "rank": 9,
+   "rank": 8,
    "id": "paths.surfaces",
    "item": "Footpath and road widths and surfaces",
    "detail": "Footpath types (gravel, asphalt, with lamps), their widths and walking speeds; how much 'asphalt with lamps' extends walking distance; road widths.",
@@ -97,7 +89,7 @@
    ]
   },
   {
-   "rank": 10,
+   "rank": 9,
    "id": "ach.mechanics",
    "item": "Mechanics behind several achievements",
    "detail": "Religion/religious sympathy, alcohol addiction mechanics, immigration rules, happiness factors (numbers), nuclear fuel chain recipes (uranium mine → processing → conversion → fabrication), Trabi production inputs, cableway building, airport/heliport requirements, Space Program DLC rocket and satellite chain, campaign missions.",
@@ -106,7 +98,7 @@
    ]
   },
   {
-   "rank": 11,
+   "rank": 10,
    "id": "industry.recipes",
    "item": "Factory recipes and staffing",
    "detail": "Factory configs give $PRODUCTION/$CONSUMPTION per worker per day (checked against FactoryGuide; see buildings.json meta.per_worker_check). Production lines are in the configs too. Remaining gap: what the amounts mean for non-factories (power plants, heating plants).",
@@ -116,7 +108,7 @@
    "status": "partly filled"
   },
   {
-   "rank": 12,
+   "rank": 11,
    "id": "households",
    "item": "Population composition",
    "detail": "Children, students, pensioners per worker. Only population ≈ 1.5 × workers (test average 5,350 / 3,600) is known.",
@@ -125,7 +117,7 @@
    ]
   },
   {
-   "rank": 13,
+   "rank": 12,
    "id": "external.sheets",
    "item": "Spreadsheets referenced but not in docs/",
    "detail": "Pav's Industrial Waste spreadsheet, the seasons-update farm sheet and kromgart's farming guide. (Factory Guide v2.0 is now in docs/.)",
@@ -135,7 +127,7 @@
    ]
   },
   {
-   "rank": 14,
+   "rank": 13,
    "id": "prices",
    "item": "Prices",
    "detail": "Import/export prices and building costs; only a few 1960 vehicle prices appear.",
@@ -150,7 +142,7 @@
    "blocks": [
     "research needed for those buildings (e.g. pollution meters, distribution offices, production lines)"
    ],
-   "rank": 15
+   "rank": 14
   },
   {
    "id": "gamefiles.tag_meanings",
@@ -160,7 +152,7 @@
     "capacities",
     "power and heat totals"
    ],
-   "rank": 16
+   "rank": 15
   },
   {
    "id": "vehicle.price",
@@ -169,7 +161,7 @@
    "blocks": [
     "fleet cost (not planned for now)"
    ],
-   "rank": 17
+   "rank": 16
   },
   {
    "id": "building.menu",
@@ -178,7 +170,7 @@
    "blocks": [
     "a clean 'buildable' list on the wiki"
    ],
-   "rank": 18
+   "rank": 17
   },
   {
    "id": "map.western_crossing",
@@ -187,7 +179,7 @@
    "blocks": [
     "Trabi Maker logistics"
    ],
-   "rank": 19,
+   "rank": 18,
    "status": "partly filled"
   },
   {
@@ -197,7 +189,7 @@
    "blocks": [
     "placement checks for those buildings"
    ],
-   "rank": 20
+   "rank": 19
   },
   {
    "id": "staff.logistics",
@@ -206,7 +198,7 @@
    "blocks": [
     "jobs vs workers balance"
    ],
-   "rank": 21
+   "rank": 20
   },
   {
    "id": "ash.rate",
@@ -215,7 +207,7 @@
    "blocks": [
     "achievement timing"
    ],
-   "rank": 22
+   "rank": 21
   },
   {
    "id": "paths.connection",
@@ -224,7 +216,17 @@
    "blocks": [
     "exact microdistrict size"
    ],
-   "rank": 23
+   "rank": 22
+  },
+  {
+   "id": "building.brick_menu",
+   "item": "Which brick flats are in my build menu",
+   "detail": "Confirmed in game 2026-12-02: residental_brick_5 is in my build menu (fact ingame.brick_menu).",
+   "blocks": [
+    "microdistrict homes"
+   ],
+   "rank": 23,
+   "status": "filled"
   },
   {
    "rank": 24,

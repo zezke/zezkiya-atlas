@@ -1,6 +1,6 @@
 // Overview: map of the republic + population control. All maths in calc.js (scalePlan, perWorkersPerDay).
 import { $, esc, load, fmt, factLink, factHref } from "./common.js";
-import { scalePlan, perWorkersPerDay, scaleBarLength, foodChain, fieldsHandbook, polylineLength, lineVehicles, pickBus } from "./calc.js";
+import { scalePlan, perWorkersPerDay, scaleBarLength, foodChain, buildingYield, fieldYield, pickYield, polylineLength, lineVehicles, pickBus } from "./calc.js";
 
 const [D, F, B, V] = await Promise.all([load("data/districts.json"), load("data/facts.json"), load("data/buildings.json"), load("data/vehicles.json")]);
 const fact = new Map(F.facts.map(f => [f.id, f]));
@@ -159,28 +159,85 @@ function busLines(s) {
     <tbody>${rows}</tbody></table></div>
     <p class="sub">Each microdistrict has two bus stops: every home is within ${fmt(Math.min(...v("walk.distance")), 0)} m walk of one ${factLink("walk.distance")}. A line calls at every microdistrict of its town, farthest first, then at its workplaces; workplaces with fewer than 150 jobs per shift share the line of the nearest bigger one.
     Bus: available in ${YEAR}, capacity nearest jobs ÷ 3.5 ${factLink("transit.capacity_fraction", "(1/3–1/4 of the jobs)")}. Buses = 3600 × circuit km ÷ (speed × ${INTERVAL} s interval) ${factLink("transit.vehicles_formula", "(formula)")} ${factLink("transit.interval_start", "(interval)")}, rounded up; the circuit is twice the route.
-    Routes are a sketch along the trunk roads; speed is the bus's top speed, so these are minimums.</p>`;
+    Routes are a sketch: two straight legs between stops; speed is the bus's top speed, so these are minimums.</p>`;
 }
 
-// ---- food: crops behind the city's food, meat, alcohol and clothes
-const RECIPES = { food_factory: "fg.food_factory", slaughterhouse: "fg.slaughterhouse", livestock_farm: "fg.livestock_farm", distillery: "fg.distillery",
-  fabric_factory: "fg.fabric_factory", clothing_factory: "fg.clothig_factory", field_big: "fg.field_big" };
-const R = Object.fromEntries(Object.entries(RECIPES).map(([k, id]) => [k, v(id)]));
+// ---- food: crops behind the city's food, meat, alcohol and clothes (recipes from the game files)
+const amount = (ref, tag, res) => { const b = bld.get(ref), a = b.tags[tag].find(x => x[0] === res); return buildingYield(a[1], b.tags["$WORKERS_NEEDED"][0][0], false); };
+const rec = (ref, out, inp, name) => ({ output: amount(ref, "$PRODUCTION", out), inputs: { [name]: amount(ref, "$CONSUMPTION", inp) } });
+const R = { food_factory: rec("food_factory", "food", "plants", "Crops"), slaughterhouse: rec("slaughterhouse", "meat", "livestock", "Livestock"),
+  livestock_farm: rec("animal_farm", "livestock", "plants", "Crops"), distillery: rec("distillery", "alcohol", "plants", "Crops"),
+  fabric_factory: rec("fabric_factory", "fabric", "plants", "Crops"), clothing_factory: rec("clothing_factory", "clothes", "fabric", "Fabric"), field_big: v("fg.field_big") };
 const USE = Object.fromEntries(["food", "meat", "alcohol", "clothes"].map(k => [k, v(`pop.use.${k}`)]));
 function food(s) {
   const f = foodChain(s.workers, USE, R);
-  const hb = fieldsHandbook(f.cropsTotal, v("farm.yield_noseasons"), v("farm.xls_constants", "growth_days"), v("farm.field_sizes", "big"));
+  const fields = s.districts.find(d => d.id === "farmland").groups.find(g => g.ref === "field_big")?.count ?? 0;
   const row = (l, amt, crops, ids) => `<tr><td>${l}</td><td class="num">${fmt(amt, 2)} t</td><td class="num">${fmt(crops, 1)} t</td><td>${ids.map(id => factLink(id)).join(" ")}</td></tr>`;
   $("#food").innerHTML = `<div class="table-wrap"><table class="data"><thead><tr><th>Need</th><th class="num">Per day</th><th class="num">Crops per day</th><th>Sources</th></tr></thead><tbody>
-    ${row("Food", f.food, f.crops.food, ["pop.use.food", "fg.food_factory"])}
-    ${row("Meat (via livestock)", f.meat, f.crops.meat, ["pop.use.meat", "fg.slaughterhouse", "fg.livestock_farm"])}
-    ${row("Alcohol", f.alcohol, f.crops.alcohol, ["pop.use.alcohol", "fg.distillery"])}
-    ${row("Clothes (via fabric)", f.clothes, f.crops.clothes, ["pop.use.clothes", "fg.clothig_factory", "fg.fabric_factory"])}
+    ${row("Food", f.food, f.crops.food, ["pop.use.food"])}
+    ${row("Meat (via livestock)", f.meat, f.crops.meat, ["pop.use.meat"])}
+    ${row("Alcohol", f.alcohol, f.crops.alcohol, ["pop.use.alcohol"])}
+    ${row("Clothes (via fabric)", f.clothes, f.crops.clothes, ["pop.use.clothes"])}
     </tbody><tfoot><tr><th>Crops</th><th></th><th class="num">${fmt(f.cropsTotal, 1)} t</th><th></th></tr></tfoot></table></div>
-    <p><strong>${f.fieldsFactoryGuide} big fields</strong> by the Factory Guide (300 t a year per big field) ${factLink("fg.field_big")}; <strong>${hb}</strong> by the Stats Handbook
-    (25 t/ha per harvest, a harvest every ${v("farm.xls_constants", "growth_days")} days at best) ${factLink("farm.yield_noseasons")} ${factLink("farm.xls_constants")}.
-    <span class="chip warn">conflict open</span> The plan uses the Factory Guide count until you decide. Fields worked with machines need no workers ${factLink("ind.farms_no_workers")}.</p>
-    <p class="sub">Crops = need ÷ recipe output × crops in the recipe (meat: livestock first, clothes: fabric first). Fields = crops per day ÷ 0.822 t per big field per day.</p>`;
+    <p><strong>${fields} big fields</strong> at ${fmt(Y("field_big:plants"), 2)} t per field a day (see <a href="#yields">yields</a>). Stats Handbook (decision 19): ${v("farm.yield_noseasons")} t/ha per harvest × ${v("farm.field_sizes", "big")} ha ÷ ${v("farm.xls_constants", "growth_days")} days
+    ${factLink("farm.yield_noseasons")} ${factLink("farm.field_sizes")} ${factLink("farm.xls_constants")}. Best case: 100% fertility, machines, no days lost between harvests.
+    The Factory Guide's 300 t a year per big field would need ${f.fieldsFactoryGuide} ${factLink("fg.field_big")}. Fields worked with machines need no workers ${factLink("ind.farms_no_workers")}.</p>
+    <p class="sub">Crops = need ÷ recipe output × crops in the recipe, game files (meat: livestock first, clothes: fabric first). Fields = crops per day ÷ yield per field, rounded up.</p>`;
+}
+
+// ---- yields per resource: defaults from the game files and facts, correctable (kept in this browser only)
+const YKEY = "zezkiya-yields";
+let corrected = {};
+try { corrected = JSON.parse(localStorage.getItem(YKEY)) || {}; } catch { /* unreadable: use the defaults */ }
+const RES = { rawcoal: "Coal ore", rawiron: "Iron ore", coal: "Coal", iron: "Iron", plants: "Crops", mcomponents: "Mechanical components",
+  ecomponents: "Electronic components", eletronics: "Electronics", prefabpanels: "Prefab panels" };
+const SKIP = new Set(["water_treatment_big", "sewage_treatment_big", "sewage_treatment_small", "powerplant_coal_v2", "production_vehicle", "farm_large"]);
+const FLAT = new Set(["water_well_big", "oil_mine"]);
+const MINES = new Set(["coal_mine", "iron_mine"]);
+const YROWS = [...new Set(D.districts.flatMap(d => d.buildings.map(b => b.ref)))].filter(r => r && !SKIP.has(r) && bld.get(r).tags["$PRODUCTION"]).flatMap(ref => {
+  const b = bld.get(ref), w = b.tags["$WORKERS_NEEDED"]?.[0]?.[0];
+  return b.tags["$PRODUCTION"].map(([res, rate]) => ({ key: `${ref}:${res}`, ref, name: b.name, res: RES[res] || res[0].toUpperCase() + res.slice(1), unit: res === "water" ? "m³" : "t",
+    def: buildingYield(rate, w, FLAT.has(ref)), how: (FLAT.has(ref) ? `$PRODUCTION ${rate}` : `${rate} × ${w} workers`) + `, ${esc(ref)}.ini` + (MINES.has(ref) ? "; full deposit quality" : ""),
+    facts: ref === "oil_mine" ? ["ingame.pumpjack_best"] : MINES.has(ref) ? ["ind.mines_100pct"] : [] }));
+});
+YROWS.push({ key: "field_big:plants", ref: "field_big", name: bld.get("field_big").name, res: "Crops", unit: "t",
+  def: fieldYield(v("farm.yield_noseasons"), v("farm.field_sizes", "big"), v("farm.xls_constants", "growth_days")), how: "t/ha × ha ÷ days per harvest; best case",
+  facts: ["farm.yield_noseasons", "farm.field_sizes", "farm.xls_constants"] });
+YROWS.sort((a, b) => a.res.localeCompare(b.res));
+const YDEF = new Map(YROWS.map(r => [r.key, r.def]));
+const Y = key => pickYield(corrected[key], YDEF.get(key));
+// Buildings whose count follows a yield: [row key, city need per worker]
+const one = foodChain(1, USE, R);
+const SIZED = { "field_big:plants": one.cropsTotal, "food_factory:food": one.food, "slaughterhouse:meat": one.meat, "animal_farm:livestock": one.livestock,
+  "distillery:alcohol": one.alcohol, "fabric_factory:fabric": one.fabric, "clothing_factory:clothes": one.clothes };
+const OIL_USE = Object.fromEntries(["oil_rafinery_v2", "chemical_plant", "plastics_factory"].map(r => [r, amount(r, "$CONSUMPTION", "oil")]));
+const ref = key => key.split(":")[0];
+function params() {
+  return { ...P, wellOutput: Y("water_well_big:water"), oilUse: OIL_USE, needPerWorker: Object.fromEntries(Object.entries(SIZED).map(([k, n]) => [ref(k), n])),
+    yields: Object.fromEntries([...Object.keys(SIZED), "oil_mine:oil"].map(k => [ref(k), Y(k)])) };
+}
+function yields(s) {
+  const count = r => s.districts.reduce((n, d) => n + d.copies * d.groups.filter(g => g.ref === r).reduce((a, g) => a + g.count, 0), 0);
+  $("#yields").innerHTML = `<div class="table-wrap"><table class="data"><thead><tr><th>Resource</th><th>Building</th><th class="num">Yield per building a day</th><th class="num">Default</th><th class="num">In plan</th><th class="num">Total a day</th><th>Where the default comes from</th></tr></thead><tbody>
+    ${YROWS.map(r => { const n = count(r.ref), ch = Y(r.key) !== r.def; return `<tr class="${ch ? "changed" : ""}"><td>${esc(r.res)}</td><td>${esc(r.name)}<span class="sub">${r.key in SIZED || r.key === "oil_mine:oil" || r.key === "water_well_big:water" ? "count follows the yield" : ""}</span></td>
+      <td class="num"><input type="number" min="0" step="any" data-y="${esc(r.key)}" value="${+Y(r.key).toFixed(3)}" aria-label="${esc(r.res)} per ${esc(r.name)} a day"> ${r.unit}</td>
+      <td class="num">${fmt(r.def, 2)}</td><td class="num">${n}</td><td class="num">${fmt(n * Y(r.key), 1)} ${r.unit}</td><td class="sub">${r.how} ${r.facts.map(f => factLink(f)).join(" ")}</td></tr>`; }).join("")}
+    </tbody></table></div>
+    <p><button type="button" id="yreset" ${Object.keys(corrected).length ? "" : "disabled"}>Reset all to defaults</button></p>
+    <p class="sub">Type over a yield to correct it; an empty or zero value goes back to the default. Corrections stay in this browser. Where the count follows the yield (fields, food chain, pumpjacks, wells) the numbers on this page change;
+    the drawn map and district plans keep the defaults. Everything is at full staff. Power and vehicles are left out: their units are not in docs/.</p>`;
+}
+$("#yields").addEventListener("change", e => {
+  const key = e.target.dataset.y;
+  if (!key) return;
+  const val = parseFloat(e.target.value);
+  if (pickYield(val, null) === null || val === +YDEF.get(key).toFixed(3)) delete corrected[key]; else corrected[key] = val;
+  saveYields();
+});
+$("#yields").addEventListener("click", e => { if (e.target.id === "yreset") { corrected = {}; saveYields(); } });
+function saveYields() {
+  try { localStorage.setItem(YKEY, JSON.stringify(corrected)); } catch { /* not kept */ }
+  update();
 }
 
 // ---- exports (decision 18)
@@ -191,7 +248,7 @@ function exports_(s) {
   $("#exports").innerHTML = `<div class="table-wrap"><table class="data"><thead><tr><th>Export</th><th class="num">Factories in the plan</th><th class="num">Profit per factory a day</th><th class="num">Per worker</th></tr></thead><tbody>
     ${EXPORTS.map(([id, ref, l]) => `<tr><td>${l}</td><td class="num">${count(ref)}</td><td class="num"><a href="${factHref(id)}">${fmt(v(id, "per_factory"), 0)}</a></td><td class="num">${fmt(v(id, "per_worker"), 1)}</td></tr>`).join("")}
     </tbody></table></div>
-    <p class="sub">Factory Guide, 1960 prices, all inputs imported; the plan makes its own inputs and also uses some steel and fuel itself, and prices in a 1970 game differ, so this ranks the options rather than predicting income.
+    <p class="sub">Factory Guide, 1960 prices, all inputs imported; the plan also uses some of these itself, and prices in a 1970 game differ, so this ranks the options rather than predicting income.
     Fuel and bitumen come from the same refinery. Exports go by rail through Somhasca (decision 18). How much to sell is open ${`<a href="missing.html#m-export.amounts">(missing data)</a>`}.</p>`;
 }
 
@@ -204,8 +261,9 @@ function counts(s) {
 
 $("#rules").innerHTML = `<ul>
   <li>Microdistricts = population ÷ ${fmt(s0().housed / Math.max(1, s0().microdistricts), 0)} residents each, rounded up ${factLink("check.residents_tag", "(residents per block)")}.</li>
-  <li>Water wells = water per day ÷ ${wellOutput} m³ per big well ${factLink("water.per_100_citizens", "(decision 1)")}; water treatment = population ÷ ${fmt(P.wtpBigPop)} ${factLink("water.wtp_big_pop")}; sewage = big plants (${fmt(P.stpBigPop)}) plus a small one (${fmt(P.stpSmallPop)}) ${factLink("water.stp_big_pop")}.</li>
+  <li>Water wells = water per day ÷ ${wellOutput} m³ per big well (or your corrected yield) ${factLink("water.per_100_citizens", "(decision 1)")}; water treatment = population ÷ ${fmt(P.wtpBigPop)} ${factLink("water.wtp_big_pop")}; sewage = big plants (${fmt(P.stpBigPop)}) plus a small one (${fmt(P.stpSmallPop)}) ${factLink("water.stp_big_pop")}.</li>
   <li>Industry and waste buildings = their count in the 50,000 plan × population ÷ ${fmt(D.summary.residents)}, rounded up.</li>
+  <li>Fields and food-chain factories = city need ÷ <a href="#yields">yield</a>; pumpjacks = oil used ÷ yield; rounded up.</li>
   <li>Town centre, customs, export point, airport and waste transfer: one each; secret police in the centre scale with the population (7 per 1,000 workers ${factLink("pop.need.secret_police")}).</li>
   <li>Two towns (decision 15): ${D.summary.towns.main} microdistricts by Somhasca and ${D.summary.towns.east} by the heavy industry, so every workplace is within 2 km of homes ${factLink("evid.commute_2km")}. The slider fills the main town first.</li>
   <li>Workers = population ÷ 1.5 ${factLink("pop.ratio")}; workers needed = jobs × 3 ${factLink("evid.workers_x3")}.</li></ul>`;
@@ -214,8 +272,8 @@ function s0() { return scalePlan(GOAL, D.districts, P); }
 function update() {
   const pop = +$("#pop").value;
   $("#popout").textContent = fmt(pop, 0);
-  const s = scalePlan(pop, D.districts, P);
-  map(s); summary(s); counts(s); busLines(s); food(s); exports_(s);
+  const s = scalePlan(pop, D.districts, params());
+  map(s); summary(s); counts(s); busLines(s); food(s); yields(s); exports_(s);
 }
 $("#pop").addEventListener("input", update);
 $("#map").addEventListener("click", e => {

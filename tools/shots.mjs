@@ -26,6 +26,7 @@ const states = {
     ["research", async p => { await p.click(".tabs [data-tab=research]"); }],
   ],
   "index.html": [
+    ["yields", async p => { await p.fill('[data-y="oil_mine:oil"]', "5"); await p.locator('[data-y="oil_mine:oil"]').blur(); await p.locator("#yields").screenshot({ path: `${OUT}yields-${p.viewportSize().width}.png` }); await p.click("#yreset"); }],
     ["25k", async p => { await p.fill("#pop", "25000"); await p.dispatchEvent("#pop", "input"); }],
     ["full", async p => { await p.setViewportSize({ width: p.viewportSize().width, height: 5200 }); }],
   ],

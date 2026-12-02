@@ -191,7 +191,14 @@ def pack(ref, box, placed, segs, n, rots=(0, 90), step=2.0, role=None):
 
 
 # ---------------------------------------------------------------- footpath graph (walking distance along paths)
-def path_graph(lines, buildings):
+def stub_hits(q, bd, buildings):
+    """Other buildings on the straight line from path point q to the centre of bd."""
+    c = (bd["x"] + bd["w"] / 2, bd["y"] + bd["h"] / 2)
+    return [o.get("name", "new") for o in buildings if o is not bd and seg_rect_dist(q, c, o) < 0.01]
+
+
+def path_graph(lines, buildings, avoid=False):
+    """avoid: prefer the nearest path point whose stub does not run through another building."""
     segs = segs_of(lines)
     cuts = {i: [0.0, 1.0] for i in range(len(segs))}
     for i, (a, b) in enumerate(segs):           # intersections and touching endpoints
@@ -218,9 +225,10 @@ def path_graph(lines, buildings):
         for i, (a, b) in enumerate(segs):
             q, t = proj((cx, cy), a, b)
             d = seg_rect_dist(q, q, bd)
-            if best is None or d < best[0]:
-                best = (d, i, t, q)
-        d, i, t, q = best
+            key = (len(stub_hits(q, bd, buildings)) if avoid and bd.get("ref") in SUPPLY_REFS else 0, d)
+            if best is None or key < best[4]:
+                best = (d, i, t, q, key)
+        d, i, t, q, _ = best
         cuts[i].append(t)
         attach[k] = (round(q[0], 2), round(q[1], 2), d)
     adj = {}
@@ -269,6 +277,7 @@ LAYOUT = {l["id"]: l for l in json.loads((DATA / "layouts.json").read_text())["l
 ESUB, WSUB, SSUB = "eletric_substation", "water_substation", "sewage_substation"
 SUBS = {"power": (ESUB, SUB_HALF), "water": (WSUB, WATER_SUB_HALF), "sewage": (SSUB, fv("water.sewage_substation_range", "side"))}
 SUB_REFS = {ESUB, WSUB, SSUB}
+SUPPLY_REFS = SUB_REFS
 DIRECT = {"power": ("$CONNECTION_ELETRIC_HIGH_INPUT", "$CONNECTION_ELETRIC_LOW_INPUT"),
           "water": ("$CONNECTION_WATERPIPE_INPUT",), "sewage": ("$CONNECTION_SEWAGE_OUTPUT",)}
 SUPPLIERS = {"power": {"eletric_transformator", "powerplant_coal_v2"},
@@ -311,6 +320,12 @@ def covered(b, subs, half):
     return any(abs(cx - sx) <= half and abs(cy - sy) <= half for sx, sy in (centre(s) for s in subs))
 
 
+def clear_stub(bd, buildings, segs):
+    """Can a straight line run from some road or footpath to bd without passing through another building?"""
+    c = centre(bd)
+    return any(not stub_hits(proj(c, a, b)[0], bd, buildings) for a, b in segs)
+
+
 def add_substations(d, kinds=("power", "water", "sewage")):
     """Greedy: while a building that needs a supply is outside every range box, put a substation
     on the free spot that covers the most uncovered buildings (near the first one)."""
@@ -338,8 +353,10 @@ def add_substations(d, kinds=("power", "water", "sewage")):
                     sx, sy = gx + w / 2, gy + h / 2
                     score = sum(1 for u in unc if abs(centre(u)[0] - sx) <= half and abs(centre(u)[1] - sy) <= half)
                     key = (score, -math.hypot(sx - cx, sy - cy))
-                    if best is None or key > best[0]:
-                        best = (key, gx, gy)
+                    if score and (best is None or key > best[0]):
+                        everyone = d["buildings"] + [r]      # the new one must be reachable and must not block the others
+                        if all(clear_stub(x, everyone, segs) for x in everyone if x is r or x.get("ref") in SUB_REFS):
+                            best = (key, gx, gy)
             if best is None or best[0][0] == 0:
                 print("no room for", ref, "in", d["id"])
                 break
@@ -350,7 +367,7 @@ def route_supply(d):
     """Lines and pipes from the district entry along its roads/footpaths to every substation and
     every building with a direct connection (shortest path on the road + footpath graph)."""
     lines = d["roads"] + d["paths"]
-    adj, attach = path_graph(lines, d["buildings"])
+    adj, attach = path_graph(lines, d["buildings"], avoid=True)
     ex, ey = d["entry"]
     src = min(adj, key=lambda p: math.hypot(p[0] - ex, p[1] - ey))
     dist, prev = dijkstra_prev(adj, src)
@@ -370,8 +387,9 @@ def route_supply(d):
             for a, b in zip(seq, seq[1:]):
                 segs.add((min(a, b), max(a, b)))
             segs.add(((qx, qy), tuple(round(v, 1) for v in centre(d["buildings"][k]))))
+        through = [h for k in targets for h in stub_hits(attach[k][:2], d["buildings"][k], d["buildings"])]
         reached = sum(1 for k in targets if (attach[k][0], attach[k][1]) in dist)
-        out.append({"kind": kind, "segments": sorted([list(a), list(b)] for a, b in segs), "targets": len(targets), "reached": reached})
+        out.append({"kind": kind, "segments": sorted([list(a), list(b)] for a, b in segs), "targets": len(targets), "reached": reached, "through": through})
     d["supply"] = out
 
 
@@ -505,28 +523,36 @@ def no_machine_staff(d):
             b["staff_note"] = "0 with machines (ind.farms_no_workers); 250 by hand (gamefiles.field_big_workers)"
 
 
-# ---------------------------------------------------------------- food chain (Population needs, Factory Guide recipes)
+# ---------------------------------------------------------------- food chain (Population needs; recipes from the game files)
 def recipe(fid):
     return FACTS[fid]["value"]
+
+
+def game_recipe(ref, out, inp):
+    """Per day at full staff: $PRODUCTION / $CONSUMPTION (per worker) x $WORKERS_NEEDED. Game files win (decision 6, standing rule)."""
+    t, w = BLD[ref]["tags"], staff(ref)
+    return next(a[1] for a in t["$PRODUCTION"] if a[0] == out) * w, next(a[1] for a in t["$CONSUMPTION"] if a[0] == inp) * w
+
+
+# Stats Handbook (decision 19): t per ha per harvest x ha per big field, one harvest per growth period (best case)
+FIELD_T = fv("farm.yield_noseasons") * fv("farm.field_sizes", "big") / fv("farm.xls_constants", "growth_days")
 
 
 def food_chain(workers):
     """Daily need and the crops behind it. Mirrors foodChain() in site/js/calc.js (tested)."""
     k = workers / 1000 / 1000        # kg per 1,000 workers -> t
-    ff, sl, lv, di, fa, cl, fb = (recipe(x) for x in ("fg.food_factory", "fg.slaughterhouse", "fg.livestock_farm", "fg.distillery",
-                                                      "fg.fabric_factory", "fg.clothig_factory", "fg.field_big"))
     food, meat, alcohol, clothes = (k * fv(f"pop.use.{x}") for x in ("food", "meat", "alcohol", "clothes"))
-    livestock = meat / sl["output"] * sl["inputs"]["Livestock"]
-    fabric = clothes / cl["output"] * cl["inputs"]["Fabric"]
-    crops = {"food": food / ff["output"] * ff["inputs"]["Crops"], "meat": livestock / lv["output"] * lv["inputs"]["Crops"],
-             "alcohol": alcohol / di["output"] * di["inputs"]["Crops"], "clothes": fabric / fa["output"] * fa["inputs"]["Crops"]}
+    ff, sl, lv, di, fa, cl = (game_recipe(*x) for x in (
+        ("food_factory", "food", "plants"), ("slaughterhouse", "meat", "livestock"), ("animal_farm", "livestock", "plants"),
+        ("distillery", "alcohol", "plants"), ("fabric_factory", "fabric", "plants"), ("clothing_factory", "clothes", "fabric")))
+    livestock, fabric = meat / sl[0] * sl[1], clothes / cl[0] * cl[1]
+    crops = {"food": food / ff[0] * ff[1], "meat": livestock / lv[0] * lv[1], "alcohol": alcohol / di[0] * di[1], "clothes": fabric / fa[0] * fa[1]}
     total = sum(crops.values())
     return {"food": food, "meat": meat, "alcohol": alcohol, "clothes": clothes, "livestock": livestock, "fabric": fabric,
             "crops": crops, "crops_total": total,
-            "factories": {"food_factory": math.ceil(food / ff["output"]), "slaughterhouse": math.ceil(meat / sl["output"]),
-                          "animal_farm": math.ceil(livestock / lv["output"]), "distillery": math.ceil(alcohol / di["output"]),
-                          "fabric_factory": math.ceil(fabric / fa["output"]), "clothing_factory": math.ceil(clothes / cl["output"])},
-            "fields_factoryguide": math.ceil(total / fb["output"])}
+            "factories": {"food_factory": math.ceil(food / ff[0]), "slaughterhouse": math.ceil(meat / sl[0]), "animal_farm": math.ceil(livestock / lv[0]),
+                          "distillery": math.ceil(alcohol / di[0]), "fabric_factory": math.ceil(fabric / fa[0]), "clothing_factory": math.ceil(clothes / cl[0])},
+            "fields_factoryguide": math.ceil(total / recipe("fg.field_big")["output"]), "fields_handbook": math.ceil(total / FIELD_T)}
 
 
 # ---------------------------------------------------------------- the republic
@@ -537,12 +563,23 @@ N_TOTAL = math.ceil(GOAL / MD_RESIDENTS)
 WORKERS = N_TOTAL * MD_RESIDENTS / POP_PER_1000_WORKERS
 FOOD = food_chain(WORKERS)
 FC = FOOD["factories"]
-N_FIELDS = FOOD["fields_factoryguide"]       # conflict field_yield is open: the larger count (Factory Guide) until decided
+N_FIELDS = FOOD["fields_handbook"]           # decision 19
 N_SPOL = math.ceil(WORKERS / 1000 * NEED["secret_police"][0] / staff(SPOL))
 
 DIST = []
-HEAVY = [("coal_mine", 2, "coal"), ("coal_processing", 1, "coal"), ("iron_mine", 2, "iron"), ("iron_processing", 1, "iron"),
-         ("steel_mill_v2", 2, "steel"), ("mechanical_components_factory", 1, "components"), ("powerplant_coal_v2", 1, "power"),
+def per_day(ref, tag_, res):
+    """Game-file amount per day at full staff (0 if the building has no such line)."""
+    return sum(a[1] for a in BLD[ref]["tags"].get(tag_, []) if a[0] == res) * staff(ref)
+
+
+N_STEEL = 2
+IRON_NEED = N_STEEL * per_day("steel_mill_v2", "$CONSUMPTION", "iron")
+COAL_NEED = N_STEEL * per_day("steel_mill_v2", "$CONSUMPTION", "coal") + sum(
+    per_day(r, "$CONSUMPTION", "coal") for r in ("powerplant_coal_v2", "cement_plant_v3", "brick_factory_v2"))
+N_IRON_PROC = math.ceil(IRON_NEED / per_day("iron_processing", "$PRODUCTION", "iron"))
+N_COAL_PROC = math.ceil(COAL_NEED / per_day("coal_processing", "$PRODUCTION", "coal"))
+HEAVY = [("coal_mine", 2, "coal"), ("coal_processing", N_COAL_PROC, "coal"), ("iron_mine", 2, "iron"), ("iron_processing", N_IRON_PROC, "iron"),
+         ("steel_mill_v2", N_STEEL, "steel"), ("mechanical_components_factory", 1, "components"), ("powerplant_coal_v2", 1, "power"),
          ("rail_station_cargo2", 1, "rail")]
 md_staff = sum(b.get("staff", 0) for b in md["buildings"])
 MD_WORKERS = MD_RESIDENTS / POP_PER_1000_WORKERS
@@ -609,7 +646,7 @@ DIST.append(district("food", "Food processing", "industry", [
 
 DIST.append(district("farmland", "Farmland", "farm", [("farm_large", 2, "farm"), ("field_big", N_FIELDS, "field")], 2400, [12300, 9600],
     [{"out": f"{FOOD['crops_total']:.0f} t crops a day", "to": "food processing, fabric factory"}],
-    [{"text": f"{N_FIELDS} big fields for {FOOD['crops_total']:.1f} t of crops a day (Factory Guide: 300 t per big field a year). The Stats Handbook's yield would give fewer: conflict open.", "facts": ["fg.field_big", "farm.yield_noseasons", "farm.field_sizes"]},
+    [{"text": f"{N_FIELDS} big fields for {FOOD['crops_total']:.1f} t of crops a day (decision 19, Stats Handbook): 25 t per ha per harvest × 4.81 ha ÷ 53 days = {FIELD_T:.2f} t per field per day. Best case: 100% fertility, machines, and no days lost between harvests.", "facts": ["farm.yield_noseasons", "farm.field_sizes", "farm.xls_constants"]},
      {"text": "Fields worked with machines need no workers.", "facts": ["ind.farms_no_workers", "gamefiles.field_big_workers"]},
      {"text": "Farmland is not affected by pollution: a filler between industry and homes.", "facts": ["poll.farmland_filler"]},
      {"text": "How many farm buildings the field area needs is not in docs/ (the farm calculator's 'level' is not explained): 2 is a guess.", "facts": ["farm.xls_constants"]}]))
@@ -636,7 +673,7 @@ DIST.append(district("oil", "Oil and chemicals", "industry", [
     [{"out": "fuel and bitumen for export", "to": "Somhasca by rail"}, {"out": "chemicals, plastics", "to": "water treatment, light industry"}],
     [{"text": "Refinery and chemicals 1,250 m from homes; pumpjacks 500 m.", "facts": ["poll.standoff.1250", "poll.standoff.500a"]},
      {"text": "Fuel and bitumen are the main exports (decision 18): the most profit per factory in the Factory Guide.", "facts": ["profit.bitumen", "profit.fuel"]},
-     {"text": f"{N_PUMP} pumpjacks: the refinery takes 0.5 t of oil per worker a day × 500 workers = {REF_OIL:g} t, plastics and chemicals {OIL_NEED - REF_OIL:g} t more; a pumpjack gives 7 (game files; it has no workers, so its 7 is taken as per day).", "facts": ["gamefiles.refinery_oil", "gamefiles.pumpjack_oil"]}]))
+     {"text": f"{N_PUMP} pumpjacks: the refinery takes 0.5 t of oil per worker a day × 500 workers = {REF_OIL:g} t, plastics and chemicals {OIL_NEED - REF_OIL:g} t more; a pumpjack gives 7 t a day at best, so this is the minimum.", "facts": ["gamefiles.refinery_oil", "gamefiles.pumpjack_oil", "ingame.pumpjack_best"]}]))
 
 DIST.append(district("light", "Light industry and vehicle production", "industry", [
     ("fabric_factory", FC["fabric_factory"], "fabric"), ("clothing_factory", FC["clothing_factory"], "clothes"),
@@ -712,6 +749,7 @@ DIST.append(district("heavy", "Heavy industry (east hills)", "industry", HEAVY, 
     [{"text": "On the east-hill coal and iron deposits; iron mines 1,000 m from homes.", "facts": ["poll.standoff.1000"]},
      {"text": "Workers live in the east town just south (decision 15), within 2 km.", "facts": ["evid.commute_2km"]},
      {"text": "Steel mills take a high-voltage line of their own (game file); the rest draw from substations.", "facts": ["gamefiles.direct_connections"]},
+     {"text": f"{N_IRON_PROC} iron and {N_COAL_PROC} coal processing plants: the steel mills use {IRON_NEED:g} t of iron a day, and the mills, power plant, cement plant and brick factory {COAL_NEED:g} t of coal (game files, full staff).", "facts": []},
      {"text": "Steel and iron ore are exports (decision 18).", "facts": ["profit.steel", "profit.iron_ore"]}]))
 
 
@@ -918,7 +956,7 @@ for d in DIST:
     for sup in d["supply"]:
         if sup["targets"]:
             check(f"route.{sup['kind']}.{d['id']}", f"a {sup['kind']} line or pipe reaches every substation and direct connection from the district entry", ["infra.power_chain" if sup["kind"] == "power" else "infra.water_chain" if sup["kind"] == "water" else "infra.sewage_chain"],
-                  "pass" if sup["reached"] == sup["targets"] else "fail", f"{sup['reached']} of {sup['targets']} reached along roads and footpaths", d["id"])
+                  "pass" if sup["reached"] == sup["targets"] and not sup["through"] else "fail", f"{len(sup['through'])} run through a building; {sup['reached']} of {sup['targets']} reached along roads and footpaths", d["id"])
 
 # 4. walking distance in the microdistrict, along the footpath graph
 M = DIST[0]
@@ -1013,9 +1051,17 @@ check("waste.local", "waste handled locally, within 2 km", ["waste.local_2km"], 
       f"waste processing {gap:.0f} m from the main town (the incinerator must also be 1,800 m from homes)", "waste")
 
 # 11. food
-crops_grown = N_FIELDS * recipe("fg.field_big")["output"]
-check("food.crops", "fields grow the crops for food, meat, alcohol and clothes (Factory Guide yield)", ["pop.use.food", "fg.field_big", "fg.food_factory"],
-      "pass" if crops_grown >= FOOD["crops_total"] else "fail", f"{N_FIELDS} big fields × {recipe('fg.field_big')['output']:.3f} t = {crops_grown:.1f} t/day for {FOOD['crops_total']:.1f} t/day", "farmland")
+crops_grown = N_FIELDS * FIELD_T
+check("food.crops", "fields grow the crops for food, meat, alcohol and clothes (Stats Handbook yield, best case)", ["pop.use.food", "farm.yield_noseasons", "farm.xls_constants"],
+      "pass" if crops_grown >= FOOD["crops_total"] else "fail", f"{N_FIELDS} big fields × {FIELD_T:.2f} t = {crops_grown:.1f} t/day for {FOOD['crops_total']:.1f} t/day", "farmland")
+
+# 12. steel chain: each step covers the next (game files, full staff, full deposit quality)
+hv = [b["ref"] for d in DIST for b in d["buildings"] if d["id"] == "heavy" and b["ref"]]
+for item, use in [("iron", IRON_NEED), ("coal", COAL_NEED), ("rawiron", N_IRON_PROC * per_day("iron_processing", "$CONSUMPTION", "rawiron")),
+                 ("rawcoal", N_COAL_PROC * per_day("coal_processing", "$CONSUMPTION", "rawcoal"))]:
+    made = sum(per_day(r, "$PRODUCTION", item) for r in hv)
+    check(f"chain.{item}", f"enough {item} for the plants that use it (full staff, full deposit quality)", ["ind.mines_100pct"], "pass" if made >= use else "fail",
+          f"{made:g} t/day made, {use:g} t/day used", "heavy")
 
 # ---------------------------------------------------------------- totals and jobs
 for d in DIST:
@@ -1071,7 +1117,7 @@ meta = {
     "description": "Districts of the People's Republic of Zezkiya, made by tools/design_districts.py.",
     "coordinates": "metres; district-local x east, y south from the NW corner; map x from the west edge, y from the north edge",
     "design_choices": [
-        {"choice": f"Home: {BLD[HOME]['name']} ({HOME}), {residents(HOME)} residents, {size(HOME)[0]} × {size(HOME)[1]} m", "why": "the largest brick flat with no research tied to it in the game files; prefab flats are not available yet (decision 16)", "facts": ["check.residents_tag", "ingame.prefab_unavailable"]},
+        {"choice": f"Home: {BLD[HOME]['name']} ({HOME}), {residents(HOME)} residents, {size(HOME)[0]} × {size(HOME)[1]} m", "why": "the largest brick flat with no research tied to it in the game files; prefab flats are not available yet (decision 16)", "facts": ["check.residents_tag", "ingame.prefab_unavailable", "ingame.brick_menu"]},
         {"choice": f"Microdistrict {MD_W} × {MD_RES} m of homes in 100 m cells, plus a {MD_H - MD_RES} m service strip with a road", "why": "every home within 380 m walk of the services in the middle; diagonal footpaths shorten corner walks", "facts": ["walk.distance", "city.services_centre"]},
         {"choice": f"{N_MAIN} microdistricts in the main town by Somhasca, {N_EAST} in the east town by the heavy industry", "why": "decision 15: a second town so heavy-industry workers commute under 2 km", "facts": ["evid.commute_2km", "city.start_near_customs"]},
         {"choice": "Substations placed greedily until every building that uses power, water or sewage is inside a range box; lines and pipes follow the roads and footpaths", "why": "homes, services and most factories have no wire or pipe connection in the game files", "facts": ["gamefiles.direct_connections", "elec.substation_range"]},

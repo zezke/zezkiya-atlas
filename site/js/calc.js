@@ -75,6 +75,7 @@ export function daysToTarget(target, perDay) {
 //   water treatment  = ceil(population / citizens one big plant serves)   (water.wtp_big_pop)
 //   sewage treatment = big plants for whole 44,000s, small ones for the rest (water.stp_*_pop)
 //   other districts  = each building: ceil(count in the 50k plan x population / plan population)
+//   yield-sized      = fields, food-chain factories: ceil(city need / yield); pumpjacks: ceil(oil use / yield)
 //   one-off districts (centre, customs, export point, airport, transfer) = 1 copy
 
 const ONE_OFF = new Set(["centre", "logistics", "west_export", "airport", "waste_transfer"]);
@@ -93,6 +94,37 @@ export function groupBuildings(buildings) {
   return [...m.values()];
 }
 
+/** Buildings sized by a yield: count = ceil(need / yield per building).
+ *  p.yields {ref: output per building per day}, p.needPerWorker {ref: city need per worker per day},
+ *  p.oilUse {ref: oil per building per day}: pumpjacks = ceil(oil used by the district's plants / oil yield). */
+function applyYields(groups, workers, p) {
+  if (!p.yields) return groups;
+  const up = x => Math.ceil(x - 1e-9);
+  const oil = groups.reduce((t, g) => t + (p.oilUse?.[g.ref] || 0) * g.count, 0);
+  return groups.map(g => {
+    const y = p.yields[g.ref];
+    if (!(y > 0)) return g;
+    if (p.needPerWorker?.[g.ref] !== undefined) return { ...g, count: up(workers * p.needPerWorker[g.ref] / y), rule: "yield" };
+    if (g.ref === "oil_mine" && oil > 0) return { ...g, count: up(oil / y), rule: "yield" };
+    return g;
+  });
+}
+
+/** Output per building per day: $PRODUCTION rate x $WORKERS_NEEDED; `flat` (wells, pumpjacks) is already per building. */
+export function buildingYield(rate, workers, flat) {
+  return flat ? rate : fullStaffPerDay(rate, workers);
+}
+
+/** Crops per big field per day, best case: t per ha per harvest x ha per field / days per harvest (decision 19). */
+export function fieldYield(tPerHaHarvest, haPerField, growthDays) {
+  return tPerHaHarvest * haPerField / growthDays;
+}
+
+/** A corrected yield if it is a positive number, otherwise the sourced default. */
+export function pickYield(corrected, fallback) {
+  return typeof corrected === "number" && isFinite(corrected) && corrected > 0 ? corrected : fallback;
+}
+
 /** Scale the 50k plan to `population`. p = {wellOutput, wtpBigPop, stpBigPop, stpSmallPop, waterPer100, popPerWorker, workersPerJob} */
 export function scalePlan(population, districts, p) {
   const md = districts.find(d => d.id === "microdistrict");
@@ -102,6 +134,7 @@ export function scalePlan(population, districts, p) {
   const factor = planPop > 0 ? population / planPop : 0;
   const housed = nMd * mdRes;
   const water = housed / 100 * p.waterPer100;
+  const workersHoused = housed / p.popPerWorker;
   const out = [];
   for (const d of districts) {
     let groups = groupBuildings(d.buildings);
@@ -123,6 +156,7 @@ export function scalePlan(population, districts, p) {
     } else {
       groups = groups.map(g => ({ ...g, count: population > 0 ? Math.ceil(g.count * factor) : 0, rule: "proportional" }));
     }
+    groups = applyYields(groups, workersHoused, p);
     if (population <= 0) copies = 0;
     const staff = groups.reduce((s, g) => s + g.count * g.staff, 0) * copies;
     out.push({ id: d.id, name: d.name, copies, groups, staff, residents: groups.reduce((s, g) => s + g.count * g.residents, 0) * copies });
@@ -144,7 +178,7 @@ export function perWorkersPerDay(workers, kgPer1000) {
 // ---------------------------------------------------------------- food chain
 /** Daily food, meat, alcohol and clothes for `workers`, and the crops behind them.
  *  use = {food, meat, alcohol, clothes} kg/day per 1,000 workers (pop.use.*);
- *  r = Factory Guide recipes {food_factory, slaughterhouse, livestock_farm, distillery, fabric_factory, clothing_factory, field_big}
+ *  r = game-file recipes per day at full staff {food_factory, slaughterhouse, livestock_farm, distillery, fabric_factory, clothing_factory, field_big}
  *  each {output, inputs}. Mirrors food_chain() in tools/design_districts.py. */
 export function foodChain(workers, use, r) {
   const t = kg => workers / 1000 * kg / 1000;
@@ -159,13 +193,6 @@ export function foodChain(workers, use, r) {
   };
   const total = crops.food + crops.meat + crops.alcohol + crops.clothes;
   return { food, meat, alcohol, clothes, livestock, fabric, crops, cropsTotal: total, fieldsFactoryGuide: Math.ceil(total / r.field_big.output) };
-}
-
-/** Big fields by the Stats Handbook (seasons off): crops a year / (t per ha per harvest x harvests a year x ha per field).
- *  Harvests a year is not in docs/; the farm calculator's 53-day growth gives at most 365 / 53. */
-export function fieldsHandbook(cropsPerDay, tPerHaHarvest, growthDays, haPerField) {
-  const harvests = 365 / growthDays;
-  return Math.ceil(cropsPerDay * 365 / (tPerHaHarvest * harvests * haPerField));
 }
 
 // ---------------------------------------------------------------- transit
