@@ -2,18 +2,15 @@
 import { $, esc, load, fmt, factLink, factHref } from "./common.js";
 import { zoomable, detail, labels, labelText, hud, hudBoxes, NEW_COLOUR } from "./plandraw.js";
 import { lineMaker, isStation, RAIL_STATIONS } from "./lines.js";
+import { planModel } from "./plan.js";
 import { scalePlan, neededBuildings, powerLoad, mwhPerDay, textBox, dropOverlaps, perWorkersPerDay, stepDiff, researchOrder, foodChain, buildingYield, fieldYield, pickYield, polylineLength } from "./calc.js";
 
 const [D, F, B, V, RS] = await Promise.all([load("data/districts.json"), load("data/facts.json"), load("data/buildings.json"), load("data/vehicles.json"), load("data/research.json")]);
 const fact = new Map(F.facts.map(f => [f.id, f]));
 const v = (id, k) => (k ? fact.get(id).value[k] : fact.get(id).value);
 const bld = new Map(B.buildings.map(b => [b.id, b]));
-const wellOutput = bld.get("water_well_big").tags["$PRODUCTION"][0][1];
-const P = {
-  wellOutput, wtpBigPop: v("water.wtp_big_pop"), stpBigPop: v("water.stp_big_pop"), stpSmallPop: v("water.stp_small_pop"),
-  waterPer100: v("water.per_100_citizens", "m3_per_day") / v("water.per_100_citizens", "citizens") * 100,
-  popPerWorker: v("pop.ratio", "population") / v("pop.ratio", "workers"), workersPerJob: v("evid.workers_x3", "factor"), maxUnemployment: Math.max(...Object.values(v("evid.unemployment_band")).filter(x => typeof x === "number")), minUnemployment: Math.min(...Object.values(v("evid.unemployment_band")).filter(x => typeof x === "number")),
-};
+const PM = planModel({ D, F, B }), P = PM.P, wellOutput = P.wellOutput;
+const { amount, R, USE, YROWS, YDEF, one, SIZED, FED, follows } = PM;
 
 // Population control: whole microdistricts (my request, 2026-12-03); range from docs/my-game.md, default my goal; ticks at the two achievements.
 const GOAL = v("my.goal.population");
@@ -59,16 +56,9 @@ function linesOf(s) {
   return busCache = linesFor(s);
 }
 function linesFor(s) {
-  const md = D.districts.find(d => d.id === "microdistrict"), spare = s.housed / s.microdistricts / P.popPerWorker / P.workersPerJob - md.buildings.reduce((t, b) => t + (b.staff || 0), 0);
-  const jobsAt = new Map(), needAt = new Map();
-  for (const d of D.districts) neededBuildings(d, s.districts.find(x => x.id === d.id)).forEach((row, i) => {
-    needAt.set(d.instances[i].id, row);
-    if (d.id !== "microdistrict") jobsAt.set(d.instances[i].id, row.reduce((t, on, k) => t + (on ? d.buildings[k].staff || 0 : 0), 0));
-  });
+  const { jobsAt, needAt } = LM.busInputs(s, P);
   const count = ref => s.districts.reduce((n, d) => n + d.copies * d.groups.filter(g => g.ref === ref).reduce((a, g) => a + g.count, 0), 0);
-  const inUse = md.instances.slice(0, s.microdistricts), east = inUse.filter(i => i.town === "east").length;
-  const byTrain = [...jobsAt].filter(([id]) => LM.isTrainWork(id)).reduce((t, [, j]) => t + j, 0), busJobs = new Map([...jobsAt].filter(([id]) => !LM.isTrainWork(id)));
-  const bus = s.microdistricts ? LM.busLines(inUse.map(i => ({ id: i.id, jobs: spare - (i.town === "east" ? byTrain / east : 0) })), busJobs) : [];
+  const bus = s.microdistricts ? LM.busSeries(s.microdistricts, k => scalePlan(k * MD_RES, D.districts, params()), P, JSON.stringify(params())) : [];
   return { s, bus, ptrain: LM.passengerLines(jobsAt, activeIds(s)), truck: LM.truckLines(count), train: LM.trainLines(count, activeIds(s)), needAt };
 }
 // ---- railway junctions (tools/design_districts.py finds them where the drawn tracks meet; signals from the Ultimate Train Guide)
@@ -275,12 +265,6 @@ function power(s) {
 }
 
 // ---- food: crops behind the city's food, meat, alcohol and clothes (recipes from the game files)
-const amount = (ref, tag, res) => { const b = bld.get(ref), a = b.tags[tag].find(x => x[0] === res); return buildingYield(a[1], b.tags["$WORKERS_NEEDED"][0][0], false); };
-const rec = (ref, out, inp, name) => ({ output: amount(ref, "$PRODUCTION", out), inputs: { [name]: amount(ref, "$CONSUMPTION", inp) } });
-const R = { food_factory: rec("food_factory", "food", "plants", "Crops"), slaughterhouse: rec("slaughterhouse", "meat", "livestock", "Livestock"),
-  livestock_farm: rec("animal_farm", "livestock", "plants", "Crops"), distillery: rec("distillery", "alcohol", "plants", "Crops"),
-  fabric_factory: rec("fabric_factory", "fabric", "plants", "Crops"), clothing_factory: rec("clothing_factory", "clothes", "fabric", "Fabric"), field_big: v("fg.field_big") };
-const USE = Object.fromEntries(["food", "meat", "alcohol", "clothes"].map(k => [k, v(`pop.use.${k}`)]));
 function food(s) {
   const f = foodChain(s.workers, USE, R);
   const fields = s.districts.find(d => d.id === "farmland").groups.find(g => g.ref === "field_big")?.count ?? 0;
@@ -304,39 +288,8 @@ function food(s) {
 const YKEY = "zezkiya-yields";
 let corrected = {};
 try { corrected = JSON.parse(localStorage.getItem(YKEY)) || {}; } catch { /* unreadable: use the defaults */ }
-const RES = { rawcoal: "Coal ore", rawiron: "Iron ore", coal: "Coal", iron: "Iron", plants: "Crops", mcomponents: "Mechanical components",
-  ecomponents: "Electronic components", eletronics: "Electronics", prefabpanels: "Prefab panels" };
-const SKIP = new Set(["water_treatment_big", "sewage_treatment_big", "sewage_treatment_small", "powerplant_coal_v2", "production_vehicle", "farm_large"]);
-const FLAT = new Set(["water_well_big", "oil_mine"]);
-const MINES = new Set(["coal_mine", "iron_mine"]);
-const YROWS = [...new Set(D.districts.flatMap(d => d.buildings.map(b => b.ref)))].filter(r => r && !SKIP.has(r) && bld.get(r).tags["$PRODUCTION"]).flatMap(ref => {
-  const b = bld.get(ref), w = b.tags["$WORKERS_NEEDED"]?.[0]?.[0];
-  return b.tags["$PRODUCTION"].map(([res, rate]) => ({ key: `${ref}:${res}`, ref, name: b.name, res: RES[res] || res[0].toUpperCase() + res.slice(1), unit: res === "water" ? "m³" : "t",
-    def: buildingYield(rate, w, FLAT.has(ref)), how: (FLAT.has(ref) ? `$PRODUCTION ${rate}` : `${rate} × ${w} workers`) + `, ${esc(ref)}.ini` + (MINES.has(ref) ? "; full deposit quality" : ""),
-    facts: ref === "oil_mine" ? ["ingame.pumpjack_best"] : MINES.has(ref) ? ["ind.mines_100pct"] : [] }));
-});
-YROWS.push({ key: "field_big:plants", ref: "field_big", name: bld.get("field_big").name, res: "Crops", unit: "t",
-  def: fieldYield(v("farm.yield_noseasons"), v("farm.field_sizes", "big"), v("farm.xls_constants", "growth_days")), how: "t/ha × ha ÷ days per harvest; best case",
-  facts: ["farm.yield_noseasons", "farm.field_sizes", "farm.xls_constants"] });
-YROWS.sort((a, b) => a.res.localeCompare(b.res));
-const YDEF = new Map(YROWS.map(r => [r.key, r.def]));
 const Y = key => pickYield(corrected[key], YDEF.get(key));
-// Buildings whose count follows a yield: [row key, city need per worker]
-const one = foodChain(1, USE, R);
-const SIZED = { "field_big:plants": one.cropsTotal, "food_factory:food": one.food, "slaughterhouse:meat": one.meat, "animal_farm:livestock": one.livestock,
-  "distillery:alcohol": one.alcohol, "fabric_factory:fabric": one.fabric, "clothing_factory:clothes": one.clothes };
-// Plants whose output follows what other plants use (game files, full staff), users before producers.
-const usedBy = res => Object.fromEntries([...new Set(D.districts.flatMap(d => d.buildings.map(b => b.ref)))].filter(r => r && r !== "production_vehicle" && bld.get(r).tags["$WORKERS_NEEDED"]
-  && (bld.get(r).tags["$CONSUMPTION"] || []).some(x => x[0] === res)).map(r => [r, amount(r, "$CONSUMPTION", res)]));
-const FED = [["chemical_plant:chemicals", usedBy("chemicals")], ["woodcutting_post:wood", usedBy("wood")], ["oil_mine:oil", usedBy("oil")],
-  ["field_big:plants", { chemical_plant: amount("chemical_plant", "$CONSUMPTION", "plants") }]];
-const follows = new Set([...Object.keys(SIZED), ...FED.map(f => f[0]), "water_well_big:water"]);
-const ref = key => key.split(":")[0];
-function params() {
-  const city = Object.keys(SIZED).filter(k => k !== "field_big:plants").map(k => ({ ref: ref(k), yield: Y(k), perWorker: SIZED[k] }));
-  return { ...P, wellOutput: Y("water_well_big:water"), chain: [...city, ...FED.map(([k, use]) => ({ ref: ref(k), yield: Y(k), use,
-    ...(k === "field_big:plants" ? { perWorkerBy: { food_factory: one.crops.food, animal_farm: one.crops.meat, distillery: one.crops.alcohol, fabric_factory: one.crops.clothes } } : {}) }))] };
-}
+function params() { return PM.params(Y); }
 function yields(s) {
   const count = r => s.districts.reduce((n, d) => n + d.copies * d.groups.filter(g => g.ref === r).reduce((a, g) => a + g.count, 0), 0);
   $("#yields").innerHTML = `<div class="table-wrap"><table class="data"><thead><tr><th>Resource</th><th>Building</th><th class="num">Yield per building a day</th><th class="num">Default</th><th class="num">In plan</th><th class="num">Total a day</th><th>Where the default comes from</th></tr></thead><tbody>
@@ -401,20 +354,32 @@ function step(s, prev, n) {
   const rows = stepDiff(s, prev).filter(d => d.id !== "microdistrict").map(d => `<tr><td><a href="districts/${d.id}.html">${esc(d.name)}</a></td>
       <td class="num">${d.sites > 0 ? `+${d.sites}` : ""}</td>
       <td>${d.groups.map(g => `${g.add > 0 ? "+" : ""}${g.add} × ${esc(g.name)}${g.add > 0 && needsResearch(g.ref).length ? ` <span class="chip warn" title="needs research before it works">research: ${esc(needsResearch(g.ref).map(rName).join(", "))}</span>` : ""}`).join(", ") || "—"}</td></tr>`).join("");
-  // buses: totals per model (line names are shared out again at every step); trains and trucks: per line
-  const buses = x => { const m = new Map(); for (const l of linesFor(x).bus) m.set(l.bus.name, (m.get(l.bus.name) || 0) + l.n); return m; };
-  const others = x => { const L = linesFor(x); return new Map([...L.ptrain, ...L.train, ...L.truck].map(l => [l.name, LM.vehicles(l)])); };
-  const ba = buses(s), bb = prev ? buses(prev) : new Map(), nb = x => x ? linesFor(x).bus.length : 0;
-  const busDiff = [...new Set([...ba.keys(), ...bb.keys()])].map(k => [k, (ba.get(k) || 0) - (bb.get(k) || 0)]).filter(([, n]) => n).map(([k, n]) => `${n > 0 ? "+" : ""}${n} × ${esc(k)}`);
-  const a = others(s), b = prev ? others(prev) : new Map();
-  const lines = [`<li><strong>Buses</strong>: ${nb(prev)} → ${nb(s)} lines; ${busDiff.join(", ") || "same buses"} (see <a href="#buses">Getting to work</a> for the lines)</li>`]
-    .concat([...a].filter(([k, x]) => b.get(k) !== x).map(([k, x]) => `<li><strong>${esc(k)}</strong>: ${b.has(k) ? `${esc(b.get(k))} → ` : "new line, "}${esc(x)}</li>`)).join("");
+  // every line, by name: new, changed (stops or vehicles) and deleted, with what to build or buy (bus lines are kept from step to step)
+  const all = x => { if (!x) return new Map(); const L = linesFor(x); return new Map([...L.bus, ...L.ptrain, ...L.train, ...L.truck].map(l => [l.name, l])); };
+  const A = all(s), Bm = all(prev), KIND = { bus: "bus", ptrain: "passenger train", train: "freight train", truck: "truck" };
+  const stopsOf = l => l.kind === "bus" ? [...l.mds.map(m => `${m} (${l.stopAt[m]})`), ...l.works] : l.kind === "ptrain" ? [...l.stations, ...l.to] : [l.from, l.to];
+  const listDiff = (now, was) => [...now.filter(x => !was.includes(x)).map(x => `+${x}`), ...was.filter(x => !now.includes(x)).map(x => `−${x}`)];
+  const acts = [];
+  for (const [name, l] of A) {
+    const o = Bm.get(name), spec = LM.spec(l);
+    if (!o) { acts.push({ k: l.kind, act: "New", name, what: `${esc(LM.route(l))}`, spec: esc(spec) }); continue; }
+    const ds = listDiff(stopsOf(l), stopsOf(o)), was = LM.spec(o);
+    if (ds.length || was !== spec) acts.push({ k: l.kind, act: "Change", name, what: ds.length ? `stops ${esc(ds.join(", "))}` : "same stops", spec: was !== spec ? `${esc(was)} → <strong>${esc(spec)}</strong>` : esc(spec) });
+  }
+  for (const [name, o] of Bm) if (!A.has(name)) {
+    const to = o.kind === "bus" ? [...A.values()].filter(l => l.kind === "bus" && l.works.some(w => o.works.includes(w)) && l.mds.some(m => o.mds.includes(m))).map(l => l.name) : [];
+    acts.push({ k: o.kind, act: "Delete", name, what: to.length ? `its riders move to ${esc(to.join(", "))}` : "no longer needed", spec: `free ${esc(LM.spec(o))}` });
+  }
+  const ORDER = { Delete: 0, Change: 1, New: 2 }, KORDER = { bus: 0, ptrain: 1, train: 2, truck: 3 };
+  acts.sort((x, y) => KORDER[x.k] - KORDER[y.k] || ORDER[x.act] - ORDER[y.act] || x.name.localeCompare(y.name));
+  const lines = acts.length ? `<div class="table-wrap"><table class="data"><thead><tr><th>Do</th><th>Line</th><th>Stops</th><th>Vehicles</th></tr></thead><tbody>${acts.map(x =>
+    `<tr><td><span class="chip${x.act === "Delete" ? " warn" : ""}">${x.act}</span></td><td><strong>${esc(x.name)}</strong><span class="sub">${KIND[x.k]}</span></td><td>${x.what}</td><td>${x.spec}</td></tr>`).join("")}</tbody></table></div>` : "";
   const d = (k, f = 0) => prev ? `${s[k] - prev[k] >= 0 ? "+" : ""}${fmt(s[k] - prev[k], f)}` : fmt(s[k], f);
   $("#step").innerHTML = `<p>Microdistrict ${n} is <strong>${esc(inst.id)}</strong> (${town}): ${prev ? `+${fmt(MD_RES, 0)} citizens over ${n - 1} microdistricts` : `the first ${fmt(MD_RES, 0)} citizens`}.
       Workers ${d("workers")}, jobs per shift ${d("jobs")}, unemployment ${s.unemploymentPct === null ? "—" : fmt(s.unemploymentPct, 1) + " %"}${prev && prev.unemploymentPct !== null ? ` (was ${fmt(prev.unemploymentPct, 1)} %)` : ""}.</p>
     ${rows ? `<div class="table-wrap"><table class="data"><thead><tr><th>District</th><th class="num">Sites in use</th><th>Buildings to add</th></tr></thead><tbody>${rows}</tbody></table></div>` : "<p>No other buildings: the jobs already there are enough.</p>"}
-    ${lines ? `<p><strong>Lines and vehicles</strong></p><ul class="steplines">${lines}</ul>` : ""}
-    <p class="sub">On the map, what this step adds is outlined in green. Compared with the plan for ${n - 1} microdistricts, using the same rules as the rest of the page (<a href="#rules">How it scales</a>). The plan never loses a building as it grows. Bus lines are shared out again at every step, so their names can move; the bus totals per model are what to buy or move (a minus means a bus is freed for another line).</p>`;
+    ${lines ? `<p><strong>Lines to build, change or delete</strong></p>${lines}` : "<p>No line changes.</p>"}
+    <p class="sub">On the map, what this step adds is outlined in green. Compared with the plan for ${n - 1} microdistricts, using the same rules as the rest of the page (<a href="#rules">How it scales</a>). The plan never loses a building as it grows. Bus lines keep their name, stops and buses from step to step where they still fit; a line is only changed when its riders change, and deleted when none are left. Train length = locomotive + wagons, from the game models.</p>`;
 }
 // ---- research (research.json from the game files; universities and workdays from the wiki, research.* facts)
 const UNI = { TECHNICAL: ["Technical university", "university_technical"], SOVIET: ["Party headquarters", "university_soviet_v2"], MEDICAL: ["Medical university", "university_medical"] };

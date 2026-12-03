@@ -2,8 +2,9 @@
 import { $, $$, esc, load, fmt, factLink, roleColour, BASE } from "./common.js";
 import { zoomable, detail, labels, labelText, hud, hudBoxes, SUPPLY, LINK } from "./plandraw.js";
 import { vehicleTable, shortText } from "./vehicles.js";
-import { groupBuildings } from "./calc.js";
+import { groupBuildings, scalePlan } from "./calc.js";
 import { lineMaker, isStation, RAIL_STATIONS } from "./lines.js";
+import { planModel } from "./plan.js";
 
 const id = document.documentElement.dataset.district;
 const [D, F, V, B] = await Promise.all(["districts", "facts", "vehicles", "buildings"].map(n => load(`data/${n}.json`)));
@@ -129,7 +130,9 @@ const LINES = (() => {
   const count = ref => D.districts.reduce((n, x) => n + x.buildings.filter(b => b.ref === ref).length * (x.id === "microdistrict" ? md.instances.filter(i => !i.reserve).length : 1), 0);
   const plan = md.instances.filter(i => !i.reserve), east = plan.filter(i => i.town === "east").length, hd = D.districts.find(x => x.id === "heavy");
   const byTrain = [...jobs].filter(([i]) => LM.isTrainWork(i)).reduce((t, [, j]) => t + j, 0), used = new Set(D.districts.flatMap(x => x.instances.filter(i => !i.reserve).map(i => i.id)));
-  return { bus: LM.busLines(plan.map(i => ({ id: i.id, jobs: spare - (i.town === "east" ? byTrain / east : 0) })), new Map([...jobs].filter(([i]) => !LM.isTrainWork(i)))),
+  // bus lines: the same lines as on the overview, grown one microdistrict at a time up to the plan's microdistricts
+  const P = planModel({ D, F, B }).defaults(), res = sum(md.buildings, "residents");     // default yields, as on the overview
+  return { bus: LM.busSeries(plan.length, k => scalePlan(k * res, D.districts, P), P, JSON.stringify(P)),
     ptrain: LM.passengerLines(new Map([["heavy", sum(hd.buildings, "staff")]]), used), train: LM.trainLines(count, new Set(D.districts.map(x => x.instances[0].id))) };
 })();
 const ALL_LINES = [...LINES.bus, ...LINES.ptrain, ...LINES.train, ...LM.truckLines(ref => D.districts.reduce((n, x) => n + x.buildings.filter(b => b.ref === ref).length * (x.id === "microdistrict" ? 0 : 1), 0))];

@@ -174,3 +174,4 @@ td details, td details + .sub { min-width: 190px; }
 
 /* rows for things not in use at this population */
 tr.off { opacity: 0.55; }
+#step .chip { white-space: normal; }

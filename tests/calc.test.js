@@ -303,3 +303,24 @@ test("researchOrder: prerequisites first, goals by when the plan needs them", as
   assert.equal(o.TECHNICAL.find(r => r.id === "refinery_project").cost, 1900);
   assert.deepEqual(o.TECHNICAL.find(r => r.id === "steel_production").for, ["steel mill"]);
 });
+
+test("bus lines that grow step by step: at every microdistrict every job is served, within 450 s, a quarter of the jobs in seats", async () => {
+  const { lineMaker } = await import("../site/js/lines.js");
+  const json = f => JSON.parse(readFileSync(new URL(`../site/data/${f}.json`, import.meta.url)));
+  const D = json("districts"), F = json("facts"), V = json("vehicles"), B = json("buildings");
+  const LM = lineMaker({ D, F, V, B }), md = D.districts.find(d => d.id === "microdistrict"), res = md.buildings.reduce((t, b) => t + (b.residents || 0), 0);
+  const limit = fact("jobs.travel_5h").value.seconds, bad = [];
+  let kept = 0, total = 0;
+  for (let n = 1; n <= md.instances.length; n++) {
+    const s = scalePlan(n * res, D.districts, P), lines = LM.busSeries(n, k => scalePlan(k * res, D.districts, P), P, "test");
+    const want = [...LM.busInputs(s, P).busJobs.values()].reduce((t, j) => t + j, 0), got = lines.reduce((t, l) => t + l.jobs, 0);
+    if (Math.abs(want - got) > lines.length) bad.push(`${n}: ${got} of ${want} jobs`);
+    for (const l of lines) {
+      if (!(l.sec <= limit)) bad.push(`${n} ${l.name}: ${Math.round(l.sec)} s`);
+      if (l.jobs > 4 * l.bus.capacity + 1) bad.push(`${n} ${l.name}: ${l.jobs} jobs, ${l.bus.capacity} seats`);
+    }
+    if (n > 1) { const before = new Set(LM.busSeries(n - 1, k => scalePlan(k * res, D.districts, P), P, "test").map(l => l.name)); kept += lines.filter(l => before.has(l.name)).length; total += before.size; }
+  }
+  assert.deepEqual(bad, []);
+  assert.ok(kept / total > 0.8, `only ${kept} of ${total} lines kept from one step to the next`);
+});

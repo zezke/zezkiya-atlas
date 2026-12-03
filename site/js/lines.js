@@ -1,8 +1,19 @@
 // Bus and train lines, and which of them call at each station (maths in calc.js).
-import { roadGraph, busPlan, nameLines, pickBus, lineVehicles, rideSeconds, polylineLength, trainNeeds, cargoVehicles, passengerTrain, trainRoute, chainLength, availableIn, EAST_DISTRICTS } from "./calc.js";
+import { roadGraph, busPlan, nameLines, pickBus, lineVehicles, rideSeconds, polylineLength, trainNeeds, cargoVehicles, passengerTrain, trainRoute, chainLength, availableIn, neededBuildings, EAST_DISTRICTS } from "./calc.js";
 
 export const RAIL_STATIONS = { rail_station_rumble_loading_v2: "loads", rail_station_rumble_unloading_v2: "unloads", steel_mill_v2: "loads", rail_pumping_station: "loads", spaceforvehicles_big: "loads", rail_station_cargo2: "", "cwc/rail_station_passenger_big": "" };
 export const isStation = ref => ref === "busstop" || ref === "chemical_plant" || ref === "cwc/BusStationLarge" || ref === "bus_endstation_big" || ref in RAIL_STATIONS;
+
+/** The plan's parameters for scalePlan (calc.js), from the facts and the game files' buildings. */
+export function planParams(F, B) {
+  const fact = new Map(F.facts.map(f => [f.id, f])), v = (id, k) => (k ? fact.get(id).value[k] : fact.get(id).value);
+  const band = Object.values(v("evid.unemployment_band")).filter(x => typeof x === "number");
+  return {
+    wellOutput: B.buildings.find(b => b.id === "water_well_big").tags["$PRODUCTION"][0][1], wtpBigPop: v("water.wtp_big_pop"), stpBigPop: v("water.stp_big_pop"), stpSmallPop: v("water.stp_small_pop"),
+    waterPer100: v("water.per_100_citizens", "m3_per_day") / v("water.per_100_citizens", "citizens") * 100,
+    popPerWorker: v("pop.ratio", "population") / v("pop.ratio", "workers"), workersPerJob: v("evid.workers_x3", "factor"), maxUnemployment: Math.max(...band), minUnemployment: Math.min(...band),
+  };
+}
 
 export function lineMaker({ D, F, V, B }) {
   const fact = id => F.facts.find(f => f.id === id).value;
@@ -17,13 +28,41 @@ export function lineMaker({ D, F, V, B }) {
 
   const within = id => D.districts.find(d => d.id === nodes.get(id).district).bus_m || 0;       // metres from a workplace's entry to its farthest stop
 
-  /** mds: [{id, jobs}] in use; jobsAt: Map instance id -> jobs. */
-  function busLines(mds, jobsAt) {
+  /** mds: [{id, jobs}] in use; jobsAt: Map instance id -> jobs; prev: the previous step's lines (kept where they still fit); taken: names used before. */
+  function busLines(mds, jobsAt, prev = [], taken = []) {
     const works = [...jobsAt].filter(([, j]) => j > 0).map(([id, jobs]) => ({ ...nodes.get(id), town: EAST_DISTRICTS.has(nodes.get(id).district) ? "east" : "main", jobs }));
-    return nameLines(busPlan(mds.map(m => ({ ...nodes.get(m.id), jobs: m.jobs })), works, roads, { maxJobs, within }), north).map(l => {
-      const bus = pickBus(BUSES, YEAR, l.jobs), circuit = 2 * l.length / 1000;
+    const keep = prev.map(l => ({ town: l.town, name: l.name, mds: l.mds, works: l.works, stopAt: l.stopAt, jobs: l.jobs, pairs: l.pairs }));
+    return nameLines(busPlan(mds.map(m => ({ ...nodes.get(m.id), jobs: m.jobs })), works, roads, { maxJobs, within, prev: keep }), north, taken).map(l => {
+      const was = prev.find(p => p.name === l.name)?.bus;          // keep the line's buses while they still seat a quarter of its jobs
+      const bus = was && was.capacity >= l.jobs / 4 ? was : pickBus(BUSES, YEAR, l.jobs), circuit = 2 * l.length / 1000;
       return { ...l, kind: "bus", bus, circuit, n: bus && lineVehicles(circuit, bus.speed, INTERVAL), sec: bus && rideSeconds(l.longest, bus.speed, INTERVAL) };
     });
+  }
+
+  /** What the bus lines of plan s (scalePlan) serve: the microdistricts in use with the jobs their workers fill outside
+   *  them, and the jobs of each workplace site (heavy industry: by train). P: popPerWorker, workersPerJob. */
+  function busInputs(s, P) {
+    const spare = s.housed / s.microdistricts / P.popPerWorker / P.workersPerJob - md.buildings.reduce((t, b) => t + (b.staff || 0), 0);
+    const jobsAt = new Map(), needAt = new Map();
+    for (const d of D.districts) neededBuildings(d, s.districts.find(x => x.id === d.id)).forEach((row, i) => {
+      needAt.set(d.instances[i].id, row);
+      if (d.id !== "microdistrict") jobsAt.set(d.instances[i].id, row.reduce((t, on, k) => t + (on ? d.buildings[k].staff || 0 : 0), 0));
+    });
+    const inUse = md.instances.slice(0, s.microdistricts), east = inUse.filter(i => i.town === "east").length;
+    const byTrain = [...jobsAt].filter(([id]) => isTrainWork(id)).reduce((t, [, j]) => t + j, 0);
+    return { mds: inUse.map(i => ({ id: i.id, jobs: spare - (i.town === "east" ? byTrain / east : 0) })), busJobs: new Map([...jobsAt].filter(([id]) => !isTrainWork(id))), jobsAt, needAt };
+  }
+  /** Bus lines that grow with the plan, one microdistrict at a time: step n keeps step n-1's lines where they still fit.
+   *  planAt(k) = the plan with k microdistricts; key: changes when the plan's inputs change (e.g. corrected yields). */
+  let series = null;
+  function busSeries(n, planAt, P, key = "") {
+    if (series?.key !== key) series = { key, seq: [[]], taken: [[]] };
+    for (let k = series.seq.length; k <= n; k++) {
+      const { mds, busJobs } = busInputs(planAt(k), P), lines = busLines(mds, busJobs, series.seq[k - 1], series.taken[k - 1]);
+      series.seq.push(lines);
+      series.taken.push([...new Set([...series.taken[k - 1], ...lines.map(l => l.name)])]);
+    }
+    return series.seq[n];
   }
 
   // ---- freight trains. Soviet (rouble) models on sale that year; the fastest diesel and the biggest wagon of each kind.
@@ -91,6 +130,15 @@ export function lineMaker({ D, F, V, B }) {
 
   const vehicles = l => l.kind === "truck" ? `${l.n} × ${l.truck.name.trim()}` : l.kind === "ptrain" ? `${l.t.trains} × train (${l.loco.name.trim()} + ${l.t.wagons} × ${l.wagon.name.trim()})` : l.kind === "bus" ? `${l.n} × ${l.bus.name}` :
     l.need ? `${l.need.trains} × train (${l.loco.name.trim()} + ${l.need.perTrain} × ${l.wagon.name.replace(/"/g, "").trim()})` : "number unknown";
+  /** Vehicles in full: buses by model; trains with locomotive, wagons (type and number) and length (game models). */
+  const spec = l => {
+    if (l.kind === "bus") return `${l.n} × ${l.bus.name} (${l.bus.capacity} seats)`;
+    if (l.kind === "truck") return `${l.n} × ${l.truck.name.trim()}`;
+    const t = l.kind === "ptrain" ? { trains: l.t.trains, k: l.t.wagons } : l.need ? { trains: l.need.trains, k: l.need.perTrain } : null;
+    if (!t) return "number unknown";
+    const len = Math.round(l.loco.length_m + t.k * l.wagon.length_m);
+    return `${t.trains} × train: ${l.loco.name.trim()} + ${t.k} × ${l.wagon.name.replace(/"/g, "").trim()}, ${len} m`;
+  };
   const route = l => l.kind === "truck" ? `Somhasca → ${l.to} (by road)` : l.kind === "ptrain" ? `${[...l.stations, ...l.to].join(" → ")}` : l.kind === "bus" ? `${l.mds.map(m => `${m} (${l.stopAt[m]} stop)`).join(" → ")} → ${l.works.join(" → ")}` : `${l.from} → ${l.to === "somhasca" ? "Somhasca" : l.to}`;
   /** Lines that call at building b of site `inst` (district d). Microdistrict stops: "south" or "north". */
   function linesAt(d, inst, b, all) {
@@ -103,5 +151,5 @@ export function lineMaker({ D, F, V, B }) {
     return all.filter(l => (l.kind === "train" || l.kind === "truck") && l.at[d.id] === b.ref);
   }
   const stationName = (d, b) => d.id === "microdistrict" && b.ref === "busstop" ? `Bus stop (${b.y === Math.max(...stops) ? "south" : "north"})` : b.name.trim();
-  return { busLines, trainLines, truckLines, passengerLines, isTrainWork, linesAt, vehicles, route, stationName, maxJobs, YEAR, INTERVAL, loco, polylineLength };
+  return { busLines, busInputs, busSeries, spec, trainLines, truckLines, passengerLines, isTrainWork, linesAt, vehicles, route, stationName, maxJobs, YEAR, INTERVAL, loco, polylineLength };
 }

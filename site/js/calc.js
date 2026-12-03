@@ -477,7 +477,7 @@ export function assignJobs(supply, demand, dist) {
  *  A line calls at microdistricts, farthest first, then at its workplaces. Stops share a line only while every ride stays under
  *  `detour` × its own road distance and the line serves at most `maxJobs`; workplaces under `small` jobs may join another line
  *  under the same rule. A microdistrict sending more than `maxJobs` to one workplace gets several lines. */
-export function busPlan(mds, works, g, { detour = 1.2, small = 150, maxJobs = Infinity, within = () => 0 } = {}) {
+export function busPlan(mds, works, g, { detour = 1.2, small = 150, maxJobs = Infinity, within = () => 0, prev = [] } = {}) {
   const trees = new Map(), tree = n => { if (!trees.has(n.id)) trees.set(n.id, roadFrom(g, n.pt)); return trees.get(n.id); };
   const len = (a, b) => tree(a).dist.get(g.key(b.pt)) ?? Infinity;
   const route = (a, b) => { const { prev } = tree(a), out = []; for (let k = g.key(b.pt); k !== undefined; k = prev.get(k)) out.push(g.at.get(k)); return out.reverse(); };
@@ -491,15 +491,42 @@ export function busPlan(mds, works, g, { detour = 1.2, small = 150, maxJobs = In
   const lines = [];
   for (const town of new Set(works.map(w => w.town))) {
     const ms = mds.filter(m => m.town === town), ws = works.filter(w => w.town === town && w.jobs > 0);
-    const flow = assignJobs(ms.map(m => m.jobs), ws.map(w => w.jobs), ms.map(m => ws.map(w => len(m, w))));
+    // riders stay where they rode the step before: each previous line first gets back its riders (as far as the microdistricts
+    // and workplaces still have them), then the jobs left over are assigned anew (assignJobs)
+    const sup = ms.map(m => m.jobs), dem = ws.map(w => w.jobs), fixed = ms.map(() => ws.map(() => 0));
+    for (const p of prev.filter(p => p.town === town)) for (const [mid, id, j] of p.pairs || []) {      // riders per microdistrict and workplace
+      const i = ms.findIndex(m => m.id === mid), k = ws.findIndex(w => w.id === id);
+      if (i < 0 || k < 0) continue;
+      const t = Math.min(j, sup[i], dem[k]);
+      if (t > 1e-6) { fixed[i][k] += t; sup[i] -= t; dem[k] -= t; }
+    }
+    const rest = assignJobs(sup, dem, ms.map(m => ws.map(w => len(m, w))));
+    const flow = fixed.map((row, i) => row.map((x, k) => x + rest[i][k]));
+    // the previous step's lines first (prev): each takes back its own riders (fixed above), then tops up between its own stops
+    // to a full line; stops left without riders drop off
+    const kept = [];
+    for (const p of prev.filter(p => p.town === town)) {
+      const pm = p.mds.map(id => ms.findIndex(m => m.id === id)).filter(i => i >= 0), pw = p.works.map(id => ws.findIndex(w => w.id === id)).filter(k => k >= 0);
+      kept.push({ p, pm, pw, jobs: 0, useM: new Set(), useW: new Set(), pairs: [] });
+    }
+    for (const pass of [0, 1]) for (const x of kept) {
+      let room = (pass ? maxJobs : Math.min(maxJobs, x.p.jobs || 0)) - x.jobs;
+      for (const k of x.pw) for (const i of x.pm) {
+        const take = Math.min(flow[i][k], room);
+        if (take > 1e-6) { flow[i][k] -= take; room -= take; x.jobs += take; x.useM.add(i); x.useW.add(k); x.pairs.push([ms[i].id, ws[k].id, take]); }
+      }
+    }
+    for (const x of kept) if (x.jobs > 1e-6)     // fewer stops on the same road never makes a ride longer, so a kept line stays within the detour
+      lines.push({ town, mds: x.pm.filter(i => x.useM.has(i)).map(i => ms[i]), works: x.pw.filter(k => x.useW.has(k)).map(k => ws[k]), jobs: x.jobs, name: x.p.name, stopAt: x.p.stopAt, pairs: x.pairs });
     const order = ws.map((w, k) => ({ w, k })).sort((a, b) => b.w.jobs - a.w.jobs);
     for (const { w, k } of order) {
-      const from = ms.map((m, i) => ({ m, jobs: flow[i][k] })).filter(x => x.jobs > 1e-6).sort((a, b) => len(b.m, w) - len(a.m, w));
+      const from = ms.map((m, i) => ({ m, jobs: flow[i][k] })).filter(x => x.jobs >= 0.5).sort((a, b) => len(b.m, w) - len(a.m, w));
       for (const x of from) {
         const joined = w.jobs < small && lines.find(l => l.town === town && l.mds.some(m => m.id === x.m.id) && !l.works.includes(w) && l.jobs + x.jobs <= maxJobs + 1e-6 && ok(l.mds, [...l.works, w]));
-        if (joined) { joined.works.push(w); joined.jobs += x.jobs; continue; }
+        if (joined) { joined.works.push(w); joined.jobs += x.jobs; joined.pairs.push([x.m.id, w.id, x.jobs]); continue; }
         const same = lines.find(l => l.works.length === 1 && l.works[0] === w && l.jobs + x.jobs <= maxJobs + 1e-6 && ok([...l.mds, x.m], l.works));
-        if (same) { same.mds.push(x.m); same.jobs += x.jobs; } else for (let n = Math.max(1, Math.ceil(x.jobs / maxJobs - 1e-9)), q = n; q > 0; q--) lines.push({ town, mds: [x.m], works: [w], jobs: x.jobs / n });
+        if (same) { if (!same.mds.includes(x.m)) same.mds.push(x.m); same.jobs += x.jobs; same.pairs.push([x.m.id, w.id, x.jobs]); }
+        else for (let n = Math.max(1, Math.ceil(x.jobs / maxJobs - 1e-9)), q = n; q > 0; q--) lines.push({ town, mds: [x.m], works: [w], jobs: x.jobs / n, pairs: [[x.m.id, w.id, x.jobs / n]] });
       }
     }
   }
@@ -507,7 +534,8 @@ export function busPlan(mds, works, g, { detour = 1.2, small = 150, maxJobs = In
     const seq = [...l.mds, ...l.works], pts = [];
     for (let i = 1; i < seq.length; i++) pts.push(...route(seq[i - 1], seq[i]).slice(i > 1 ? 1 : 0));
     const rides = ridesOf(l.mds, l.works);
-    return { town: l.town, stops: seq.map(x => x.id), mds: l.mds.map(m => m.id), works: l.works.map(w => w.id), jobs: Math.round(l.jobs), pts, longest: Math.max(...rides.map(r => r.metres)), inside: l.works.reduce((t, w, i) => t + within(w.id) * (i < l.works.length - 1 ? 2 : 1), 0) };
+    return { town: l.town, stops: seq.map(x => x.id), mds: l.mds.map(m => m.id), works: l.works.map(w => w.id), jobs: Math.round(l.jobs), pts, longest: Math.max(...rides.map(r => r.metres)), inside: l.works.reduce((t, w, i) => t + within(w.id) * (i < l.works.length - 1 ? 2 : 1), 0),
+      pairs: l.pairs, ...(l.name ? { name: l.name, stopAt: l.stopAt } : {}) };
   });
 }
 
@@ -559,14 +587,20 @@ export function chainLength(edges, from, to) {
 }
 
 /** Give bus lines a logical name (workplace and number) and one of the microdistricts' two stops, in turn. `north` = extra metres from the north stop. */
-export function nameLines(lines, north = 0) {
-  const count = new Map(), used = new Map();
+export function nameLines(lines, north = 0, taken = []) {
+  // lines kept from the previous step (with a name) keep it and their stops; new ones take the next free number for their workplaces
+  const count = new Map(), used = new Map(), all = new Set([...taken, ...lines.filter(l => l.name).map(l => l.name)]);
+  for (const name of all) { const m = /^(.*) (\d+)$/.exec(name); if (m) count.set(m[1], Math.max(count.get(m[1]) || 0, +m[2])); }
+  for (const l of lines) if (l.stopAt) for (const m of l.mds) if (l.stopAt[m]) used.set(m, (used.get(m) || 0) + 1);
   return lines.map(l => {
-    const base = l.works.map(w => w.toUpperCase()).join("-"), n = (count.get(base) || 0) + 1;
-    count.set(base, n);
-    const stopAt = Object.fromEntries(l.mds.map(m => { const k = used.get(m) || 0; used.set(m, k + 1); return [m, k % 2 ? "north" : "south"]; }));
+    let name = l.name;
+    if (!name) { const base = l.works.map(w => w.toUpperCase()).join("-"), n = (count.get(base) || 0) + 1; count.set(base, n); name = `${base} ${n}`; }
+    const stopAt = Object.fromEntries(l.mds.map(m => {
+      if (l.stopAt?.[m]) return [m, l.stopAt[m]];
+      const k = used.get(m) || 0; used.set(m, k + 1); return [m, k % 2 ? "north" : "south"];
+    }));
     const first = l.mds[0], extra = stopAt[first] === "north" ? north : 0;
-    return { ...l, name: `${base} ${n}`, stopAt, longest: l.longest + extra, length: polylineLength(l.pts) + (l.inside || 0) + extra };
+    return { ...l, name, stopAt, longest: l.longest + extra, length: polylineLength(l.pts) + (l.inside || 0) + extra };
   });
 }
 
