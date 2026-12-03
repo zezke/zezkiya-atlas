@@ -38,7 +38,7 @@ const LAYERS = [   // w and off in screen pixels
   { id: "path", label: "footpaths (inside the districts)", colour: "#3f7a3a", inside: true },
 ];
 const shown = new Set(["road", "power", "water", "sewage", "bus", "rail", "passenger", "path"]);
-const VIEW = { hide: false, fresh: true };          // hide what is not needed; outline what this microdistrict adds
+const VIEW = { hide: false, fresh: true, dims: true }; // hide what is not needed; outline what this microdistrict adds; district borders and sizes
 const nodeDistrict = new Map(D.nodes.map(n => [n.id, n]));
 function activeIds(s) {
   const act = new Set(["somhasca", "west_crossing"]);
@@ -145,7 +145,7 @@ function drawMap(view, upp) {
       if (!inView({ x: x - 200 * upp, y: y - 30 * upp, w: w + 400 * upp, h: h + 60 * upp })) return;
       const title = esc(d.name) + (d.instances.length > 1 ? ` (${esc(inst.id)})` : "");
       const close = on && (upp <= DETAIL_UPP || w > vw / 2 || h > vh / 2);
-      const area = `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${on ? (close ? "#f6f3ec" : KIND[d.kind] || "#ccc") : "none"}" stroke="#1f1d1a" stroke-width="${upp}" ${on ? "" : `stroke-dasharray="${4 * upp} ${3 * upp}" opacity="0.55"`}><title>${title}${on ? "" : " — not needed at this population"}</title></rect>`;
+      const area = `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${on ? (close ? (VIEW.dims ? "#f6f3ec" : "none") : KIND[d.kind] || "#ccc") : "none"}" stroke="${VIEW.dims ? "#1f1d1a" : "none"}" stroke-width="${upp}" ${on ? "" : `stroke-dasharray="${4 * upp} ${3 * upp}" opacity="0.55"`}><title>${title}${on ? "" : " — not needed at this population"}</title></rect>`;
       const mark = newSite ? `<rect x="${x - 6 * upp}" y="${y - 6 * upp}" width="${w + 12 * upp}" height="${h + 12 * upp}" fill="none" stroke="${NEW_COLOUR}" stroke-width="${4 * upp}"><title>${title}: new with this microdistrict</title></rect>` : "";
       if (close) closeAreas += mark + area; else areas += mark + area;
       if (close) {
@@ -157,7 +157,7 @@ function drawMap(view, upp) {
           items.push({ x: x + bd.x, y: y + bd.y, w: bd.w, h: bd.h, text: ls.length ? `${labelText(bd)} – ${ls.join(", ")}` : labelText(bd), code: bd.unknown_size ? "unknown size" : ls.length ? labelText(bd) : undefined });
         }
       }
-      const short = d.id === "microdistrict" && upp > DETAIL_UPP ? inst.id : title;
+      const short = (d.id === "microdistrict" && upp > DETAIL_UPP ? inst.id : title) + (VIEW.dims ? ` · ${fmt(w, 0)} × ${fmt(h, 0)} m` : "");
       if (upp <= NAME_UPP) names.push({ text: short, x: x + 2 * upp, y: y - 5 * upp, box: textBox(short, x + 2 * upp, y - 5 * upp, 12 * upp) });
       else if (i === (VIEW.hide ? d.instances.findIndex((_, k) => k < copies) : 0)) badges += `<circle cx="${x + w / 2}" cy="${y + h / 2}" r="${9 * upp}" fill="#fff" stroke="#1f1d1a" stroke-width="${upp}"/><text x="${x + w / 2}" y="${y + h / 2 + 4 * upp}" font-size="${11 * upp}" text-anchor="middle">${n + 1}</text>`;
     });
@@ -178,7 +178,8 @@ $("#map").innerHTML = `<div class="viewtoggle"><button type="button" data-zoom="
     <span><i style="background:#b3261e"></i>Soviet border</span><span><i style="background:#2457c5"></i>western border</span><span><i style="background:#6f9fd0"></i>river</span>
     <span><i style="background:${NEW_COLOUR}"></i>new with this microdistrict</span><span>dashed district: not needed at this population</span><span>dashed building: unknown size</span><span>pale building: not needed at this population</span></div>
   <fieldset class="layers"><legend>View</legend><label><input type="checkbox" data-view="hide"> hide what is not needed at this population</label>
-    <label><input type="checkbox" data-view="fresh" checked> <i style="background:${NEW_COLOUR}"></i>outline what this microdistrict adds</label></fieldset>
+    <label><input type="checkbox" data-view="fresh" checked> <i style="background:${NEW_COLOUR}"></i>outline what this microdistrict adds</label>
+    <label><input type="checkbox" data-view="dims" checked> district borders and sizes (west–east × north–south, m)</label></fieldset>
   <fieldset class="layers"><legend>Show</legend>${LAYERS.map(l => `<label><input type="checkbox" data-layer="${l.id}" ${shown.has(l.id) ? "checked" : ""}>
     <i style="background:${l.colour}"></i>${l.label}</label>`).join("")}</fieldset>
   <figcaption>Scroll, pinch or drag to zoom in on a district: first its name, then its buildings, then their labels. 1 unit = 1 m, north up, 20 × 20 km ${factLink("gamefiles.world_size", "(map size)")}. River, deposits and borders traced from my screenshots (about ±300 m).
