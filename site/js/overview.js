@@ -38,8 +38,9 @@ const LAYERS = [   // w and off in screen pixels
   { id: "sewage", label: "sewage mains", colour: "#7a5230", w: 1.8, off: 9 },
   { id: "passenger", label: "passenger railway (double track)", colour: "#7b1fa2", w: 3, off: 0 },
   { id: "bus", label: "bus lines", colour: "#c0392b", w: 1.6, off: -6, dash: [4, 3] },
+  { id: "path", label: "footpaths (inside the districts)", colour: "#3f7a3a", inside: true },
 ];
-const shown = new Set(["road", "power", "water", "sewage", "bus", "rail", "passenger"]);
+const shown = new Set(["road", "power", "water", "sewage", "bus", "rail", "passenger", "path"]);
 const VIEW = { hide: false, fresh: true };          // hide what is not needed; outline what this microdistrict adds
 const nodeDistrict = new Map(D.nodes.map(n => [n.id, n]));
 function activeIds(s) {
@@ -108,7 +109,7 @@ function junctions(s) {
 }
 function networks(s, upp, pick) {
   const act = activeIds(s), was = before ? activeIds(before) : new Set();
-  return LAYERS.filter(l => shown.has(l.id) && pick(l.id)).map(l => {
+  return LAYERS.filter(l => !l.inside && shown.has(l.id) && pick(l.id)).map(l => {
     const list = l.id === "bus" ? linesOf(s).bus.map(b => ({ ...b, from: b.stops[0], to: b.stops.at(-1) })) : l.id === "passenger" ? linesOf(s).ptrain.map(p => ({ ...p, stops: [...p.stations, ...p.to], from: p.stations[0], to: p.to[0] })) : D.networks[l.id];
     return `<g class="net net-${l.id}" transform="translate(${l.off * upp} ${l.off * upp})">${list.map(e => {
       const base = x => x.split("~")[0], on = act.has(base(e.from)) && act.has(base(e.to)) && (!e.stops || e.stops.every(x => act.has(x)));
@@ -181,11 +182,10 @@ function drawMap(view, upp) {
   $("#mapsvg").innerHTML = `<rect width="${M.size[0]}" height="${M.size[1]}" fill="#eef0e4"/>${deps}${line(M.river, 4, "#6f9fd0")}${line(M.tributary, 4, "#6f9fd0")}${border}
     ${areas}${networks(s, upp, id => id === "bus")}${closeAreas}${networks(s, upp, id => id !== "bus")}${junctionMarks(s, upp)}${details}${items.length ? labels(items.filter(inView), view, upp, [...hudTaken, ...shownNames.map(n => n.box)]) : ""}${nameText}${badges}${marks}${hud(view, upp)}`;
 }
-$("#map").innerHTML = `<div class="viewtoggle"><button type="button" data-zoom="in" aria-label="Zoom in">+</button><button type="button" data-zoom="out" aria-label="Zoom out">−</button>
-    <button type="button" data-zoom="towns">Towns and industry</button><button type="button" data-zoom="whole">Whole map</button></div>
+$("#map").innerHTML = `<div class="viewtoggle"><button type="button" data-zoom="in" aria-label="Zoom in">+</button><button type="button" data-zoom="out" aria-label="Zoom out">−</button></div>
   <svg id="mapsvg" viewBox="0 0 ${M.size.join(" ")}" role="img" aria-label="Map of the republic"></svg>
   <div class="legend">${Object.entries(DEP).map(([k, c]) => `<span><i style="background:${c};opacity:.5;height:10px"></i>${k}</span>`).join("")}
-    <span><i style="background:#b3261e"></i>Soviet border</span><span><i style="background:#2457c5"></i>western border</span><span><i style="background:#6f9fd0"></i>river</span><span><i style="background:#3f7a3a"></i>footpath</span>
+    <span><i style="background:#b3261e"></i>Soviet border</span><span><i style="background:#2457c5"></i>western border</span><span><i style="background:#6f9fd0"></i>river</span>
     <span><i style="background:${NEW_COLOUR}"></i>new with this microdistrict</span><span>dashed district: not needed at this population</span><span>dashed building: unknown size</span><span>pale building: not needed at this population</span></div>
   <fieldset class="layers"><legend>View</legend><label><input type="checkbox" data-view="hide"> hide what is not needed at this population</label>
     <label><input type="checkbox" data-view="fresh" checked> <i style="background:${NEW_COLOUR}"></i>outline what this microdistrict adds</label></fieldset>
@@ -366,9 +366,12 @@ const EXPORTS = [["profit.bitumen", "oil_rafinery_v2", "Oil refinery: bitumen"],
   ["profit.iron_ore", "iron_mine", "Iron mine: iron ore"], ["profit.steel", "steel_mill_v2", "Steel mill: steel"]];
 function exports_(s) {
   const count = ref => s.districts.reduce((n, d) => n + d.copies * d.groups.filter(g => g.ref === ref).reduce((a, g) => a + g.count, 0), 0);
-  $("#exports").innerHTML = `<div class="table-wrap"><table class="data"><thead><tr><th>Export</th><th class="num">Factories in the plan</th><th class="num">Profit per factory a day</th><th class="num">Per worker</th></tr></thead><tbody>
-    ${EXPORTS.map(([id, ref, l]) => `<tr><td>${l}</td><td class="num">${count(ref)}</td><td class="num"><a href="${factHref(id)}">${fmt(v(id, "per_factory"), 0)}</a></td><td class="num">${fmt(v(id, "per_worker"), 1)}</td></tr>`).join("")}
+  const inPlan = ([id, ref]) => count(ref) * v(id, "per_factory"), total = EXPORTS.reduce((t, e) => t + inPlan(e), 0);
+  $("#exports").innerHTML = `<div class="table-wrap"><table class="data"><thead><tr><th>Export</th><th class="num">Factories in the plan</th><th class="num">Profit per factory a day</th><th class="num">Per worker</th><th class="num">Profit a day in the plan</th></tr></thead><tbody>
+    ${EXPORTS.map(e => { const [id, ref, l] = e; return `<tr><td>${l}</td><td class="num">${count(ref)}</td><td class="num"><a href="${factHref(id)}">${fmt(v(id, "per_factory"), 0)}</a></td><td class="num">${fmt(v(id, "per_worker"), 1)}</td><td class="num">${fmt(inPlan(e), 0)}</td></tr>`; }).join("")}
+    <tr><th colspan="4">Total</th><td class="num"><strong>${fmt(total, 0)}</strong></td></tr>
     </tbody></table></div>
+    <p class="sub">Profit a day in the plan = factories in the plan × profit per factory a day, in roubles. The two refinery rows are one refinery: the sheet splits its workers between fuel and bitumen (profit ÷ per worker gives ${fmt(v("profit.fuel", "per_factory") / v("profit.fuel", "per_worker"), 1)} + ${fmt(v("profit.bitumen", "per_factory") / v("profit.bitumen", "per_worker"), 1)} workers), so the rows add up. It is an upper bound for what is sold: the plan's own iron ore goes partly to its steel mills, and some fuel and bitumen are used at home.</p>
     <p class="sub">Factory Guide, 1960 prices, all inputs imported; the plan also uses some of these itself, and prices in a 1970 game differ, so this ranks the options rather than predicting income.
     Fuel and bitumen come from the same refinery. Exports go by rail through Somhasca (decision 18). How much to sell is open ${`<a href="missing.html#m-export.amounts">(missing data)</a>`}.</p>`;
 }
@@ -429,7 +432,6 @@ $("#pop").addEventListener("input", update);
 $("#map").addEventListener("click", e => {
   const z = e.target.closest("button[data-zoom]")?.dataset.zoom, g = e.target.closest("button[data-goto]")?.dataset.goto;
   if (z === "in") zoomer.zoom(0.6); else if (z === "out") zoomer.zoom(1 / 0.6);
-  else if (z === "towns") zoomer.go(TOWNS); else if (z === "whole") zoomer.go([0, 0, ...M.size]);
   if (g) {
     const d = D.districts.find(x => x.id === g), [x, y] = d.instances[0].origin, [w, h] = d.size, m = Math.max(w, h) * 0.03;
     zoomer.go([x - m, y - m, w + 2 * m, h + 2 * m]);

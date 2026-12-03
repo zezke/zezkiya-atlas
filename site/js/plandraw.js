@@ -77,7 +77,7 @@ export const NEW_COLOUR = "#00b050";
 export function detail(d, upp, { selected = null, data = false, on = null, layers = null, note = null, fresh = null, hideOff = false } = {}) {
   const line = (l, cls, w) => `<polyline class="${cls}" points="${l.pts.map(p => p.join(",")).join(" ")}" stroke-width="${w * upp}"><title>${esc(l.surface)}</title></polyline>`;
   const off = 2.6 * upp;
-  return d.roads.map(r => line(r, "road", 4)).join("") + d.paths.map(r => line(r, "path", 1.8)).join("") +
+  return d.roads.map(r => line(r, "road", 4)).join("") + (layers && !layers.has("path") ? [] : d.paths).map(r => line(r, "path", 1.8)).join("") +
     (layers && !layers.has("rail") ? [] : d.rails || []).map(r => `<polyline points="${r.pts.map(p => p.join(",")).join(" ")}" fill="none" stroke="#1f1d1a" stroke-width="${2.5 * upp}" stroke-dasharray="${8 * upp} ${4 * upp}"><title>railway</title></polyline>`).join("") +
     (d.supply || []).filter(s => !layers || layers.has(LAYER_OF[s.kind])).map(s => `<g transform="translate(${SUPPLY[s.kind].off * off} ${SUPPLY[s.kind].off * off})">${s.segments.map(([a, b]) =>
       `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${SUPPLY[s.kind].colour}" stroke-width="${2 * upp}" stroke-linecap="round"><title>${SUPPLY[s.kind].label}</title></line>`).join("")}</g>`).join("") +
