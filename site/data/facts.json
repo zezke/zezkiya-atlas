@@ -8408,6 +8408,92 @@
    ]
   },
   {
+   "id": "rail.long_train_enters",
+   "topic": "railways",
+   "subject": "train longer than a station",
+   "property": "may still enter a station and be (dis)assembled there",
+   "value": null,
+   "unit": null,
+   "kind": "guide statement",
+   "source": {
+    "file": "docs/Ultimate Train Guide.pdf",
+    "section": "Rail Vehicle Mechanics",
+    "page": 21
+   },
+   "quote": "Trains do not need to be shorter than the building to enter or be disassembled there."
+  },
+  {
+   "id": "rail.outside_no_factor",
+   "topic": "railways",
+   "subject": "train longer than a station",
+   "property": "wagons outside the station load and unload without the station's un/loading factor",
+   "value": null,
+   "unit": null,
+   "kind": "guide statement",
+   "source": {
+    "file": "docs/Ultimate Train Guide.pdf",
+    "section": "Finding Train & Building Lengths",
+    "page": 22
+   },
+   "quote": [
+    "Trains that are too long to fit inside a building do not use the station's un/loading factors for",
+    "un/loading the wagons that lay outside."
+   ]
+  },
+  {
+   "id": "rail.assembly_length",
+   "topic": "railways",
+   "subject": "train length",
+   "property": "a train cannot be longer than the building it is assembled in",
+   "value": null,
+   "unit": null,
+   "kind": "guide statement",
+   "source": {
+    "file": "docs/Ultimate Train Guide.pdf",
+    "section": "Train Assembly Mechanics",
+    "page": 20
+   },
+   "quote": "Train lengths cannot exceed the length of the building they are assembled in."
+  },
+  {
+   "id": "rail.bought_length",
+   "topic": "railways",
+   "subject": "train length",
+   "property": "trains can only be bought or created in buildings longer than they are",
+   "value": null,
+   "unit": null,
+   "kind": "guide statement",
+   "source": {
+    "file": "docs/Ultimate Train Guide.pdf",
+    "section": "Rail Vehicle Mechanics",
+    "page": 21
+   },
+   "quote": "Trains can also only be purchased or created in buildings that are longer than they are."
+  },
+  {
+   "id": "stats.rail_loading_factors",
+   "topic": "railways",
+   "subject": "rail stations",
+   "property": "loading / unloading factor: cargo stations 54-156 m 1.0/1.0; pumping stations 1.0/1.0; aggregate loading 100 m 15.0/1.0",
+   "value": {
+    "cargo_small": 1.0,
+    "pumping": 1.0,
+    "aggregate_loading_100": 15.0
+   },
+   "unit": "factor",
+   "kind": "guide table",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Loading Factors",
+    "page": 37
+   },
+   "quote": [
+    "Cargo Stations (54m, 83m, 91m, 156m) 1.0 1.0",
+    "Pumping Stations (all) 1.0 1.0",
+    "Aggregate Loading (100m) 15.0 1.0"
+   ]
+  },
+  {
    "id": "rail.blocks",
    "topic": "railways",
    "subject": "signals",

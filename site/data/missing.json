@@ -366,10 +366,11 @@
    "rank": 38,
    "id": "rail.train_longer_than_station",
    "item": "Can a train longer than its loading station load?",
-   "detail": "The oil loading & unloading station is about 50 m long (game model), room for a locomotive and one tanker. The atlas sizes trains to fit their stations, so the oil, fuel and bitumen lines need many short trains (7, 3 and 2 at 50,000). docs/ does not say whether a longer train still loads and unloads, or whether two stations can stand in a row.",
+   "detail": "Filled 2026-12-03 from the Ultimate Train Guide (pages 20-22): a train longer than a station can still enter it; the wagons outside load and unload without the station's un/loading factor (facts rail.long_train_enters, rail.outside_no_factor). A train cannot be longer than the building it is assembled in (rail.assembly_length). I had listed this as missing by mistake. Still open: how slowly the wagons outside load.",
    "blocks": [
     "train length and count on TRAIN OIL 1, TRAIN FUEL 1 and TRAIN BITUMEN 1"
-   ]
+   ],
+   "status": "filled"
   },
   {
    "rank": 39,

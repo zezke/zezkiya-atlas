@@ -126,6 +126,8 @@ beginning", "You're overfocussing on that achievement, relax"), and Claude's pro
 | 24 | Crude oil from the oil field to the refinery by train, not by pipeline or ship: "Train it is then" (2026-12-03). A pipeline needs pipes longer than 337 m; a ship needs pipes too and the river's navigability is unknown. |
 | 25 | Universities right after food in the main town: technical, then the Party headquarters (the "Soviet university", needed for research), then medical. Research order: what the plan builds first comes first (2026-12-03, "try to put the universities earlier in optimal order"). |
 | 26 | All iron ore is processed in the east town and the iron exported instead of the ore (2026-12-03, "A"): less than half the tonnage, so about half the trains (58 → 14 at two microdistricts). The east town builds its steel line in chain order; the mechanical components factory comes after the 50,000 plan ("Components later"), so both towns stay at 5% unemployment or more. |
+| 27 | From the second heavy-industry site on, the iron mines come after that site's steel mills (2026-12-03, "B"): the first site's spare iron feeds them, so iron trains stay at 16 instead of 35 from microdistrict 13. Every train is sized to the shortest station it calls at, and its length is listed (2026-12-03). |
+| 28 | Oil, fuel and bitumen trains may stick out of the oil stations (loading factor 1, so no loss); every train stays inside stations with a loading bonus and within the building it is put together in (2026-12-03, "Yes"). |
 
 ## Site requests (2026-12-02)
 

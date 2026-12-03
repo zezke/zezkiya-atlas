@@ -236,7 +236,9 @@ function growStep(caps, towns, districts, p, prev, ahead = []) {
   let cur = withProc(new Map([...plan.keys()].map(r => [r, heavy.get(r) || 0])));
   if (towns.east.workers > 0) {
     let waiting = false;
-    for (let site = 1; site <= sites; site++) for (const r of lineOrder) for (;;) {
+    // from the second site on, the mines come last (2026-12-03, "B"): the first site's spare iron feeds the new steel mills,
+    // so no mine digs only for export before its site's mills are there
+    for (let site = 1; site <= sites; site++) for (const r of site === 1 ? lineOrder : [...lineOrder.filter(x => x !== MINE), MINE]) for (;;) {
       if ((cur.get(r) || 0) >= plan.get(r) * site) break;
       const next = withProc(new Map(cur).set(r, (cur.get(r) || 0) + 1));
       if (waiting || !eastFits(next)) { waiting = true; break; }

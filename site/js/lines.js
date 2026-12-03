@@ -71,23 +71,32 @@ export function lineMaker({ D, F, V, B }) {
   const wagon = type => rail.filter(x => tag(x, "$TYPE")[0] === "VEHICLETYPE_RAIL_VAGON" && tag(x, "$RESOURCE_TRANSPORT_TYPE")[0] === type).sort((a, b) => tag(b, "$RESOURCE_CAPACITY")[0] - tag(a, "$RESOURCE_CAPACITY")[0])[0];
   const bld = new Map(B.buildings.map(b => [b.id, b]));
   const perDay = (ref, key, res) => (bld.get(ref)?.tags[key] || []).filter(x => x[0] === res).reduce((t, x) => t + x[1], 0) * (bld.get(ref)?.tags["$WORKERS_NEEDED"]?.[0]?.[0] || 0);
-  const CUSTOMS = fact("stats.customs_length").large, LOAD = Math.round(bld.get("rail_station_rumble_loading_v2").size.width_x),
-    PUMP = Math.round(bld.get("rail_pumping_station").size.width_x);
+  const CUSTOMS = fact("stats.customs_length").large;
+  // Stations each line calls at, with the length a train can use there: the station's length along its track as placed in the
+  // district (game model; they match the Stats Handbook's station lengths, gamefiles.station_length_check), Somhasca: the large customs house.
+  const placed = (district, ref) => D.districts.find(d => d.id === district)?.buildings.find(b => b.ref === ref)?.w;
+  // A train may stick out of a station whose loading factor is 1 (pumping stations): its wagons outside only miss a bonus there is not
+  // (rail.long_train_enters, rail.outside_no_factor, stats.rail_loading_factors). A train is put together in a building at least as
+  // long (rail.bought_length, rail.assembly_length): the longest in the plan is the train distribution office in the logistics district.
+  const ASSEMBLY = Math.round(placed("logistics", "distribution_office_rail") * 10) / 10;
+  const NO_BONUS = new Set(["rail_pumping_station"]);
+  const st = (where, ref) => where === "somhasca" ? { where, name: "Somhasca customs house (large)", len: CUSTOMS, limits: true }
+    : { where, ref, name: bld.get(ref).name.trim(), len: Math.round(placed(where, ref) * 10) / 10, limits: !NO_BONUS.has(ref) };
   const LINES = [
-    { name: "TRAIN COAL 1", from: "coal", to: "heavy", goods: "coal", type: "RESOURCE_TRANSPORT_GRAVEL", at: { coal: "rail_station_rumble_loading_v2", heavy: "rail_station_rumble_unloading_v2" }, maxLen: LOAD,
+    { name: "TRAIN COAL 1", from: "coal", to: "heavy", goods: "coal", type: "RESOURCE_TRANSPORT_GRAVEL", ends: [st("coal", "rail_station_rumble_loading_v2"), st("heavy", "rail_station_rumble_unloading_v2")],
       t: c => Math.min(c("coal_processing", "$PRODUCTION", "coal"), c("steel_mill_v2", "$CONSUMPTION", "coal") + c("powerplant_coal_v2", "$CONSUMPTION", "coal")) },
-    { name: "TRAIN ORE 1", from: "heavy", to: "somhasca", goods: "iron ore", type: "RESOURCE_TRANSPORT_GRAVEL", at: { heavy: "rail_station_rumble_loading_v2" }, maxLen: Math.min(CUSTOMS, LOAD),
+    { name: "TRAIN ORE 1", from: "heavy", to: "somhasca", goods: "iron ore", type: "RESOURCE_TRANSPORT_GRAVEL", ends: [st("heavy", "rail_station_rumble_loading_v2"), st("somhasca")],
       t: c => c("iron_mine", "$PRODUCTION", "rawiron") - c("iron_processing", "$CONSUMPTION", "rawiron") },
-    { name: "TRAIN IRON 1", from: "heavy", to: "somhasca", goods: "iron", type: "RESOURCE_TRANSPORT_GRAVEL", at: { heavy: "rail_station_rumble_loading_v2" }, maxLen: Math.min(CUSTOMS, LOAD),
+    { name: "TRAIN IRON 1", from: "heavy", to: "somhasca", goods: "iron", type: "RESOURCE_TRANSPORT_GRAVEL", ends: [st("heavy", "rail_station_rumble_loading_v2"), st("somhasca")],
       t: c => Math.min(c("iron_processing", "$PRODUCTION", "iron"), c("iron_processing", "$PRODUCTION", "iron") * Math.min(1, c("iron_mine", "$PRODUCTION", "rawiron") / (c("iron_processing", "$CONSUMPTION", "rawiron") || 1))) - c("steel_mill_v2", "$CONSUMPTION", "iron") },
-    { name: "TRAIN STEEL 1", from: "heavy", to: "somhasca", goods: "steel", type: "RESOURCE_TRANSPORT_OPEN", at: { heavy: "steel_mill_v2" }, maxLen: CUSTOMS,
+    { name: "TRAIN STEEL 1", from: "heavy", to: "somhasca", goods: "steel", type: "RESOURCE_TRANSPORT_OPEN", ends: [st("heavy", "steel_mill_v2"), st("somhasca")],
       t: c => c("steel_mill_v2", "$PRODUCTION", "steel") - c("mechanical_components_factory", "$CONSUMPTION", "steel") },
-    { name: "TRAIN OIL 1", from: "oilfield", to: "oil", goods: "crude oil", type: "RESOURCE_TRANSPORT_OIL", at: { oilfield: "rail_pumping_station", oil: "rail_pumping_station" }, maxLen: PUMP,
+    { name: "TRAIN OIL 1", from: "oilfield", to: "oil", goods: "crude oil", type: "RESOURCE_TRANSPORT_OIL", ends: [st("oilfield", "rail_pumping_station"), st("oil", "rail_pumping_station")],
       t: c => c("oil_rafinery_v2", "$CONSUMPTION", "oil") + c("plastics_factory", "$CONSUMPTION", "oil") + c("chemical_plant", "$CONSUMPTION", "oil") },
-    { name: "TRAIN FUEL 1", from: "oil", to: "somhasca", goods: "fuel", type: "RESOURCE_TRANSPORT_OIL", at: { oil: "rail_pumping_station" }, maxLen: Math.min(CUSTOMS, PUMP), t: c => c("oil_rafinery_v2", "$PRODUCTION", "fuel") },
-    { name: "TRAIN BITUMEN 1", from: "oil", to: "somhasca", goods: "bitumen", type: "RESOURCE_TRANSPORT_OIL", at: { oil: "rail_pumping_station" }, maxLen: Math.min(CUSTOMS, PUMP), t: c => c("oil_rafinery_v2", "$PRODUCTION", "bitumen") },
-    { name: "TRAIN CARS 1", from: "light", to: "west_export", goods: "new cars", type: "RESOURCE_TRANSPORT_OPEN", at: { light: "spaceforvehicles_big", west_export: "rail_station_cargo2" }, maxLen: CUSTOMS, t: () => null, when: "production_vehicle" },
-  ];
+    { name: "TRAIN FUEL 1", from: "oil", to: "somhasca", goods: "fuel", type: "RESOURCE_TRANSPORT_OIL", ends: [st("oil", "rail_pumping_station"), st("somhasca")], t: c => c("oil_rafinery_v2", "$PRODUCTION", "fuel") },
+    { name: "TRAIN BITUMEN 1", from: "oil", to: "somhasca", goods: "bitumen", type: "RESOURCE_TRANSPORT_OIL", ends: [st("oil", "rail_pumping_station"), st("somhasca")], t: c => c("oil_rafinery_v2", "$PRODUCTION", "bitumen") },
+    { name: "TRAIN CARS 1", from: "light", to: "west_export", goods: "new cars", type: "RESOURCE_TRANSPORT_OPEN", ends: [st("light", "spaceforvehicles_big"), st("west_export", "rail_station_cargo2")], t: () => null, when: "production_vehicle" },
+  ].map(l => ({ ...l, at: Object.fromEntries(l.ends.filter(e => e.ref).map(e => [e.where, e.ref])), maxLen: Math.min(ASSEMBLY, ...l.ends.filter(e => e.limits).map(e => e.len)) }));
   /** countOf(ref): buildings in the plan; used: ids of districts' sites in use. */
   function trainLines(countOf, used) {
     const c = (ref, key, res) => countOf(ref) * perDay(ref, key, res);
@@ -96,7 +105,8 @@ export function lineMaker({ D, F, V, B }) {
       if (t !== null && !(t > 0)) return [];
       const w = wagon(l.type), circuit = m === null ? null : 2 * m / 1000;
       const need = t === null ? null : trainNeeds({ tonnes: t, circuitKm: circuit, speed: tag(loco, "$MOVEMENT_SPEED")[0], wagonCap: tag(w, "$RESOURCE_CAPACITY")[0], wagonLen: w.length_m, locoLen: loco.length_m, maxLen: l.maxLen });
-      return [{ ...l, kind: "train", tonnes: t, circuit, need, loco, wagon: w }];
+      const length = need ? Math.round((loco.length_m + need.perTrain * w.length_m) * 10) / 10 : null;
+      return [{ ...l, kind: "train", tonnes: t, circuit, need, loco, wagon: w, length, fits: length === null || length <= l.maxLen + 1e-9, outside: length === null ? [] : l.ends.filter(e => !e.limits && length > e.len + 1e-9) }];
     });
   }
 
@@ -113,7 +123,9 @@ export function lineMaker({ D, F, V, B }) {
       if (!jobs || !mids.length) return [];
       const pts = trainRoute(P, p, mids.map(at)), m = polylineLength(pts), circuit = 2 * m / 1000, speed = tag(loco, "$MOVEMENT_SPEED")[0];
       const t = passengerTrain({ jobs, circuitKm: circuit, speed, wagonCap: tag(coach, "$RESOURCE_CAPACITY")[0], wagonLen: coach.length_m, locoLen: loco.length_m, platform: PLATFORM, intervalS: INTERVAL });
-      return Array.from({ length: t.lines }, (_, k) => ({ kind: "ptrain", name: `TRAIN ${p.site.toUpperCase()} ${k + 1}`, site: p.site, to: p.stations, stations: [...mids, ...souths], pts, circuit, jobs: t.jobs, t, loco, wagon: coach, longest: m, sec: rideSeconds(m, speed, INTERVAL) }));
+      const length = Math.round((loco.length_m + t.wagons * coach.length_m) * 10) / 10, ends = [{ name: "Train platform", len: Math.round(PLATFORM * 10) / 10 }];
+      return Array.from({ length: t.lines }, (_, k) => ({ kind: "ptrain", name: `TRAIN ${p.site.toUpperCase()} ${k + 1}`, site: p.site, to: p.stations, stations: [...mids, ...souths], pts, circuit, jobs: t.jobs, t, loco, wagon: coach, longest: m, sec: rideSeconds(m, speed, INTERVAL),
+        ends, maxLen: Math.min(ends[0].len, ASSEMBLY), length, fits: length <= Math.min(ends[0].len, ASSEMBLY) + 1e-9 }));
     });
   }
 
@@ -130,14 +142,16 @@ export function lineMaker({ D, F, V, B }) {
 
   const vehicles = l => l.kind === "truck" ? `${l.n} × ${l.truck.name.trim()}` : l.kind === "ptrain" ? `${l.t.trains} × train (${l.loco.name.trim()} + ${l.t.wagons} × ${l.wagon.name.trim()})` : l.kind === "bus" ? `${l.n} × ${l.bus.name}` :
     l.need ? `${l.need.trains} × train (${l.loco.name.trim()} + ${l.need.perTrain} × ${l.wagon.name.replace(/"/g, "").trim()})` : "number unknown";
+  const fmt1 = x => String(Math.round(x * 10) / 10);
+  /** Where a train line stops, with each station's usable length, and whether the train fits. */
+  const stationsText = l => (l.ends || []).map(e => `${e.name} ${fmt1(e.len)} m${l.outside?.includes(e) ? " (sticks out; loading factor 1, so no loss)" : ""}`).join(", ");
   /** Vehicles in full: buses by model; trains with locomotive, wagons (type and number) and length (game models). */
   const spec = l => {
     if (l.kind === "bus") return `${l.n} × ${l.bus.name} (${l.bus.capacity} seats)`;
     if (l.kind === "truck") return `${l.n} × ${l.truck.name.trim()}`;
     const t = l.kind === "ptrain" ? { trains: l.t.trains, k: l.t.wagons } : l.need ? { trains: l.need.trains, k: l.need.perTrain } : null;
     if (!t) return "number unknown";
-    const len = Math.round(l.loco.length_m + t.k * l.wagon.length_m);
-    return `${t.trains} × train: ${l.loco.name.trim()} + ${t.k} × ${l.wagon.name.replace(/"/g, "").trim()}, ${len} m`;
+    return `${t.trains} × train: ${l.loco.name.trim()} + ${t.k} × ${l.wagon.name.replace(/"/g, "").trim()}, ${fmt1(l.length)} m (up to ${fmt1(l.maxLen)} m)`;
   };
   const route = l => l.kind === "truck" ? `Somhasca → ${l.to} (by road)` : l.kind === "ptrain" ? `${[...l.stations, ...l.to].join(" → ")}` : l.kind === "bus" ? `${l.mds.map(m => `${m} (${l.stopAt[m]} stop)`).join(" → ")} → ${l.works.join(" → ")}` : `${l.from} → ${l.to === "somhasca" ? "Somhasca" : l.to}`;
   /** Lines that call at building b of site `inst` (district d). Microdistrict stops: "south" or "north". */
@@ -151,5 +165,5 @@ export function lineMaker({ D, F, V, B }) {
     return all.filter(l => (l.kind === "train" || l.kind === "truck") && l.at[d.id] === b.ref);
   }
   const stationName = (d, b) => d.id === "microdistrict" && b.ref === "busstop" ? `Bus stop (${b.y === Math.max(...stops) ? "south" : "north"})` : b.name.trim();
-  return { busLines, busInputs, busSeries, spec, trainLines, truckLines, passengerLines, isTrainWork, linesAt, vehicles, route, stationName, maxJobs, YEAR, INTERVAL, loco, polylineLength };
+  return { busLines, busInputs, busSeries, spec, stationsText, ASSEMBLY, trainLines, truckLines, passengerLines, isTrainWork, linesAt, vehicles, route, stationName, maxJobs, YEAR, INTERVAL, loco, polylineLength };
 }
