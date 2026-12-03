@@ -17864,32 +17864,6 @@
     ]
    },
    {
-    "from": "heavy",
-    "to": "coal",
-    "pts": [
-     [
-      16750,
-      11876.8
-     ],
-     [
-      16750,
-      10650
-     ],
-     [
-      15300,
-      10650
-     ],
-     [
-      15300,
-      8089.3
-     ],
-     [
-      15900,
-      8089.3
-     ]
-    ]
-   },
-   {
     "from": "coal",
     "to": "coal2",
     "pts": [
@@ -18022,6 +17996,32 @@
       15982.7
      ]
     ]
+   },
+   {
+    "from": "heavy",
+    "to": "coal",
+    "pts": [
+     [
+      16750,
+      11876.8
+     ],
+     [
+      17420,
+      11876.8
+     ],
+     [
+      17420,
+      8194.9
+     ],
+     [
+      15900,
+      8194.9
+     ],
+     [
+      15900,
+      8089.3
+     ]
+    ]
    }
   ],
   "passenger": {
@@ -18087,7 +18087,391 @@
     "row0": 0.326,
     "row1": 0.791
    }
-  }
+  },
+  "rail_junctions": [
+   {
+    "kind": "junction",
+    "pt": [
+     17379.5,
+     10680
+    ],
+    "tracks": [
+     "passenger heavy",
+     "passenger heavy2"
+    ],
+    "ways": 3,
+    "near": "reserve5",
+    "id": "J1"
+   },
+   {
+    "kind": "junction",
+    "pt": [
+     17420.0,
+     11876.8
+    ],
+    "tracks": [
+     "heavy–coal",
+     "heavy–heavy2"
+    ],
+    "ways": 3,
+    "near": "heavy",
+    "id": "J2"
+   },
+   {
+    "kind": "junction",
+    "pt": [
+     17830.0,
+     12898.0
+    ],
+    "tracks": [
+     "heavy–heavy2",
+     "passenger heavy2"
+    ],
+    "ways": 4,
+    "near": "heavy_station2",
+    "id": "J3"
+   },
+   {
+    "kind": "junction",
+    "pt": [
+     11450,
+     15704.5
+    ],
+    "tracks": [
+     "logistics–oil",
+     "oil–light",
+     "oil–oil2",
+     "oil–west_export"
+    ],
+    "ways": 3,
+    "near": "oil",
+    "id": "J4"
+   },
+   {
+    "kind": "junction",
+    "pt": [
+     12000.0,
+     15704.5
+    ],
+    "tracks": [
+     "logistics–centre",
+     "oil–light"
+    ],
+    "ways": 3,
+    "near": "centre2",
+    "id": "J5"
+   },
+   {
+    "kind": "junction",
+    "pt": [
+     11620,
+     17380
+    ],
+    "tracks": [
+     "logistics–centre",
+     "logistics–heavy"
+    ],
+    "ways": 3,
+    "near": "logistics",
+    "id": "J6"
+   },
+   {
+    "kind": "junction",
+    "pt": [
+     11620,
+     17896.1
+    ],
+    "tracks": [
+     "logistics–centre",
+     "logistics–heavy",
+     "logistics–oil",
+     "somhasca–logistics"
+    ],
+    "ways": 3,
+    "near": "logistics",
+    "id": "J7"
+   },
+   {
+    "kind": "crossing",
+    "pt": [
+     17420.0,
+     10680.0
+    ],
+    "tracks": [
+     "heavy–coal",
+     "passenger heavy2"
+    ],
+    "ways": 4,
+    "near": "reserve5",
+    "id": "X1"
+   },
+   {
+    "kind": "crossing",
+    "pt": [
+     16250.0,
+     11977.0
+    ],
+    "tracks": [
+     "logistics–heavy",
+     "passenger heavy"
+    ],
+    "ways": 4,
+    "near": "heavy",
+    "id": "X2"
+   },
+   {
+    "kind": "road",
+    "pt": [
+     15815.0,
+     10025.0
+    ],
+    "tracks": [
+     "passenger heavy",
+     "road east1–east3"
+    ],
+    "ways": 4,
+    "near": "east1",
+    "id": "R1"
+   },
+   {
+    "kind": "road",
+    "pt": [
+     17420.0,
+     10650.0
+    ],
+    "tracks": [
+     "heavy–coal",
+     "road reserve5–heavy2"
+    ],
+    "ways": 4,
+    "near": "reserve5",
+    "id": "R2"
+   },
+   {
+    "kind": "road",
+    "pt": [
+     15815.0,
+     10680.0
+    ],
+    "tracks": [
+     "passenger heavy",
+     "road heavy_station–east1"
+    ],
+    "ways": 4,
+    "near": "east1",
+    "id": "R3"
+   },
+   {
+    "kind": "road",
+    "pt": [
+     16750.0,
+     10680.0
+    ],
+    "tracks": [
+     "passenger heavy",
+     "road east2–heavy"
+    ],
+    "ways": 4,
+    "near": "east2",
+    "id": "R4"
+   },
+   {
+    "kind": "road",
+    "pt": [
+     17830.0,
+     10680.0
+    ],
+    "tracks": [
+     "passenger heavy2",
+     "road reserve5–heavy2"
+    ],
+    "ways": 4,
+    "near": "reserve5",
+    "id": "R5"
+   },
+   {
+    "kind": "road",
+    "pt": [
+     15850.0,
+     11648.0
+    ],
+    "tracks": [
+     "passenger heavy",
+     "road mine_station–heavy_station"
+    ],
+    "ways": 4,
+    "near": "heavy_station",
+    "id": "R6"
+   },
+   {
+    "kind": "road",
+    "pt": [
+     16930.0,
+     11876.8
+    ],
+    "tracks": [
+     "heavy–heavy2",
+     "road heavy–heavy_station2"
+    ],
+    "ways": 4,
+    "near": "heavy",
+    "id": "R7"
+   },
+   {
+    "kind": "road",
+    "pt": [
+     16250.0,
+     11949.0
+    ],
+    "tracks": [
+     "logistics–heavy",
+     "road mine_station–heavy_station"
+    ],
+    "ways": 4,
+    "near": "heavy",
+    "id": "R8"
+   },
+   {
+    "kind": "road",
+    "pt": [
+     16930.0,
+     12898.0
+    ],
+    "tracks": [
+     "passenger heavy2",
+     "road heavy_station2–mine_station2"
+    ],
+    "ways": 4,
+    "near": "heavy_station2",
+    "id": "R9"
+   },
+   {
+    "kind": "road",
+    "pt": [
+     12700.0,
+     15000.0
+    ],
+    "tracks": [
+     "oil–light",
+     "road centre–water"
+    ],
+    "ways": 4,
+    "near": "md1",
+    "id": "R10"
+   },
+   {
+    "kind": "road",
+    "pt": [
+     12000.0,
+     15420.0
+    ],
+    "tracks": [
+     "logistics–centre",
+     "road md1–food2"
+    ],
+    "ways": 4,
+    "near": "centre2",
+    "id": "R11"
+   },
+   {
+    "kind": "road",
+    "pt": [
+     15110.0,
+     15595.0
+    ],
+    "tracks": [
+     "oil–light",
+     "road md4–light"
+    ],
+    "ways": 4,
+    "near": "materials2",
+    "id": "R12"
+   },
+   {
+    "kind": "road",
+    "pt": [
+     11900.0,
+     15704.5
+    ],
+    "tracks": [
+     "oil–light",
+     "road sewage–oil"
+    ],
+    "ways": 4,
+    "near": "centre2",
+    "id": "R13"
+   },
+   {
+    "kind": "road",
+    "pt": [
+     12000.0,
+     15716.2
+    ],
+    "tracks": [
+     "logistics–centre",
+     "road md1–oil"
+    ],
+    "ways": 4,
+    "near": "centre2",
+    "id": "R14"
+   },
+   {
+    "kind": "road",
+    "pt": [
+     12000.0,
+     15904.0
+    ],
+    "tracks": [
+     "logistics–centre",
+     "road md5–oil2"
+    ],
+    "ways": 4,
+    "near": "sewage2",
+    "id": "R15"
+   },
+   {
+    "kind": "road",
+    "pt": [
+     12000.0,
+     16004.0
+    ],
+    "tracks": [
+     "logistics–centre",
+     "road md5–sewage2"
+    ],
+    "ways": 4,
+    "near": "sewage2",
+    "id": "R16"
+   },
+   {
+    "kind": "road",
+    "pt": [
+     11450.0,
+     16300.0
+    ],
+    "tracks": [
+     "logistics–oil",
+     "road sewage–sewage_outlet"
+    ],
+    "ways": 4,
+    "near": "sewage",
+    "id": "R17"
+   },
+   {
+    "kind": "road",
+    "pt": [
+     12000.0,
+     16304.0
+    ],
+    "tracks": [
+     "logistics–centre",
+     "road sewage–md5"
+    ],
+    "ways": 4,
+    "near": "sewage",
+    "id": "R18"
+   }
+  ]
  },
  "nodes": [
   {
@@ -20097,6 +20481,25 @@
    "status": "pass",
    "detail": "0 crossed",
    "district": "heavy_station"
+  },
+  {
+   "id": "rail.junctions",
+   "rule": "every railway junction and crossing has its signals listed (chain signals into it, normal signals out of it)",
+   "facts": [
+    "rail.chain_junction",
+    "rail.crossing_chain"
+   ],
+   "status": "pass",
+   "detail": "7 junctions, 2 crossings of two railways, 18 crossings with a road",
+   "district": null
+  },
+  {
+   "id": "rail.road_crossings",
+   "rule": "how a road crosses a railway (level crossing or bridge)",
+   "facts": [],
+   "status": "unknown",
+   "detail": "18 places; not in docs/",
+   "district": null
   },
   {
    "id": "work.centre",

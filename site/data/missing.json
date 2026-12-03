@@ -360,6 +360,24 @@
    "blocks": [
     "position of the east town"
    ]
+  },
+  {
+   "rank": 38,
+   "id": "rail.road_crossing",
+   "item": "How roads cross railways",
+   "detail": "Whether a road may cross a railway on the level, and what it needs (a crossing piece, signals), is not in docs/. The atlas marks each place where a trunk road crosses a railway.",
+   "blocks": [
+    "road–rail crossings on the overview map"
+   ]
+  },
+  {
+   "rank": 39,
+   "id": "rail.signal_spacing",
+   "item": "Where exactly to put each signal",
+   "detail": "docs/ explains what signals do, not how far apart; that depends on train lengths and the track as laid in the game. The atlas says which signals go at each junction, not their exact spot.",
+   "blocks": [
+    "signal positions"
+   ]
   }
  ]
 }

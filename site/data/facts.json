@@ -8304,6 +8304,118 @@
     "Fuel 100% Liquid",
     "Bitumen 100% Liquid"
    ]
+  },
+  {
+   "id": "rail.blocks",
+   "topic": "railways",
+   "subject": "signals",
+   "property": "signals divide the track into blocks; only one train may be in a block",
+   "value": null,
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Ultimate Train Guide.pdf",
+    "section": "Signalling System",
+    "page": 6
+   },
+   "quote": "the track is divided by signals into sections called \"blocks\" where only one train is allowed to be in at any time"
+  },
+  {
+   "id": "rail.unsignalled",
+   "topic": "railways",
+   "subject": "signals",
+   "property": "without signals, tracks with more than one train get collisions, confusion and poor performance",
+   "value": null,
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Ultimate Train Guide.pdf",
+    "section": "Signalling System",
+    "page": 6
+   },
+   "quote": "Trains can also operate on tracks without any signalling, but collisions, confusion, and poor performance is common on tracks with more than one train"
+  },
+  {
+   "id": "rail.chain_junction",
+   "topic": "railways",
+   "subject": "signals",
+   "property": "chain signals keep junctions and crossings clear",
+   "value": null,
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Ultimate Train Guide.pdf",
+    "section": "Chain Signals - Blue Signals",
+    "page": 11
+   },
+   "quote": "Chain signals are typically used to keep certain track junctions and crossings clear to keep traffic moving"
+  },
+  {
+   "id": "rail.chain_station",
+   "topic": "railways",
+   "subject": "signals",
+   "property": "chain signals keep the junctions into and out of stations clear",
+   "value": null,
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Ultimate Train Guide.pdf",
+    "section": "Chain Signals - Blue Signals",
+    "page": 11
+   },
+   "quote": "A common use for chain signals is to keep the junctions into and out of stations clear of waiting trains so that other trains can always leave the station"
+  },
+  {
+   "id": "rail.chain_next_normal",
+   "topic": "railways",
+   "subject": "signals",
+   "property": "at a chain signal a train checks the signals ahead until it finds a normal signal",
+   "value": null,
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Ultimate Train Guide.pdf",
+    "section": "Chain Signals - Blue Signals",
+    "page": 11
+   },
+   "quote": "When a train approaches a chain signal, it will check the signals ahead in its path until it finds a normal signal."
+  },
+  {
+   "id": "rail.crossing_chain",
+   "topic": "railways",
+   "subject": "signals",
+   "property": "a crossing without a crossover: chain (or mixed) signals pointing into its block",
+   "value": null,
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Ultimate Train Guide.pdf",
+    "section": "Two Way Tracks - Yellow Signals",
+    "page": 16
+   },
+   "quote": "In this case you should use chain signals pointing into the block with the crossing to prevent trains waiting on the crossing."
+  },
+  {
+   "id": "rail.crossing_merge",
+   "topic": "railways",
+   "subject": "signals",
+   "property": "track crossings merge blocks",
+   "value": null,
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Ultimate Train Guide.pdf",
+    "section": "Block Mechanics",
+    "page": 8
+   },
+   "quote": "Track crossings will merge blocks together"
+  },
+  {
+   "id": "rail.double_semaphores",
+   "topic": "railways",
+   "subject": "signals",
+   "property": "double track: one-way normal signals on both tracks (Double semaphores tool)",
+   "value": null,
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Ultimate Train Guide.pdf",
+    "section": "Double Semaphores Tool",
+    "page": 7
+   },
+   "quote": "will place one-way normal signals on both sides of a pair of tracks"
   }
  ],
  "conflicts": [

@@ -64,6 +64,42 @@ function linesOf(s) {
   busCache = { s, bus, ptrain: LM.passengerLines(jobsAt, activeIds(s)), train: LM.trainLines(count, activeIds(s)), needAt };
   return busCache;
 }
+// ---- railway junctions (tools/design_districts.py finds them where the drawn tracks meet; signals from the Ultimate Train Guide)
+const SIGNALS = {
+  junction: { label: "junction", text: "chain signal on every track into it, normal signal on every track out of it", facts: ["rail.chain_junction", "rail.chain_next_normal"] },
+  crossing: { label: "railway crossing", text: "chain (or mixed) signals pointing into the crossing; it merges the blocks of both lines", facts: ["rail.crossing_chain", "rail.crossing_merge"] },
+  road: { label: "road crossing", text: "how a road crosses a railway is not in docs/", facts: [] },
+};
+const trackOn = (t, act) => t.startsWith("passenger ") ? act.has(t.slice(10).replace("heavy", "heavy_station")) : t.startsWith("road ") ? true
+  : t.split("–").every(x => act.has(x.split("~")[0]));
+function junctionsOn(s) {
+  const act = activeIds(s);
+  return D.networks.rail_junctions.map(j => {
+    const rails = j.tracks.filter(t => !t.startsWith("road ")), used = rails.filter(t => trackOn(t, act)).length;
+    return { ...j, on: j.kind === "junction" ? used >= 2 : used === rails.length };      // a junction matters once two of its tracks are used
+  });
+}
+function junctionMarks(s, upp) {
+  if (!shown.has("rail") && !shown.has("passenger")) return "";
+  return junctionsOn(s).map(j => {
+    const [x, y] = j.pt, r = 7 * upp, o = j.on ? 1 : 0.3, t = `<title>${esc(j.id)}: ${esc(SIGNALS[j.kind].label)} (${esc(j.tracks.join(", "))}) — ${esc(SIGNALS[j.kind].text)}</title>`;
+    if (j.kind === "junction") return `<g opacity="${o}"><path d="M${x} ${y - r} L${x + r} ${y} L${x} ${y + r} L${x - r} ${y}Z" fill="#fff" stroke="#1f1d1a" stroke-width="${1.5 * upp}"/><text x="${x}" y="${y + 3 * upp}" font-size="${8 * upp}" text-anchor="middle">J</text>${t}</g>`;
+    if (j.kind === "crossing") return `<g opacity="${o}"><circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="#b3261e" stroke-width="${1.5 * upp}"/><text x="${x}" y="${y + 3 * upp}" font-size="${8 * upp}" text-anchor="middle" fill="#b3261e">X</text>${t}</g>`;
+    return `<g opacity="${o}"><rect x="${x - r * 0.6}" y="${y - r * 0.6}" width="${r * 1.2}" height="${r * 1.2}" fill="#fff" stroke="#6b6b6b" stroke-width="${upp}"/>${t}</g>`;
+  }).join("");
+}
+function junctions(s) {
+  const list = junctionsOn(s), n = k => list.filter(j => j.kind === k && j.on).length;
+  const name = x => { const d = nodeDistrict.get(x)?.district; return d ? `<a href="districts/${d}.html">${esc(x)}</a>` : esc(x); };
+  const rows = list.map(j => `<tr class="${j.on ? "" : "off"}"><td><strong>${esc(j.id)}</strong></td><td>${esc(SIGNALS[j.kind].label)}${j.kind === "junction" ? ` (${j.ways} ways)` : ""}</td><td>${name(j.near)}</td>
+      <td>${j.tracks.map(esc).join("<br>")}</td><td>${esc(SIGNALS[j.kind].text)} ${SIGNALS[j.kind].facts.map(f => factLink(f)).join(" ")}</td><td>${j.on ? "yes" : "not yet"}</td></tr>`).join("");
+  $("#junctions").innerHTML = `<p>${n("junction")} junctions, ${n("crossing")} crossings of two railways and ${n("road")} road crossings in use at this population.
+    Signals divide the track into blocks with one train each ${factLink("rail.blocks")}; without them, tracks with more than one train get collisions and poor performance ${factLink("rail.unsignalled")}.</p>
+    <details><summary>All ${list.length} places, with their signals</summary><div class="table-wrap"><table class="data"><thead><tr><th>Mark</th><th>Kind</th><th>Near</th><th>Tracks</th><th>Signals</th><th class="num">In use</th></tr></thead><tbody>${rows}</tbody></table></div></details>
+    <p class="sub">On the map: ◇ J junction, ○ X crossing of two railways, □ road crossing. They are found where the drawn tracks meet, so they are as rough as the sketch of the tracks (two-leg routes along the districts); tracks drawn on top of each other count as one track.
+    Plus, on every line: chain signals at the junctions into and out of each station ${factLink("rail.chain_station")}; on the double-track passenger railway, one-way normal signals on both tracks (Double semaphores tool) ${factLink("rail.double_semaphores")}.
+    Not shown: junctions inside the districts' own yards. Where exactly each signal goes, and how far apart, is not in docs/ <a href="missing.html#m-rail.signal_spacing">(missing data)</a>; so is how roads cross railways <a href="missing.html#m-rail.road_crossing">(missing data)</a>.</p>`;
+}
 function networks(s, upp, pick) {
   const act = activeIds(s);
   return LAYERS.filter(l => shown.has(l.id) && pick(l.id)).map(l => {
@@ -129,7 +165,7 @@ function drawMap(view, upp) {
   const hudTaken = hudBoxes(view, upp), shownNames = dropOverlaps(names, hudTaken);
   const nameText = shownNames.map(n => `<text class="lab dname" x="${n.x}" y="${n.y}" font-size="${12 * upp}" stroke-width="${3 * upp}">${n.text}</text>`).join("");
   $("#mapsvg").innerHTML = `<rect width="${M.size[0]}" height="${M.size[1]}" fill="#eef0e4"/>${deps}${line(M.river, 4, "#6f9fd0")}${line(M.tributary, 4, "#6f9fd0")}${border}
-    ${areas}${networks(s, upp, id => id === "bus")}${closeAreas}${networks(s, upp, id => id !== "bus")}${details}${items.length ? labels(items.filter(inView), view, upp, [...hudTaken, ...shownNames.map(n => n.box)]) : ""}${nameText}${badges}${marks}${hud(view, upp)}`;
+    ${areas}${networks(s, upp, id => id === "bus")}${closeAreas}${networks(s, upp, id => id !== "bus")}${junctionMarks(s, upp)}${details}${items.length ? labels(items.filter(inView), view, upp, [...hudTaken, ...shownNames.map(n => n.box)]) : ""}${nameText}${badges}${marks}${hud(view, upp)}`;
 }
 $("#map").innerHTML = `<div class="viewtoggle"><button type="button" data-zoom="in" aria-label="Zoom in">+</button><button type="button" data-zoom="out" aria-label="Zoom out">−</button>
     <button type="button" data-zoom="towns">Towns and industry</button><button type="button" data-zoom="whole">Whole map</button></div>
@@ -345,7 +381,7 @@ function update() {
   const s = scalePlan(pop, D.districts, params());
   now = s;
   zoomer ? zoomer.redraw() : zoomer = zoomable($("#mapsvg"), { home: TOWNS, bounds: [0, 0, ...M.size], draw: drawMap, wide: true });
-  legendList(s); summary(s); counts(s); busLines(s); power(s); food(s); yields(s); exports_(s);
+  legendList(s); summary(s); counts(s); busLines(s); junctions(s); power(s); food(s); yields(s); exports_(s);
 }
 $("#pop").addEventListener("input", update);
 $("#map").addEventListener("click", e => {

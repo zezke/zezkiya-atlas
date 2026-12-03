@@ -1417,7 +1417,7 @@ def rail_node(i):
     return {**n, "port": [round(n["rect"]["x"] + d["rail_entry"][0], 1), round(n["rect"]["y"] + d["rail_entry"][1], 1)]}
 
 
-for a, b in [("somhasca", "logistics"), ("logistics", "oil"), ("logistics", "heavy"), ("heavy", "coal"), ("coal", "coal2"), ("logistics", "centre"), ("oil", "west_export"), ("oil", "light"), ("oil", "oil2"), ("heavy", "heavy2"), ("light", "light2")]:
+for a, b in [("somhasca", "logistics"), ("logistics", "oil"), ("logistics", "heavy"), ("coal", "coal2"), ("logistics", "centre"), ("oil", "west_export"), ("oil", "light"), ("oil", "oil2"), ("heavy", "heavy2"), ("light", "light2")]:
     na, nb = rail_node(a), rail_node(b)
     NET["rail"].append({"from": a, "to": b, "pts": (add_grid_line(na["port"]), add_grid_line(nb["port"]), around(na["port"], nb["port"], rail=True))[2]})
 
@@ -1439,6 +1439,79 @@ def train_route(site, columns):
     xe = max(max(columns) + P["half_column"], site["x_min"])
     return [[max(columns), P["y_mid"]], [P["x_west"], P["y_mid"]], [P["x_west"], P["y_south"]], [xe, P["y_south"]], [xe, site["tail"][0][1]]] + site["tail"]
 
+
+# coal to the heavy industry: round the east side of the east town, clear of its passenger railway
+_hp, _cp = rail_node("heavy")["port"], rail_node("coal")["port"]
+_xr = max(n["rect"]["x"] + n["rect"]["w"] for n in NODES if n["town"] == "east") + 60
+_cy = NODE["coal"]["rect"]["y"] + NODE["coal"]["rect"]["h"] + 40
+for q in (_hp, _cp, [_xr, _hp[1]], [_xr, _cy]):
+    add_grid_line(q)
+NET["rail"].append({"from": "heavy", "to": "coal", "pts": around(_hp, [_xr, _hp[1]], rail=True) + [[_xr, _cy]] + around([_xr, _cy], _cp, rail=True)[1:]})
+
+# railway junctions, crossings of two railways, and crossings with roads (where the drawn tracks meet)
+def track_graph(lines):
+    """lines: [(label, pts)]. Split every track at its corners and where it meets another; returns nodes {point: {direction: set(labels)}}
+    and the points where two tracks cross without sharing a piece."""
+    segs = [(lab, tuple(a), tuple(b)) for lab, pts in lines for a, b in zip(pts, pts[1:]) if tuple(a) != tuple(b)]
+    cuts = {i: {a, b} for i, (_, a, b) in enumerate(segs)}
+    proper = set()
+    for i, (_, a, b) in enumerate(segs):
+        for j in range(i + 1, len(segs)):
+            _, c, d = segs[j]
+            for p_, (u, v), k in ((c, (a, b), i), (d, (a, b), i), (a, (c, d), j), (b, (c, d), j)):
+                q, t = proj(p_, u, v)
+                if 0 < t < 1 and math.dist(p_, q) < 0.5:
+                    cuts[k].add(tuple(round(x, 1) for x in q))
+            if seg_x(a, b, c, d):
+                den = (a[0] - b[0]) * (c[1] - d[1]) - (a[1] - b[1]) * (c[0] - d[0])
+                if abs(den) > 1e-9:
+                    t = ((a[0] - c[0]) * (c[1] - d[1]) - (a[1] - c[1]) * (c[0] - d[0])) / den
+                    x = (round(a[0] + t * (b[0] - a[0]), 1), round(a[1] + t * (b[1] - a[1]), 1))
+                    cuts[i].add(x)
+                    cuts[j].add(x)
+                    if x not in (a, b, c, d):
+                        proper.add(x)
+    nodes = {}
+    for i, (lab, a, b) in enumerate(segs):
+        pts_ = sorted(cuts[i], key=lambda q: math.dist(q, a))
+        for p_, q in zip(pts_, pts_[1:]):
+            if p_ == q:
+                continue
+            dx, dy = q[0] - p_[0], q[1] - p_[1]
+            n_ = math.hypot(dx, dy)
+            u = (round(dx / n_, 2), round(dy / n_, 2))
+            nodes.setdefault(p_, {}).setdefault(u, set()).add(lab)
+            nodes.setdefault(q, {}).setdefault((-u[0], -u[1]), set()).add(lab)
+    return nodes, proper
+
+
+_rail = [(f"{e['from']}–{e['to']}", e["pts"]) for e in NET["rail"]]
+_cols_all = [n["rect"]["x"] + 90 for n in _mid]
+_pass = [(f"passenger {s_['site']}", train_route(s_, _cols_all)) for s_ in NET["passenger"]["sites"]]
+_nodes, _proper = track_graph(_rail + _pass)
+JUNCTIONS = []
+for pt, dirs in _nodes.items():
+    labs = sorted(set().union(*dirs.values()))
+    if pt in _proper and len(dirs) == 4 and len(labs) >= 2:
+        kind = "crossing"
+    elif len(dirs) >= 3:
+        kind = "junction"
+    else:
+        continue
+    near = min((n for n in NODES if n["rect"]), key=lambda n: rect_gap(n["rect"], {"x": pt[0], "y": pt[1], "w": 0, "h": 0}))
+    JUNCTIONS.append({"kind": kind, "pt": list(pt), "tracks": labs, "ways": len(dirs), "near": near["id"]})
+_roads = [(f"road {e['from']}–{e['to']}", e["pts"]) for e in NET["road"]]
+for lab, pts in _rail + _pass:
+    for rl, rp in _roads:
+        _n, _x = track_graph([(lab, pts), (rl, rp)])
+        for pt in _x:
+            if not any(j["kind"] == "road" and math.dist(j["pt"], pt) < 30 for j in JUNCTIONS):
+                near = min((n for n in NODES if n["rect"]), key=lambda n: rect_gap(n["rect"], {"x": pt[0], "y": pt[1], "w": 0, "h": 0}))
+                JUNCTIONS.append({"kind": "road", "pt": list(pt), "tracks": [lab, rl], "ways": 4, "near": near["id"]})
+JUNCTIONS.sort(key=lambda j: ({"junction": 0, "crossing": 1, "road": 2}[j["kind"]], j["pt"][1], j["pt"][0]))
+for k, j in enumerate(JUNCTIONS):
+    j["id"] = {"junction": "J", "crossing": "X", "road": "R"}[j["kind"]] + str(1 + sum(x["kind"] == j["kind"] for x in JUNCTIONS[:k]))
+NET["rail_junctions"] = JUNCTIONS
 
 # bus lines depend on the population: site/js/calc.js busPlan() works them out along the trunk roads
 TOWNS, TOWNS2 = {}, {}
@@ -1511,6 +1584,10 @@ for site in NET["passenger"]["sites"]:
                 if n["rect"]["x"] + 0.01 < max(q[0], r[0]) and min(q[0], r[0]) < n["rect"]["x"] + n["rect"]["w"] - 0.01 and n["rect"]["y"] + 0.01 < max(q[1], r[1]) and min(q[1], r[1]) < n["rect"]["y"] + n["rect"]["h"] - 0.01:
                     hit.add(n["id"])
     check(f"map.passenger.{site['site']}", "the passenger railway runs through no district but its stations", [], "fail" if hit else "pass", f"{len(hit)} crossed" + (f": {sorted(hit)}" if hit else ""), "heavy_station")
+_jk = {k: sum(j["kind"] == k for j in JUNCTIONS) for k in ("junction", "crossing", "road")}
+check("rail.junctions", "every railway junction and crossing has its signals listed (chain signals into it, normal signals out of it)", ["rail.chain_junction", "rail.crossing_chain"], "pass",
+      f"{_jk['junction']} junctions, {_jk['crossing']} crossings of two railways, {_jk['road']} crossings with a road", None)
+check("rail.road_crossings", "how a road crosses a railway (level crossing or bridge)", [], "unknown", f"{_jk['road']} places; not in docs/", None)
 for d in DIST:
     if d.get("bus_m") is not None:
         w_ = stop_walks(d, {BUS})
