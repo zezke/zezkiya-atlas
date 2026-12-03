@@ -130,6 +130,9 @@ beginning", "You're overfocussing on that achievement, relax"), and Claude's pro
 | 28 | Oil, fuel and bitumen trains may stick out of the oil stations (loading factor 1, so no loss); every train stays inside stations with a loading bonus and within the building it is put together in (2026-12-03, "Yes"). |
 | 29 | A long train depot in the logistics district from the start: trains are bought and put together there before the distribution offices are researched, so no train is longer than the depot (2026-12-03, "We need a long train depot I guess?"). |
 | 30 | Longest train: 155 m including the locomotive (2026-12-03, "Let's keep the max train length including locomotive at 155m and try with that. I'll see in the game if it is a problem."). Stations with a loading bonus and the customs house still limit trains where they are shorter. |
+| 31 | Party headquarters before the technical university (2026-12-03, "Party HQ first"): the distribution offices are not researched at the start ("when building the first residential microdistrict I won't have distribution office yet"), and their research is done at the Party HQ. Until it is done, the logistics vehicles run on lines with "wait until loaded/unloaded". |
+| 32 | Signals 200 m apart (2026-12-03, "Signal spacing should be 150 or 200m, larger than our trains"): every block holds a whole train (up to 155 m). |
+| 33 | Freight railway double track too (2026-12-03, "Freight trains should be double too"). In the logistics and western export yards each storage gets a siding of its own, so trains only enter the building they serve ("Do the points"). |
 
 ## Site requests (2026-12-02)
 

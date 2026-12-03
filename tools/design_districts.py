@@ -682,21 +682,45 @@ def track_offset(ref, rot):
     return pts[0][0] - s["min_x"] if rot == 90 else pts[0][1] - s["min_z"]
 
 
-def rail_yard(d, width, rail, below, links, anchor=None):
+YARD_RUN = 30.0      # room for the switches at each end of a siding: switch length and curve radius are not in docs/ (schematic)
+
+
+def rail_yard(d, width, rail, below, links, anchor=None, ladder=False):
     """A row of buildings on one straight track under the normal rows (their own tracks line up), and a row below it.
+    ladder: instead, each building on a siding of its own (decision 33), stacked north to south between two ladders;
+    trains go round one way: in at the west, down the west ladder, east through one siding, up the east ladder, back west on top.
     rail: [(ref, count, role, rot)]; below: [(ref, count, role)] left to right, centred under the anchor;
     links: [(ref below, ref on the rail or below, kind)] short conveyors, pipes or direct connections."""
     gap = 12.0
     last = max(p[1] for r in d["roads"] for p in r["pts"])
     flat = [(ref, role, rot) for ref, n, role, rot in rail for _ in range(n)]
-    Y = round(last + gap / 2 + max(track_offset(r, rot) for r, _, rot in flat), 1)
-    x, bottom = 10.0, Y
-    for ref, role, rot in flat:
-        b = place(ref, x, Y - track_offset(ref, rot), rot, role)
-        d["buildings"].append(b)
-        x += b["w"] + gap
-        bottom = max(bottom, b["y"] + b["h"])
-    end = x - gap
+    if ladder:
+        a_ref = anchor or (links and links[0][1])
+        flat = [f for f in flat if f[0] != a_ref] + [f for f in flat if f[0] == a_ref]     # the anchor at the bottom, its row below it
+        LX, top = YARD_RUN, round(last + gap, 1)
+        y, sid, stack = top + gap, [], []
+        for ref, role, rot in flat:
+            b = place(ref, LX + YARD_RUN, y, rot, role)
+            d["buildings"].append(b)
+            stack.append(b)
+            sid.append(round(y + track_offset(ref, rot), 1))
+            y += b["h"] + gap
+        RX = round(LX + 2 * YARD_RUN + max(b["w"] for b in stack), 1)
+        bottom, Y, end = y - gap, top, RX
+        yard_rails = [{"pts": [[0, top], [RX, top]]}, {"pts": [[LX, top], [LX, sid[-1]]]}, {"pts": [[RX, top], [RX, sid[-1]]]}] + [{"pts": [[LX, s_], [RX, s_]]} for s_ in sid]
+        # chain signal into each junction, normal signal out of it (rail.chain_junction, rail.chain_station); one-way, so trains go round
+        yard_signals = [{"pt": [LX / 2, top], "dir": [1, 0], "kinds": ["chain"]}, {"pt": [LX + YARD_RUN / 2, top], "dir": [-1, 0], "kinds": ["chain"]}]
+        for s_ in sid:
+            yard_signals += [{"pt": [LX + YARD_RUN / 2, s_], "dir": [1, 0], "kinds": ["normal"]}, {"pt": [RX - YARD_RUN / 2, s_], "dir": [1, 0], "kinds": ["chain"]}]
+    else:
+        Y = round(last + gap / 2 + max(track_offset(r, rot) for r, _, rot in flat), 1)
+        x, bottom = 10.0, Y
+        for ref, role, rot in flat:
+            b = place(ref, x, Y - track_offset(ref, rot), rot, role)
+            d["buildings"].append(b)
+            x += b["w"] + gap
+            bottom = max(bottom, b["y"] + b["h"])
+        end = x - gap
     anchors = [b for b in d["buildings"] if b["ref"] == (anchor or (links and links[0][1]))]
     low = [(ref, role) for ref, n, role in below for _ in range(n)]
     if low:
@@ -718,7 +742,9 @@ def rail_yard(d, width, rail, below, links, anchor=None):
     d["roads"].append({"surface": "asphalt road", "pts": [[0, road_y], [width, road_y]]})
     d["roads"].append({"surface": "asphalt road", "pts": [[0, last], [0, road_y]]})
     d["size"][1] = round(road_y + gap / 2 + 4, 1)
-    d["rails"] = [{"pts": [[0, Y], [round(end, 1), Y]]}]
+    d["rails"] = yard_rails if ladder else [{"pts": [[0, Y], [round(end, 1), Y]]}]
+    if ladder:
+        d["signals"] = yard_signals
     d["rail_entry"] = [0, Y]
     d["links"] = []
     for a_ref, b_ref, kind in links:
@@ -736,7 +762,7 @@ def rail_yard(d, width, rail, below, links, anchor=None):
                                "m": round(sum(math.dist(p, q) for p, q in zip(pts, pts[1:])), 1)})
 
 
-def district(did, name, kind, items, width, origin, flows, notes, rail=None, below=(), links=(), anchor=None, **kw):
+def district(did, name, kind, items, width, origin, flows, notes, rail=None, below=(), links=(), anchor=None, ladder=False, **kw):
     staffed = any(not r.startswith("UNKNOWN:") and staff(r) and r != "field_big" for r, _, _ in items)
     if staffed and kind != "residential" and not kw.pop("nobus", False):
         items = [(BUS, 1, "transit")] + items
@@ -745,7 +771,7 @@ def district(did, name, kind, items, width, origin, flows, notes, rail=None, bel
          "buildings": b, "roads": r, "paths": [], "flows": flows, "notes": notes, "entry": entry}
     d.update(kw)
     if rail:
-        rail_yard(d, width, rail, below, links, anchor)
+        rail_yard(d, width, rail, below, links, anchor, ladder)
     return d
 
 
@@ -763,6 +789,9 @@ def face(d, x=False, y=False):
     for key in ("roads", "paths", "rails", "links"):
         for r in d.get(key, []):
             r["pts"] = [[fx(u), fy(v)] for u, v in r["pts"]]
+    for g in d.get("signals", []):
+        g["pt"] = [fx(g["pt"][0]), fy(g["pt"][1])]
+        g["dir"] = [-g["dir"][0] if x else g["dir"][0], -g["dir"][1] if y else g["dir"][1]]
     for key in ("entry", "rail_entry"):
         if d.get(key):
             d[key] = [fx(d[key][0]), fy(d[key][1])]
@@ -879,7 +908,7 @@ DIST.append(district("centre", "Town centre", "civic", [
 
 DIST.append(district("logistics", "Customs and logistics (Somhasca)", "logistics", [
     ("distribution_office_medium", 2, "distribution"),
-    ("construction_office3", 2, "construction"), ("technical_services", 1, "technical")], 1000, [11620, 17600],
+    ("construction_office3", 2, "construction"), ("technical_services", 1, "technical")], 500, [11620, 17600],
     [{"in": "imports (rubles)", "from": "Somhasca customs"}, {"out": "consumer goods", "to": "microdistrict shops (trucks)"},
      {"in": "food, meat, clothes, electronics, alcohol", "from": "food processing and light industry"},
      {"out": "steel, iron ore, fuel, bitumen", "to": "Somhasca customs, by train straight from the heavy industry and the refinery"}],
@@ -887,14 +916,15 @@ DIST.append(district("logistics", "Customs and logistics (Somhasca)", "logistics
      {"text": "Distribution offices need research first: Logistics Optimization, Distribution Office, and Railway Distribution Office for trains, at the Headquarters of the Communist Party. Whether the free distribution office needs it is not in docs/.", "facts": ["gamefiles.do_research"]},
      {"text": "Until then, put trucks and trains on lines (docs/ names no research for lines): load at the plant or warehouse, unload at customs or the shop. Wait until loaded, then a second stop that just loads. The first trains are simple export trains.", "facts": ["vehicle.need_route", "dist.line_wait", "dist.first_trains"]},
      {"text": "The customs house has no workers (game files). Somhasca has 3 tracks and power, so export trains can reach it; three tracks matches the large model (inferred).", "facts": ["gamefiles.customs_no_staff", "my.somhasca_tracks", "gamefiles.customs_rail"]},
-     {"text": "Warehouses and open storages have a track of their own running through them (game files), so trains can stop in them; they stand on one straight track with the cargo station and the train distribution office.", "facts": ["evid.warehouse_periphery", "evid.trucks_last_mile", "dist.storage_to_storage"]},
+     {"text": "Warehouses and open storages have a track of their own running through them (game files), so trains can stop in them. Each rail building stands on a siding of its own (decision 33), so a train only enters the building it serves and never runs through a busy one.", "facts": ["evid.warehouse_periphery", "evid.trucks_last_mile", "dist.storage_to_storage", "rail.avoid_busy_sidings"]},
+     {"text": "Trains go round the yard one way: in at the west, down the west ladder, east through one siding, up the east ladder and back west along the top. One-way signals keep them to it: a chain signal into each ladder, a normal one at the start of each siding. Switch lengths are not in docs/: 30 m at each end of a siding is a sketch.", "facts": ["rail.chain_junction", "rail.chain_station", "rail.one_way_blocks", "my.freight_double_track"]},
      {"text": "The meat storage (150 t, refrigerated) is connected directly to the cargo station; the shops take meat by refrigerated truck.", "facts": ["dist.rail_do"]},
      {"text": "Whether the train distribution office also counts storages with their own track, and how long a direct connection may be, is not in docs/.", "facts": ["dist.rail_do"]},
      {"text": "Foreign power (max 18 MW) arrives here at a high-voltage switch; high-voltage lines run from switch to switch, each district has its own transformer, and each substation its own medium-voltage line.", "facts": ["infra.power_chain", "elec.foreign_connection", "elec.switch", "elec.transformer", "elec.substation_no_through"]},
      {"text": "Long train depot (decision 29): trains are bought and put together here from the start, before the distribution offices are researched; a train can be no longer than the building it is put together in, so it sets the longest train in the plan.", "facts": ["rail.bought_length", "rail.assembly_length", "gamefiles.do_research"]},
      {"text": "Exports (decision 18) go by train straight to customs, which takes ore, liquids and open goods (game files): fuel and bitumen from the refinery, iron ore and steel from the heavy industry.", "facts": ["gamefiles.customs_goods", "ind.refinery_trains", "profit.bitumen", "profit.fuel", "profit.iron_ore", "profit.steel"]}],
     rail=[("rail_station_cargo2", 1, "rail", 0), ("warehouse_covered_combined", 4, "storage", 90), ("warehouse_open_combined_big", 2, "storage", 0), ("distribution_office_rail", 1, "distribution", 0), ("raildepobig", 1, "depot", 0)],
-    below=[("storage_meat", 1, "storage")], links=[("storage_meat", "rail_station_cargo2", "direct")]))
+    below=[("storage_meat", 1, "storage")], links=[("storage_meat", "rail_station_cargo2", "direct")], ladder=True))
 DIST[-1]["instances"][0]["origin"][1] = round(17980 - DIST[-1]["size"][1])          # on the border, beside the customs house
 
 DIST.append(district("water", "Water supply", "utility", [
@@ -1012,8 +1042,9 @@ DIST.append(district("west_export", "Western export (north border)", "logistics"
     [{"in": "new Trabi cars, export goods", "from": "light industry by rail, about 13 km"}, {"out": "exports", "to": "western countries"}],
     [{"text": "Western borders are at the north; needed to sell Trabis to western countries (Trabi Maker).", "facts": ["ingame.western_border_north", "ach.trabi"]},
      {"text": "The distribution office needs research; until then use lines (see Customs and logistics).", "facts": ["gamefiles.do_research", "dist.first_trains"]},
+     {"text": "The cargo station and the warehouse each stand on a siding of their own, one way round like the Somhasca yard (decision 33).", "facts": ["rail.avoid_busy_sidings", "rail.one_way_blocks"]},
      {"text": "Only new cars sell at the border for full price. The train takes them straight to customs; the cargo station and warehouse are for other goods.", "facts": ["cars.new_full_price", "vehicle.sell_by_carrier"]}],
-    rail=[("rail_station_cargo2", 1, "rail", 0), ("warehouse_covered_combined", 1, "storage", 90)]))
+    rail=[("rail_station_cargo2", 1, "rail", 0), ("warehouse_covered_combined", 1, "storage", 90)], anchor="rail_station_cargo2", ladder=True))
 
 DIST.append(district("airport", "Airport", "transport", [
     ("airport_terminal_small", 1, "terminal"), ("control_tower", 1, "tower"), ("airplaneparking_50", 3, "parking"),
@@ -1480,7 +1511,7 @@ for q in (_hp, _cp, [_xr, _hp[1]], [_xr, _cy]):
 NET["rail"].append({"from": "heavy", "to": "coal", "pts": around(_hp, [_xr, _hp[1]], rail=True) + [[_xr, _cy]] + around([_xr, _cy], _cp, rail=True)[1:]})
 
 # railway junctions, crossings of two railways, and crossings with roads (where the drawn tracks meet)
-def track_graph(lines):
+def track_graph(lines, adj=None):
     """lines: [(label, pts)]. Split every track at its corners and where it meets another; returns nodes {point: {direction: set(labels)}}
     and the points where two tracks cross without sharing a piece."""
     segs = [(lab, tuple(a), tuple(b)) for lab, pts in lines for a, b in zip(pts, pts[1:]) if tuple(a) != tuple(b)]
@@ -1513,6 +1544,9 @@ def track_graph(lines):
             u = (round(dx / n_, 2), round(dy / n_, 2))
             nodes.setdefault(p_, {}).setdefault(u, set()).add(lab)
             nodes.setdefault(q, {}).setdefault((-u[0], -u[1]), set()).add(lab)
+            if adj is not None:
+                adj.setdefault(p_, {})[u] = q
+                adj.setdefault(q, {})[(-u[0], -u[1])] = p_
     return nodes, proper
 
 
@@ -1543,6 +1577,56 @@ JUNCTIONS.sort(key=lambda j: ({"junction": 0, "crossing": 1, "road": 2}[j["kind"
 for k, j in enumerate(JUNCTIONS):
     j["id"] = {"junction": "J", "crossing": "X", "road": "R"}[j["kind"]] + str(1 + sum(x["kind"] == j["kind"] for x in JUNCTIONS[:k]))
 NET["rail_junctions"] = JUNCTIONS
+
+# signals on the main lines, double track (decision 33): a pair at each spot, one one-way signal per track and direction
+# (Double semaphores tool, rail.double_semaphores). Chain signals into every junction, crossing and yard, normal ones out of them
+# (rail.chain_junction, rail.chain_station, rail.crossing_chain); between them normal signals 200 m apart, so a block holds
+# a whole train (my.signal_spacing, decision 32). Where exactly a chain signal stands before a switch is not in docs/: SIG_BACK m (schematic).
+SPACING, SIG_BACK = fv("my.signal_spacing"), 20.0
+_adj = {}
+_sn, _ = track_graph(_rail + _pass, _adj)
+_stops = {p_ for p_, dirs in _sn.items() if len(dirs) != 2 or p_ in _proper}
+SIGNALS, _seen = [], set()
+
+
+def _walk(p_, u):
+    path, labs, cur = [p_], set(_sn[p_][u]), p_
+    while True:
+        nxt = _adj[cur][u]
+        path.append(nxt)
+        if nxt in _stops:
+            return path, labs
+        u = next(v for v in _sn[nxt] if v != (-u[0], -u[1]))
+        labs |= _sn[nxt][u]
+        cur = nxt
+
+
+def _at(path, t):
+    """Point and unit direction at distance t along a polyline."""
+    for a, b in zip(path, path[1:]):
+        L = math.dist(a, b)
+        if t <= L or b == path[-1]:
+            u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
+            return [round(a[0] + u[0] * t, 1), round(a[1] + u[1] * t, 1)], [round(u[0], 3), round(u[1], 3)]
+        t -= L
+
+
+for p_ in sorted(_stops):
+    for u in sorted(_sn[p_]):
+        path, labs = _walk(p_, u)
+        key = tuple(path) if tuple(path) < tuple(reversed(path)) else tuple(reversed(path))
+        if key in _seen:
+            continue
+        _seen.add(key)
+        L = sum(math.dist(a, b) for a, b in zip(path, path[1:]))
+        if L < 2 * SIG_BACK + 10:                       # too short for signals of its own: part of the junction block
+            continue
+        n_mid = max(0, int((L - 2 * SIG_BACK) // SPACING) - 1)
+        spots = [(SIG_BACK, ["normal", "chain"])] + [(SIG_BACK + (L - 2 * SIG_BACK) * (k + 1) / (n_mid + 1), ["normal", "normal"]) for k in range(n_mid)] + [(L - SIG_BACK, ["chain", "normal"])]
+        for t, kinds in spots:                          # kinds: [forward along the path, backward]
+            pt, d_ = _at(path, t)
+            SIGNALS.append({"pt": pt, "dir": d_, "kinds": kinds, "tracks": sorted(labs), "double": True})
+NET["signals"] = SIGNALS
 
 # bus lines depend on the population: site/js/calc.js busPlan() works them out along the trunk roads
 TOWNS, TOWNS2 = {}, {}
@@ -1727,8 +1811,10 @@ LINK_MAX = {"conveyor": ("ind.conveyor_segment", fv("ind.conveyor_segment")), "p
 for d in DIST:
     if not d.get("rails"):
         continue
-    (x0, Y), (x1, _) = d["rails"][0]["pts"]
-    on = [b for b in d["buildings"] if b["ref"] and b["y"] < Y < b["y"] + b["h"] and b["x"] < x1 and x0 < b["x"] + b["w"]]
+    on = []
+    for r_ in d["rails"]:
+        for (x0, y0), (x1, y1) in zip(r_["pts"], r_["pts"][1:]):
+            on += [b for b in d["buildings"] if b["ref"] and b not in on and seg_rect_dist((x0, y0), (x1, y1), {**b, "x": b["x"] + 0.5, "y": b["y"] + 0.5, "w": b["w"] - 1, "h": b["h"] - 1}) < 0.01]
     bad = [b["name"] for b in on if not any(x["tag"] in ("$CONNECTION_RAIL_ALLOWPASS", "$CONNECTION_RAIL_HEIGHT", "$CONNECTION_RAIL") for x in LAYOUT[b["ref"]]["layout"])]
     check(f"rail.{d['id']}", "the railway only runs through buildings that have a track of their own", [], "fail" if bad else "pass", f"{len(on)} buildings on the track" + (f"; without a track: {bad}" if bad else ""), d["id"])
     hit = [l["kind"] + " to " + l["to"] for l in d["links"] for b in d["buildings"] if b["ref"] not in l["ends"] and any(seg_rect_dist(tuple(p), tuple(q), b) < 0.01 for p, q in zip(l["pts"], l["pts"][1:]))]

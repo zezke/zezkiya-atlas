@@ -151,10 +151,10 @@ export function neededBuildings(d, scaled) {
 // ---------------------------------------------------------------- jobs follow the workers (both towns, see the rules on the overview)
 // Main town, in this order (docs/my-game.md: food first, building materials last; the rest is Claude's design).
 // Universities right after food (2026-12-03, "try to put the universities earlier"): research needs them, and secret police,
-// distribution offices, chemicals, the refinery and the steel mill need research first. Technical first (most of the plan's
-// research), then the Party HQ (secret police, distribution offices), then medical.
+// distribution offices, chemicals, the refinery and the steel mill need research first. Party HQ first (distribution offices,
+// needed from the start, and secret police; decision 31), then technical (chemistry from microdistrict 4 on), then medical.
 const JOB_ORDER = [["food", "food_factory"], ["food", "animal_farm"], ["food", "slaughterhouse"], ["food", "distillery"],
-  ["centre", "university_technical"], ["centre", "university_soviet_v2"], ["centre", "university_medical"], ["centre", "secretpolice"],
+  ["centre", "university_soviet_v2"], ["centre", "university_technical"], ["centre", "university_medical"], ["centre", "secretpolice"],
   ["waste", "waste_generalseparation"], ["waste", "incinerator_big"], ["light", "fabric_factory"], ["light", "clothing_factory"], ["materials", "woodcutting_post"], ["oil", "chemical_plant"],
   ["waste", "waste_plasticrecycling"], ["waste", "waste_steelrecycling"],
   ["oil", "oil_rafinery_v2"], ["oil", "plastics_factory"], ["light", "eletronic_components_factory"], ["light", "eletronic_factory"], ["light", "production_vehicle"],

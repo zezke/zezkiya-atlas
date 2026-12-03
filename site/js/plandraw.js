@@ -83,7 +83,20 @@ export function detail(d, upp, { selected = null, data = false, on = null, layer
       `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${SUPPLY[s.kind].colour}" stroke-width="${2 * upp}" stroke-linecap="round"><title>${SUPPLY[s.kind].label}</title></line>`).join("")}</g>`).join("") +
     d.buildings.map((b, i) => hideOff && on && !on[i] ? "" : `${fresh?.[i] ? `<rect x="${b.x - 3 * upp}" y="${b.y - 3 * upp}" width="${b.w + 6 * upp}" height="${b.h + 6 * upp}" fill="none" stroke="${NEW_COLOUR}" stroke-width="${3 * upp}"><title>new with this microdistrict</title></rect>` : ""}<rect class="bld${b.unknown_size ? " unknown" : ""}${i === selected ? " sel" : ""}" ${data ? `data-i="${i}"` : ""} x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="${b.unknown_size || (on && !on[i]) ? "#fff" : roleColour(b.role)}"
       ${b.unknown_size ? `fill-opacity="0.4"` : ""} ${on && !on[i] ? `stroke-opacity="0.5"` : ""} stroke-width="${(i === selected ? 2.5 : 1) * upp}" ${b.unknown_size || (on && !on[i]) ? `stroke-dasharray="${(b.unknown_size ? 6 : 2) * upp} ${(b.unknown_size ? 4 : 2) * upp}"` : ""}><title>${esc(b.name)}${note?.(b) ? " — " + esc(note(b)) : ""}${on && !on[i] ? " — not needed at this population" : ""}${b.unknown_size ? " — unknown size" : ""}${b.capacity ? ` — capacity ${b.capacity}` : ""}${b.residents ? ` — ${b.residents} residents` : ""}${vehicleText(b.ref) ? ` — ${esc(vehicleText(b.ref))}` : ""}</title></rect>`).join("") +
+    (layers && !layers.has("signal") ? [] : signalMarks(d.signals || [], upp)) +
     (d.links || []).map(l => `<polyline points="${l.pts.map(p => p.join(",")).join(" ")}" fill="none" stroke="${LINK[l.kind].colour}" stroke-width="${3 * upp}"><title>${LINK[l.kind].label}: ${esc(l.from)} – ${esc(l.to)}, ${l.m} m</title></polyline>`).join("");
+}
+
+/** Railway signals as triangles beside the track, pointing the way they let trains go: filled = normal, white = chain.
+ *  sig: {pt, dir, kinds: [forward, backward?], double}; a double-track spot has one one-way signal per track (right-hand side of travel). */
+export function signalMarks(list, upp, opacity = () => 1) {
+  return list.map(g => g.kinds.map((k, n) => {
+    if (!k) return "";
+    const d = n ? [-g.dir[0], -g.dir[1]] : g.dir, r = [-d[1], d[0]], o = (g.double ? 3.5 : 2.5) * upp, a = 3 * upp;
+    const c = [g.pt[0] + r[0] * o, g.pt[1] + r[1] * o];
+    const pts = [[c[0] + d[0] * a * 1.3, c[1] + d[1] * a * 1.3], [c[0] - d[0] * a + r[0] * a, c[1] - d[1] * a + r[1] * a], [c[0] - d[0] * a - r[0] * a, c[1] - d[1] * a - r[1] * a]];
+    return `<path d="M${pts.map(p => p.map(v => +v.toFixed(2)).join(" ")).join(" L")}Z" fill="${k === "chain" ? "#fff" : "#1f1d1a"}" stroke="#1f1d1a" stroke-width="${0.8 * upp}" opacity="${opacity(g)}"><title>${k} signal${g.tracks ? ` — ${esc(g.tracks.join(", "))}` : ""}</title></path>`;
+  }).join("")).join("");
 }
 
 export const LINK = { conveyor: { colour: "#5b4636", label: "conveyor" }, pipe: { colour: "#8a3fa0", label: "oil pipe" }, direct: { colour: "#c2185b", label: "direct connection" } };

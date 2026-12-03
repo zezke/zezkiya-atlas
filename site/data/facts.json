@@ -3249,6 +3249,19 @@
    "quote": "A food factory holds 25t of food while a warehouse holds 650t of any covered good."
   },
   {
+   "id": "dist.wait_until_loaded",
+   "topic": "logistics",
+   "property": "the alternative to distribution offices: vehicle lines set to wait until loaded / unloaded",
+   "value": null,
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Simple Series - Distribution Offices Guide.pdf",
+    "section": "Road distribution offices vs wait until loaded/unloaded",
+    "page": 1
+   },
+   "quote": "There are some cases where wait until loaded/unloaded is more useful, so use them if you think it makes sense."
+  },
+  {
    "id": "dist.storage_to_storage",
    "topic": "logistics",
    "subject": "long distance",
@@ -7621,6 +7634,48 @@
    "notes": "To be tried in the game: the Ultimate Train Guide says a train is no longer than the building it is put together in (rail.assembly_length), and the long train depot is 110.4 m."
   },
   {
+   "id": "my.no_distribution_at_start",
+   "topic": "research",
+   "property": "distribution offices are not researched at the start of my game",
+   "value": null,
+   "kind": "my game",
+   "source": {
+    "file": "docs/my-game.md",
+    "section": "Plan changes (2026-12-02)",
+    "page": 1
+   },
+   "quote": "when building the first residential microdistrict I won't have distribution office yet"
+  },
+  {
+   "id": "my.signal_spacing",
+   "topic": "settings",
+   "subject": "railway signals",
+   "property": "distance between signals on the main lines, longer than the longest train",
+   "value": 200,
+   "unit": "m",
+   "kind": "my requirement",
+   "source": {
+    "file": "docs/my-game.md",
+    "section": "Plan changes (2026-12-02)",
+    "page": 1
+   },
+   "quote": "Signal spacing should be 150 or 200m, larger than our trains"
+  },
+  {
+   "id": "my.freight_double_track",
+   "topic": "settings",
+   "subject": "railway",
+   "property": "freight railway is double track, like the passenger railway",
+   "value": null,
+   "kind": "my requirement",
+   "source": {
+    "file": "docs/my-game.md",
+    "section": "Plan changes (2026-12-02)",
+    "page": 1
+   },
+   "quote": "Freight railway double track too"
+  },
+  {
    "id": "check.vehicle_slots",
    "topic": "gamefiles",
    "subject": "buildings that keep vehicles",
@@ -8524,6 +8579,34 @@
     "page": 6
    },
    "quote": "the track is divided by signals into sections called \"blocks\" where only one train is allowed to be in at any time"
+  },
+  {
+   "id": "rail.one_way_blocks",
+   "topic": "railways",
+   "subject": "signals",
+   "property": "a train cannot pass a one-way signal from behind; it has to find another path",
+   "value": null,
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Ultimate Train Guide.pdf",
+    "section": "Signalling System",
+    "page": 10
+   },
+   "quote": "train cannot pass it and will be forced to find a path around it"
+  },
+  {
+   "id": "rail.avoid_busy_sidings",
+   "topic": "railways",
+   "subject": "track layout",
+   "property": "keep trains that only pass by out of busy loading and unloading sidings",
+   "value": null,
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Ultimate Train Guide.pdf",
+    "section": "Restricting Automatic Pathing",
+    "page": 32
+   },
+   "quote": "through busy industrial sidings where loading or unloading throughput is important"
   },
   {
    "id": "rail.unsignalled",

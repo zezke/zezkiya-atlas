@@ -394,9 +394,9 @@
    "rank": 41,
    "id": "rail.signal_spacing",
    "item": "Where exactly to put each signal",
-   "detail": "docs/ explains what signals do, not how far apart; that depends on train lengths and the track as laid in the game. The atlas says which signals go at each junction, not their exact spot.",
+   "detail": "Spacing filled 2026-12-03 from my choice: 200 m (my.signal_spacing), longer than the longest train. Still not in docs/: how far before a switch a chain signal stands, so the map puts it 20 m before (schematic); the exact spot depends on the track as laid in the game.",
    "blocks": [
-    "signal positions"
+    "exact signal positions near switches"
    ]
   },
   {
@@ -412,9 +412,18 @@
    "rank": 43,
    "id": "research.done_at_start",
    "item": "Which research is already done in my 1970 start",
-   "detail": "Many research entries have a $YEAR in the game files (e.g. Plastics 1942, Prefab Panel Construction 1941). Prefab panels are not available in my game, so a year does not simply mean done. Reading the research window in the game would settle it.",
+   "detail": "Many research entries have a $YEAR in the game files (e.g. Plastics 1942, Prefab Panel Construction 1941). Prefab panels are not available in my game, so a year does not simply mean done. Reading the research window in the game would settle it. Known so far: the distribution offices are not researched at the start (my game, 2026-12-03).",
    "blocks": [
     "the suggested research order (some steps may already be done)"
+   ]
+  },
+  {
+   "rank": 44,
+   "id": "rail.switch_geometry",
+   "item": "Switch length and curve radius",
+   "detail": "How long a switch is and how tight a railway may curve are not in docs/. The yard ladders and the sidings are drawn schematically: 30 m at each end of a siding for the switches.",
+   "blocks": [
+    "yard ladders in Customs and logistics and Western export"
    ]
   }
  ]

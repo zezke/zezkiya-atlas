@@ -1,6 +1,6 @@
 // Overview: map of the republic + population control. All maths in calc.js (scalePlan, perWorkersPerDay).
 import { $, esc, load, fmt, factLink, factHref } from "./common.js";
-import { zoomable, detail, labels, labelText, hud, hudBoxes, NEW_COLOUR } from "./plandraw.js";
+import { zoomable, detail, labels, labelText, hud, hudBoxes, NEW_COLOUR, signalMarks } from "./plandraw.js";
 import { lineMaker, isStation, RAIL_STATIONS } from "./lines.js";
 import { planModel } from "./plan.js";
 import { scalePlan, neededBuildings, powerLoad, mwhPerDay, textBox, dropOverlaps, perWorkersPerDay, stepDiff, researchOrder, findSite, findText, foodChain, buildingYield, fieldYield, pickYield, polylineLength } from "./calc.js";
@@ -29,15 +29,16 @@ const DEP = { coal: "#222", iron: "#b5523b", oil: "#c79a1f", bauxite: "#d26fa5" 
 // Network layers (designed in tools/design_districts.py; drawn offset so they do not hide each other).
 const LAYERS = [   // w and off in screen pixels
   { id: "road", label: "trunk roads", colour: "#6b6b6b", w: 2.5, off: 0 },
-  { id: "rail", label: "railway", colour: "#1f1d1a", w: 2, off: -3, dash: [7, 4] },
+  { id: "rail", label: "railway (double track)", colour: "#1f1d1a", w: 2, off: -3, double: true },
   { id: "power", label: "high-voltage lines", colour: "#e09200", w: 1.8, off: 3 },
   { id: "water", label: "water mains", colour: "#2b7bd6", w: 1.8, off: 6 },
   { id: "sewage", label: "sewage mains", colour: "#7a5230", w: 1.8, off: 9 },
-  { id: "passenger", label: "passenger railway (double track)", colour: "#7b1fa2", w: 3, off: 0 },
+  { id: "passenger", label: "passenger railway (double track)", colour: "#7b1fa2", w: 2.5, off: 0, double: true },
   { id: "bus", label: "bus lines", colour: "#c0392b", w: 1.6, off: -6, dash: [4, 3] },
   { id: "path", label: "footpaths (inside the districts)", colour: "#3f7a3a", inside: true },
+  { id: "signal", label: "train signals (zoom in)", colour: "#1f1d1a", inside: true },
 ];
-const shown = new Set(["road", "power", "water", "sewage", "bus", "rail", "passenger", "path"]);
+const shown = new Set(["road", "power", "water", "sewage", "bus", "rail", "passenger", "path", "signal"]);
 const VIEW = { hide: false, fresh: true, dims: true }; // hide what is not needed; outline what this microdistrict adds; district borders and sizes
 const nodeDistrict = new Map(D.nodes.map(n => [n.id, n]));
 function activeIds(s) {
@@ -85,17 +86,36 @@ function junctionMarks(s, upp) {
     return `<g opacity="${o}"><rect x="${x - r * 0.6}" y="${y - r * 0.6}" width="${r * 1.2}" height="${r * 1.2}" fill="#fff" stroke="#6b6b6b" stroke-width="${upp}"/>${t}</g>`;
   }).join("");
 }
+const SIGNAL_UPP = 3;          // metres per pixel below which signals show (200 m = 67 px)
+function signalsOn(s) {
+  const act = activeIds(s);
+  return D.networks.signals.map(g => ({ ...g, on: g.tracks.some(t => trackOn(t, act)), passenger: g.tracks.every(t => t.startsWith("passenger ")) }));
+}
+function netSignals(s, upp, [vx, vy, vw, vh]) {
+  if (!shown.has("signal") || upp > SIGNAL_UPP) return "";
+  const list = signalsOn(s).filter(g => (g.on || !VIEW.hide) && shown.has(g.passenger ? "passenger" : "rail") && g.pt[0] > vx - 20 && g.pt[0] < vx + vw + 20 && g.pt[1] > vy - 20 && g.pt[1] < vy + vh + 20);
+  return signalMarks(list, upp, g => g.on ? 1 : 0.3);
+}
 function junctions(s) {
   const list = junctionsOn(s), n = k => list.filter(j => j.kind === k && j.on).length;
   const name = x => { const d = nodeDistrict.get(x)?.district; return d ? `<a href="districts/${d}.html">${esc(x)}</a>` : esc(x); };
   const rows = list.map(j => `<tr class="${j.on ? "" : "off"}"><td><strong>${esc(j.id)}</strong></td><td>${esc(SIGNALS[j.kind].label)}${j.kind === "junction" ? ` (${j.ways} ways)` : ""}</td><td>${name(j.near)}</td>
       <td>${j.tracks.map(esc).join("<br>")}</td><td>${esc(SIGNALS[j.kind].text)} ${SIGNALS[j.kind].facts.map(f => factLink(f)).join(" ")}</td><td>${j.on ? "yes" : "not yet"}</td></tr>`).join("");
+  const sl = signalsOn(s).filter(g => g.on), per = new Map();
+  const act = activeIds(s);
+  for (const g of sl) for (const t of g.tracks.filter(t => trackOn(t, act))) { const r = per.get(t) || { spots: 0, chain: 0, normal: 0 }; r.spots++; for (const k of g.kinds) r[k]++; per.set(t, r); }
+  const tot = k => sl.reduce((a, g) => a + g.kinds.filter(x => x === k).length, 0);
+  const sig = { spots: sl.length, chain: tot("chain"), normal: tot("normal"),
+    rows: [...per].sort(([a], [b]) => a.localeCompare(b)).map(([t, r]) => `<tr><td>${esc(t)}</td><td class="num">${r.spots}</td><td class="num">${r.chain}</td><td class="num">${r.normal}</td></tr>`).join("") };
   $("#junctions").innerHTML = `<p>${n("junction")} junctions, ${n("crossing")} crossings of two railways and ${n("road")} road crossings in use at this population.
     Signals divide the track into blocks with one train each ${factLink("rail.blocks")}; without them, tracks with more than one train get collisions and poor performance ${factLink("rail.unsignalled")}.</p>
     <details><summary>All ${list.length} places, with their signals</summary><div class="table-wrap"><table class="data"><thead><tr><th>Mark</th><th>Kind</th><th>Near</th><th>Tracks</th><th>Signals</th><th class="num">In use</th></tr></thead><tbody>${rows}</tbody></table></div></details>
-    <p class="sub">On the map: ◇ J junction, ○ X crossing of two railways, □ road crossing. They are found where the drawn tracks meet, so they are as rough as the sketch of the tracks (two-leg routes along the districts); tracks drawn on top of each other count as one track.
-    Plus, on every line: chain signals at the junctions into and out of each station ${factLink("rail.chain_station")}; on the double-track passenger railway, one-way normal signals on both tracks (Double semaphores tool) ${factLink("rail.double_semaphores")}.
-    Not shown: junctions inside the districts' own yards. Where exactly each signal goes, and how far apart, is not in docs/ <a href="missing.html#m-rail.signal_spacing">(missing data)</a>; so is how roads cross railways <a href="missing.html#m-rail.road_crossing">(missing data)</a>.</p>`;
+    <p class="sub">On the map: ◇ J junction, ○ X crossing of two railways, □ road crossing. They are found where the drawn tracks meet, so they are as rough as the sketch of the tracks (two-leg routes along the districts); tracks drawn on top of each other count as one track.</p>
+    <h3>Signals</h3>
+    <p>${sig.spots} signal spots on the lines in use: ${sig.chain} chain and ${sig.normal} normal signals. Both railways are double track ${factLink("my.freight_double_track")}: at each spot one one-way signal per track, placed with the Double semaphores tool ${factLink("rail.double_semaphores")}.
+    Chain signals on every track into a junction, crossing or yard, normal signals out of them ${factLink("rail.chain_junction")} ${factLink("rail.chain_station")} ${factLink("rail.crossing_chain")}; in between, normal signals ${fmt(v("my.signal_spacing"), 0)} m apart ${factLink("my.signal_spacing")}, so each block holds a whole train (longest ${fmt(v("my.max_train_length"), 0)} m ${factLink("my.max_train_length")}).</p>
+    <div class="table-wrap"><table class="data"><thead><tr><th>Line</th><th class="num">Signal spots</th><th class="num">Chain</th><th class="num">Normal</th></tr></thead><tbody>${sig.rows}</tbody></table></div>
+    <p class="sub">On the map (zoom in, switch "train signals"): ▶ normal signal, ▷ chain signal, beside the track they control and pointing the way they let trains go. Which track runs which way is my choice (trains keep right), and so is the 20 m between a chain signal and its switch: neither is in docs/ <a href="missing.html#m-rail.signal_spacing">(missing data)</a>. The yards of Customs and logistics and Western export have their own signals (one-way round the yard). How roads cross railways is not in docs/ <a href="missing.html#m-rail.road_crossing">(missing data)</a>.</p>`;
 }
 function networks(s, upp, pick) {
   const act = activeIds(s), was = before ? activeIds(before) : new Set();
@@ -105,8 +125,8 @@ function networks(s, upp, pick) {
       const base = x => x.split("~")[0], on = act.has(base(e.from)) && act.has(base(e.to)) && (!e.stops || e.stops.every(x => act.has(x)));
       if (!on && VIEW.hide) return "";
       const isNew = VIEW.fresh && on && l.id !== "bus" && !(was.has(base(e.from)) && was.has(base(e.to)) && (!e.stops || e.stops.every(x => was.has(x))));
-      return `${isNew ? `<polyline points="${e.pts.map(p => p.join(",")).join(" ")}" fill="none" stroke="${NEW_COLOUR}" stroke-width="${(l.w + 5) * upp}" stroke-linejoin="round" opacity="0.6"><title>new with this microdistrict: ${esc(l.label)}</title></polyline>` : ""}<polyline points="${e.pts.map(p => p.join(",")).join(" ")}" fill="none" stroke="${e.treated ? "#2a9d8f" : l.colour}" stroke-width="${l.w * upp}" stroke-linejoin="round"
-        ${l.dash ? `stroke-dasharray="${l.dash.map(x => x * upp).join(" ")}"` : ""} opacity="${on ? 0.9 : 0.2}"><title>${esc(l.label)}: ${esc(e.from)} – ${esc(e.to)}</title></polyline>`;
+      return `${isNew ? `<polyline points="${e.pts.map(p => p.join(",")).join(" ")}" fill="none" stroke="${NEW_COLOUR}" stroke-width="${(l.w + 5) * upp}" stroke-linejoin="round" opacity="0.6"><title>new with this microdistrict: ${esc(l.label)}</title></polyline>` : ""}<polyline points="${e.pts.map(p => p.join(",")).join(" ")}" fill="none" stroke="${e.treated ? "#2a9d8f" : l.colour}" stroke-width="${(l.double ? l.w + 2 : l.w) * upp}" stroke-linejoin="round"
+        ${l.dash ? `stroke-dasharray="${l.dash.map(x => x * upp).join(" ")}"` : ""} opacity="${on ? 0.9 : 0.2}"><title>${esc(l.label)}: ${esc(e.from)} – ${esc(e.to)}</title></polyline>${l.double ? `<polyline points="${e.pts.map(p => p.join(",")).join(" ")}" fill="none" stroke="#eef0e4" stroke-width="${(l.w - 0.8) * upp}" stroke-linejoin="round" opacity="${on ? 1 : 0.5}" pointer-events="none"/>` : ""}`;
     }).join("")}</g>`;
   }).join("");
 }
@@ -170,7 +190,7 @@ function drawMap(view, upp) {
   const hudTaken = hudBoxes(view, upp), shownNames = dropOverlaps(names, hudTaken);
   const nameText = shownNames.map(n => `<text class="lab dname" x="${n.x}" y="${n.y}" font-size="${12 * upp}" stroke-width="${3 * upp}">${n.text}</text>`).join("");
   $("#mapsvg").innerHTML = `<rect width="${M.size[0]}" height="${M.size[1]}" fill="#eef0e4"/>${deps}${line(M.river, 4, "#6f9fd0")}${line(M.tributary, 4, "#6f9fd0")}${border}
-    ${areas}${networks(s, upp, id => id === "bus")}${closeAreas}${networks(s, upp, id => id !== "bus")}${junctionMarks(s, upp)}${details}${items.length ? labels(items.filter(inView), view, upp, [...hudTaken, ...shownNames.map(n => n.box)]) : ""}${nameText}${badges}${marks}${hud(view, upp)}`;
+    ${areas}${networks(s, upp, id => id === "bus")}${closeAreas}${networks(s, upp, id => id !== "bus")}${junctionMarks(s, upp)}${netSignals(s, upp, view)}${details}${items.length ? labels(items.filter(inView), view, upp, [...hudTaken, ...shownNames.map(n => n.box)]) : ""}${nameText}${badges}${marks}${hud(view, upp)}`;
 }
 $("#map").innerHTML = `<div class="viewtoggle"><button type="button" data-zoom="in" aria-label="Zoom in">+</button><button type="button" data-zoom="out" aria-label="Zoom out">−</button></div>
   <svg id="mapsvg" viewBox="0 0 ${M.size.join(" ")}" role="img" aria-label="Map of the republic"></svg>
@@ -181,7 +201,7 @@ $("#map").innerHTML = `<div class="viewtoggle"><button type="button" data-zoom="
     <label><input type="checkbox" data-view="fresh" checked> <i style="background:${NEW_COLOUR}"></i>outline what this microdistrict adds</label>
     <label><input type="checkbox" data-view="dims" checked> district borders and sizes (west–east × north–south, m)</label></fieldset>
   <fieldset class="layers"><legend>Show</legend>${LAYERS.map(l => `<label><input type="checkbox" data-layer="${l.id}" ${shown.has(l.id) ? "checked" : ""}>
-    <i style="background:${l.colour}"></i>${l.label}</label>`).join("")}</fieldset>
+    <i style="${l.double ? `background:#eef0e4;border-top:2px solid ${l.colour};border-bottom:2px solid ${l.colour};height:2px` : l.id === "signal" ? "background:none;width:auto;height:auto" : `background:${l.colour}`}">${l.id === "signal" ? "▶▷" : ""}</i>${l.label}</label>`).join("")}</fieldset>
   <figcaption>Scroll, pinch or drag to zoom in on a district: first its name, then its buildings, then their labels. 1 unit = 1 m, north up, 20 × 20 km ${factLink("gamefiles.world_size", "(map size)")}. River, deposits and borders traced from my screenshots (about ±300 m).
     Roads, pipes and the river are drawn at a fixed thickness (widths are not in docs/). Networks are a sketch, drawn slightly apart; they go around the districts and arrive at each entry (a corner facing the town where possible); zoomed in, the lines and pipes inside start there. Teal: treated water to the outlets. The switches above also work inside the districts. Faded: not needed at this population.</figcaption>
   <ol class="dlegend" id="dlegend"></ol>
@@ -353,7 +373,7 @@ $("#rules").innerHTML = `<ul>
   <li>The slider moves one microdistrict at a time: population = microdistricts × ${fmt(MD_RES, 0)} residents ${factLink("check.residents_tag", "(residents per block)")}. Your goal of ${fmt(GOAL, 0)} needs ${nMdFor(GOAL)}; Soviet Society (${fmt(v("ach.soviet_society", "pop"), 0)}) needs ${nMdFor(v("ach.soviet_society", "pop"))}.</li>
   <li>Water wells = water per day ÷ ${wellOutput} m³ per big well (or your corrected yield) ${factLink("water.per_100_citizens", "(decision 1)")}; water treatment = population ÷ ${fmt(P.wtpBigPop)} ${factLink("water.wtp_big_pop")}; sewage = big plants (${fmt(P.stpBigPop)}) plus a small one (${fmt(P.stpSmallPop)}) ${factLink("water.stp_big_pop")}.</li>
   <li>Industry and waste buildings = their count in the 50,000 plan × population ÷ ${fmt(D.summary.residents)}, rounded up, as far as there are workers: the plan is worked out in steps of 1,000 citizens up to the slider and never loses a building; each town adds jobs, in order, as long as unemployment stays at ${P.minUnemployment} % or more, and skips ahead in the order only when it would be above ${P.maxUnemployment} % ${factLink("evid.unemployment_band")}.
-    Main town (food first and building materials last are my choices; universities right after food, decision 25): food, technical university, Party headquarters, medical university, secret police, waste, clothes, wood and chemicals, recycling, refinery, plastics, electronics, vehicles, airport, car dealer, building materials. East town: steel lines one building at a time, in chain order: iron mines with the plants that process all their ore (decision 26), coal mines and processing, power, steel mills, then the components factory; a building that does not fit waits for the next microdistrict ${factLink("evid.expand_with_industry")}.</li>
+    Main town (food first and building materials last are my choices; universities right after food, decisions 25 and 31): food, Party headquarters, technical university, medical university, secret police, waste, clothes, wood and chemicals, recycling, refinery, plastics, electronics, vehicles, airport, car dealer, building materials. East town: steel lines one building at a time, in chain order: iron mines with the plants that process all their ore (decision 26), coal mines and processing, power, steel mills, then the components factory; a building that does not fit waits for the next microdistrict ${factLink("evid.expand_with_industry")}.</li>
   <li>Food-chain factories = city need ÷ <a href="#yields">yield</a>; chemical plants, woodcutting posts and pumpjacks = what the plants use ÷ yield; fields = both ÷ yield; rounded up.</li>
   <li>Above the plan a second site of each growing district comes into use, with only the buildings that are needed; pumps, water towers and outlets come once per site.</li>
   <li>Town centre, customs, export point, airport and waste transfer: one each; secret police in the centre scale with the population (7 per 1,000 workers ${factLink("pop.need.secret_police")}).</li>
@@ -421,7 +441,7 @@ function research() {
       </tbody></table></div>` : `<p>Nothing in the plan needs its research; it is there for its graduates ${factLink("city.university")}.</p>`}`; };
   $("#research").innerHTML = `<p>Research is done at three buildings ${factLink("research.buildings")}; the Party headquarters is the "Soviet university" ${factLink("research.party_hq")}.
       Each research costs workdays ${factLink("research.workdays")}; how long it takes depends on how many professors work on research ${factLink("research.speed")}, so days are not given <a href="missing.html#m-research.days">(missing data)</a>.
-      Suggested order: what the plan builds first comes first, each with the research it needs before it. The universities come right after food (decision 25).</p>
+      Suggested order: what the plan builds first comes first, each with the research it needs before it. The universities come right after food, the Party headquarters first: the distribution offices are not researched at the start ${factLink("my.no_distribution_at_start")} (decisions 25 and 31). How many days the research takes is not known, so the distribution offices are drawn from microdistrict 1 on: until their research is done, run the logistics trucks and trains on lines set to wait until loaded / unloaded ${factLink("dist.wait_until_loaded")}.</p>
     ${["TECHNICAL", "SOVIET", "MEDICAL"].map(table).join("")}
     <p class="sub">From the game files (<code>research.ini</code>): costs, which university, and what each research unlocks. Some buildings are unlocked by a type number; which building each number means is read from the research descriptions ${factLink("research.type_codes")}.
       Not counted: research that only changes building styles. Whether research with a year in the game files is already done in a 1970 start is not in docs/ <a href="missing.html#m-research.done_at_start">(missing data)</a>.
