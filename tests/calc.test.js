@@ -225,14 +225,21 @@ test("bus lines: every job is served, along roads, within the 450 s travel limit
     const s = scalePlan(n, D.districts, { ...P, minUnemployment: 5, maxUnemployment: 20 });
     const mds = md.instances.slice(0, s.microdistricts).map(i => ({ ...N.get(i.id), jobs: s.housed / s.microdistricts / P.popPerWorker / P.workersPerJob - own }));
     const works = [];
+    let heavyJobs = 0;
     for (const d of D.districts) if (d.id !== "microdistrict") needed(d, s.districts.find(x => x.id === d.id)).forEach((row, i) => {
       const jobs = row.reduce((t, on, k) => t + (on ? d.buildings[k].staff || 0 : 0), 0);
+      if (jobs && d.id === "heavy") { heavyJobs += jobs; return; }
       if (jobs) works.push({ ...N.get(d.instances[i].id), town: EAST_DISTRICTS.has(d.id) ? "east" : "main", jobs });
     });
-    const lines = busPlan(mds, works, g, { maxJobs: 600 }), want = works.reduce((t, w) => t + w.jobs, 0), got = lines.reduce((t, l) => t + l.jobs, 0);
+    const eastMds = mds.filter(m => m.town === "east");
+    for (const m of eastMds) m.jobs -= heavyJobs / eastMds.length;
+    const reach = D.networks.passenger.reach, y0 = Math.min(...md.instances.filter(i => i.town === "east").map(i => i.origin[1]));
+    const canWalk = md.instances.slice(0, s.microdistricts).filter(i => i.town === "east").reduce((t, i) => t + (i.origin[1] === y0 ? reach.row0 : reach.row1) * s.housed / s.microdistricts / P.popPerWorker, 0);
+    if (canWalk < heavyJobs * P.workersPerJob) bad.push(`${n}: ${Math.round(canWalk)} workers can walk to a train, ${heavyJobs * P.workersPerJob} needed`);
+    const lines = busPlan(mds, works, g, { maxJobs: 600, within: id => D.districts.find(d => d.id === N.get(id).district).bus_m || 0 }), want = works.reduce((t, w) => t + w.jobs, 0), got = lines.reduce((t, l) => t + l.jobs, 0);
     if (Math.abs(want - got) > lines.length) bad.push(`${n}: ${got} of ${want} jobs`);
     for (const l of lines) {
-      const sec = rideSeconds(l.longest, pick(buses, 1970, l.jobs).speed, fact("transit.interval_start").value.start);
+      const sec = rideSeconds(l.longest + 535, pick(buses, 1970, l.jobs).speed, fact("transit.interval_start").value.start);
       if (l.jobs > 4 * pick(buses, 1970, l.jobs).capacity + 1) bad.push(`${n} ${l.stops.join(">")}: ${l.jobs} jobs for ${pick(buses, 1970, l.jobs).capacity} seats`);
       if (!(sec <= fact("jobs.travel_5h").value.seconds)) bad.push(`${n} ${l.stops.join(">")}: ${Math.round(sec)} s`);
     }
@@ -253,4 +260,18 @@ test("chainLength: along the edges, null when not connected", () => {
 test("nameLines: numbered per workplace, stops in turn, the north stop adds its way", () => {
   const l = nameLines([{ works: ["oil"], mds: ["md1"], longest: 100, pts: [[0, 0], [100, 0]] }, { works: ["oil"], mds: ["md1"], longest: 100, pts: [[0, 0], [100, 0]] }], 500);
   assert.deepEqual(l.map(x => [x.name, x.stopAt.md1, x.longest, x.length]), [["OIL 1", "south", 100, 100], ["OIL 2", "north", 600, 600]]);
+});
+
+import { passengerTrain } from "../site/js/calc.js";
+test("passengerTrain: 1,250 jobs / 3.5 = 357 seats = 3 wagons of 125; 3600 x 9 / (115 x 40) = 8 trains", () => {
+  assert.deepEqual(passengerTrain({ jobs: 1250, circuitKm: 9, speed: 115, wagonCap: 125, wagonLen: 25, locoLen: 17, platform: 160, intervalS: 40 }), { lines: 1, jobs: 1250, wagons: 3, seats: 375, trains: 8 });
+  assert.equal(passengerTrain({ jobs: 3000, circuitKm: 9, speed: 115, wagonCap: 125, wagonLen: 25, locoLen: 17, platform: 160, intervalS: 40 }).lines, 2);
+});
+
+import { trainRoute, polylineLength as plen } from "../site/js/calc.js";
+test("trainRoute: west along the middle corridor, round, east along the south corridor, down to the platforms", () => {
+  const P = { y_mid: 0, y_south: 100, x_west: 0, half_column: 10 };
+  const pts = trainRoute(P, { x_min: 60, tail: [[50, 200], [40, 200]] }, [20, 80]);
+  assert.deepEqual(pts, [[80, 0], [0, 0], [0, 100], [90, 100], [90, 200], [50, 200], [40, 200]]);
+  assert.equal(plen(pts), 80 + 100 + 90 + 100 + 40 + 10);
 });

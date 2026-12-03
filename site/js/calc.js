@@ -325,6 +325,15 @@ export function scalePlan(population, districts, p) {
   });
   list = sizeByYield(list, workersHoused, { chain: (p.chain || []).filter(c => c.use && !FOLLOWS_USE.has(c.ref)) });
   list = list.map(d => d.id === "oilfield" && !d.groups.some(g => g.ref === "oil_mine" && g.count > 0) ? { ...d, copies: 0 } : d);
+  // passenger stations follow the east town and the heavy industry: two corridors per column of microdistricts, platforms per heavy site
+  const heavy = list.find(d => d.id === "heavy"), heavySites = heavy ? sitesNeeded(districts.find(d => d.id === "heavy"), heavy) : 0;
+  const md0 = districts.find(d => d.id === "microdistrict"), columns = new Set(md0.instances.slice(0, nMd).filter(i => i.town === "east").map(i => i.origin[0])).size;
+  list = list.map(d => {
+    const n = d.id === "east_station" ? (heavySites ? 2 * columns : 0) : d.id === "heavy_station" || d.id === "mine_station" ? heavySites : null;
+    if (n === null) return d;
+    const one = new Map(groupBuildings(districts.find(x => x.id === d.id).buildings).map(g => [g.ref, g.count]));
+    return { ...d, copies: n ? 1 : 0, groups: d.groups.map(g => ({ ...g, count: n * one.get(g.ref) })) };
+  });
   const sum = (d, k) => d.groups.reduce((t, g) => t + g.count * g[k], 0) * d.copies;
   const out = list.map(x => {
     const d = districts.find(y => y.id === x.id), drawn = d.id === "microdistrict" ? x.copies : sitesNeeded(d, x);
@@ -464,16 +473,17 @@ export function assignJobs(supply, demand, dist) {
  *  A line calls at microdistricts, farthest first, then at its workplaces. Stops share a line only while every ride stays under
  *  `detour` × its own road distance and the line serves at most `maxJobs`; workplaces under `small` jobs may join another line
  *  under the same rule. A microdistrict sending more than `maxJobs` to one workplace gets several lines. */
-export function busPlan(mds, works, g, { detour = 1.2, small = 150, maxJobs = Infinity } = {}) {
+export function busPlan(mds, works, g, { detour = 1.2, small = 150, maxJobs = Infinity, within = () => 0 } = {}) {
   const trees = new Map(), tree = n => { if (!trees.has(n.id)) trees.set(n.id, roadFrom(g, n.pt)); return trees.get(n.id); };
   const len = (a, b) => tree(a).dist.get(g.key(b.pt)) ?? Infinity;
   const route = (a, b) => { const { prev } = tree(a), out = []; for (let k = g.key(b.pt); k !== undefined; k = prev.get(k)) out.push(g.at.get(k)); return out.reverse(); };
   const ridesOf = (stops, ws) => {                    // metres from each microdistrict to each workplace on the line
     const seq = [...stops, ...ws], cum = [0];
     for (let i = 1; i < seq.length; i++) cum.push(cum[i - 1] + len(seq[i - 1], seq[i]));
-    return stops.flatMap((m, i) => ws.map((w, k) => ({ m, w, metres: cum[stops.length + k] - cum[i] })));
+    const inside = ws.map((w, k) => ws.slice(0, k).reduce((t, x) => t + 2 * within(x.id), 0) + within(w.id));     // through the stops of earlier workplaces and back
+    return stops.flatMap((m, i) => ws.map((w, k) => ({ m, w, metres: cum[stops.length + k] - cum[i] + inside[k] })));
   };
-  const ok = (stops, ws) => ridesOf(stops, ws).every(r => r.metres <= detour * len(r.m, r.w) + 1);
+  const ok = (stops, ws) => ridesOf(stops, ws).every(r => r.metres <= detour * (len(r.m, r.w) + within(r.w.id)) + 1);
   const lines = [];
   for (const town of new Set(works.map(w => w.town))) {
     const ms = mds.filter(m => m.town === town), ws = works.filter(w => w.town === town && w.jobs > 0);
@@ -493,7 +503,7 @@ export function busPlan(mds, works, g, { detour = 1.2, small = 150, maxJobs = In
     const seq = [...l.mds, ...l.works], pts = [];
     for (let i = 1; i < seq.length; i++) pts.push(...route(seq[i - 1], seq[i]).slice(i > 1 ? 1 : 0));
     const rides = ridesOf(l.mds, l.works);
-    return { town: l.town, stops: seq.map(x => x.id), mds: l.mds.map(m => m.id), works: l.works.map(w => w.id), jobs: Math.round(l.jobs), pts, longest: Math.max(...rides.map(r => r.metres)) };
+    return { town: l.town, stops: seq.map(x => x.id), mds: l.mds.map(m => m.id), works: l.works.map(w => w.id), jobs: Math.round(l.jobs), pts, longest: Math.max(...rides.map(r => r.metres)), inside: l.works.reduce((t, w, i) => t + within(w.id) * (i < l.works.length - 1 ? 2 : 1), 0) };
   });
 }
 
@@ -504,6 +514,22 @@ export function trainNeeds({ tonnes, circuitKm, speed, wagonCap, wagonLen, locoL
   const wagons = Math.ceil(60 * tonnes * circuitKm / (speed * wagonCap) - 1e-9);
   const perTrain = Math.max(1, Math.min(wagons, Math.floor((maxLen - locoLen) / wagonLen)));
   return { wagons, perTrain, trains: Math.ceil(wagons / perTrain) };
+}
+
+/** Passenger train for a line serving `jobs`: wagons so that the seats are nearest jobs / 3.5 without passing the platform (transit.capacity_fraction),
+ *  several lines if a full train is less than a quarter of the jobs, and the trains that keep the interval (transit.vehicles_formula). */
+export function passengerTrain({ jobs, circuitKm, speed, wagonCap, wagonLen, locoLen, platform, intervalS }) {
+  if (!(jobs > 0 && circuitKm > 0)) return null;
+  const fit = Math.max(1, Math.floor((platform - locoLen) / wagonLen)), lines = Math.ceil(jobs / (4 * fit * wagonCap) - 1e-9), each = jobs / lines;
+  const wagons = Math.min(fit, Math.max(1, Math.round(each / 3.5 / wagonCap), Math.ceil(each / 4 / wagonCap - 1e-9)));
+  return { lines, jobs: each, wagons, seats: wagons * wagonCap, trains: lineVehicles(circuitKm, speed, intervalS) };
+}
+
+/** Track of a heavy site's train line (P = networks.passenger) when the stations centred on `columns` are in use: the middle corridor
+ *  westwards, round the west side, the south corridor eastwards, then down to the site's platforms. */
+export function trainRoute(P, site, columns) {
+  const xe = Math.max(Math.max(...columns) + P.half_column, site.x_min);
+  return [[Math.max(...columns), P.y_mid], [P.x_west, P.y_mid], [P.x_west, P.y_south], [xe, P.y_south], [xe, site.tail[0][1]], ...site.tail];
 }
 
 /** Length of the shortest chain of edges [{from, to, pts}] between two nodes, in metres (null if not connected). */
@@ -530,7 +556,7 @@ export function nameLines(lines, north = 0) {
     count.set(base, n);
     const stopAt = Object.fromEntries(l.mds.map(m => { const k = used.get(m) || 0; used.set(m, k + 1); return [m, k % 2 ? "north" : "south"]; }));
     const first = l.mds[0], extra = stopAt[first] === "north" ? north : 0;
-    return { ...l, name: `${base} ${n}`, stopAt, longest: l.longest + extra, length: polylineLength(l.pts) + extra };
+    return { ...l, name: `${base} ${n}`, stopAt, longest: l.longest + extra, length: polylineLength(l.pts) + (l.inside || 0) + extra };
   });
 }
 

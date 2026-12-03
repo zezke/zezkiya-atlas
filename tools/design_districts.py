@@ -453,6 +453,52 @@ def add_substations(d, kinds=("power", "water", "sewage")):
                 d["buildings"].append(place(ref, best[1], best[2], 0, "utility"))
 
 
+def stop_walks(d, refs):
+    """For each staffed building: metres along the roads from the nearest of these stations (building references)."""
+    B = d["buildings"]
+    adj, attach = path_graph(d["roads"] + d["paths"], B)
+    best = {}
+    for k, b in enumerate(B):
+        if b["ref"] in refs:
+            dist = dijkstra(adj, attach[k][:2])
+            for i, q in enumerate(B):
+                if q.get("staff"):
+                    m = attach[k][2] + dist.get(attach[i][:2], 1e9) + attach[i][2]
+                    best[i] = min(best.get(i, 1e9), m)
+    return best
+
+
+def add_bus_stops(d):
+    """More bus stops until every staffed building is within walking distance of one, along the roads (walk.distance)."""
+    W, H = d["size"]
+    w, h = size(BUS)
+    segs = segs_of(d["roads"] + d["paths"] + d.get("rails", []) + d.get("links", []))
+    road = segs_of(d["roads"])
+    wells = [b for b in d["buildings"] if b["ref"] == "water_well_big"]
+    while True:
+        walks = stop_walks(d, {BUS})
+        far = [i for i, m in walks.items() if m > WALK]
+        if not far:
+            return
+        target = centre(d["buildings"][max(far, key=lambda i: walks[i])])
+        spots = []
+        for gx in range(0, int(W - w) + 1, 6):
+            for gy in range(0, int(H - h) + 1, 4):
+                r = {"x": gx, "y": gy, "w": w, "h": h}
+                key = math.dist((gx + w / 2, gy + h / 2), target)
+                if key > WALK or not free(r, d["buildings"], segs, (0, 0, W, H)) or any(rect_gap(r, q) < WELL_CLEAR for q in wells) or min(seg_rect_dist(a, b, r) for a, b in road) > 8:
+                    continue
+                spots.append((key, gx, gy))
+        for key, gx, gy in sorted(spots)[::5][:60]:
+            d["buildings"].append(place(BUS, gx, gy, 0, "transit"))
+            if sum(m > WALK for m in stop_walks(d, {BUS}).values()) < len(far):
+                break
+            d["buildings"].pop()
+        else:
+            print("no room for another bus stop in", d["id"], [d["buildings"][k]["name"] for k in far])
+            return
+
+
 def route_supply(d):
     """Lines and pipes from the district entry along its roads/footpaths to every substation and
     every building with a direct connection (shortest path on the road + footpath graph)."""
@@ -692,7 +738,7 @@ def rail_yard(d, width, rail, below, links):
 
 def district(did, name, kind, items, width, origin, flows, notes, rail=None, below=(), links=(), **kw):
     staffed = any(not r.startswith("UNKNOWN:") and staff(r) and r != "field_big" for r, _, _ in items)
-    if staffed and kind != "residential":
+    if staffed and kind != "residential" and not kw.pop("nobus", False):
         items = [(BUS, 1, "transit")] + items
     b, r, h, entry = rows(items, width)
     d = {"id": did, "name": name, "kind": kind, "size": [width, h], "instances": [{"id": did, "origin": origin}],
@@ -979,10 +1025,11 @@ MDS = [(12700 + (i % COLS) * MD_SW, 15000 + (i // COLS) * MD_H, "main") for i in
 # East town: between the coal field in the north and the iron deposit in the south
 EAST_X, EAST_Y = 15300, 9400
 EAST_CELLS = [(1, 1), (2, 1), (1, 0), (2, 0), (0, 1), (3, 1), (0, 0), (3, 0)]       # (column, row): the plan's four in the middle, then the reserve
-east_at = lambda k: (EAST_X + EAST_CELLS[k][0] * MD_SW, EAST_Y + EAST_CELLS[k][1] * MD_H, "east")
+CORRIDOR = 60                                   # passenger railway between the rows
+east_at = lambda k: (EAST_X + EAST_CELLS[k][0] * MD_SW, EAST_Y + EAST_CELLS[k][1] * (MD_H + CORRIDOR), "east")
 MDS += [east_at(i) for i in range(N_EAST)]
 CLUSTER = fv("poll.standoff.1250", "m")          # two mines of 10+ t a year are a tight cluster
-EAST_BOTTOM = EAST_Y + 2 * MD_H
+EAST_BOTTOM = EAST_Y + 2 * MD_H + CORRIDOR
 CITY_E = 12700 + COLS * MD_SW
 # room to grow to the slider's maximum: the rest of the main grid (rows 1-4), then one more row in the east town
 N_MAX = math.ceil(fv("my.slider.range")[1] / MD_RESIDENTS)
@@ -1037,11 +1084,40 @@ DIST.append(district("heavy", "Heavy industry (east hills)", "industry", [h for 
      {"text": f"{N_IRON_PROC} iron processing plants: the steel mills use {IRON_NEED:g} t of iron a day (game files, full staff).", "facts": []},
      {"text": "Steel and iron ore are exports (decision 18). Steel loads on the mills' own tracks (game files); iron ore goes by conveyor from the mines to the train aggregate loading station. One conveyor engine moves at most 600 t a day, a mine makes up to 1,000.", "facts": ["profit.steel", "profit.iron_ore", "ind.conveyor_segment", "ind.conveyor_600"]}],
     rail=[("rail_station_rumble_loading_v2", 1, "rail", 0), ("steel_mill_v2", N_STEEL, "steel", 90), ("rail_station_rumble_unloading_v2", 1, "coal unloading", 0)],
-    below=[("iron_mine", HEAVY[2][1], "iron")], links=[("iron_mine", "rail_station_rumble_loading_v2", "conveyor")]))
+    below=[("iron_mine", HEAVY[2][1], "iron")], links=[("iron_mine", "rail_station_rumble_loading_v2", "conveyor")], nobus=True))
 
 
 _m = min(b["y"] for b in DIST[-1]["buildings"] if b["ref"] == "iron_mine")
 DIST[-1]["instances"][0]["origin"][1] = round(EAST_BOTTOM + CLUSTER + 5 - _m)
+PLATFORM = "cwc/rail_station_passenger_big"       # two tracks of its own, footpaths on both sides
+
+
+def station(did, name, width, xs, instances, flows, notes):
+    """Platforms in a row on a double track; footpaths to both long sides."""
+    w, h = size(PLATFORM)
+    y0 = 10.0
+    b = [place(PLATFORM, x, y0, 0, "transit") for x in xs]
+    stubs = [[[x + w / 2, 0], [x + w / 2, y0 - 1]] for x in xs] + [[[x + w / 2, y0 + h + 1], [x + w / 2, 56]] for x in xs]
+    return {"id": did, "name": name, "kind": "transport", "size": [width, 56], "instances": instances, "buildings": b, "roads": [],
+            "paths": [{"surface": "asphalt footpath with lamps", "pts": q} for q in stubs], "flows": flows, "notes": notes, "entry": [0, 0],
+            "rails": [{"pts": [[0, round(y0 + h / 2 + o, 1)], [width, round(y0 + h / 2 + o, 1)]]} for o in (-3, 3)], "links": []}
+
+
+HX, HY = DIST[-1]["instances"][0]["origin"]
+_cols = []
+for c, r in EAST_CELLS:
+    if c not in _cols:
+        _cols.append(c)
+TRAIN_NOTE = [{"text": "Passenger trains to the heavy industry (decision 22). Each platform has two tracks, so trains run in both directions. Citizens wait one day (60 s) for a train.", "facts": ["jobs.wait_one_day"]},
+              {"text": "Walking distance applies at both ends: homes to the platform, and the platform to the work.", "facts": ["walk.distance"]}]
+DIST.append(station("east_station", "East town stations", 180, [10.0],
+    [{"id": f"east_{n}{k + 1}", "origin": [EAST_X + c * MD_SW + (MD_SW - 180) // 2, y], **({"reserve": True} if k > 1 else {})}
+     for k, c in enumerate(_cols) for n, y in (("mid", EAST_Y + MD_H + 2), ("south", EAST_BOTTOM + 2))],
+    [{"in": "workers", "from": "the microdistricts beside it"}, {"out": "workers", "to": "heavy industry (train)"}], TRAIN_NOTE))
+DIST.append(station("heavy_station", "Heavy industry stations", 900, [150.0, 590.0], [{"id": "heavy_station", "origin": [HX, HY - 56]}],
+    [{"in": "workers", "from": "east town (train)"}, {"out": "workers", "to": "heavy industry, on foot"}], TRAIN_NOTE))
+DIST.append(station("mine_station", "Iron mine station", 300, [70.0], [{"id": "mine_station", "origin": [HX + 600, HY + round(next(d for d in DIST if d["id"] == "heavy")["size"][1]) + 2]}],
+    [{"in": "workers", "from": "east town (train)"}, {"out": "workers", "to": "iron mines, on foot"}], TRAIN_NOTE))
 for d in DIST:
     if d["id"] in FACE and d["id"] != "coal":
         face(d, *FACE[d["id"]])
@@ -1049,12 +1125,19 @@ for d in DIST:
 
 # second sites for populations above the plan, up to 100,000: offset (dx, dy) from the first site
 SECOND = {"sewage_outlet": (20, -160), "centre": (0, 420), "water": (0, -400), "sewage": (0, -300), "waste": (0, 200), "food": (0, 140), "farmland": (0, -950),
-          "materials": (0, 220), "oil": (0, 340), "oilfield": (0, 120), "light": (0, 330), "heavy": (1080, 1250), "coal": (0, -300)}
+          "materials": (0, 220), "oil": (0, 340), "oilfield": (0, 120), "light": (0, 330), "heavy": (1080, 1250), "heavy_station": (1080, 1250), "mine_station": (1080, 1250), "coal": (0, -300)}
 for d in DIST:
     if d["id"] in SECOND:
         (x, y), (dx, dy) = d["instances"][0]["origin"], SECOND[d["id"]]
         d["instances"].append({"id": d["id"] + "2", "origin": [x + dx, y + dy], "reserve": True})
 
+_hv = next(d for d in DIST if d["id"] == "heavy")
+_ys = sorted({p[1] for r in _hv["roads"] for p in r["pts"]})
+_top = sorted((b for b in _hv["buildings"] if b["y"] < _ys[1]), key=lambda b: b["x"])
+_mill = [centre(b)[0] for b in _hv["buildings"] if b["ref"] == "steel_mill_v2"]
+_gaps = [(a["x"] + a["w"] + b["x"]) / 2 for a, b in zip(_top, _top[1:]) if b["x"] - a["x"] - a["w"] >= 2 * CLEAR]
+for g in sorted(_gaps, key=lambda g: min(abs(g - m) for m in _mill))[:2]:
+    _hv["paths"].append({"surface": "asphalt footpath with lamps", "pts": [[round(g, 1), _ys[0]], [round(g, 1), _ys[1]]]})
 for d in DIST:
     if d["id"] in ("microdistrict", "heavy", "coal"):
         no_machine_staff(d)
@@ -1068,6 +1151,12 @@ for d in DIST:
         d["size"][0] = round(max(d["size"][0], x + 10), 1)
         d["roads"] = [{"surface": "asphalt road", "pts": [[0, r["pts"][0][1]], [d["size"][0], r["pts"][1][1]]]} if r["pts"][0][1] == r["pts"][1][1] else r for r in d["roads"]]
         d.pop("spread")
+    if d["id"] != "microdistrict" and any(b["ref"] == BUS for b in d["buildings"]):
+        add_bus_stops(d)
+        adj_, att_ = path_graph(d["roads"] + d["paths"], d["buildings"])
+        src_ = min(adj_, key=lambda q: math.dist(q, d["entry"]))
+        dd_ = dijkstra(adj_, src_)
+        d["bus_m"] = round(max(dd_.get(att_[k][:2], 0) for k, b in enumerate(d["buildings"]) if b["ref"] == BUS), 1)     # entry to its farthest stop
     add_substations(d)
     add_grid(d)
     route_supply(d)
@@ -1137,7 +1226,16 @@ def add_grid_line(p):
         _V.clear()
 
 
-def around(a, b):
+def _seam(i, j, di, dj):
+    """Is this grid step squeezed between two touching districts?"""
+    if di:
+        x, y = (GX[i] + GX[i + di]) / 2, GY[j]
+        return _inside(x, y - 1) and _inside(x, y + 1)
+    x, y = GX[i], (GY[j] + GY[j + dj]) / 2
+    return _inside(x - 1, y) and _inside(x + 1, y)
+
+
+def around(a, b, rail=False):
     """Shortest right-angled route from point a to point b that follows or avoids district edges, never their inside (few turns)."""
     s0, t0 = (_IX[a[0]], _IY[a[1]]), (_IX[b[0]], _IY[b[1]])
     best, prev = {(s0, None): 0.0}, {}
@@ -1159,7 +1257,7 @@ def around(a, b):
             return out + [pts[-1]]
         for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1)):
             ni, nj = i + di, j + dj
-            if not (0 <= ni < len(GX) and 0 <= nj < len(GY)) or not _open(i, j, di, dj):
+            if not (0 <= ni < len(GX) and 0 <= nj < len(GY)) or not _open(i, j, di, dj) or (rail and _seam(i, j, di, dj)):
                 continue
             ng = g + abs(GX[ni] - GX[i]) + abs(GY[nj] - GY[j]) + (80 if dr and dr != (di, dj) else 0)
             if ng < best.get(((ni, nj), (di, dj)), 1e18):
@@ -1312,6 +1410,8 @@ def rail_node(i):
     """The same node, but at the point where the railway enters the district."""
     n = NODE[i]
     d = next((x for x in DIST if x["id"] == n["district"]), None)
+    if d and not d.get("rail_entry") and d["entry"][0] > 0:                # its entry touches the town: the railway comes to the other side
+        return {**n, "port": [n["rect"]["x"], n["port"][1]]}
     if not d or not d.get("rail_entry"):
         return n
     return {**n, "port": [round(n["rect"]["x"] + d["rail_entry"][0], 1), round(n["rect"]["y"] + d["rail_entry"][1], 1)]}
@@ -1319,7 +1419,26 @@ def rail_node(i):
 
 for a, b in [("somhasca", "logistics"), ("logistics", "oil"), ("logistics", "heavy"), ("heavy", "coal"), ("coal", "coal2"), ("logistics", "centre"), ("oil", "west_export"), ("oil", "light"), ("oil", "oil2"), ("heavy", "heavy2"), ("light", "light2")]:
     na, nb = rail_node(a), rail_node(b)
-    NET["rail"].append({"from": a, "to": b, "pts": (add_grid_line(na["port"]), add_grid_line(nb["port"]), around(na["port"], nb["port"]))[2]})
+    NET["rail"].append({"from": a, "to": b, "pts": (add_grid_line(na["port"]), add_grid_line(nb["port"]), around(na["port"], nb["port"], rail=True))[2]})
+
+# passenger railway: along the corridor through the east stations, around the east side, to the platforms of each heavy site
+NET["passenger"] = {"sites": []}
+_mid = sorted((n for n in NODES if n["district"] == "east_station" and "mid" in n["id"]), key=lambda n: n["rect"]["x"])
+_sou = sorted((n for n in NODES if n["district"] == "east_station" and "south" in n["id"]), key=lambda n: n["rect"]["x"])
+NET["passenger"].update({"y_mid": _mid[0]["rect"]["y"] + 28, "y_south": _sou[0]["rect"]["y"] + 28, "x_west": EAST_X - 20, "half_column": MD_SW / 2 + 20})
+for i in (x for x in NODES if x["district"] == "heavy_station"):
+    r, sfx = i["rect"], "2" if i["id"].endswith("2") else ""
+    m = NODE["mine_station" + sfx]["rect"]
+    NET["passenger"]["sites"].append({"site": "heavy" + sfx, "stations": [i["id"], "mine_station" + sfx], "x_min": r["x"] + r["w"] + 20,
+        "tail": [[r["x"] + r["w"], r["y"] + 28], [r["x"] - 20, r["y"] + 28], [r["x"] - 20, m["y"] + 28], [m["x"] + 150, m["y"] + 28]]})
+
+
+def train_route(site, columns):
+    """Track of a site's line when these columns' stations are in use (mirrors trainRoute() in site/js/calc.js)."""
+    P = NET["passenger"]
+    xe = max(max(columns) + P["half_column"], site["x_min"])
+    return [[max(columns), P["y_mid"]], [P["x_west"], P["y_mid"]], [P["x_west"], P["y_south"]], [xe, P["y_south"]], [xe, site["tail"][0][1]]] + site["tail"]
+
 
 # bus lines depend on the population: site/js/calc.js busPlan() works them out along the trunk roads
 TOWNS, TOWNS2 = {}, {}
@@ -1381,6 +1500,61 @@ thru = [(k, e["from"], e["to"]) for k in ("road", "power", "water", "sewage", "r
         for q, r in zip(e["pts"], e["pts"][1:]) if _inside((q[0] + r[0]) / 2, (q[1] + r[1]) / 2)
         or any(x["x"] + 0.01 < max(q[0], r[0]) and min(q[0], r[0]) < x["x"] + x["w"] - 0.01 and x["y"] + 0.01 < max(q[1], r[1]) and min(q[1], r[1]) < x["y"] + x["h"] - 0.01 for x in RECTS)]
 check("map.trunks", "no trunk road, railway, power line or main runs through a district", [], "fail" if thru else "pass", f"{len(thru)} through a district" + (f": {thru[:4]}" if thru else ""), None)
+for site in NET["passenger"]["sites"]:
+    hit = set()
+    for cols in ([n["rect"]["x"] + 90 for n in _mid[1:3]], [n["rect"]["x"] + 90 for n in _mid]):
+        pts_ = train_route(site, cols)
+        for n in NODES:
+            if n["district"] in ("east_station", "heavy_station", "mine_station"):
+                continue
+            for q, r in zip(pts_, pts_[1:]):
+                if n["rect"]["x"] + 0.01 < max(q[0], r[0]) and min(q[0], r[0]) < n["rect"]["x"] + n["rect"]["w"] - 0.01 and n["rect"]["y"] + 0.01 < max(q[1], r[1]) and min(q[1], r[1]) < n["rect"]["y"] + n["rect"]["h"] - 0.01:
+                    hit.add(n["id"])
+    check(f"map.passenger.{site['site']}", "the passenger railway runs through no district but its stations", [], "fail" if hit else "pass", f"{len(hit)} crossed" + (f": {sorted(hit)}" if hit else ""), "heavy_station")
+for d in DIST:
+    if d.get("bus_m") is not None:
+        w_ = stop_walks(d, {BUS})
+        far_ = [d["buildings"][i]["name"].strip() for i, m in w_.items() if m > WALK]
+        check(f"work.{d['id']}", f"every workplace within {WALK} m walk of a bus stop (along the roads)", ["walk.distance"], "fail" if far_ else "pass",
+              f"{len(w_)} workplaces, {sum(b['ref'] == BUS for b in d['buildings'])} stops, worst {max(w_.values()):.0f} m" + (f"; too far: {far_}" if far_ else ""), d["id"])
+# heavy: from the platforms along its north side and the mine platform on its south side
+_h = DISTRICT["heavy"]
+_adj, _att = path_graph(_h["roads"] + _h["paths"], _h["buildings"])
+_ysr = max(p[1] for r in _h["roads"] for p in r["pts"])
+_src = [("north", b["x"] + b["w"] / 2, 4.0) for b in DISTRICT["heavy_station"]["buildings"]] + [("south", 600 + b["x"] + b["w"] / 2, _ysr) for b in DISTRICT["mine_station"]["buildings"]]
+_walk = {}
+for side, x, y in _src:
+    q = min(_adj, key=lambda q: math.dist(q, (x, y)))
+    dd = dijkstra(_adj, q)
+    for i, b in enumerate(_h["buildings"]):
+        if b.get("staff"):
+            m = 20 + math.dist(q, (x, y)) + dd.get(_att[i][:2], 1e9) + _att[i][2]          # 20 m: platform edge to the road
+            if m < _walk.get(i, (1e9, ""))[0]:
+                _walk[i] = (m, side)
+for i, (m, side) in _walk.items():
+    _h["buildings"][i]["platform"] = side
+far_ = [_h["buildings"][i]["name"].strip() for i, (m, _) in _walk.items() if m > WALK]
+check("work.heavy", f"every workplace within {WALK} m walk of a platform (along the roads and footpaths)", ["walk.distance"], "fail" if far_ else "pass",
+      f"{len(_walk)} workplaces, worst {max(m for m, _ in _walk.values()):.0f} m" + (f"; too far: {far_}" if far_ else ""), "heavy")
+# homes that can walk to the train: along the footpaths to the middle of the north or south road, then across to the platform
+_M = DISTRICT["microdistrict"]
+_madj, _matt = path_graph(_M["paths"], _M["buildings"])
+_sets = {}
+for side, yy in (("north", 0.0), ("south", float(MD_H))):
+    src = min(_madj, key=lambda q: math.dist(q, (MD_SW / 2, yy)))
+    dd = dijkstra(_madj, src)
+    extra = math.dist(src, (MD_SW / 2, yy)) + 12
+    _sets[side] = {k for k, b in enumerate(_M["buildings"]) if b.get("residents") and extra + dd.get(_matt[k][:2], 1e9) + _matt[k][2] <= WALK}
+_share = lambda ks: round(sum(_M["buildings"][k]["residents"] for k in ks) / sum(b.get("residents", 0) for b in _M["buildings"]), 3)
+# row 0 walks to the middle corridor (its south edge); row 1 to the middle (north edge) and the south corridor
+REACH = {"row0": _share(_sets["south"]), "row1": _share(_sets["north"] | _sets["south"])}
+NET["passenger"]["reach"] = REACH
+_rows = [round((NODE[i]["rect"]["y"] - EAST_Y) / (MD_H + CORRIDOR)) for i in TOWNS["east"]]
+_can = sum(REACH[f"row{r}"] for r in _rows) * MD_WORKERS
+_need = DISTRICT["heavy"]["totals"]["staff_per_shift"] * WORKERS_PER_JOB if "totals" in DISTRICT["heavy"] else sum(b.get("staff", 0) for b in DISTRICT["heavy"]["buildings"]) * WORKERS_PER_JOB
+check("reach.train", f"enough workers live within {WALK} m walk of a platform for the heavy industry (along footpaths)", ["walk.distance", "evid.workers_x3"], "pass" if _can >= _need else "fail",
+      f"{_can:.0f} workers for {_need} ({REACH['row0'] * 100:.0f}% of the northern row, {REACH['row1'] * 100:.0f}% of the southern row)", "east_station")
+# footpath distances: for 'for did' below
 for did, ref, kinds in (("water", "water_reservoir_big", ["water_well_big", "water_pumping_station_big", "water_treatment_big"]), ("sewage", "sewage_treatment_big", ["sewage_treatment_small"])):
     d = DISTRICT[did]
     sup = next(x for x in d["supply"] if x["kind"] == did)

@@ -127,26 +127,29 @@ const LINES = (() => {
   const r = facts.get("pop.ratio").value, spare = sum(md.buildings, "residents") / (r.population / r.workers) / facts.get("evid.workers_x3").value.factor - sum(md.buildings, "staff");
   const jobs = new Map(D.districts.filter(x => x.id !== "microdistrict").map(x => [x.instances[0].id, sum(x.buildings, "staff")]));
   const count = ref => D.districts.reduce((n, x) => n + x.buildings.filter(b => b.ref === ref).length * (x.id === "microdistrict" ? md.instances.filter(i => !i.reserve).length : 1), 0);
-  return { bus: LM.busLines(md.instances.filter(i => !i.reserve).map(i => ({ id: i.id, jobs: spare })), jobs), train: LM.trainLines(count, new Set(D.districts.map(x => x.instances[0].id))) };
+  const plan = md.instances.filter(i => !i.reserve), east = plan.filter(i => i.town === "east").length, hd = D.districts.find(x => x.id === "heavy");
+  const byTrain = [...jobs].filter(([i]) => LM.isTrainWork(i)).reduce((t, [, j]) => t + j, 0), used = new Set(D.districts.flatMap(x => x.instances.filter(i => !i.reserve).map(i => i.id)));
+  return { bus: LM.busLines(plan.map(i => ({ id: i.id, jobs: spare - (i.town === "east" ? byTrain / east : 0) })), new Map([...jobs].filter(([i]) => !LM.isTrainWork(i)))),
+    ptrain: LM.passengerLines(new Map([["heavy", sum(hd.buildings, "staff")]]), used), train: LM.trainLines(count, new Set(D.districts.map(x => x.instances[0].id))) };
 })();
-const ALL_LINES = [...LINES.bus, ...LINES.train];
+const ALL_LINES = [...LINES.bus, ...LINES.ptrain, ...LINES.train];
 function transit() {
   const first = d.instances[0].id, isMd = id === "microdistrict", mine = LINES.bus.filter(l => isMd || l.works.includes(first));
   const stops = d.buildings.filter(b => b.ref === "busstop").length;
   const rows = mine.map(l => `<tr><td><strong>${esc(l.name)}</strong></td><td>${esc(LM.route(l))}</td>
       <td class="num">${fmt(l.jobs, 0)}</td><td class="num">${fmt(l.longest / 1000, 1)} km</td><td class="num">${fmt(l.sec, 0)} s</td><td class="num">${fmt(l.circuit, 1)} km</td><td>${esc(l.bus.name)}</td><td class="num">${l.n}</td></tr>`).join("");
-  const sites = isMd ? d.instances.filter(i => !i.reserve) : [d.instances[0]], seen = new Set(), st = [];
+  const sites = isMd || id === "east_station" ? d.instances.filter(i => !i.reserve) : [d.instances[0]], seen = new Set(), st = [];
   for (const inst of sites) for (const b of d.buildings) {
-    if (!isStation(b.ref) || (b.ref in RAIL_STATIONS && seen.has(b.ref))) continue;
-    if (b.ref in RAIL_STATIONS) seen.add(b.ref);
+    if (!isStation(b.ref) || (b.ref in RAIL_STATIONS && seen.has(inst.id + b.ref))) continue;
+    if (b.ref in RAIL_STATIONS) seen.add(inst.id + b.ref);
     const ls = LM.linesAt(d, inst.id, b, ALL_LINES);
-    st.push(`<tr>${isMd ? `<td>${esc(inst.id)}</td>` : ""}<td>${esc(LM.stationName(d, b))}</td><td>${ls.length ? ls.map(l => `<strong>${esc(l.name)}</strong> (${esc(LM.route(l))}): ${esc(LM.vehicles(l))}`).join("<br>") : "no line in the plan"}</td></tr>`);
+    st.push(`<tr>${isMd || id === "east_station" ? `<td>${esc(inst.id)}</td>` : ""}<td>${esc(LM.stationName(d, b))}</td><td>${ls.length ? ls.map(l => `<strong>${esc(l.name)}</strong> (${esc(LM.route(l))}): ${esc(LM.vehicles(l))}`).join("<br>") : "no line in the plan"}</td></tr>`);
   }
-  const lines = !mine.length ? `<p class="none">${d.totals.staff_per_shift ? "" : "No workers here, so no bus line."}</p>` : `<p>${isMd ? `Two bus stops, on the north and south roads: every home is within walking distance of one ${factLink("walk.distance")}. The 50,000 plan's lines:` :
-      `${stops === 1 ? "One bus stop" : stops + " bus stops"} at the entry. Workers come from the ${esc(mine[0].town)} town (50,000 plan):`}</p>
+  const lines = !mine.length ? `<p class="none">${d.totals.staff_per_shift ? (id === "heavy" ? "Workers come by train: see the stations of the heavy industry and the iron mines." : "") : "No workers here, so no bus line."}</p>` : `<p>${isMd ? `Two bus stops, on the north and south roads: every home is within walking distance of one ${factLink("walk.distance")}. The 50,000 plan's lines:` :
+      `${stops === 1 ? "One bus stop at the entry" : stops + " bus stops, so every workplace is in walking distance of one; the lines call at all of them"}. Workers come from the ${esc(mine[0].town)} town (50,000 plan):`}</p>
     <div class="table-wrap"><table class="data"><thead><tr><th>Line</th><th>Calls at</th><th class="num">Jobs/shift</th><th class="num">Longest ride</th><th class="num">Time</th><th class="num">Circuit</th><th>Bus (${LM.YEAR})</th><th class="num">Buses</th></tr></thead><tbody>${rows}</tbody></table></div>
     <p class="sub">Time = ${LM.INTERVAL} s wait + ride at the bus's top speed, a minimum; citizens get upset above ${facts.get("jobs.travel_5h").value.seconds} s ${factLink("jobs.travel_5h")}, and the guide advises at most 2 km ${factLink("evid.commute_2km")}. Buses = 3600 × circuit km ÷ (speed × ${LM.INTERVAL} s) ${factLink("transit.vehicles_formula", "(formula)")}; bus capacity nearest jobs ÷ 3.5, at least jobs ÷ 4 ${factLink("transit.capacity_fraction")}. Routes follow the trunk roads on the overview map.</p>`;
-  return lines + (st.length ? `<h3>Stations and lines (50,000 plan)</h3><div class="table-wrap"><table class="data"><thead><tr>${isMd ? "<th>Copy</th>" : ""}<th>Station</th><th>Lines and vehicles</th></tr></thead><tbody>${st.join("")}</tbody></table></div>
+  return lines + (st.length ? `<h3>Stations and lines (50,000 plan)</h3><div class="table-wrap"><table class="data"><thead><tr>${isMd || id === "east_station" ? "<th>Copy</th>" : ""}<th>Station</th><th>Lines and vehicles</th></tr></thead><tbody>${st.join("")}</tbody></table></div>
     <p class="sub">How trains and buses are counted, for any population: <a href="${BASE}index.html#buses">overview</a>.</p>` : "");
 }
 

@@ -1,5 +1,5 @@
 // Bus and train lines, and which of them call at each station (maths in calc.js).
-import { roadGraph, busPlan, nameLines, pickBus, lineVehicles, rideSeconds, polylineLength, trainNeeds, chainLength, availableIn, EAST_DISTRICTS } from "./calc.js";
+import { roadGraph, busPlan, nameLines, pickBus, lineVehicles, rideSeconds, polylineLength, trainNeeds, passengerTrain, trainRoute, chainLength, availableIn, EAST_DISTRICTS } from "./calc.js";
 
 export const RAIL_STATIONS = { rail_station_rumble_loading_v2: "loads", rail_station_rumble_unloading_v2: "unloads", steel_mill_v2: "loads", rail_pumping_station: "loads", spaceforvehicles_big: "loads", rail_station_cargo2: "", "cwc/rail_station_passenger_big": "" };
 export const isStation = ref => ref === "busstop" || ref === "cwc/BusStationLarge" || ref === "bus_endstation_big" || ref in RAIL_STATIONS;
@@ -15,10 +15,12 @@ export function lineMaker({ D, F, V, B }) {
   const md = D.districts.find(d => d.id === "microdistrict"), stops = md.buildings.filter(b => b.ref === "busstop").map(b => b.y);
   const north = Math.max(...stops) - Math.min(...stops);
 
+  const within = id => D.districts.find(d => d.id === nodes.get(id).district).bus_m || 0;       // metres from a workplace's entry to its farthest stop
+
   /** mds: [{id, jobs}] in use; jobsAt: Map instance id -> jobs. */
   function busLines(mds, jobsAt) {
     const works = [...jobsAt].filter(([, j]) => j > 0).map(([id, jobs]) => ({ ...nodes.get(id), town: EAST_DISTRICTS.has(nodes.get(id).district) ? "east" : "main", jobs }));
-    return nameLines(busPlan(mds.map(m => ({ ...nodes.get(m.id), jobs: m.jobs })), works, roads, { maxJobs }), north).map(l => {
+    return nameLines(busPlan(mds.map(m => ({ ...nodes.get(m.id), jobs: m.jobs })), works, roads, { maxJobs, within }), north).map(l => {
       const bus = pickBus(BUSES, YEAR, l.jobs), circuit = 2 * l.length / 1000;
       return { ...l, kind: "bus", bus, circuit, n: bus && lineVehicles(circuit, bus.speed, INTERVAL), sec: bus && rideSeconds(l.longest, bus.speed, INTERVAL) };
     });
@@ -54,9 +56,26 @@ export function lineMaker({ D, F, V, B }) {
     });
   }
 
-  const vehicles = l => l.kind === "bus" ? `${l.n} × ${l.bus.name}` :
+  // ---- passenger trains to the heavy industry: one line per heavy site, along the platforms in track order
+  const coach = wagon("RESOURCE_TRANSPORT_PASSANGER"), PLATFORM = bld.get("cwc/rail_station_passenger_big").size.width_x;
+  const isTrainWork = id => nodes.get(id)?.district === "heavy";
+  /** jobsAt: Map heavy site -> jobs; used: ids of sites in use. */
+  function passengerLines(jobsAt, used) {
+    const P = D.networks.passenger, at = i => nodes.get(i).rect.x + nodes.get(i).rect.w / 2;
+    const here = D.districts.find(d => d.id === "east_station").instances.map(i => i.id).filter(i => used.has(i));
+    const mids = here.filter(i => i.includes("mid")).sort((a, b) => at(b) - at(a)), souths = here.filter(i => i.includes("south")).sort((a, b) => at(a) - at(b));
+    return P.sites.flatMap(p => {
+      const jobs = jobsAt.get(p.site) || 0;
+      if (!jobs || !mids.length) return [];
+      const pts = trainRoute(P, p, mids.map(at)), m = polylineLength(pts), circuit = 2 * m / 1000, speed = tag(loco, "$MOVEMENT_SPEED")[0];
+      const t = passengerTrain({ jobs, circuitKm: circuit, speed, wagonCap: tag(coach, "$RESOURCE_CAPACITY")[0], wagonLen: coach.length_m, locoLen: loco.length_m, platform: PLATFORM, intervalS: INTERVAL });
+      return Array.from({ length: t.lines }, (_, k) => ({ kind: "ptrain", name: `TRAIN ${p.site.toUpperCase()} ${k + 1}`, site: p.site, to: p.stations, stations: [...mids, ...souths], pts, circuit, jobs: t.jobs, t, loco, wagon: coach, longest: m, sec: rideSeconds(m, speed, INTERVAL) }));
+    });
+  }
+
+  const vehicles = l => l.kind === "ptrain" ? `${l.t.trains} × train (${l.loco.name.trim()} + ${l.t.wagons} × ${l.wagon.name.trim()})` : l.kind === "bus" ? `${l.n} × ${l.bus.name}` :
     l.need ? `${l.need.trains} × train (${l.loco.name.trim()} + ${l.need.perTrain} × ${l.wagon.name.replace(/"/g, "").trim()})` : "number unknown";
-  const route = l => l.kind === "bus" ? `${l.mds.map(m => `${m} (${l.stopAt[m]} stop)`).join(" → ")} → ${l.works.join(" → ")}` : `${l.from} → ${l.to === "somhasca" ? "Somhasca" : l.to}`;
+  const route = l => l.kind === "ptrain" ? `${[...l.stations, ...l.to].join(" → ")}` : l.kind === "bus" ? `${l.mds.map(m => `${m} (${l.stopAt[m]} stop)`).join(" → ")} → ${l.works.join(" → ")}` : `${l.from} → ${l.to === "somhasca" ? "Somhasca" : l.to}`;
   /** Lines that call at building b of site `inst` (district d). Microdistrict stops: "south" or "north". */
   function linesAt(d, inst, b, all) {
     if (b.ref === "busstop") {
@@ -64,8 +83,9 @@ export function lineMaker({ D, F, V, B }) {
       const which = b.y === Math.max(...stops) ? "south" : "north";
       return all.filter(l => l.kind === "bus" && l.stopAt[inst] === which);
     }
+    if (b.ref === "cwc/rail_station_passenger_big") return all.filter(l => l.kind === "ptrain" && [...l.stations, ...l.to].includes(inst));
     return all.filter(l => l.kind === "train" && l.at[d.id] === b.ref);
   }
   const stationName = (d, b) => d.id === "microdistrict" && b.ref === "busstop" ? `Bus stop (${b.y === Math.max(...stops) ? "south" : "north"})` : b.name.trim();
-  return { busLines, trainLines, linesAt, vehicles, route, stationName, maxJobs, YEAR, INTERVAL, loco, polylineLength };
+  return { busLines, trainLines, passengerLines, isTrainWork, linesAt, vehicles, route, stationName, maxJobs, YEAR, INTERVAL, loco, polylineLength };
 }
