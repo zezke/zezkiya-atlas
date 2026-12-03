@@ -3905,7 +3905,7 @@
    "name": "Customs and logistics (Somhasca)",
    "kind": "logistics",
    "size": [
-    900,
+    1000,
     247.9
    ],
    "instances": [
@@ -4049,6 +4049,16 @@
      "role": "distribution"
     },
     {
+     "ref": "raildepobig",
+     "name": "Long train depot",
+     "x": 816.6,
+     "y": 139.9,
+     "w": 110.4,
+     "h": 40.8,
+     "rot": 0,
+     "role": "depot"
+    },
+    {
      "ref": "storage_meat",
      "name": "Meat storage",
      "x": 48.4,
@@ -4078,7 +4088,7 @@
        4.0
       ],
       [
-       900,
+       1000,
        4.0
       ]
      ]
@@ -4091,7 +4101,7 @@
        97.3
       ],
       [
-       900,
+       1000,
        97.3
       ]
      ]
@@ -4117,7 +4127,7 @@
        237.9
       ],
       [
-       900,
+       1000,
        237.9
       ]
      ]
@@ -4216,6 +4226,14 @@
      ]
     },
     {
+     "text": "Long train depot (decision 29): trains are bought and put together here from the start, before the distribution offices are researched; a train can be no longer than the building it is put together in, so it sets the longest train in the plan.",
+     "facts": [
+      "rail.bought_length",
+      "rail.assembly_length",
+      "gamefiles.do_research"
+     ]
+    },
+    {
      "text": "Exports (decision 18) go by train straight to customs, which takes ore, liquids and open goods (game files): fuel and bitumen from the refinery, iron ore and steel from the heavy industry.",
      "facts": [
       "gamefiles.customs_goods",
@@ -4239,7 +4257,7 @@
        164.1
       ],
       [
-       804.6,
+       927.0,
        164.1
       ]
      ]
@@ -4334,7 +4352,7 @@
     }
    ],
    "totals": {
-    "buildings": 15,
+    "buildings": 16,
     "staff_per_shift": 0,
     "staff_now": 0,
     "residents": 0
@@ -19561,7 +19579,7 @@
    "rect": {
     "x": 11620,
     "y": 17732,
-    "w": 900,
+    "w": 1000,
     "h": 247.9
    },
    "town": null,
@@ -20556,6 +20574,10 @@
    "from": "no value in docs/"
   },
   "rail_station_rumble_unloading_v2": {
+   "mw": null,
+   "from": "no value in docs/"
+  },
+  "raildepobig": {
    "mw": null,
    "from": "no value in docs/"
   },
@@ -22522,7 +22544,7 @@
    "rule": "the railway only runs through buildings that have a track of their own",
    "facts": [],
    "status": "pass",
-   "detail": "8 buildings on the track",
+   "detail": "9 buildings on the track",
    "district": "logistics"
   },
   {

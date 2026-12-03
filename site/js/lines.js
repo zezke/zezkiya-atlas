@@ -77,8 +77,8 @@ export function lineMaker({ D, F, V, B }) {
   const placed = (district, ref) => D.districts.find(d => d.id === district)?.buildings.find(b => b.ref === ref)?.w;
   // A train may stick out of a station whose loading factor is 1 (pumping stations): its wagons outside only miss a bonus there is not
   // (rail.long_train_enters, rail.outside_no_factor, stats.rail_loading_factors). A train is put together in a building at least as
-  // long (rail.bought_length, rail.assembly_length): the longest in the plan is the train distribution office in the logistics district.
-  const ASSEMBLY = Math.round(placed("logistics", "distribution_office_rail") * 10) / 10;
+  // long (rail.bought_length, rail.assembly_length). My rule (decision 30): at most 155 m with the locomotive, to be tried in the game.
+  const ASSEMBLY = fact("my.max_train_length");
   const NO_BONUS = new Set(["rail_pumping_station"]);
   const st = (where, ref) => where === "somhasca" ? { where, name: "Somhasca customs house (large)", len: CUSTOMS, limits: true }
     : { where, ref, name: bld.get(ref).name.trim(), len: Math.round(placed(where, ref) * 10) / 10, limits: !NO_BONUS.has(ref) };
@@ -122,7 +122,7 @@ export function lineMaker({ D, F, V, B }) {
       const jobs = jobsAt.get(p.site) || 0;
       if (!jobs || !mids.length) return [];
       const pts = trainRoute(P, p, mids.map(at)), m = polylineLength(pts), circuit = 2 * m / 1000, speed = tag(loco, "$MOVEMENT_SPEED")[0];
-      const t = passengerTrain({ jobs, circuitKm: circuit, speed, wagonCap: tag(coach, "$RESOURCE_CAPACITY")[0], wagonLen: coach.length_m, locoLen: loco.length_m, platform: PLATFORM, intervalS: INTERVAL });
+      const t = passengerTrain({ jobs, circuitKm: circuit, speed, wagonCap: tag(coach, "$RESOURCE_CAPACITY")[0], wagonLen: coach.length_m, locoLen: loco.length_m, platform: Math.min(PLATFORM, ASSEMBLY), intervalS: INTERVAL });
       const length = Math.round((loco.length_m + t.wagons * coach.length_m) * 10) / 10, ends = [{ name: "Train platform", len: Math.round(PLATFORM * 10) / 10 }];
       return Array.from({ length: t.lines }, (_, k) => ({ kind: "ptrain", name: `TRAIN ${p.site.toUpperCase()} ${k + 1}`, site: p.site, to: p.stations, stations: [...mids, ...souths], pts, circuit, jobs: t.jobs, t, loco, wagon: coach, longest: m, sec: rideSeconds(m, speed, INTERVAL),
         ends, maxLen: Math.min(ends[0].len, ASSEMBLY), length, fits: length <= Math.min(ends[0].len, ASSEMBLY) + 1e-9 }));

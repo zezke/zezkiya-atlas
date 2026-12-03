@@ -678,7 +678,7 @@ def rows(items, width, gap=12.0, top=10.0):
 def track_offset(ref, rot):
     """Distance from the top edge of the placed footprint to one of the building's own through tracks (game files)."""
     s = BLD[ref]["size"]
-    pts = [x["pts"][0] for x in LAYOUT[ref]["layout"] if x["tag"] in ("$CONNECTION_RAIL_ALLOWPASS", "$CONNECTION_RAIL_HEIGHT")]
+    pts = [x["pts"][0] for x in LAYOUT[ref]["layout"] if x["tag"] in ("$CONNECTION_RAIL_ALLOWPASS", "$CONNECTION_RAIL_HEIGHT", "$CONNECTION_RAIL")]
     return pts[0][0] - s["min_x"] if rot == 90 else pts[0][1] - s["min_z"]
 
 
@@ -879,7 +879,7 @@ DIST.append(district("centre", "Town centre", "civic", [
 
 DIST.append(district("logistics", "Customs and logistics (Somhasca)", "logistics", [
     ("distribution_office_medium", 2, "distribution"),
-    ("construction_office3", 2, "construction"), ("technical_services", 1, "technical")], 900, [11620, 17600],
+    ("construction_office3", 2, "construction"), ("technical_services", 1, "technical")], 1000, [11620, 17600],
     [{"in": "imports (rubles)", "from": "Somhasca customs"}, {"out": "consumer goods", "to": "microdistrict shops (trucks)"},
      {"in": "food, meat, clothes, electronics, alcohol", "from": "food processing and light industry"},
      {"out": "steel, iron ore, fuel, bitumen", "to": "Somhasca customs, by train straight from the heavy industry and the refinery"}],
@@ -891,8 +891,9 @@ DIST.append(district("logistics", "Customs and logistics (Somhasca)", "logistics
      {"text": "The meat storage (150 t, refrigerated) is connected directly to the cargo station; the shops take meat by refrigerated truck.", "facts": ["dist.rail_do"]},
      {"text": "Whether the train distribution office also counts storages with their own track, and how long a direct connection may be, is not in docs/.", "facts": ["dist.rail_do"]},
      {"text": "Foreign power (max 18 MW) arrives here at a high-voltage switch; high-voltage lines run from switch to switch, each district has its own transformer, and each substation its own medium-voltage line.", "facts": ["infra.power_chain", "elec.foreign_connection", "elec.switch", "elec.transformer", "elec.substation_no_through"]},
+     {"text": "Long train depot (decision 29): trains are bought and put together here from the start, before the distribution offices are researched; a train can be no longer than the building it is put together in, so it sets the longest train in the plan.", "facts": ["rail.bought_length", "rail.assembly_length", "gamefiles.do_research"]},
      {"text": "Exports (decision 18) go by train straight to customs, which takes ore, liquids and open goods (game files): fuel and bitumen from the refinery, iron ore and steel from the heavy industry.", "facts": ["gamefiles.customs_goods", "ind.refinery_trains", "profit.bitumen", "profit.fuel", "profit.iron_ore", "profit.steel"]}],
-    rail=[("rail_station_cargo2", 1, "rail", 0), ("warehouse_covered_combined", 4, "storage", 90), ("warehouse_open_combined_big", 2, "storage", 0), ("distribution_office_rail", 1, "distribution", 0)],
+    rail=[("rail_station_cargo2", 1, "rail", 0), ("warehouse_covered_combined", 4, "storage", 90), ("warehouse_open_combined_big", 2, "storage", 0), ("distribution_office_rail", 1, "distribution", 0), ("raildepobig", 1, "depot", 0)],
     below=[("storage_meat", 1, "storage")], links=[("storage_meat", "rail_station_cargo2", "direct")]))
 DIST[-1]["instances"][0]["origin"][1] = round(17980 - DIST[-1]["size"][1])          # on the border, beside the customs house
 
@@ -1728,7 +1729,7 @@ for d in DIST:
         continue
     (x0, Y), (x1, _) = d["rails"][0]["pts"]
     on = [b for b in d["buildings"] if b["ref"] and b["y"] < Y < b["y"] + b["h"] and b["x"] < x1 and x0 < b["x"] + b["w"]]
-    bad = [b["name"] for b in on if not any(x["tag"] in ("$CONNECTION_RAIL_ALLOWPASS", "$CONNECTION_RAIL_HEIGHT") for x in LAYOUT[b["ref"]]["layout"])]
+    bad = [b["name"] for b in on if not any(x["tag"] in ("$CONNECTION_RAIL_ALLOWPASS", "$CONNECTION_RAIL_HEIGHT", "$CONNECTION_RAIL") for x in LAYOUT[b["ref"]]["layout"])]
     check(f"rail.{d['id']}", "the railway only runs through buildings that have a track of their own", [], "fail" if bad else "pass", f"{len(on)} buildings on the track" + (f"; without a track: {bad}" if bad else ""), d["id"])
     hit = [l["kind"] + " to " + l["to"] for l in d["links"] for b in d["buildings"] if b["ref"] not in l["ends"] and any(seg_rect_dist(tuple(p), tuple(q), b) < 0.01 for p, q in zip(l["pts"], l["pts"][1:]))]
     check(f"links.{d['id']}", "conveyors, pipes and direct connections do not run through buildings", [], "fail" if hit else "pass", f"{len(d['links'])} drawn" + (f"; through: {hit}" if hit else ""), d["id"])

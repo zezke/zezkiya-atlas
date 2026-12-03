@@ -7603,6 +7603,24 @@
    ]
   },
   {
+   "id": "my.max_train_length",
+   "topic": "settings",
+   "subject": "trains",
+   "property": "longest train, locomotive included",
+   "value": 155,
+   "unit": "m",
+   "kind": "my requirement",
+   "source": {
+    "file": "docs/my-game.md",
+    "section": "Site requests (2026-12-02)",
+    "page": 1
+   },
+   "quote": [
+    "Max train length 155 m including the locomotive (2026-12-03)."
+   ],
+   "notes": "To be tried in the game: the Ultimate Train Guide says a train is no longer than the building it is put together in (rail.assembly_length), and the long train depot is 110.4 m."
+  },
+  {
    "id": "check.vehicle_slots",
    "topic": "gamefiles",
    "subject": "buildings that keep vehicles",

@@ -128,10 +128,13 @@ beginning", "You're overfocussing on that achievement, relax"), and Claude's pro
 | 26 | All iron ore is processed in the east town and the iron exported instead of the ore (2026-12-03, "A"): less than half the tonnage, so about half the trains (58 → 14 at two microdistricts). The east town builds its steel line in chain order; the mechanical components factory comes after the 50,000 plan ("Components later"), so both towns stay at 5% unemployment or more. |
 | 27 | From the second heavy-industry site on, the iron mines come after that site's steel mills (2026-12-03, "B"): the first site's spare iron feeds them, so iron trains stay at 16 instead of 35 from microdistrict 13. Every train is sized to the shortest station it calls at, and its length is listed (2026-12-03). |
 | 28 | Oil, fuel and bitumen trains may stick out of the oil stations (loading factor 1, so no loss); every train stays inside stations with a loading bonus and within the building it is put together in (2026-12-03, "Yes"). |
+| 29 | A long train depot in the logistics district from the start: trains are bought and put together there before the distribution offices are researched, so no train is longer than the depot (2026-12-03, "We need a long train depot I guess?"). |
+| 30 | Longest train: 155 m including the locomotive (2026-12-03, "Let's keep the max train length including locomotive at 155m and try with that. I'll see in the game if it is a problem."). Stations with a loading bonus and the customs house still limit trains where they are shorter. |
 
 ## Site requests (2026-12-02)
 
 - Population slider: from 1,000 to 100,000.
+- Max train length 155 m including the locomotive (2026-12-03).
 - Slider by microdistrict instead of per 1,000, and explain what needs building compared with one microdistrict fewer (2026-12-03).
 - Map full width; show which kind of vehicle to add to each building.
 - Unemployment within 5–20% at every population; industry follows the workers. In the main town food comes before secret police, and building materials come last (realistic mode is off, so they are optional).

@@ -325,7 +325,7 @@ test("bus lines that grow step by step: at every microdistrict every job is serv
   assert.ok(kept / total > 0.8, `only ${kept} of ${total} lines kept from one step to the next`);
 });
 
-test("every train is as long as its locomotive and wagons, fits every station with a loading bonus and the building it is put together in, at every microdistrict", async () => {
+test("every train is as long as its locomotive and wagons, fits every station with a loading bonus and the 155 m limit, at every microdistrict", async () => {
   const { lineMaker } = await import("../site/js/lines.js");
   const json = f => JSON.parse(readFileSync(new URL(`../site/data/${f}.json`, import.meta.url)));
   const D = json("districts"), F = json("facts"), V = json("vehicles"), B = json("buildings");
@@ -341,7 +341,7 @@ test("every train is as long as its locomotive and wagons, fits every station wi
       const k = l.kind === "ptrain" ? l.t.wagons : l.need.perTrain, want = Math.round((l.loco.length_m + k * l.wagon.length_m) * 10) / 10;
       if (l.length !== want) bad.push(`${n} ${l.name}: length ${l.length}, loco + wagons ${want}`);
       for (const e of l.ends) if (e.limits !== false && l.length > e.len + 1e-9) bad.push(`${n} ${l.name}: ${l.length} m train, ${e.name} ${e.len} m`);
-      if (l.length > LM.ASSEMBLY + 1e-9) bad.push(`${n} ${l.name}: ${l.length} m, longer than the train distribution office (${LM.ASSEMBLY} m) where trains are put together`);
+      if (l.length > LM.ASSEMBLY + 1e-9) bad.push(`${n} ${l.name}: ${l.length} m, longer than the ${LM.ASSEMBLY} m limit (decision 30)`);
       for (const e of l.ends) if (e.ref && !D.districts.find(d => d.id === e.where)?.buildings.some(b => b.ref === e.ref)) bad.push(`${l.name}: no ${e.ref} in ${e.where}`);
     }
   }
