@@ -292,3 +292,14 @@ test("stepDiff: one more microdistrict never removes a building", async () => {
     prev = cur;
   }
 });
+
+test("researchOrder: prerequisites first, goals by when the plan needs them", async () => {
+  const { researchOrder } = await import("../site/js/calc.js");
+  const R = JSON.parse(readFileSync(new URL("../site/data/research.json", import.meta.url))).research;
+  const o = researchOrder(R, [{ research: "refinery_project", what: "refinery", at: 6 }, { research: "steel_production", what: "steel mill", at: 2 },
+    { research: "distribution_office", what: "distribution offices", at: 1 }, { research: "chemistry_init", what: "chemical plants", at: 4 }]);
+  assert.deepEqual(o.TECHNICAL.map(r => r.id), ["metallurgy_study", "steel_production", "chemistry_init", "fuel_study", "bitumen_study", "refinery_project"]);
+  assert.deepEqual(o.SOVIET.map(r => r.id), ["logistic_optimization", "distribution_office"]);
+  assert.equal(o.TECHNICAL.find(r => r.id === "refinery_project").cost, 1900);
+  assert.deepEqual(o.TECHNICAL.find(r => r.id === "steel_production").for, ["steel mill"]);
+});

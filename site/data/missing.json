@@ -397,6 +397,24 @@
    "blocks": [
     "signal positions"
    ]
+  },
+  {
+   "rank": 42,
+   "id": "research.days",
+   "item": "How many days a research takes",
+   "detail": "Research costs workdays and its speed depends on how many professors work on research (wiki). docs/ does not say how workdays turn into days, so the atlas cannot say when each research is done or which microdistrict it is ready for.",
+   "blocks": [
+    "when research-gated buildings (steel mill, chemical plant, refinery, secret police, distribution offices) can start working"
+   ]
+  },
+  {
+   "rank": 43,
+   "id": "research.done_at_start",
+   "item": "Which research is already done in my 1970 start",
+   "detail": "Many research entries have a $YEAR in the game files (e.g. Plastics 1942, Prefab Panel Construction 1941). Prefab panels are not available in my game, so a year does not simply mean done. Reading the research window in the game would settle it.",
+   "blocks": [
+    "the suggested research order (some steps may already be done)"
+   ]
   }
  ]
 }

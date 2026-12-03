@@ -124,6 +124,7 @@ beginning", "You're overfocussing on that achievement, relax"), and Claude's pro
 | 22 | Passenger trains to the heavy industry: "despite your solid advice I want trains" (2026-12-02). Bus stops: every workplace within walking distance of one. |
 | 23 | Gravel for the chemical plants is imported through Somhasca until a gravel deposit is found: "Import for now" (2026-12-03). |
 | 24 | Crude oil from the oil field to the refinery by train, not by pipeline or ship: "Train it is then" (2026-12-03). A pipeline needs pipes longer than 337 m; a ship needs pipes too and the river's navigability is unknown. |
+| 25 | Universities right after food in the main town: technical, then the Party headquarters (the "Soviet university", needed for research), then medical. Research order: what the plan builds first comes first (2026-12-03, "try to put the universities earlier in optimal order"). |
 
 ## Site requests (2026-12-02)
 

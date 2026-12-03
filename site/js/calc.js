@@ -150,9 +150,13 @@ export function neededBuildings(d, scaled) {
 
 // ---------------------------------------------------------------- jobs follow the workers (both towns, see the rules on the overview)
 // Main town, in this order (docs/my-game.md: food first, building materials last; the rest is Claude's design).
-const JOB_ORDER = [["food", "food_factory"], ["food", "animal_farm"], ["food", "slaughterhouse"], ["food", "distillery"], ["centre", "secretpolice"],
+// Universities right after food (2026-12-03, "try to put the universities earlier"): research needs them, and secret police,
+// distribution offices, chemicals, the refinery and the steel mill need research first. Technical first (most of the plan's
+// research), then the Party HQ (secret police, distribution offices), then medical.
+const JOB_ORDER = [["food", "food_factory"], ["food", "animal_farm"], ["food", "slaughterhouse"], ["food", "distillery"],
+  ["centre", "university_technical"], ["centre", "university_soviet_v2"], ["centre", "university_medical"], ["centre", "secretpolice"],
   ["waste", "waste_generalseparation"], ["waste", "incinerator_big"], ["light", "fabric_factory"], ["light", "clothing_factory"], ["materials", "woodcutting_post"], ["oil", "chemical_plant"],
-  ["centre", "university_technical"], ["centre", "university_medical"], ["centre", "university_soviet_v2"], ["waste", "waste_plasticrecycling"], ["waste", "waste_steelrecycling"],
+  ["waste", "waste_plasticrecycling"], ["waste", "waste_steelrecycling"],
   ["oil", "oil_rafinery_v2"], ["oil", "plastics_factory"], ["light", "eletronic_components_factory"], ["light", "eletronic_factory"], ["light", "production_vehicle"],
   ["airport", "control_tower"], ["centre", "cardealer"],
   // building materials last: not needed with realistic mode off (woodcutting above feeds the chemical plants)
@@ -724,4 +728,28 @@ export function stepDiff(cur, prev) {
     const groups = [...a.m].map(([ref, x]) => ({ ref, name: x.name, add: x.n - (b.m.get(ref)?.n || 0) })).filter(g => g.add !== 0);
     return { id: d.id, name: d.name, sites: a.drawn - b.drawn, groups };
   }).filter(d => d.sites || d.groups.length);
+}
+
+/** Research order for the plan. research: research.json rows; goals: [{research, what, at}] where `at` is the first
+ *  microdistrict count that needs it (null: not in the plan yet). Each goal brings its prerequisites (every research that
+ *  unlocks it, $UNLOCK_RESEARCH, recursively) first. Goals go by `at`, then by total workdays.
+ *  Returns {TECHNICAL|SOVIET|MEDICAL: [{id, name, cost, for: [what], at}]} in the order to research. */
+export function researchOrder(research, goals) {
+  const byId = new Map(research.map(r => [r.id, r])), parents = new Map();
+  for (const r of research) for (const [t, list] of Object.entries(r.tags)) if (t.startsWith("$UNLOCK_RESEARCH")) for (const [c] of list) {
+    if (!parents.has(c)) parents.set(c, []);
+    parents.get(c).push(r.id);
+  }
+  const cost = id => byId.get(id)?.tags["$COST"]?.[0]?.[0] || 0;
+  const chain = (id, out = []) => { for (const p of parents.get(id) || []) chain(p, out); if (!out.includes(id)) out.push(id); return out; };
+  const total = id => chain(id).reduce((t, x) => t + cost(x), 0);
+  const order = [...goals].sort((a, b) => (a.at ?? Infinity) - (b.at ?? Infinity) || total(a.research) - total(b.research));
+  const out = {}, seen = new Map();
+  for (const g of order) for (const id of chain(g.research)) {
+    if (seen.has(id)) { if (id === g.research) seen.get(id).for.push(g.what); continue; }
+    const r = byId.get(id), cat = r.category[0], row = { id, name: r.name, cost: cost(id), for: id === g.research ? [g.what] : [], at: g.at, before: id === g.research ? null : g.research };
+    seen.set(id, row);
+    (out[cat] ||= []).push(row);
+  }
+  return out;
 }

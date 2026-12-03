@@ -2,9 +2,9 @@
 import { $, esc, load, fmt, factLink, factHref } from "./common.js";
 import { zoomable, detail, labels, labelText, hud, hudBoxes, NEW_COLOUR } from "./plandraw.js";
 import { lineMaker, isStation, RAIL_STATIONS } from "./lines.js";
-import { scalePlan, neededBuildings, powerLoad, mwhPerDay, textBox, dropOverlaps, perWorkersPerDay, stepDiff, foodChain, buildingYield, fieldYield, pickYield, polylineLength } from "./calc.js";
+import { scalePlan, neededBuildings, powerLoad, mwhPerDay, textBox, dropOverlaps, perWorkersPerDay, stepDiff, researchOrder, foodChain, buildingYield, fieldYield, pickYield, polylineLength } from "./calc.js";
 
-const [D, F, B, V] = await Promise.all([load("data/districts.json"), load("data/facts.json"), load("data/buildings.json"), load("data/vehicles.json")]);
+const [D, F, B, V, RS] = await Promise.all([load("data/districts.json"), load("data/facts.json"), load("data/buildings.json"), load("data/vehicles.json"), load("data/research.json")]);
 const fact = new Map(F.facts.map(f => [f.id, f]));
 const v = (id, k) => (k ? fact.get(id).value[k] : fact.get(id).value);
 const bld = new Map(B.buildings.map(b => [b.id, b]));
@@ -387,7 +387,7 @@ $("#rules").innerHTML = `<ul>
   <li>The slider moves one microdistrict at a time: population = microdistricts × ${fmt(MD_RES, 0)} residents ${factLink("check.residents_tag", "(residents per block)")}. Your goal of ${fmt(GOAL, 0)} needs ${nMdFor(GOAL)}; Soviet Society (${fmt(v("ach.soviet_society", "pop"), 0)}) needs ${nMdFor(v("ach.soviet_society", "pop"))}.</li>
   <li>Water wells = water per day ÷ ${wellOutput} m³ per big well (or your corrected yield) ${factLink("water.per_100_citizens", "(decision 1)")}; water treatment = population ÷ ${fmt(P.wtpBigPop)} ${factLink("water.wtp_big_pop")}; sewage = big plants (${fmt(P.stpBigPop)}) plus a small one (${fmt(P.stpSmallPop)}) ${factLink("water.stp_big_pop")}.</li>
   <li>Industry and waste buildings = their count in the 50,000 plan × population ÷ ${fmt(D.summary.residents)}, rounded up, as far as there are workers: the plan is worked out in steps of 1,000 citizens up to the slider and never loses a building; each town adds jobs, in order, as long as unemployment stays at ${P.minUnemployment} % or more, and skips ahead in the order only when it would be above ${P.maxUnemployment} % ${factLink("evid.unemployment_band")}.
-    Main town (food first and building materials last are my choices): food, secret police, waste, clothes, wood and chemicals, universities, recycling, refinery, plastics, electronics, vehicles, airport, car dealer, building materials. East town: whole steel lines, then extra iron and coal mines for export ${factLink("evid.expand_with_industry")}.</li>
+    Main town (food first and building materials last are my choices; universities right after food, decision 25): food, technical university, Party headquarters, medical university, secret police, waste, clothes, wood and chemicals, recycling, refinery, plastics, electronics, vehicles, airport, car dealer, building materials. East town: whole steel lines, then extra iron and coal mines for export ${factLink("evid.expand_with_industry")}.</li>
   <li>Food-chain factories = city need ÷ <a href="#yields">yield</a>; chemical plants, woodcutting posts and pumpjacks = what the plants use ÷ yield; fields = both ÷ yield; rounded up.</li>
   <li>Above the plan a second site of each growing district comes into use, with only the buildings that are needed; pumps, water towers and outlets come once per site.</li>
   <li>Town centre, customs, export point, airport and waste transfer: one each; secret police in the centre scale with the population (7 per 1,000 workers ${factLink("pop.need.secret_police")}).</li>
@@ -400,7 +400,7 @@ function step(s, prev, n) {
   const inst = MD.instances[n - 1], town = inst.town === "east" ? "east town, by the heavy industry" : "main town, by Somhasca";
   const rows = stepDiff(s, prev).filter(d => d.id !== "microdistrict").map(d => `<tr><td><a href="districts/${d.id}.html">${esc(d.name)}</a></td>
       <td class="num">${d.sites > 0 ? `+${d.sites}` : ""}</td>
-      <td>${d.groups.map(g => `${g.add > 0 ? "+" : ""}${g.add} × ${esc(g.name)}`).join(", ") || "—"}</td></tr>`).join("");
+      <td>${d.groups.map(g => `${g.add > 0 ? "+" : ""}${g.add} × ${esc(g.name)}${g.add > 0 && needsResearch(g.ref).length ? ` <span class="chip warn" title="needs research before it works">research: ${esc(needsResearch(g.ref).map(rName).join(", "))}</span>` : ""}`).join(", ") || "—"}</td></tr>`).join("");
   // buses: totals per model (line names are shared out again at every step); trains and trucks: per line
   const buses = x => { const m = new Map(); for (const l of linesFor(x).bus) m.set(l.bus.name, (m.get(l.bus.name) || 0) + l.n); return m; };
   const others = x => { const L = linesFor(x); return new Map([...L.ptrain, ...L.train, ...L.truck].map(l => [l.name, LM.vehicles(l)])); };
@@ -416,6 +416,39 @@ function step(s, prev, n) {
     ${lines ? `<p><strong>Lines and vehicles</strong></p><ul class="steplines">${lines}</ul>` : ""}
     <p class="sub">On the map, what this step adds is outlined in green. Compared with the plan for ${n - 1} microdistricts, using the same rules as the rest of the page (<a href="#rules">How it scales</a>). The plan never loses a building as it grows. Bus lines are shared out again at every step, so their names can move; the bus totals per model are what to buy or move (a minus means a bus is freed for another line).</p>`;
 }
+// ---- research (research.json from the game files; universities and workdays from the wiki, research.* facts)
+const UNI = { TECHNICAL: ["Technical university", "university_technical"], SOVIET: ["Party headquarters", "university_soviet_v2"], MEDICAL: ["Medical university", "university_medical"] };
+const BY_TYPE = { secretpolice: "secret_police", distribution_office_small: "distribution_office", distribution_office_medium: "distribution_office",
+  distribution_office_rail: "railway_distribution_office", control_tower: "air_traffic_study", production_vehicle: "road_production_line" };  // research.type_codes
+const bldOf = new Map(B.buildings.map(b => [b.id, b]));
+/** Research a building needs before it works: production unlocks from the game files (not style flags), or the type codes. */
+const needsResearch = ref => [...new Set([...(bldOf.get(ref)?.research || []).filter(r => !r.tag.includes("STYLE")).map(r => r.research), ...(BY_TYPE[ref] ? [BY_TYPE[ref]] : [])])];
+const rName = id => RS.research.find(r => r.id === id)?.name || id;
+let firstAt = null;
+function research() {
+  const key = JSON.stringify(params());
+  if (firstAt?.key !== key) {                     // first microdistrict count that has each building (the plan only grows)
+    const at = new Map();
+    for (let n = 1; n <= N_MAX; n++) for (const d of scalePlan(n * MD_RES, D.districts, params()).districts)
+      for (const g of d.groups) if (g.count * d.copies > 0 && !at.has(g.ref)) at.set(g.ref, n);
+    firstAt = { key, at };
+  }
+  const at = firstAt.at, goals = [];
+  for (const ref of new Set(D.districts.flatMap(d => d.buildings.map(b => b.ref)))) for (const r of needsResearch(ref)) goals.push({ research: r, what: (bldOf.get(ref)?.name || ref).trim(), at: at.get(ref) ?? null });
+  if (at.has("airport_terminal_small")) goals.push({ research: "international_air_traffic", what: "flights beyond the borders", at: at.get("airport_terminal_small") });
+  const order = researchOrder(RS.research, goals), sum = l => l.reduce((t, r) => t + r.cost, 0);
+  const table = cat => { const l = order[cat] || [];
+    return `<h3>${UNI[cat][0]} <span class="sub">from microdistrict ${at.get(UNI[cat][1]) ?? "—"}; ${fmt(sum(l), 0)} workdays in all</span></h3>${l.length ? `<div class="table-wrap"><table class="data"><thead><tr><th class="num">#</th><th>Research</th><th class="num">Workdays</th><th>For</th></tr></thead><tbody>
+      ${l.map((r, i) => `<tr><td class="num">${i + 1}</td><td>${esc(r.name)}</td><td class="num">${fmt(r.cost, 0)}</td><td>${r.for.length ? `${esc([...new Set(r.for)].join(", "))}${r.at ? ` <span class="sub">from microdistrict ${r.at}</span>` : ` <span class="sub">not in the plan yet</span>`}` : `<span class="sub">needed for ${esc(rName(r.before))}</span>`}</td></tr>`).join("")}
+      </tbody></table></div>` : `<p>Nothing in the plan needs its research; it is there for its graduates ${factLink("city.university")}.</p>`}`; };
+  $("#research").innerHTML = `<p>Research is done at three buildings ${factLink("research.buildings")}; the Party headquarters is the "Soviet university" ${factLink("research.party_hq")}.
+      Each research costs workdays ${factLink("research.workdays")}; how long it takes depends on how many professors work on research ${factLink("research.speed")}, so days are not given <a href="missing.html#m-research.days">(missing data)</a>.
+      Suggested order: what the plan builds first comes first, each with the research it needs before it. The universities come right after food (decision 25).</p>
+    ${["TECHNICAL", "SOVIET", "MEDICAL"].map(table).join("")}
+    <p class="sub">From the game files (<code>research.ini</code>): costs, which university, and what each research unlocks. Some buildings are unlocked by a type number; which building each number means is read from the research descriptions ${factLink("research.type_codes")}.
+      Not counted: research that only changes building styles. Whether research with a year in the game files is already done in a 1970 start is not in docs/ <a href="missing.html#m-research.done_at_start">(missing data)</a>.
+      Where the wiki screenshots differ from the game files (two pairs of swapped costs, three colours, a few arrows; none of them in the order above), the game files are used; the list is with the transcription in <code>docs/ingame/</code>.</p>`;
+}
 function s0() { return scalePlan(nMdFor(GOAL) * MD_RES, D.districts, P); }
 let zoomer = null;
 function update() {
@@ -424,7 +457,7 @@ function update() {
   const s = scalePlan(pop, D.districts, params());
   now = s;
   before = n > 1 ? scalePlan((n - 1) * MD_RES, D.districts, params()) : null;
-  step(s, before, n);
+  step(s, before, n); research();
   zoomer ? zoomer.redraw() : zoomer = zoomable($("#mapsvg"), { home: TOWNS, bounds: [0, 0, ...M.size], draw: drawMap, wide: true });
   legendList(s); summary(s); counts(s); busLines(s); junctions(s); power(s); food(s); yields(s); exports_(s);
 }

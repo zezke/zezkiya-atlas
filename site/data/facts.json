@@ -8479,6 +8479,107 @@
     "page": 7
    },
    "quote": "will place one-way normal signals on both sides of a pair of tracks"
+  },
+  {
+   "id": "research.buildings",
+   "topic": "research",
+   "subject": "research",
+   "property": "started at the Medical university, the Technical university or the Headquarters of the Communist Party",
+   "value": null,
+   "unit": null,
+   "kind": "wiki (screenshots I pasted)",
+   "source": {
+    "file": "docs/ingame/research-wiki-2026-12-03.md",
+    "section": "Gameplay",
+    "page": 1
+   },
+   "quote": [
+    "Research projects can be started by the player via different universities:",
+    "Medical university, Technical university, Headquarters of the Communist Party."
+   ],
+   "notes": "The game files give each research one of $TYPE_MEDICAL, $TYPE_TECHNICAL, $TYPE_SOVIET; the wiki's colours match them in 104 of 107 boxes, so SOVIET = Party HQ. The Party HQ is university_soviet_v2 in the game files."
+  },
+  {
+   "id": "research.speed",
+   "topic": "research",
+   "subject": "research",
+   "property": "time depends on the academics at the university and how many work on research",
+   "value": null,
+   "unit": null,
+   "kind": "wiki (screenshots I pasted)",
+   "source": {
+    "file": "docs/ingame/research-wiki-2026-12-03.md",
+    "section": "Gameplay",
+    "page": 1
+   },
+   "quote": [
+    "unlocking of new technologies depends on how many academics are present at the University and how many",
+    "academics are exclusively dedicated to research"
+   ]
+  },
+  {
+   "id": "research.workdays",
+   "topic": "research",
+   "subject": "research cost",
+   "property": "cost in workdays (the game files' $COST)",
+   "value": null,
+   "unit": "workdays",
+   "kind": "wiki (screenshots I pasted)",
+   "source": {
+    "file": "docs/ingame/research-wiki-2026-12-03.md",
+    "section": "Research boxes (name | workdays | colour | needs)",
+    "page": 1
+   },
+   "quote": [
+    "| Logistic optimization | 700 | Party | |",
+    "| Distribution office | 600 | Party | Logistic optimization |"
+   ],
+   "notes": "The wiki's workdays equal $COST in docs/game-files/media_soviet/research/research.ini for 104 of 107 boxes (checked 2026-12-03); where they differ, the game files are used."
+  },
+  {
+   "id": "research.party_hq",
+   "topic": "research",
+   "subject": "Headquarters of the Communist Party",
+   "property": "is the 'Soviet university' (university_soviet_v2) and does the Party research",
+   "value": null,
+   "unit": null,
+   "kind": "user statement",
+   "source": {
+    "file": "docs/ingame/research-wiki-2026-12-03.md",
+    "section": "Also told in chat (2026-12-03)",
+    "page": 1
+   },
+   "quote": [
+    "\"Soviet university is party HQ which we need for research\""
+   ]
+  },
+  {
+   "id": "research.type_codes",
+   "topic": "research",
+   "subject": "research that unlocks a building by type number",
+   "property": "which plan buildings the numbered $UNLOCK_BUILDING_TYPE codes stand for",
+   "value": {
+    "secret_police": "secret police (77)",
+    "distribution_office": "distribution offices (43)",
+    "railway_distribution_office": "railway distribution office (52)",
+    "air_traffic_study": "airport control tower (48)",
+    "road_production_line": "vehicle production line (40/25)"
+   },
+   "unit": null,
+   "kind": "game config file (codes) + research descriptions (meaning inferred)",
+   "source": {
+    "file": "docs/game-files/media_soviet/research/research.ini",
+    "section": "$UNLOCK_BUILDING_TYPE",
+    "page": 1
+   },
+   "quote": [
+    "$UNLOCK_BUILDING_TYPE 77",
+    "$UNLOCK_BUILDING_TYPE 43",
+    "$UNLOCK_BUILDING_TYPE 52",
+    "$UNLOCK_BUILDING_TYPE 48"
+   ],
+   "value_is_derived_from_quote": true,
+   "notes": "The numbers are the game's building type codes; which building each means is read from the research descriptions (e.g. Air Traffic Study: 'construct and operate control towers for our airports'). Inferred, not stated."
   }
  ],
  "conflicts": [
