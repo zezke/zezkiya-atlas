@@ -348,3 +348,15 @@ test("every train is as long as its locomotive and wagons, fits every station wi
   assert.ok(seen > 50);
   assert.deepEqual(bad, []);
 });
+
+test("findSite and findText: from the customs house, the river and the nearest site", async () => {
+  const { findSite, findText, riverXAt } = await import("../site/js/calc.js");
+  const river = [[1000, 0], [1000, 2000], [2000, 4000]];
+  assert.equal(riverXAt(river, 3000, 0), 1500);
+  const f = findSite({ x: 1400, y: 1000, w: 200, h: 100 }, { customs: [2000, 3000], river, deposits: { iron: [[1500, 1050, 10]] }, others: [{ id: "md1", rect: { x: 1700, y: 1000, w: 50, h: 50 } }] });
+  assert.deepEqual(f.corner, { east: -600, north: 2000 });
+  assert.deepEqual(f.river, { side: "east", m: 400, edge: "west" });
+  assert.deepEqual(f.on, ["iron"]);
+  assert.deepEqual(f.near, { id: "md1", gap: 100, side: "east" });
+  assert.equal(findText(f), "north-west corner 2,000 m north and 600 m west of the Somhasca customs house; west edge 400 m east of the river; on the iron deposit; 100 m from md1 (to its west)");
+});

@@ -788,3 +788,40 @@ export function researchOrder(research, goals) {
   }
   return out;
 }
+
+// ---------------------------------------------------------------- finding a site in the game (no coordinates: measure from landmarks)
+/** x of the river (polyline [[x, y]...]) at height y nearest to x0, or null if the river does not pass that height. */
+export function riverXAt(river, y, x0) {
+  let best = null;
+  for (let i = 1; i < river.length; i++) {
+    const [ax, ay] = river[i - 1], [bx, by] = river[i];
+    if ((y < Math.min(ay, by)) || (y > Math.max(ay, by)) || ay === by) continue;
+    const x = ax + (bx - ax) * (y - ay) / (by - ay);
+    if (best === null || Math.abs(x - x0) < Math.abs(best - x0)) best = x;
+  }
+  return best;
+}
+/** Where a site lies, for finding it with the in-game measurement tool. rect {x, y, w, h} in metres (north up, y grows southwards).
+ *  customs [x, y]; river polyline; deposits {kind: [[x, y, r]...]}; others [{id, rect}] (other sites).
+ *  Returns the north-west corner from the customs house, the river east-west at the site's middle, deposits under it and the nearest site. */
+export function findSite(rect, { customs, river, deposits = {}, others = [] }) {
+  const corner = { east: Math.round(rect.x - customs[0]), north: Math.round(customs[1] - rect.y) };
+  const ym = rect.y + rect.h / 2, rx = river ? riverXAt(river, ym, rect.x + rect.w / 2) : null;
+  const riv = rx === null ? null : rx <= rect.x ? { side: "east", m: Math.round(rect.x - rx), edge: "west" } : rx >= rect.x + rect.w ? { side: "west", m: Math.round(rx - rect.x - rect.w), edge: "east" } : { side: "across", m: 0, edge: null };
+  const on = Object.entries(deposits).filter(([, list]) => list.some(([x, y, r]) => Math.max(rect.x - x, 0, x - rect.x - rect.w) ** 2 + Math.max(rect.y - y, 0, y - rect.y - rect.h) ** 2 <= r * r)).map(([k]) => k);
+  let near = null;
+  for (const o of others) {
+    const r = o.rect, gx = Math.max(r.x - rect.x - rect.w, rect.x - r.x - r.w, 0), gy = Math.max(r.y - rect.y - rect.h, rect.y - r.y - r.h, 0), gap = Math.hypot(gx, gy);
+    if (!near || gap < near.gap) near = { id: o.id, gap: Math.round(gap), side: gx >= gy ? (r.x > rect.x ? "east" : "west") : (r.y > rect.y ? "south" : "north") };
+  }
+  return { corner, river: riv, on, near };
+}
+/** The same as words: "NW corner 1,200 m north and 800 m west of the customs house; west edge 400 m east of the river; ..." */
+export function findText(f, fmtM = m => `${m.toLocaleString("en-GB")} m`) {
+  const ns = f.corner.north > 0 ? `${fmtM(f.corner.north)} north` : f.corner.north < 0 ? `${fmtM(-f.corner.north)} south` : "", ew = f.corner.east > 0 ? `${fmtM(f.corner.east)} east` : f.corner.east < 0 ? `${fmtM(-f.corner.east)} west` : "";
+  const parts = [`north-west corner ${ns && ew ? `${ns} and ${ew}` : ns ? `${ns} (due north or south)` : ew ? `${ew} (due east or west)` : "at"} of the Somhasca customs house`];
+  if (f.river) parts.push(f.river.side === "across" ? "the river runs through it" : `${f.river.edge} edge ${fmtM(f.river.m)} ${f.river.side} of the river`);
+  if (f.on.length) parts.push(`on the ${f.on.join(" and ")} deposit`);
+  if (f.near) parts.push(f.near.gap ? `${fmtM(f.near.gap)} from ${f.near.id} (to its ${f.near.side === "east" ? "west" : f.near.side === "west" ? "east" : f.near.side === "north" ? "south" : "north"})` : `touching ${f.near.id}`);
+  return parts.join("; ");
+}

@@ -135,6 +135,7 @@ beginning", "You're overfocussing on that achievement, relax"), and Claude's pro
 
 - Population slider: from 1,000 to 100,000.
 - Max train length 155 m including the locomotive (2026-12-03).
+- No coordinates in the game without cheats; the game has a measurement tool. Show where to build each site from landmarks (2026-12-03, "I'll try option 2, there is also a measurement tool").
 - Slider by microdistrict instead of per 1,000, and explain what needs building compared with one microdistrict fewer (2026-12-03).
 - Map full width; show which kind of vehicle to add to each building.
 - Unemployment within 5–20% at every population; industry follows the workers. In the main town food comes before secret police, and building materials come last (realistic mode is off, so they are optional).

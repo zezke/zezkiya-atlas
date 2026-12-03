@@ -3,7 +3,7 @@ import { $, esc, load, fmt, factLink, factHref } from "./common.js";
 import { zoomable, detail, labels, labelText, hud, hudBoxes, NEW_COLOUR } from "./plandraw.js";
 import { lineMaker, isStation, RAIL_STATIONS } from "./lines.js";
 import { planModel } from "./plan.js";
-import { scalePlan, neededBuildings, powerLoad, mwhPerDay, textBox, dropOverlaps, perWorkersPerDay, stepDiff, researchOrder, foodChain, buildingYield, fieldYield, pickYield, polylineLength } from "./calc.js";
+import { scalePlan, neededBuildings, powerLoad, mwhPerDay, textBox, dropOverlaps, perWorkersPerDay, stepDiff, researchOrder, findSite, findText, foodChain, buildingYield, fieldYield, pickYield, polylineLength } from "./calc.js";
 
 const [D, F, B, V, RS] = await Promise.all([load("data/districts.json"), load("data/facts.json"), load("data/buildings.json"), load("data/vehicles.json"), load("data/research.json")]);
 const fact = new Map(F.facts.map(f => [f.id, f]));
@@ -183,7 +183,19 @@ $("#map").innerHTML = `<div class="viewtoggle"><button type="button" data-zoom="
     <i style="background:${l.colour}"></i>${l.label}</label>`).join("")}</fieldset>
   <figcaption>Scroll, pinch or drag to zoom in on a district: first its name, then its buildings, then their labels. 1 unit = 1 m, north up, 20 × 20 km ${factLink("gamefiles.world_size", "(map size)")}. River, deposits and borders traced from my screenshots (about ±300 m).
     Roads, pipes and the river are drawn at a fixed thickness (widths are not in docs/). Networks are a sketch, drawn slightly apart; they go around the districts and arrive at each entry (a corner facing the town where possible); zoomed in, the lines and pipes inside start there. Teal: treated water to the outlets. The switches above also work inside the districts. Faded: not needed at this population.</figcaption>
-  <ol class="dlegend" id="dlegend"></ol>`;
+  <ol class="dlegend" id="dlegend"></ol>
+  <details class="where"><summary>Where to build each site in use (measure in the game)</summary><div id="where"></div></details>`;
+const STATIONS = new Set(["east_station", "heavy_station", "mine_station"]);     // stations point to their district; districts to the nearest other district
+function whereList(s) {
+  const act = activeIds(s), land = { customs: [M.customs.x, M.customs.y], river: M.river, deposits: M.deposits };
+  const used = D.nodes.filter(n => act.has(n.id) && n.district !== "west_export");
+  const rows = D.districts.flatMap(d => d.instances.filter(i => act.has(i.id)).map(i => {
+    const n = D.nodes.find(x => x.id === i.id), others = used.filter(x => x.id !== i.id && (STATIONS.has(d.id) || !STATIONS.has(x.district))).map(x => ({ id: x.id, rect: x.rect }));
+    return `<tr><td><a href="districts/${d.id}.html">${esc(d.name)}</a> <span class="sub">${esc(i.id)}</span></td><td class="num">${fmt(n.rect.w, 0)} × ${fmt(n.rect.h, 0)} m</td><td>${esc(findText(findSite(n.rect, { ...land, others })))}</td></tr>`;
+  }));
+  $("#where").innerHTML = `<div class="table-wrap"><table class="data"><thead><tr><th>Site</th><th>Size</th><th>How to find it</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>
+    <p class="sub">There are no coordinates in the game without cheats, so measure with the measurement tool: from the Somhasca customs house to each site's north-west corner (north is up), and east–west from the river at the site's middle. The nearest site is among those in use at this population. The river, deposits and borders are traced from my screenshots (about ±300 m): check the terrain before you build.</p>`;
+}
 function legendList(s) {
   $("#dlegend").innerHTML = D.districts.map(d => { const n = s.districts.find(x => x.id === d.id).drawn;
     return `<li><button type="button" class="link" data-goto="${d.id}">${esc(d.name)}</button> <a href="districts/${d.id}.html" class="sub">tables</a>${d.instances.length > 1 ? ` <span class="sub">${n} of ${d.instances.length} sites in use</span>` : ""}</li>`; }).join("");
@@ -424,7 +436,7 @@ function update() {
   before = n > 1 ? scalePlan((n - 1) * MD_RES, D.districts, params()) : null;
   step(s, before, n); research();
   zoomer ? zoomer.redraw() : zoomer = zoomable($("#mapsvg"), { home: TOWNS, bounds: [0, 0, ...M.size], draw: drawMap, wide: true });
-  legendList(s); summary(s); counts(s); busLines(s); junctions(s); power(s); food(s); yields(s); exports_(s);
+  legendList(s); whereList(s); summary(s); counts(s); busLines(s); junctions(s); power(s); food(s); yields(s); exports_(s);
 }
 $("#pop").addEventListener("input", update);
 $("#map").addEventListener("click", e => {

@@ -2,7 +2,7 @@
 import { $, $$, esc, load, fmt, factLink, roleColour, BASE } from "./common.js";
 import { zoomable, detail, labels, labelText, hud, hudBoxes, SUPPLY, LINK } from "./plandraw.js";
 import { vehicleTable, shortText } from "./vehicles.js";
-import { groupBuildings, scalePlan } from "./calc.js";
+import { groupBuildings, scalePlan, findSite, findText } from "./calc.js";
 import { lineMaker, isStation, RAIL_STATIONS } from "./lines.js";
 import { planModel } from "./plan.js";
 
@@ -163,10 +163,17 @@ function checks() {
     ${esc(c.rule)}: ${esc(c.detail)} ${c.facts.map(f => facts.has(f) ? factLink(f) : "").join(" ")}</li>`).join("")}</ul>`;
 }
 
-const where = d.instances.map(i => `${esc(i.id)} at ${fmt(i.origin[0] / 1000, 2)} km E, ${fmt(i.origin[1] / 1000, 2)} km S of the NW map corner`).join("; ");
+// Where to build each site: measured from landmarks with the in-game measurement tool (there are no coordinates without cheats)
+const STATIONS = new Set(["east_station", "heavy_station", "mine_station"]);     // stations point to their district; districts to the nearest other district
+const LAND = { customs: [D.map.customs.x, D.map.customs.y], river: D.map.river, deposits: D.map.deposits };
+const where = `<table class="data"><thead><tr><th>Site</th><th>Size</th><th>How to find it</th></tr></thead><tbody>${d.instances.map(i => {
+  const n = D.nodes.find(x => x.id === i.id), others = D.nodes.filter(x => x.id !== i.id && x.district !== "west_export" && (STATIONS.has(d.id) || !STATIONS.has(x.district))).map(x => ({ id: x.id, rect: x.rect }));
+  return `<tr><td>${esc(i.id)}${i.reserve ? ' <span class="sub">after the plan</span>' : ""}</td><td class="num">${fmt(n.rect.w, 0)} × ${fmt(n.rect.h, 0)} m</td><td>${esc(findText(findSite(n.rect, { ...LAND, others })))}</td></tr>`;
+}).join("")}</tbody></table>`;
 $("#content").innerHTML = `
   <p class="lede">${esc(d.kind)} · ${fmt(d.size[0])} × ${fmt(d.size[1])} m · ${d.instances.length > 1 ? `${d.instances.filter(i => !i.reserve).length} cop${d.instances.filter(i => !i.reserve).length > 1 ? "ies" : "y"} in the 50,000 plan, ${d.instances.length} positions on the map` : "1 copy"}</p>
-  <details class="where"><summary>Position on the map</summary><p class="sub">${where}</p></details>
+  <details class="where" open><summary>Where to build it in the game</summary><div class="table-wrap">${where}</div>
+    <p class="sub">Measure with the in-game measurement tool from the Somhasca customs house (north is up, as on the map). Distances to the river are east–west, at the site's middle. The map is traced from my screenshots, so the river, deposits and borders are about ±300 m; check the terrain before you build.</p></details>
   <div class="district-grid"><div>${plan()}</div><aside class="info" id="info">${info(null)}</aside></div>
   <h2>Buildings and capacities</h2>${capacityTable()}
   <h2>Vehicles</h2>${vehicleTable(groupBuildings(d.buildings))}
