@@ -108,7 +108,8 @@ test("production: every chain of the 50,000 plan makes what is used (full staff;
   const supply = new Map();
   for (const [ref, n] of plan) if (!SKIP.has(ref)) for (const [r] of tags(ref, "$PRODUCTION")) supply.set(r, (supply.get(r) || 0) + out(ref, r) * n);
   supply.set("plants", plan.get("field_big") * fv("farm.yield_noseasons") * fv("farm.field_sizes", "big") / fv("farm.xls_constants", "growth_days"));
-  const bad = [...demand].filter(([r, v]) => v > 1e-9 && !FROM_OUTSIDE.has(r) && !IMPORTED.has(r) && (supply.get(r) || 0) < v - 1e-6).map(([r, v]) => `${r}: need ${v.toFixed(2)}, make ${(supply.get(r) || 0).toFixed(2)}`);
+  const PART_TIME = new Map([["rawiron", use("iron_processing", "rawiron")]]);   // decision 26: all ore is processed; the last plant may run part-time
+  const bad = [...demand].filter(([r, v]) => v > 1e-9 && !FROM_OUTSIDE.has(r) && !IMPORTED.has(r) && (supply.get(r) || 0) < v - (PART_TIME.get(r) || 0) - 1e-6).map(([r, v]) => `${r}: need ${v.toFixed(2)}, make ${(supply.get(r) || 0).toFixed(2)}`);
   assert.deepEqual(bad, []);
 });
 
@@ -116,7 +117,7 @@ test("numbers: residents and jobs of the plan agree with the game files", () => 
   const md = D.districts.find(d => d.id === "microdistrict"), plan = md.instances.filter(i => !i.reserve).length;
   assert.equal(md.buildings.reduce((t, b) => t + (b.residents || 0), 0) * plan, D.summary.residents);
   let jobs = 0;
-  for (const d of D.districts) for (const b of d.buildings) if (b.ref) jobs += (b.staff || 0) * d.instances.filter(i => !i.reserve).length;
+  for (const d of D.districts) for (const b of d.buildings) if (b.ref && !b.later) jobs += (b.staff || 0) * d.instances.filter(i => !i.reserve).length;   // later: drawn, in use after the plan (decision 26)
   assert.equal(jobs, D.summary.jobs_per_shift);
   for (const d of D.districts) for (const b of d.buildings) if (b.ref && b.staff && b.ref !== "field_big")
     assert.equal(b.staff, workers(b.ref) + (tags(b.ref, "$PROFESORS_NEEDED")[0]?.[0] || 0), `${d.id}: ${b.name}`);

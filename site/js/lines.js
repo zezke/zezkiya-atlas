@@ -39,6 +39,8 @@ export function lineMaker({ D, F, V, B }) {
       t: c => Math.min(c("coal_processing", "$PRODUCTION", "coal"), c("steel_mill_v2", "$CONSUMPTION", "coal") + c("powerplant_coal_v2", "$CONSUMPTION", "coal")) },
     { name: "TRAIN ORE 1", from: "heavy", to: "somhasca", goods: "iron ore", type: "RESOURCE_TRANSPORT_GRAVEL", at: { heavy: "rail_station_rumble_loading_v2" }, maxLen: Math.min(CUSTOMS, LOAD),
       t: c => c("iron_mine", "$PRODUCTION", "rawiron") - c("iron_processing", "$CONSUMPTION", "rawiron") },
+    { name: "TRAIN IRON 1", from: "heavy", to: "somhasca", goods: "iron", type: "RESOURCE_TRANSPORT_GRAVEL", at: { heavy: "rail_station_rumble_loading_v2" }, maxLen: Math.min(CUSTOMS, LOAD),
+      t: c => Math.min(c("iron_processing", "$PRODUCTION", "iron"), c("iron_processing", "$PRODUCTION", "iron") * Math.min(1, c("iron_mine", "$PRODUCTION", "rawiron") / (c("iron_processing", "$CONSUMPTION", "rawiron") || 1))) - c("steel_mill_v2", "$CONSUMPTION", "iron") },
     { name: "TRAIN STEEL 1", from: "heavy", to: "somhasca", goods: "steel", type: "RESOURCE_TRANSPORT_OPEN", at: { heavy: "steel_mill_v2" }, maxLen: CUSTOMS,
       t: c => c("steel_mill_v2", "$PRODUCTION", "steel") - c("mechanical_components_factory", "$CONSUMPTION", "steel") },
     { name: "TRAIN OIL 1", from: "oilfield", to: "oil", goods: "crude oil", type: "RESOURCE_TRANSPORT_OIL", at: { oilfield: "rail_pumping_station", oil: "rail_pumping_station" }, maxLen: PUMP,

@@ -7485,6 +7485,28 @@
    "notes": "Prices change during the game; these are the sheet's 1960 prices."
   },
   {
+   "id": "profit.iron_processing",
+   "topic": "economy",
+   "subject": "Iron ore processing plant",
+   "property": "profit for the production chain per factory and per worker, per day (1960 prices, all inputs imported)",
+   "value": {
+    "per_factory": -9.56,
+    "per_worker": -0.6373
+   },
+   "unit": "rubles per day (sheet: 'Profit for production Chain')",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!AG60:AH60",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "AG60 -9.559999999999945 AH60 -0.6373333333333296"
+   ],
+   "value_is_derived_from_quote": true,
+   "notes": "About zero: iron sells for about what the ore it is made from does."
+  },
+  {
    "id": "profit.steel",
    "topic": "economy",
    "subject": "Steel mill",
@@ -8366,6 +8388,23 @@
     "Steel 100% Open-Hull",
     "Fuel 100% Liquid",
     "Bitumen 100% Liquid"
+   ]
+  },
+  {
+   "id": "density.iron",
+   "topic": "logistics",
+   "subject": "iron",
+   "property": "cargo type: aggregate, 100% (same as iron ore)",
+   "value": 100,
+   "unit": "%",
+   "kind": "guide table",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Resource Stats",
+    "page": 1
+   },
+   "quote": [
+    "Iron 100% Aggregate"
    ]
   },
   {

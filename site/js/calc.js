@@ -165,12 +165,13 @@ const JOB_ORDER = [["food", "food_factory"], ["food", "animal_farm"], ["food", "
 const FOLLOWS_USE = new Set(["chemical_plant", "woodcutting_post"]);      // staffed, and sized by what other plants use
 /** Districts whose workers live in the east town. */
 export const EAST_DISTRICTS = new Set(["heavy", "coal"]);
-const STEEL = "heavy|steel_mill_v2", EAST_EXTRA = ["heavy|iron_mine", "coal|coal_mine"];   // extra mines: ore for export
+const STEEL = "heavy|steel_mill_v2", MINE = "heavy|iron_mine", PROC = "heavy|iron_processing";
+const LINE = [MINE, "coal|coal_mine", "coal|coal_processing", "heavy|powerplant_coal_v2", STEEL, "heavy|mechanical_components_factory"];   // a steel line, in chain order (components use the steel)
 
 /** One growth step. caps = the sized list at this population; prev = the state after the previous step (or null).
  *  Nothing in prev is taken away. Main town: in order, as long as unemployment stays at or above p.minUnemployment (5%);
  *  a building that does not fit stops the list, unless unemployment would be above p.maxUnemployment (20%): then the next
- *  ones in the order may fill the gap (and are kept from then on). East town: whole steel lines, then extra ore mines. */
+ *  ones in the order may fill the gap (and are kept from then on). East town: steel lines one building at a time, in chain order (mines and processing first). */
 function growStep(caps, towns, districts, p, prev, ahead = []) {
   const lo = (p.minUnemployment ?? 5) / 100, hi = (p.maxUnemployment ?? 20) / 100;
   const groupOf = new Map(caps.flatMap(d => d.groups.map(g => [d.id + "|" + g.ref, g])));
@@ -224,25 +225,23 @@ function growStep(caps, towns, districts, p, prev, ahead = []) {
   const eastGroups = districts.filter(d => EAST_DISTRICTS.has(d.id)).flatMap(d => groupBuildings(d.buildings).map(g => ({ ...g, key: d.id + "|" + g.ref })));
   const plan = new Map(eastGroups.map(g => [g.key, g.count])), staffOf = new Map(eastGroups.map(g => [g.key, g.staff]));
   const per = plan.get(STEEL), sites = districts.find(d => d.id === "heavy").instances.length;
-  const counts = (level, extra) => {
-    const m = new Map();
-    for (const ref of plan.keys()) {
-      let n = level ? Math.ceil(plan.get(ref) * level / per) : 0;
-      if (extra.has(ref)) n = Math.min(plan.get(ref) * sites, n + extra.get(ref));
-      m.set(ref, Math.max(n, heavy.get(ref) || 0));
-    }
-    return m;
-  };
+  // decision 26: all ore is processed, so the processing plants follow the mines (the plan's ratio per site)
+  const withProc = m => plan.has(PROC) ? m.set(PROC, Math.min(plan.get(PROC) * sites, Math.max(m.get(PROC) || 0, Math.ceil((m.get(MINE) || 0) * plan.get(PROC) / plan.get(MINE) - 1e-9)))) : m;
   const eastJobs = m => { let t = towns.east.jobs; for (const [r, n] of m) t += n * (staffOf.get(r) || 0); return t; };
   const eastFits = m => free(towns.east, eastJobs(m)) >= lo - 1e-9;
-  const none = () => new Map(EAST_EXTRA.map(r => [r, 0]));
-  let level = per * sites;
-  while (level > 0 && !eastFits(counts(level, none()))) level--;
-  let cur = counts(level, none());
-  if (towns.east.workers > 0 && eastFits(cur)) for (let site = 1; site <= sites; site++) for (const r of EAST_EXTRA) for (;;) {
-    const next = new Map(cur).set(r, cur.get(r) + 1);
-    if (next.get(r) > plan.get(r) * site || !eastFits(next)) break;
-    cur = next;
+  // Steel lines one building at a time, in chain order, site by site (decision 26): mines and processing first (iron for
+  // export until the steel research is done), then coal, power, components and the steel mills. When the next building
+  // does not fit, the line waits for the next microdistrict.
+  const lineOrder = [...LINE.filter(r => plan.has(r)), ...[...plan.keys()].filter(r => !LINE.includes(r) && r !== PROC && staffOf.get(r) > 0)];   // processing follows the mines
+  let cur = withProc(new Map([...plan.keys()].map(r => [r, heavy.get(r) || 0])));
+  if (towns.east.workers > 0) {
+    let waiting = false;
+    for (let site = 1; site <= sites; site++) for (const r of lineOrder) for (;;) {
+      if ((cur.get(r) || 0) >= plan.get(r) * site) break;
+      const next = withProc(new Map(cur).set(r, (cur.get(r) || 0) + 1));
+      if (waiting || !eastFits(next)) { waiting = true; break; }
+      cur = next;
+    }
   }
   const any = [...cur].some(([r, n]) => n > 0 && staffOf.get(r) > 0);
   for (const r of plan.keys()) if (any && !cur.get(r) && !staffOf.get(r)) cur.set(r, 1);     // an ore-only start still has its station and stop

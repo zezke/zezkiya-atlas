@@ -125,6 +125,7 @@ beginning", "You're overfocussing on that achievement, relax"), and Claude's pro
 | 23 | Gravel for the chemical plants is imported through Somhasca until a gravel deposit is found: "Import for now" (2026-12-03). |
 | 24 | Crude oil from the oil field to the refinery by train, not by pipeline or ship: "Train it is then" (2026-12-03). A pipeline needs pipes longer than 337 m; a ship needs pipes too and the river's navigability is unknown. |
 | 25 | Universities right after food in the main town: technical, then the Party headquarters (the "Soviet university", needed for research), then medical. Research order: what the plan builds first comes first (2026-12-03, "try to put the universities earlier in optimal order"). |
+| 26 | All iron ore is processed in the east town and the iron exported instead of the ore (2026-12-03, "A"): less than half the tonnage, so about half the trains (58 → 14 at two microdistricts). The east town builds its steel line in chain order; the mechanical components factory comes after the 50,000 plan ("Components later"), so both towns stay at 5% unemployment or more. |
 
 ## Site requests (2026-12-02)
 

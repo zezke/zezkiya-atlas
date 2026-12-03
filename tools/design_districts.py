@@ -682,7 +682,7 @@ def track_offset(ref, rot):
     return pts[0][0] - s["min_x"] if rot == 90 else pts[0][1] - s["min_z"]
 
 
-def rail_yard(d, width, rail, below, links):
+def rail_yard(d, width, rail, below, links, anchor=None):
     """A row of buildings on one straight track under the normal rows (their own tracks line up), and a row below it.
     rail: [(ref, count, role, rot)]; below: [(ref, count, role)] left to right, centred under the anchor;
     links: [(ref below, ref on the rail or below, kind)] short conveyors, pipes or direct connections."""
@@ -697,7 +697,7 @@ def rail_yard(d, width, rail, below, links):
         x += b["w"] + gap
         bottom = max(bottom, b["y"] + b["h"])
     end = x - gap
-    anchors = [b for b in d["buildings"] if links and b["ref"] == links[0][1]]
+    anchors = [b for b in d["buildings"] if b["ref"] == (anchor or (links and links[0][1]))]
     low = [(ref, role) for ref, n, role in below for _ in range(n)]
     if low:
         total = sum(size(r)[0] for r, _ in low) + gap * (len(low) - 1)
@@ -736,7 +736,7 @@ def rail_yard(d, width, rail, below, links):
                                "m": round(sum(math.dist(p, q) for p, q in zip(pts, pts[1:])), 1)})
 
 
-def district(did, name, kind, items, width, origin, flows, notes, rail=None, below=(), links=(), **kw):
+def district(did, name, kind, items, width, origin, flows, notes, rail=None, below=(), links=(), anchor=None, **kw):
     staffed = any(not r.startswith("UNKNOWN:") and staff(r) and r != "field_big" for r, _, _ in items)
     if staffed and kind != "residential" and not kw.pop("nobus", False):
         items = [(BUS, 1, "transit")] + items
@@ -745,7 +745,7 @@ def district(did, name, kind, items, width, origin, flows, notes, rail=None, bel
          "buildings": b, "roads": r, "paths": [], "flows": flows, "notes": notes, "entry": entry}
     d.update(kw)
     if rail:
-        rail_yard(d, width, rail, below, links)
+        rail_yard(d, width, rail, below, links, anchor)
     return d
 
 
@@ -855,7 +855,8 @@ N_PLANT = 2                 # decision 20: a second coal power plant for margin 
 IRON_NEED = N_STEEL * per_day("steel_mill_v2", "$CONSUMPTION", "iron")
 COAL_NEED = N_STEEL * per_day("steel_mill_v2", "$CONSUMPTION", "coal") + N_PLANT * per_day("powerplant_coal_v2", "$CONSUMPTION", "coal") + sum(
     per_day(r, "$CONSUMPTION", "coal") for r in ("cement_plant_v3", "brick_factory_v2"))
-N_IRON_PROC = math.ceil(IRON_NEED / per_day("iron_processing", "$PRODUCTION", "iron"))
+PROC_PER_MINE = per_day("iron_mine", "$PRODUCTION", "rawiron") / per_day("iron_processing", "$CONSUMPTION", "rawiron")
+N_IRON_PROC = math.ceil(2 * PROC_PER_MINE)       # decision 26: all ore is processed; the iron goes to the steel mills and abroad
 N_COAL_PROC = math.ceil(COAL_NEED / per_day("coal_processing", "$PRODUCTION", "coal"))
 HEAVY = [("iron_mine", 2, "iron"), ("iron_processing", N_IRON_PROC, "iron"), ("powerplant_coal_v2", N_PLANT, "power"),
          ("mechanical_components_factory", 1, "components"), ("steel_mill_v2", N_STEEL, "steel"), ("rail_station_rumble_loading_v2", 1, "rail")]
@@ -1032,14 +1033,21 @@ def unemp(workers, jobs):
 
 
 main_other = sum(d["totals_staff"] for d in DIST)      # every workplace except the heavy industry is served by the main town
+LATER = {"mechanical_components_factory"}    # drawn, but in use only after the 50,000 plan (decision 26: the east town has no workers left for it)
+def _east_jobs(extra, n_east=None):
+    procs = math.ceil((2 + extra) * PROC_PER_MINE)
+    return (N_EAST if n_east is None else n_east) * md_staff + sum(staff(r) * n for r, n, _ in HEAVY[2:] + COAL if r not in LATER) + (2 + extra) * staff("iron_mine") + procs * staff("iron_processing")
+# both towns between 5% and 20% unemployed (evid.unemployment_band), the main town as near 12% as it gets
 options = [(abs(unemp(n * MD_WORKERS, main_other + n * md_staff) - 12), n) for n in range(1, N_TOTAL)
-           if 5 <= unemp(n * MD_WORKERS, main_other + n * md_staff) <= 20]
+           if 5 <= unemp(n * MD_WORKERS, main_other + n * md_staff) <= 20 and unemp((N_TOTAL - n) * MD_WORKERS, _east_jobs(0, N_TOTAL - n)) >= 5]
 N_MAIN = min(options)[1] if options else N_TOTAL - 1
 N_EAST = N_TOTAL - N_MAIN
 EXTRA_IRON = 0
-while unemp(N_EAST * MD_WORKERS, N_EAST * md_staff + sum(staff(r) * n for r, n, _ in HEAVY + COAL) + EXTRA_IRON * staff("iron_mine")) > 15:
-    EXTRA_IRON += 1                             # iron ore for export (decision 18) until the east town is at most 15% unemployed
+while unemp(N_EAST * MD_WORKERS, _east_jobs(EXTRA_IRON)) > 15:
+    EXTRA_IRON += 1                             # iron for export (decisions 18, 26) until the east town is at most 15% unemployed
 HEAVY[0] = ("iron_mine", 2 + EXTRA_IRON, "iron")
+N_IRON_PROC = math.ceil(HEAVY[0][1] * PROC_PER_MINE)
+HEAVY[1] = ("iron_processing", N_IRON_PROC, "iron")
 COLS = math.ceil(N_MAIN / 2)
 MDS = [(12700 + (i % COLS) * MD_SW, 15000 + (i // COLS) * MD_H, "main") for i in range(N_MAIN)]
 # East town: between the coal field in the north and the iron deposit in the south
@@ -1084,7 +1092,7 @@ DIST.insert(0, {"id": "microdistrict", "name": "Microdistrict", "kind": "residen
                        {"text": "One big garbage stand beside each bus stop, on the road: big stands cannot be built on footpaths.", "facts": ["evid.industry_stands_residential", "waste.stand_on_paths"]},
                        {"text": "No school or kindergarten: education is simple.", "facts": ["ingame.education_simple_rule"]}]})
 
-ON_RAIL = {"steel_mill_v2", "rail_station_rumble_loading_v2", "iron_mine"}
+ON_RAIL = {"steel_mill_v2", "rail_station_rumble_loading_v2", "iron_mine", "iron_processing"}     # mines and processing: the row under the track
 DIST.append(district("coal", "Coal mining (north-east field)", "industry", COAL[:1], 700, [15900, 7800],
     [{"out": "coal", "to": "heavy industry (power plants, steel) by rail; building materials by truck, which has no station"}],
     [{"text": "On the large east coal field (traced from my screenshots, ±300 m).", "facts": []},
@@ -1096,15 +1104,16 @@ face(DIST[-1], *FACE["coal"])
 _c = max(b["y"] + b["h"] for b in DIST[-1]["buildings"] if b["ref"] in ("coal_mine", "coal_processing"))
 DIST[-1]["instances"][0]["origin"][1] = round(EAST_Y - CLUSTER - 5 - _c)
 DIST.append(district("heavy", "Heavy industry (east hills)", "industry", [h for h in HEAVY if h[0] not in ON_RAIL], 900, [15850, 11600],
-    [{"in": "coal", "from": "coal mining (by rail)"}, {"out": "steel and iron ore for export, electricity", "to": "Somhasca by rail; power lines"}, {"out": "mechanical components", "to": "light industry"}],
+    [{"in": "coal", "from": "coal mining (by rail)"}, {"out": "steel and iron for export, electricity", "to": "Somhasca by rail; power lines"}, {"out": "mechanical components", "to": "light industry"}],
     [{"text": "On the iron deposit; iron mines 1,250 m from homes (two are a tight cluster). Coal comes by rail from the coal mining district.", "facts": ["poll.standoff.1000", "poll.standoff.1250"]},
      {"text": "Workers live in the east town just north (decision 15).", "facts": []},
      {"text": "Coal arrives at the train aggregate unloading station, whose tracks are raised 4.7 m (game file); conveyors from it to the power plants and mills are not drawn.", "facts": ["ind.conveyor_segment"]},
      {"text": "Steel mills take a high-voltage line of their own (game file); the rest draw from substations.", "facts": ["gamefiles.direct_connections"]},
-     {"text": f"{N_IRON_PROC} iron processing plants: the steel mills use {IRON_NEED:g} t of iron a day (game files, full staff).", "facts": []},
-     {"text": "Steel and iron ore are exports (decision 18). Steel loads on the mills' own tracks (game files); iron ore goes by conveyor from the mines to the train aggregate loading station. One conveyor engine moves at most 600 t a day, a mine makes up to 1,000.", "facts": ["profit.steel", "profit.iron_ore", "ind.conveyor_segment", "ind.conveyor_600"]}],
+     {"text": "The mechanical components factory is drawn but comes after the 50,000 plan (decision 26): processing all the ore leaves the east town no workers for it at 5% unemployment. It uses the steel, so it waits for the steel mills anyway.", "facts": ["evid.unemployment_band"]},
+     {"text": f"{N_IRON_PROC} iron processing plants process all the ore of {HEAVY[0][1]} iron mines (decision 26): a mine makes up to {per_day('iron_mine', '$PRODUCTION', 'rawiron'):g} t of ore a day, a plant takes {per_day('iron_processing', '$CONSUMPTION', 'rawiron'):g} t and makes {per_day('iron_processing', '$PRODUCTION', 'iron'):g} t of iron (game files, full staff). The steel mills use {IRON_NEED:g} t of iron a day; the rest is exported.", "facts": ["fg.iron_ore_processing_plant"]},
+     {"text": "Steel and iron are exports (decisions 18, 26): iron weighs less than half the ore it is made from, so it needs half the trains, and the Factory Guide puts the processing plant's chain profit at about zero. Steel loads on the mills' own tracks (game files); the conveyor drawn runs from the mines to the train aggregate loading station; ore to the processing plants and iron back to the station take more conveyors, not drawn (how several plants share one is not in docs/). Iron and ore are both aggregate cargo. One conveyor engine moves at most 600 t a day.", "facts": ["profit.steel", "profit.iron_ore", "profit.iron_processing", "density.iron", "ind.conveyor_segment", "ind.conveyor_600"]}],
     rail=[("rail_station_rumble_loading_v2", 1, "rail", 0), ("steel_mill_v2", N_STEEL, "steel", 90), ("rail_station_rumble_unloading_v2", 1, "coal unloading", 0)],
-    below=[("iron_mine", HEAVY[2][1], "iron")], links=[("iron_mine", "rail_station_rumble_loading_v2", "conveyor")], nobus=True))
+    below=[("iron_mine", HEAVY[0][1], "iron"), ("iron_processing", HEAVY[1][1], "iron")], links=[("iron_mine", "rail_station_rumble_loading_v2", "conveyor")], nobus=True))
 
 
 _m = min(b["y"] for b in DIST[-1]["buildings"] if b["ref"] == "iron_mine")
@@ -1136,7 +1145,7 @@ DIST.append(station("east_station", "East town stations", 180, [10.0],
     [{"in": "workers", "from": "the microdistricts beside it"}, {"out": "workers", "to": "heavy industry (train)"}], TRAIN_NOTE))
 DIST.append(station("heavy_station", "Heavy industry stations", 900, [150.0, 590.0], [{"id": "heavy_station", "origin": [HX, HY - 56]}],
     [{"in": "workers", "from": "east town (train)"}, {"out": "workers", "to": "heavy industry, on foot"}], TRAIN_NOTE))
-DIST.append(station("mine_station", "Iron mine station", 300, [70.0], [{"id": "mine_station", "origin": [HX + 600, HY + round(next(d for d in DIST if d["id"] == "heavy")["size"][1]) + 2]}],
+DIST.append(station("mine_station", "Iron mine and processing station", 900, [150.0, 670.0], [{"id": "mine_station", "origin": [HX, HY + round(next(d for d in DIST if d["id"] == "heavy")["size"][1]) + 2]}],
     [{"in": "workers", "from": "east town (train)"}, {"out": "workers", "to": "iron mines, on foot"}], TRAIN_NOTE))
 for d in DIST:
     if d["id"] in FACE and d["id"] != "coal":
@@ -1619,7 +1628,7 @@ for d in DIST:
 _h = DISTRICT["heavy"]
 _adj, _att = path_graph(_h["roads"] + _h["paths"], _h["buildings"])
 _ysr = max(p[1] for r in _h["roads"] for p in r["pts"])
-_src = [("north", b["x"] + b["w"] / 2, 4.0) for b in DISTRICT["heavy_station"]["buildings"]] + [("south", 600 + b["x"] + b["w"] / 2, _ysr) for b in DISTRICT["mine_station"]["buildings"]]
+_src = [("north", b["x"] + b["w"] / 2, 4.0) for b in DISTRICT["heavy_station"]["buildings"]] + [("south", b["x"] + b["w"] / 2, _ysr) for b in DISTRICT["mine_station"]["buildings"]]
 _walk = {}
 for side, x, y in _src:
     q = min(_adj, key=lambda q: math.dist(q, (x, y)))
@@ -1728,7 +1737,7 @@ for d in DIST:
         if ls:
             check(f"link.{kind}.{d['id']}", f"each {kind} at most {mx} m", [fid], "pass" if max(ls) <= mx else "fail", f"longest {max(ls):.0f} m", d["id"])
 carries = lambda ref, t: any(a and a[0] == t for k, v in BLD[ref]["tags"].items() if k.startswith("$STORAGE") and k != "$STORAGE_FUEL" for a in v)
-for what, did, ref, t in [("iron ore", "heavy", "rail_station_rumble_loading_v2", "RESOURCE_TRANSPORT_GRAVEL"), ("steel", "heavy", "steel_mill_v2", "RESOURCE_TRANSPORT_OPEN"),
+for what, did, ref, t in [("iron", "heavy", "rail_station_rumble_loading_v2", "RESOURCE_TRANSPORT_GRAVEL"), ("steel", "heavy", "steel_mill_v2", "RESOURCE_TRANSPORT_OPEN"),
                           ("fuel and bitumen", "oil", "rail_pumping_station", "RESOURCE_TRANSPORT_OIL"), ("meat", "logistics", "storage_meat", "RESOURCE_TRANSPORT_COOLER"), ("cars", "light", "spaceforvehicles_big", "RESOURCE_TRANSPORT_VEHICLES")]:
     here = any(b["ref"] == ref for d in DIST if d["id"] == did for b in d["buildings"])
     check(f"cargo.{what.split()[0]}.{did}", f"{what}: a building in the plan that handles it ({t})", ["vehicle.sell_by_carrier" if what == "cars" else "gamefiles.customs_goods"], "pass" if here and carries(ref, t) else "fail", BLD[ref]["name"], did)
@@ -1850,7 +1859,8 @@ check("food.crops", "fields grow the crops for food, meat, alcohol, clothes and 
 
 # 12. steel chain: each step covers the next (game files, full staff, full deposit quality)
 hv = [b["ref"] for d in DIST for b in d["buildings"] if d["id"] in ("heavy", "coal") and b["ref"]]
-for item, use in [("iron", IRON_NEED), ("coal", COAL_NEED), ("rawiron", N_IRON_PROC * per_day("iron_processing", "$CONSUMPTION", "rawiron")),
+# rawiron: all the ore is processed (decision 26), so the last processing plant may run part-time; it needs at least the others' share
+for item, use in [("iron", IRON_NEED), ("coal", COAL_NEED), ("rawiron", (N_IRON_PROC - 1) * per_day("iron_processing", "$CONSUMPTION", "rawiron")),
                  ("rawcoal", N_COAL_PROC * per_day("coal_processing", "$CONSUMPTION", "rawcoal"))]:
     made = sum(per_day(r, "$PRODUCTION", item) for r in hv)
     check(f"chain.{item}", f"enough {item} for the plants that use it (full staff, full deposit quality)", ["ind.mines_100pct"], "pass" if made >= use else "fail",
@@ -1868,7 +1878,11 @@ for item, did in [("chemicals", "oil"), ("wood", "materials"), ("oil", "oilfield
 
 # ---------------------------------------------------------------- totals and jobs
 for d in DIST:
+    for b in d["buildings"]:
+        if b["ref"] in LATER and d["id"] in ("heavy", "coal"):
+            b["later"] = True
     d["totals"] = {"buildings": len(d["buildings"]), "staff_per_shift": sum(b.get("staff", 0) for b in d["buildings"]),
+                   "staff_now": sum(b.get("staff", 0) for b in d["buildings"] if not b.get("later")),
                    "residents": sum(b.get("residents", 0) for b in d["buildings"])}
     caps = {}
     for b in d["buildings"]:
@@ -1876,17 +1890,17 @@ for d in DIST:
             caps[b.get("role")] = caps.get(b.get("role"), 0) + b["capacity"]
     if caps:
         d["totals"]["capacity_by_role"] = caps
-jobs = sum(d["totals"]["staff_per_shift"] * sum(not i.get("reserve") for i in d["instances"]) for d in DIST)
+jobs = sum(d["totals"]["staff_now"] * sum(not i.get("reserve") for i in d["instances"]) for d in DIST)
 workers_total = total_res / POP_PER_1000_WORKERS
 need_workers = jobs * WORKERS_PER_JOB
 unemp = (workers_total - need_workers) / workers_total * 100
 check("jobs.balance", "unemployment between 5% and 20% with 3 workers per job", ["evid.workers_x3", "evid.unemployment_band", "pop.ratio"],
       "pass" if 5 <= unemp <= 20 else "fail", f"{jobs} jobs × 3 = {need_workers} workers needed; {workers_total:.0f} workers; unemployment {unemp:.1f}%", None)
 east_res = res * N_EAST
-east_jobs = (md_staff * N_EAST + sum(d["totals"]["staff_per_shift"] for d in DIST if d["id"] in ("heavy", "coal"))) * WORKERS_PER_JOB
+east_jobs = (md_staff * N_EAST + sum(d["totals"]["staff_now"] for d in DIST if d["id"] in ("heavy", "coal"))) * WORKERS_PER_JOB
 east_unemp = (east_res / POP_PER_1000_WORKERS - east_jobs) / (east_res / POP_PER_1000_WORKERS) * 100
-check("jobs.east", "east town: enough workers for the heavy industry and its own services", ["evid.workers_x3", "pop.ratio"],
-      "pass" if 0 <= east_unemp <= 20 else "fail", f"{N_EAST} microdistricts, {east_res} residents; {east_jobs} workers needed; unemployment {east_unemp:.1f}%", "heavy")
+check("jobs.east", "east town: enough workers for the heavy industry and its own services, 5-20% unemployed (buildings marked later left out)", ["evid.workers_x3", "evid.unemployment_band", "pop.ratio"],
+      "pass" if 5 <= east_unemp <= 20 else "fail", f"{N_EAST} microdistricts, {east_res} residents; {east_jobs} workers needed; unemployment {east_unemp:.1f}%", "heavy")
 sp = workers_total / 1000 * NEED["secret_police"][0]
 sp_cap = sum(1 for d in DIST for b in d["buildings"] for i in d["instances"] if b["ref"] == SPOL and not i.get("reserve")) * staff(SPOL)
 check("cap.secret_police", "secret police staff (7 per 1,000 workers)", ["pop.need.secret_police"], "pass" if sp_cap >= sp else "fail",
