@@ -1,6 +1,6 @@
 // Overview: map of the republic + population control. All maths in calc.js (scalePlan, perWorkersPerDay).
 import { $, esc, load, fmt, factLink, factHref } from "./common.js";
-import { zoomable, detail, labels, labelText, hud, hudBoxes } from "./plandraw.js";
+import { zoomable, detail, labels, labelText, hud, hudBoxes, NEW_COLOUR } from "./plandraw.js";
 import { lineMaker, isStation, RAIL_STATIONS } from "./lines.js";
 import { scalePlan, neededBuildings, powerLoad, mwhPerDay, textBox, dropOverlaps, perWorkersPerDay, stepDiff, foodChain, buildingYield, fieldYield, pickYield, polylineLength } from "./calc.js";
 
@@ -40,6 +40,7 @@ const LAYERS = [   // w and off in screen pixels
   { id: "bus", label: "bus lines", colour: "#c0392b", w: 1.6, off: -6, dash: [4, 3] },
 ];
 const shown = new Set(["road", "power", "water", "sewage", "bus", "rail", "passenger"]);
+const VIEW = { hide: false, fresh: true };          // hide what is not needed; outline what this microdistrict adds
 const nodeDistrict = new Map(D.nodes.map(n => [n.id, n]));
 function activeIds(s) {
   const act = new Set(["somhasca", "west_crossing"]);
@@ -86,7 +87,7 @@ function junctionsOn(s) {
 }
 function junctionMarks(s, upp) {
   if (!shown.has("rail") && !shown.has("passenger")) return "";
-  return junctionsOn(s).map(j => {
+  return junctionsOn(s).filter(j => j.on || !VIEW.hide).map(j => {
     const [x, y] = j.pt, r = 7 * upp, o = j.on ? 1 : 0.3, t = `<title>${esc(j.id)}: ${esc(SIGNALS[j.kind].label)} (${esc(j.tracks.join(", "))}) — ${esc(SIGNALS[j.kind].text)}</title>`;
     if (j.kind === "junction") return `<g opacity="${o}"><path d="M${x} ${y - r} L${x + r} ${y} L${x} ${y + r} L${x - r} ${y}Z" fill="#fff" stroke="#1f1d1a" stroke-width="${1.5 * upp}"/><text x="${x}" y="${y + 3 * upp}" font-size="${8 * upp}" text-anchor="middle">J</text>${t}</g>`;
     if (j.kind === "crossing") return `<g opacity="${o}"><circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="#b3261e" stroke-width="${1.5 * upp}"/><text x="${x}" y="${y + 3 * upp}" font-size="${8 * upp}" text-anchor="middle" fill="#b3261e">X</text>${t}</g>`;
@@ -106,12 +107,14 @@ function junctions(s) {
     Not shown: junctions inside the districts' own yards. Where exactly each signal goes, and how far apart, is not in docs/ <a href="missing.html#m-rail.signal_spacing">(missing data)</a>; so is how roads cross railways <a href="missing.html#m-rail.road_crossing">(missing data)</a>.</p>`;
 }
 function networks(s, upp, pick) {
-  const act = activeIds(s);
+  const act = activeIds(s), was = before ? activeIds(before) : new Set();
   return LAYERS.filter(l => shown.has(l.id) && pick(l.id)).map(l => {
     const list = l.id === "bus" ? linesOf(s).bus.map(b => ({ ...b, from: b.stops[0], to: b.stops.at(-1) })) : l.id === "passenger" ? linesOf(s).ptrain.map(p => ({ ...p, stops: [...p.stations, ...p.to], from: p.stations[0], to: p.to[0] })) : D.networks[l.id];
     return `<g class="net net-${l.id}" transform="translate(${l.off * upp} ${l.off * upp})">${list.map(e => {
       const base = x => x.split("~")[0], on = act.has(base(e.from)) && act.has(base(e.to)) && (!e.stops || e.stops.every(x => act.has(x)));
-      return `<polyline points="${e.pts.map(p => p.join(",")).join(" ")}" fill="none" stroke="${e.treated ? "#2a9d8f" : l.colour}" stroke-width="${l.w * upp}" stroke-linejoin="round"
+      if (!on && VIEW.hide) return "";
+      const isNew = VIEW.fresh && on && l.id !== "bus" && !(was.has(base(e.from)) && was.has(base(e.to)) && (!e.stops || e.stops.every(x => was.has(x))));
+      return `${isNew ? `<polyline points="${e.pts.map(p => p.join(",")).join(" ")}" fill="none" stroke="${NEW_COLOUR}" stroke-width="${(l.w + 5) * upp}" stroke-linejoin="round" opacity="0.6"><title>new with this microdistrict: ${esc(l.label)}</title></polyline>` : ""}<polyline points="${e.pts.map(p => p.join(",")).join(" ")}" fill="none" stroke="${e.treated ? "#2a9d8f" : l.colour}" stroke-width="${l.w * upp}" stroke-linejoin="round"
         ${l.dash ? `stroke-dasharray="${l.dash.map(x => x * upp).join(" ")}"` : ""} opacity="${on ? 0.9 : 0.2}"><title>${esc(l.label)}: ${esc(e.from)} – ${esc(e.to)}</title></polyline>`;
     }).join("")}</g>`;
   }).join("");
@@ -126,6 +129,7 @@ const TOWNS = (() => {
 })();
 const NAME_UPP = 7, DETAIL_UPP = 4;     // metres per pixel below which names, and buildings with labels, show
 let now = null;                                            // the scaled plan being shown
+let before = null;                                         // the plan for one microdistrict fewer (null for the first)
 function drawMap(view, upp) {
   const s = now, [vx, vy, vw, vh] = view;
   const inView = r => r.x < vx + vw && vx < r.x + r.w && r.y < vy + vh && vy < r.y + r.h;
@@ -142,24 +146,29 @@ function drawMap(view, upp) {
   const items = [];
   D.districts.forEach((d, n) => {
     const sd = s.districts.find(x => x.id === d.id), copies = sd.drawn, need = neededBuildings(d, sd);
+    const sp = before?.districts.find(x => x.id === d.id), was = sp ? neededBuildings(d, sp) : null, wasDrawn = sp ? sp.drawn : 0;
     d.instances.forEach((inst, i) => {
       const [x, y] = inst.origin, [w, h] = d.size, on = i < copies;
+      if (!on && VIEW.hide) return;
+      const newSite = VIEW.fresh && on && i >= wasDrawn, fresh = VIEW.fresh && on ? need[i].map((n, k) => n && !(was?.[i]?.[k])) : null;
       if (!inView({ x: x - 200 * upp, y: y - 30 * upp, w: w + 400 * upp, h: h + 60 * upp })) return;
       const title = esc(d.name) + (d.instances.length > 1 ? ` (${esc(inst.id)})` : "");
       const close = on && (upp <= DETAIL_UPP || w > vw / 2 || h > vh / 2);
       const area = `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${on ? (close ? "#f6f3ec" : KIND[d.kind] || "#ccc") : "none"}" stroke="#1f1d1a" stroke-width="${upp}" ${on ? "" : `stroke-dasharray="${4 * upp} ${3 * upp}" opacity="0.55"`}><title>${title}${on ? "" : " — not needed at this population"}</title></rect>`;
-      if (close) closeAreas += area; else areas += area;
+      const mark = newSite ? `<rect x="${x - 6 * upp}" y="${y - 6 * upp}" width="${w + 12 * upp}" height="${h + 12 * upp}" fill="none" stroke="${NEW_COLOUR}" stroke-width="${4 * upp}"><title>${title}: new with this microdistrict</title></rect>` : "";
+      if (close) closeAreas += mark + area; else areas += mark + area;
       if (close) {
         const L = linesOf(s), at = bd => isStation(bd.ref) ? LM.linesAt(d, inst.id, bd, [...L.bus, ...L.ptrain, ...L.train, ...L.truck]).map(l => `${l.name}: ${LM.vehicles(l)}`) : [];
-        details += `<g transform="translate(${x} ${y})">${detail(d, upp, { on: need[i], layers: shown, note: bd => at(bd).join("; ") })}</g>`;
-        for (const bd of d.buildings) {
+        details += `<g transform="translate(${x} ${y})">${detail(d, upp, { on: need[i], layers: shown, note: bd => at(bd).join("; "), fresh, hideOff: VIEW.hide })}</g>`;
+        for (const [k, bd] of d.buildings.entries()) {
+          if (VIEW.hide && !need[i][k]) continue;
           const ls = at(bd);
           items.push({ x: x + bd.x, y: y + bd.y, w: bd.w, h: bd.h, text: ls.length ? `${labelText(bd)} – ${ls.join(", ")}` : labelText(bd), code: bd.unknown_size ? "unknown size" : ls.length ? labelText(bd) : undefined });
         }
       }
       const short = d.id === "microdistrict" && upp > DETAIL_UPP ? inst.id : title;
       if (upp <= NAME_UPP) names.push({ text: short, x: x + 2 * upp, y: y - 5 * upp, box: textBox(short, x + 2 * upp, y - 5 * upp, 12 * upp) });
-      else if (i === 0) badges += `<circle cx="${x + w / 2}" cy="${y + h / 2}" r="${9 * upp}" fill="#fff" stroke="#1f1d1a" stroke-width="${upp}"/><text x="${x + w / 2}" y="${y + h / 2 + 4 * upp}" font-size="${11 * upp}" text-anchor="middle">${n + 1}</text>`;
+      else if (i === (VIEW.hide ? d.instances.findIndex((_, k) => k < copies) : 0)) badges += `<circle cx="${x + w / 2}" cy="${y + h / 2}" r="${9 * upp}" fill="#fff" stroke="#1f1d1a" stroke-width="${upp}"/><text x="${x + w / 2}" y="${y + h / 2 + 4 * upp}" font-size="${11 * upp}" text-anchor="middle">${n + 1}</text>`;
     });
   });
   const c = M.customs, wc = M.western_crossing, t = 14 * upp;
@@ -177,7 +186,9 @@ $("#map").innerHTML = `<div class="viewtoggle"><button type="button" data-zoom="
   <svg id="mapsvg" viewBox="0 0 ${M.size.join(" ")}" role="img" aria-label="Map of the republic"></svg>
   <div class="legend">${Object.entries(DEP).map(([k, c]) => `<span><i style="background:${c};opacity:.5;height:10px"></i>${k}</span>`).join("")}
     <span><i style="background:#b3261e"></i>Soviet border</span><span><i style="background:#2457c5"></i>western border</span><span><i style="background:#6f9fd0"></i>river</span><span><i style="background:#3f7a3a"></i>footpath</span>
-    <span>dashed district: not needed at this population</span><span>dashed building: unknown size</span><span>pale building: not needed at this population</span></div>
+    <span><i style="background:${NEW_COLOUR}"></i>new with this microdistrict</span><span>dashed district: not needed at this population</span><span>dashed building: unknown size</span><span>pale building: not needed at this population</span></div>
+  <fieldset class="layers"><legend>View</legend><label><input type="checkbox" data-view="hide"> hide what is not needed at this population</label>
+    <label><input type="checkbox" data-view="fresh" checked> <i style="background:${NEW_COLOUR}"></i>outline what this microdistrict adds</label></fieldset>
   <fieldset class="layers"><legend>Show</legend>${LAYERS.map(l => `<label><input type="checkbox" data-layer="${l.id}" ${shown.has(l.id) ? "checked" : ""}>
     <i style="background:${l.colour}"></i>${l.label}</label>`).join("")}</fieldset>
   <figcaption>Scroll, pinch or drag to zoom in on a district: first its name, then its buildings, then their labels. 1 unit = 1 m, north up, 20 × 20 km ${factLink("gamefiles.world_size", "(map size)")}. River, deposits and borders traced from my screenshots (about ±300 m).
@@ -400,7 +411,7 @@ function step(s, prev, n) {
       Workers ${d("workers")}, jobs per shift ${d("jobs")}, unemployment ${s.unemploymentPct === null ? "—" : fmt(s.unemploymentPct, 1) + " %"}${prev && prev.unemploymentPct !== null ? ` (was ${fmt(prev.unemploymentPct, 1)} %)` : ""}.</p>
     ${rows ? `<div class="table-wrap"><table class="data"><thead><tr><th>District</th><th class="num">Sites in use</th><th>Buildings to add</th></tr></thead><tbody>${rows}</tbody></table></div>` : "<p>No other buildings: the jobs already there are enough.</p>"}
     ${lines ? `<p><strong>Lines and vehicles</strong></p><ul class="steplines">${lines}</ul>` : ""}
-    <p class="sub">Compared with the plan for ${n - 1} microdistricts, using the same rules as the rest of the page (<a href="#rules">How it scales</a>). The plan never loses a building as it grows. Bus lines are shared out again at every step, so their names can move; the bus totals per model are what to buy or move (a minus means a bus is freed for another line).</p>`;
+    <p class="sub">On the map, what this step adds is outlined in green. Compared with the plan for ${n - 1} microdistricts, using the same rules as the rest of the page (<a href="#rules">How it scales</a>). The plan never loses a building as it grows. Bus lines are shared out again at every step, so their names can move; the bus totals per model are what to buy or move (a minus means a bus is freed for another line).</p>`;
 }
 function s0() { return scalePlan(nMdFor(GOAL) * MD_RES, D.districts, P); }
 let zoomer = null;
@@ -409,7 +420,8 @@ function update() {
   $("#popout").textContent = `${n} × ${fmt(MD_RES, 0)} = ${fmt(pop, 0)} citizens`;
   const s = scalePlan(pop, D.districts, params());
   now = s;
-  step(s, n > 1 ? scalePlan((n - 1) * MD_RES, D.districts, params()) : null, n);
+  before = n > 1 ? scalePlan((n - 1) * MD_RES, D.districts, params()) : null;
+  step(s, before, n);
   zoomer ? zoomer.redraw() : zoomer = zoomable($("#mapsvg"), { home: TOWNS, bounds: [0, 0, ...M.size], draw: drawMap, wide: true });
   legendList(s); summary(s); counts(s); busLines(s); junctions(s); power(s); food(s); yields(s); exports_(s);
 }
@@ -425,6 +437,8 @@ $("#map").addEventListener("click", e => {
   }
 });
 $("#map").addEventListener("change", e => {
+  const vw = e.target.dataset.view;
+  if (vw) { VIEW[vw] = e.target.checked; update(); return; }
   const l = e.target.dataset.layer;
   if (!l) return;
   e.target.checked ? shown.add(l) : shown.delete(l);

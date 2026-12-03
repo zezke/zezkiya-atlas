@@ -72,14 +72,16 @@ export function zoomable(svg, { home, bounds, draw, wide = false }) {
 }
 
 /** Roads, paths, supply lines and buildings of a district, in district coordinates. */
-export function detail(d, upp, { selected = null, data = false, on = null, layers = null, note = null } = {}) {
+export const NEW_COLOUR = "#00b050";
+/** fresh: per building, true when it is new at this step (outlined in NEW_COLOUR); hideOff: leave out buildings that are not needed. */
+export function detail(d, upp, { selected = null, data = false, on = null, layers = null, note = null, fresh = null, hideOff = false } = {}) {
   const line = (l, cls, w) => `<polyline class="${cls}" points="${l.pts.map(p => p.join(",")).join(" ")}" stroke-width="${w * upp}"><title>${esc(l.surface)}</title></polyline>`;
   const off = 2.6 * upp;
   return d.roads.map(r => line(r, "road", 4)).join("") + d.paths.map(r => line(r, "path", 1.8)).join("") +
     (layers && !layers.has("rail") ? [] : d.rails || []).map(r => `<polyline points="${r.pts.map(p => p.join(",")).join(" ")}" fill="none" stroke="#1f1d1a" stroke-width="${2.5 * upp}" stroke-dasharray="${8 * upp} ${4 * upp}"><title>railway</title></polyline>`).join("") +
     (d.supply || []).filter(s => !layers || layers.has(LAYER_OF[s.kind])).map(s => `<g transform="translate(${SUPPLY[s.kind].off * off} ${SUPPLY[s.kind].off * off})">${s.segments.map(([a, b]) =>
       `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${SUPPLY[s.kind].colour}" stroke-width="${2 * upp}" stroke-linecap="round"><title>${SUPPLY[s.kind].label}</title></line>`).join("")}</g>`).join("") +
-    d.buildings.map((b, i) => `<rect class="bld${b.unknown_size ? " unknown" : ""}${i === selected ? " sel" : ""}" ${data ? `data-i="${i}"` : ""} x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="${b.unknown_size || (on && !on[i]) ? "#fff" : roleColour(b.role)}"
+    d.buildings.map((b, i) => hideOff && on && !on[i] ? "" : `${fresh?.[i] ? `<rect x="${b.x - 3 * upp}" y="${b.y - 3 * upp}" width="${b.w + 6 * upp}" height="${b.h + 6 * upp}" fill="none" stroke="${NEW_COLOUR}" stroke-width="${3 * upp}"><title>new with this microdistrict</title></rect>` : ""}<rect class="bld${b.unknown_size ? " unknown" : ""}${i === selected ? " sel" : ""}" ${data ? `data-i="${i}"` : ""} x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="${b.unknown_size || (on && !on[i]) ? "#fff" : roleColour(b.role)}"
       ${b.unknown_size ? `fill-opacity="0.4"` : ""} ${on && !on[i] ? `stroke-opacity="0.5"` : ""} stroke-width="${(i === selected ? 2.5 : 1) * upp}" ${b.unknown_size || (on && !on[i]) ? `stroke-dasharray="${(b.unknown_size ? 6 : 2) * upp} ${(b.unknown_size ? 4 : 2) * upp}"` : ""}><title>${esc(b.name)}${note?.(b) ? " — " + esc(note(b)) : ""}${on && !on[i] ? " — not needed at this population" : ""}${b.unknown_size ? " — unknown size" : ""}${b.capacity ? ` — capacity ${b.capacity}` : ""}${b.residents ? ` — ${b.residents} residents` : ""}${vehicleText(b.ref) ? ` — ${esc(vehicleText(b.ref))}` : ""}</title></rect>`).join("") +
     (d.links || []).map(l => `<polyline points="${l.pts.map(p => p.join(",")).join(" ")}" fill="none" stroke="${LINK[l.kind].colour}" stroke-width="${3 * upp}"><title>${LINK[l.kind].label}: ${esc(l.from)} – ${esc(l.to)}, ${l.m} m</title></polyline>`).join("");
 }
