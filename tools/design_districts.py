@@ -959,21 +959,40 @@ REF_OIL = oil_use("oil_rafinery_v2")                                    # 0.5 t 
 OIL_NEED = REF_OIL + oil_use("plastics_factory") + N_CHEM * oil_use("chemical_plant")
 N_PUMP = math.ceil(OIL_NEED / tag("oil_mine", "$PRODUCTION", 1))
 DIST.append(district("oilfield", "Oil field", "industry", [("oil_mine", N_PUMP, "oil")], 440, [10890, 13420],
-    [{"out": "crude oil", "to": "oil and chemicals (pipeline)"}],
+    [{"out": "crude oil", "to": "oil and chemicals (by rail, TRAIN OIL 1)"}],
     [{"text": f"{N_PUMP} pumpjacks on the oil deposit: the refinery takes 0.5 t of oil per worker a day × 500 workers = {REF_OIL:g} t, plastics and chemicals {OIL_NEED - REF_OIL:.1f} t more; a pumpjack gives 7 t a day at best, so this is the minimum.", "facts": ["gamefiles.refinery_oil", "gamefiles.pumpjack_oil", "ingame.pumpjack_best"]},
      {"text": "Pumpjacks 500 m from homes. They have no workers.", "facts": ["poll.standoff.500a"]},
-     {"text": "The pipes to the refinery are not drawn: a liquid pipe is at most 337 m long, so a pipeline this far takes several, and how they join is not in docs/.", "facts": ["ind.pipe_max"]}]))
+     {"text": "Crude oil goes by train (decision 24): pumpjacks -> pipes -> oil storage -> pipe -> oil loading station on the track. The pipes from the pumpjacks are not drawn: the storage has 2 pipe inputs for these pumpjacks, and how their pipes join is not in docs/. A pipeline to the refinery (about 2 km) would need pipes longer than 337 m, and how they join is not in docs/.", "facts": ["ind.pipe_max", "gamefiles.pumpjack_pipe", "gamefiles.rail_pumping_station", "gamefiles.oil_storage_pipes"]}],
+    rail=[("rail_pumping_station", 1, "rail", 0)], below=[("oil_storage", 1, "storage")],
+    links=[("oil_storage", "rail_pumping_station", "pipe")]))
 
 DIST.append(district("oil", "Oil and chemicals", "industry", [
     ("chemical_plant", N_CHEM, "chemicals"), ("plastics_factory", 1, "plastics")], 600, [10850, 15560],
-    [{"in": "crude oil", "from": "oil field (pipeline)"}, {"in": "gravel for the chemical plants", "from": "Somhasca (import, by truck)"}, {"out": "fuel and bitumen for export", "to": "Somhasca by rail"}, {"out": "chemicals, plastics", "to": "water treatment, light industry"}],
+    [{"in": "crude oil", "from": "oil field (by rail, TRAIN OIL 1)"}, {"in": "gravel for the chemical plants", "from": "Somhasca (import, by truck)"}, {"out": "fuel and bitumen for export", "to": "Somhasca by rail"}, {"out": "chemicals, plastics", "to": "water treatment, light industry"}],
     [{"text": "Refinery and chemicals 1,250 m from homes; the pumpjacks are a district of their own, on the deposit.", "facts": ["poll.standoff.1250"]},
      {"text": "Fuel and bitumen are the main exports (decision 18): the most profit per factory in the Factory Guide.", "facts": ["profit.bitumen", "profit.fuel"]},
      {"text": f"{N_CHEM} chemical plants: water and sewage treatment, fabric, plastics and electronic components use {CHEM_NEED:.2f} t of chemicals a day, a plant gives 0.81 (game files, full staff). Needs the chemistry_init research.", "facts": []},
      {"text": f"The chemical plants also use {N_CHEM * per_day('chemical_plant', '$CONSUMPTION', 'gravel'):.2f} t of gravel a day. There is no quarry on the map yet, so it is imported through Somhasca by truck (decision 23).", "facts": ["gamefiles.customs_goods"]},
-     {"text": "Fuel and bitumen: refinery -> pipe -> one oil/fuel storage each (1,500 t) -> pipe -> oil/fuel loading station on the track. The guide says both must be exported by train.", "facts": ["ind.refinery_trains", "ind.pipe_max"]}],
-    rail=[("rail_pumping_station", 1, "rail", 0)], below=[("oil_storage", 1, "storage"), ("oil_rafinery_v2", 1, "refinery"), ("oil_storage", 1, "storage")],
+     {"text": "Fuel and bitumen: refinery -> pipe -> one oil/fuel storage each (1,500 t) -> pipe -> oil/fuel loading station on the track. The guide says both must be exported by train.", "facts": ["ind.refinery_trains", "ind.pipe_max"]},
+     {"text": "Crude oil arrives by train at the same loading & unloading station -> pipe -> a third storage, for crude oil only -> pipe -> refinery (decision 24). A storage tank holds one liquid at a time.", "facts": ["ind.refinery_trains", "gamefiles.rail_pumping_station"]}],
+    rail=[("rail_pumping_station", 1, "rail", 0)], below=[("oil_storage", 1, "storage"), ("oil_rafinery_v2", 1, "refinery"), ("oil_storage", 1, "storage"), ("oil_storage", 1, "storage")],
     links=[("oil_storage", "rail_pumping_station", "pipe"), ("oil_storage", "oil_rafinery_v2", "pipe")]))
+
+
+def crude_pipe(d):
+    """The crude-oil storage is the last in the row, beyond the bitumen storage: its pipe to the refinery runs under the row."""
+    crude = max((b for b in d["buildings"] if b["ref"] == "oil_storage"), key=lambda b: b["x"])
+    crude["role"] = "crude oil storage"
+    ref = next(b for b in d["buildings"] if b["ref"] == "oil_rafinery_v2")
+    d["links"] = [l for l in d["links"] if not (l["ends"] == ["oil_storage", "oil_rafinery_v2"] and l["pts"][0][0] == crude["x"] or l["ends"] == ["oil_storage", "oil_rafinery_v2"] and l["pts"][1][0] == crude["x"])]
+    below = ref["y"] + ref["h"] + 3
+    cx, rx = crude["x"] + crude["w"] / 2, ref["x"] + ref["w"] / 2
+    pts = [[cx, crude["y"] + crude["h"]], [cx, below], [rx, below], [rx, ref["y"] + ref["h"]]]
+    d["links"].append({"kind": "pipe", "pts": [[round(u, 1), round(v, 1)] for u, v in pts], "from": crude["name"], "to": ref["name"], "ends": ["oil_storage", "oil_rafinery_v2"],
+                       "m": round(sum(math.dist(p, q) for p, q in zip(pts, pts[1:])), 1)})
+
+
+crude_pipe(DIST[-1])
 
 DIST.append(district("light", "Light industry and vehicle production", "industry", [
     ("fabric_factory", FC["fabric_factory"], "fabric"), ("clothing_factory", FC["clothing_factory"], "clothes"),
@@ -1126,10 +1145,11 @@ for d in DIST:
 
 # second sites for populations above the plan, up to 100,000: offset (dx, dy) from the first site
 SECOND = {"sewage_outlet": (20, -160), "centre": (0, 420), "water": (0, -400), "sewage": (0, -300), "waste": (0, 200), "food": (0, 140), "farmland": (0, -950),
-          "materials": (0, 220), "oil": (0, 340), "oilfield": (0, 120), "light": (0, 330), "heavy": (1080, 1250), "heavy_station": (1080, 1250), "mine_station": (1080, 1250), "coal": (0, -300)}
+          "materials": (0, 220), "oil": (0, 340), "oilfield": (0, None), "light": (0, 330), "heavy": (1080, 1250), "heavy_station": (1080, 1250), "mine_station": (1080, 1250), "coal": (0, -300)}
 for d in DIST:
     if d["id"] in SECOND:
         (x, y), (dx, dy) = d["instances"][0]["origin"], SECOND[d["id"]]
+        dy = d["size"][1] + 20 if dy is None else dy                       # right under the first site
         d["instances"].append({"id": d["id"] + "2", "origin": [x + dx, y + dy], "reserve": True})
 
 _hv = next(d for d in DIST if d["id"] == "heavy")
@@ -1418,7 +1438,7 @@ def rail_node(i):
     return {**n, "port": [round(n["rect"]["x"] + d["rail_entry"][0], 1), round(n["rect"]["y"] + d["rail_entry"][1], 1)]}
 
 
-for a, b in [("somhasca", "logistics"), ("logistics", "oil"), ("logistics", "heavy"), ("coal", "coal2"), ("logistics", "centre"), ("oil", "west_export"), ("oil", "light"), ("oil", "oil2"), ("heavy", "heavy2"), ("light", "light2")]:
+for a, b in [("somhasca", "logistics"), ("logistics", "oil"), ("logistics", "heavy"), ("coal", "coal2"), ("logistics", "centre"), ("oil", "west_export"), ("oil", "light"), ("oil", "oil2"), ("heavy", "heavy2"), ("light", "light2"), ("oilfield", "oil"), ("oilfield", "oilfield2")]:
     na, nb = rail_node(a), rail_node(b)
     NET["rail"].append({"from": a, "to": b, "pts": (add_grid_line(na["port"]), add_grid_line(nb["port"]), around(na["port"], nb["port"], rail=True))[2]})
 

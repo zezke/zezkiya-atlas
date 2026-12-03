@@ -123,10 +123,12 @@ beginning", "You're overfocussing on that achievement, relax"), and Claude's pro
 | 21 | Map redesign (2026-12-02, "yes to both"): mines and pumpjacks on their deposits, coal mining a district of its own, districts closer to the homes, direct roads, at most four jobs per bus seat. |
 | 22 | Passenger trains to the heavy industry: "despite your solid advice I want trains" (2026-12-02). Bus stops: every workplace within walking distance of one. |
 | 23 | Gravel for the chemical plants is imported through Somhasca until a gravel deposit is found: "Import for now" (2026-12-03). |
+| 24 | Crude oil from the oil field to the refinery by train, not by pipeline or ship: "Train it is then" (2026-12-03). A pipeline needs pipes longer than 337 m; a ship needs pipes too and the river's navigability is unknown. |
 
 ## Site requests (2026-12-02)
 
 - Population slider: from 1,000 to 100,000.
+- Slider by microdistrict instead of per 1,000, and explain what needs building compared with one microdistrict fewer (2026-12-03).
 - Map full width; show which kind of vehicle to add to each building.
 - Unemployment within 5–20% at every population; industry follows the workers. In the main town food comes before secret police, and building materials come last (realistic mode is off, so they are optional).
 

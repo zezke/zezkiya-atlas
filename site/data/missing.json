@@ -347,13 +347,32 @@
    "rank": 36,
    "id": "ind.pipeline_chain",
    "item": "How oil pipes join over a long distance",
-   "detail": "A liquid pipe is at most 337 m (574 m with research). The oil field is about 2 km from the refinery; how several pipes join (pump, storage or junction) is not in docs/.",
+   "detail": "A liquid pipe is at most 337 m (574 m with research). The oil field is about 2 km from the refinery; how several pipes join (pump, storage or junction) is not in docs/. Crude oil now goes by train (decision 24), so this only matters for a pipeline later.",
    "blocks": [
-    "pipeline from the oil field to the refinery"
+    "a pipeline from the oil field to the refinery (instead of the oil train)",
+    "moving oil by ship (harbour about 500-630 m from both sites)"
    ]
   },
   {
    "rank": 37,
+   "id": "ind.pipe_merge",
+   "item": "How many pumpjacks can feed one oil storage",
+   "detail": "Each pumpjack has one pipe output; the oil storage (1,500 t) has 2 pipe inputs. docs/ does not say whether pipes can join (one pipe from several pumpjacks) or what else collects their oil. Alternative in the game files: pumpjacks also have a road connection, so tanker trucks could collect the oil.",
+   "blocks": [
+    "the pipes from the pumpjacks to the oil field's storage"
+   ]
+  },
+  {
+   "rank": 38,
+   "id": "rail.train_longer_than_station",
+   "item": "Can a train longer than its loading station load?",
+   "detail": "The oil loading & unloading station is about 50 m long (game model), room for a locomotive and one tanker. The atlas sizes trains to fit their stations, so the oil, fuel and bitumen lines need many short trains (7, 3 and 2 at 50,000). docs/ does not say whether a longer train still loads and unloads, or whether two stations can stand in a row.",
+   "blocks": [
+    "train length and count on TRAIN OIL 1, TRAIN FUEL 1 and TRAIN BITUMEN 1"
+   ]
+  },
+  {
+   "rank": 39,
    "id": "poll.coal_mine",
    "item": "Pollution distance of coal mines and heavy plants",
    "detail": "docs/ gives distances for iron mines, refineries and chemicals, not for coal mines, coal processing, steel mills or coal power plants. Coal mines are treated like iron mines (same pollution tags in the game files, inferred); the other heavy plants stand at least 1,000 m from homes.",
@@ -362,7 +381,7 @@
    ]
   },
   {
-   "rank": 38,
+   "rank": 40,
    "id": "rail.road_crossing",
    "item": "How roads cross railways",
    "detail": "Whether a road may cross a railway on the level, and what it needs (a crossing piece, signals), is not in docs/. The atlas marks each place where a trunk road crosses a railway.",
@@ -371,7 +390,7 @@
    ]
   },
   {
-   "rank": 39,
+   "rank": 41,
    "id": "rail.signal_spacing",
    "item": "Where exactly to put each signal",
    "detail": "docs/ explains what signals do, not how far apart; that depends on train lengths and the track as laid in the game. The atlas says which signals go at each junction, not their exact spot.",

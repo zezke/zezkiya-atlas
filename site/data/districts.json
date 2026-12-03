@@ -8390,7 +8390,7 @@
    "kind": "industry",
    "size": [
     440,
-    97.0
+    184.7
    ],
    "instances": [
     {
@@ -8404,7 +8404,7 @@
      "id": "oilfield2",
      "origin": [
       10890,
-      13540
+      13624.7
      ],
      "reserve": true
     }
@@ -8829,6 +8829,56 @@
      "h": 29.5,
      "rot": 0,
      "role": "oil"
+    },
+    {
+     "ref": "rail_pumping_station",
+     "name": "Oil/fuel loading & unloading",
+     "x": 10.0,
+     "y": 93.0,
+     "w": 49.9,
+     "h": 27.7,
+     "rot": 0,
+     "role": "rail"
+    },
+    {
+     "ref": "oil_storage",
+     "name": "Oil/fuel storage",
+     "x": 14.2,
+     "y": 132.7,
+     "w": 41.6,
+     "h": 36.0,
+     "rot": 0,
+     "role": "storage"
+    },
+    {
+     "ref": "eletric_substation",
+     "name": "Electric substation",
+     "x": 40,
+     "y": 124,
+     "w": 8.6,
+     "h": 5.9,
+     "rot": 0,
+     "role": "utility"
+    },
+    {
+     "ref": "eletric_switch_high_big",
+     "name": "High-voltage switch 6x",
+     "x": 68,
+     "y": 93,
+     "w": 37.9,
+     "h": 23.3,
+     "rot": 90,
+     "role": "power"
+    },
+    {
+     "ref": "eletric_transformator",
+     "name": "Power transformer",
+     "x": 64,
+     "y": 120,
+     "w": 53.5,
+     "h": 23.3,
+     "rot": 90,
+     "role": "power"
     }
    ],
    "roads": [
@@ -8883,13 +8933,39 @@
        87.0
       ]
      ]
+    },
+    {
+     "surface": "asphalt road",
+     "pts": [
+      [
+       0,
+       174.7
+      ],
+      [
+       440,
+       174.7
+      ]
+     ]
+    },
+    {
+     "surface": "asphalt road",
+     "pts": [
+      [
+       0,
+       87.0
+      ],
+      [
+       0,
+       174.7
+      ]
+     ]
     }
    ],
    "paths": [],
    "flows": [
     {
      "out": "crude oil",
-     "to": "oil and chemicals (pipeline)"
+     "to": "oil and chemicals (by rail, TRAIN OIL 1)"
     }
    ],
    "notes": [
@@ -8908,9 +8984,12 @@
      ]
     },
     {
-     "text": "The pipes to the refinery are not drawn: a liquid pipe is at most 337 m long, so a pipeline this far takes several, and how they join is not in docs/.",
+     "text": "Crude oil goes by train (decision 24): pumpjacks -> pipes -> oil storage -> pipe -> oil loading station on the track. The pipes from the pumpjacks are not drawn: the storage has 2 pipe inputs for these pumpjacks, and how their pipes join is not in docs/. A pipeline to the refinery (about 2 km) would need pipes longer than 337 m, and how they join is not in docs/.",
      "facts": [
-      "ind.pipe_max"
+      "ind.pipe_max",
+      "gamefiles.pumpjack_pipe",
+      "gamefiles.rail_pumping_station",
+      "gamefiles.oil_storage_pipes"
      ]
     }
    ],
@@ -8918,7 +8997,221 @@
     0,
     4.0
    ],
+   "rails": [
+    {
+     "pts": [
+      [
+       0,
+       103.3
+      ],
+      [
+       59.9,
+       103.3
+      ]
+     ]
+    }
+   ],
+   "rail_entry": [
+    0,
+    103.3
+   ],
+   "links": [
+    {
+     "kind": "pipe",
+     "pts": [
+      [
+       35.0,
+       132.7
+      ],
+      [
+       35.0,
+       126.7
+      ],
+      [
+       35.0,
+       126.7
+      ],
+      [
+       35.0,
+       120.7
+      ]
+     ],
+     "from": "Oil/fuel storage",
+     "to": "Oil/fuel loading & unloading",
+     "ends": [
+      "oil_storage",
+      "rail_pumping_station"
+     ],
+     "m": 12.0
+    }
+   ],
    "supply": [
+    {
+     "kind": "hv",
+     "segments": [
+      [
+       [
+        0.0,
+        4.0
+       ],
+       [
+        0.0,
+        45.5
+       ]
+      ],
+      [
+       [
+        0.0,
+        45.5
+       ],
+       [
+        0.0,
+        87.0
+       ]
+      ],
+      [
+       [
+        0.0,
+        87.0
+       ],
+       [
+        0.0,
+        126.95
+       ]
+      ],
+      [
+       [
+        0.0,
+        87.0
+       ],
+       [
+        34.95,
+        87.0
+       ]
+      ],
+      [
+       [
+        0.0,
+        126.95
+       ],
+       [
+        0.0,
+        174.7
+       ]
+      ],
+      [
+       [
+        0.0,
+        174.7
+       ],
+       [
+        35.0,
+        174.7
+       ]
+      ],
+      [
+       [
+        34.95,
+        87.0
+       ],
+       [
+        86.95,
+        87.0
+       ]
+      ],
+      [
+       [
+        35.0,
+        174.7
+       ],
+       [
+        90.75,
+        174.7
+       ]
+      ],
+      [
+       [
+        86.95,
+        87.0
+       ],
+       [
+        87.0,
+        104.7
+       ]
+      ],
+      [
+       [
+        90.75,
+        174.7
+       ],
+       [
+        90.8,
+        131.7
+       ]
+      ]
+     ],
+     "targets": 2,
+     "reached": 2,
+     "through": []
+    },
+    {
+     "kind": "power",
+     "segments": [
+      [
+       [
+        0.0,
+        126.95
+       ],
+       [
+        0.0,
+        174.7
+       ]
+      ],
+      [
+       [
+        0.0,
+        126.95
+       ],
+       [
+        44.3,
+        127.0
+       ]
+      ],
+      [
+       [
+        0.0,
+        174.7
+       ],
+       [
+        35.0,
+        174.7
+       ]
+      ],
+      [
+       [
+        35.0,
+        174.7
+       ],
+       [
+        90.75,
+        174.7
+       ]
+      ],
+      [
+       [
+        90.75,
+        174.7
+       ],
+       [
+        90.8,
+        131.7
+       ]
+      ]
+     ],
+     "targets": 1,
+     "reached": 1,
+     "through": []
+    },
     {
      "kind": "water",
      "segments": [],
@@ -8935,7 +9228,7 @@
     }
    ],
    "totals": {
-    "buildings": 42,
+    "buildings": 47,
     "staff_per_shift": 0,
     "residents": 0
    }
@@ -9128,6 +9421,16 @@
      "role": "storage"
     },
     {
+     "ref": "oil_storage",
+     "name": "Oil/fuel storage",
+     "x": 317.3,
+     "y": 173.9,
+     "w": 41.6,
+     "h": 36.0,
+     "rot": 180,
+     "role": "crude oil storage"
+    },
+    {
      "ref": "busstop",
      "name": "Bus stop",
      "x": 120,
@@ -9140,7 +9443,7 @@
     {
      "ref": "busstop",
      "name": "Bus stop",
-     "x": 390,
+     "x": 540,
      "y": 288,
      "w": 32.0,
      "h": 20.4,
@@ -9292,7 +9595,7 @@
    "flows": [
     {
      "in": "crude oil",
-     "from": "oil field (pipeline)"
+     "from": "oil field (by rail, TRAIN OIL 1)"
     },
     {
      "in": "gravel for the chemical plants",
@@ -9336,6 +9639,13 @@
      "facts": [
       "ind.refinery_trains",
       "ind.pipe_max"
+     ]
+    },
+    {
+     "text": "Crude oil arrives by train at the same loading & unloading station -> pipe -> a third storage, for crude oil only -> pipe -> refinery (decision 24). A storage tank holds one liquid at a time.",
+     "facts": [
+      "ind.refinery_trains",
+      "gamefiles.rail_pumping_station"
      ]
     }
    ],
@@ -9422,6 +9732,34 @@
      "kind": "pipe",
      "pts": [
       [
+       338.1,
+       173.9
+      ],
+      [
+       338.1,
+       167.9
+      ],
+      [
+       544.1,
+       167.9
+      ],
+      [
+       544.1,
+       161.9
+      ]
+     ],
+     "from": "Oil/fuel storage",
+     "to": "Oil/fuel loading & unloading",
+     "ends": [
+      "oil_storage",
+      "rail_pumping_station"
+     ],
+     "m": 218.0
+    },
+    {
+     "kind": "pipe",
+     "pts": [
+      [
        548.4,
        191.9
       ],
@@ -9457,6 +9795,34 @@
       "oil_rafinery_v2"
      ],
      "m": 12.0
+    },
+    {
+     "kind": "pipe",
+     "pts": [
+      [
+       338.1,
+       209.9
+      ],
+      [
+       338.1,
+       312.8
+      ],
+      [
+       480.4,
+       312.8
+      ],
+      [
+       480.4,
+       309.8
+      ]
+     ],
+     "from": "Oil/fuel storage",
+     "to": "Oil refinery",
+     "ends": [
+      "oil_storage",
+      "oil_rafinery_v2"
+     ],
+     "m": 248.2
     }
    ],
    "bus_m": 526.1,
@@ -9686,7 +10052,7 @@
         128.2
        ],
        [
-        379.3,
+        338.1,
         128.2
        ]
       ],
@@ -9728,6 +10094,16 @@
        [
         365.0,
         66.1
+       ]
+      ],
+      [
+       [
+        338.1,
+        128.2
+       ],
+       [
+        379.3,
+        128.2
        ]
       ],
       [
@@ -9984,7 +10360,7 @@
         128.2
        ],
        [
-        379.3,
+        338.1,
         128.2
        ]
       ],
@@ -10026,6 +10402,16 @@
        [
         365.0,
         66.1
+       ]
+      ],
+      [
+       [
+        338.1,
+        128.2
+       ],
+       [
+        379.3,
+        128.2
        ]
       ],
       [
@@ -10215,7 +10601,7 @@
     }
    ],
    "totals": {
-    "buildings": 23,
+    "buildings": 24,
     "staff_per_shift": 1100,
     "residents": 0
    }
@@ -14361,11 +14747,11 @@
      ],
      [
       11950,
-      13517.0
+      13604.7
      ],
      [
       10890,
-      13517.0
+      13604.7
      ],
      [
       10890,
@@ -14648,20 +15034,6 @@
     ]
    },
    {
-    "from": "oilfield",
-    "to": "oilfield2",
-    "pts": [
-     [
-      10890,
-      13424.0
-     ],
-     [
-      10890,
-      13544.0
-     ]
-    ]
-   },
-   {
     "from": "food",
     "to": "food2",
     "pts": [
@@ -14718,6 +15090,20 @@
      [
       16250,
       15794.0
+     ]
+    ]
+   },
+   {
+    "from": "oilfield",
+    "to": "oilfield2",
+    "pts": [
+     [
+      10890,
+      13424.0
+     ],
+     [
+      10890,
+      13628.7
      ]
     ]
    },
@@ -15702,6 +16088,28 @@
     ]
    },
    {
+    "from": "food",
+    "to": "oilfield",
+    "pts": [
+     [
+      11950,
+      14865.4
+     ],
+     [
+      11950,
+      13604.7
+     ],
+     [
+      10890,
+      13604.7
+     ],
+     [
+      10890,
+      13424.0
+     ]
+    ]
+   },
+   {
     "from": "waste",
     "to": "heavy",
     "pts": [
@@ -15860,6 +16268,20 @@
      [
       16250,
       15794.0
+     ]
+    ]
+   },
+   {
+    "from": "oilfield",
+    "to": "oilfield2",
+    "pts": [
+     [
+      10890,
+      13424.0
+     ],
+     [
+      10890,
+      13628.7
      ]
     ]
    },
@@ -18008,6 +18430,42 @@
     ]
    },
    {
+    "from": "oilfield",
+    "to": "oil",
+    "pts": [
+     [
+      10890,
+      13523.3
+     ],
+     [
+      10890,
+      15560
+     ],
+     [
+      11450,
+      15560
+     ],
+     [
+      11450,
+      15704.5
+     ]
+    ]
+   },
+   {
+    "from": "oilfield",
+    "to": "oilfield2",
+    "pts": [
+     [
+      10890,
+      13523.3
+     ],
+     [
+      10890,
+      13728.0
+     ]
+    ]
+   },
+   {
     "from": "heavy",
     "to": "coal",
     "pts": [
@@ -18144,18 +18602,33 @@
    {
     "kind": "junction",
     "pt": [
+     11450.0,
+     15560.0
+    ],
+    "tracks": [
+     "oilfield–oil",
+     "oil–west_export"
+    ],
+    "ways": 3,
+    "near": "oil",
+    "id": "J4"
+   },
+   {
+    "kind": "junction",
+    "pt": [
      11450,
      15704.5
     ],
     "tracks": [
      "logistics–oil",
+     "oilfield–oil",
      "oil–light",
      "oil–oil2",
      "oil–west_export"
     ],
     "ways": 3,
     "near": "oil",
-    "id": "J4"
+    "id": "J5"
    },
    {
     "kind": "junction",
@@ -18169,7 +18642,7 @@
     ],
     "ways": 3,
     "near": "centre2",
-    "id": "J5"
+    "id": "J6"
    },
    {
     "kind": "junction",
@@ -18183,7 +18656,7 @@
     ],
     "ways": 3,
     "near": "logistics",
-    "id": "J6"
+    "id": "J7"
    },
    {
     "kind": "junction",
@@ -18199,7 +18672,7 @@
     ],
     "ways": 3,
     "near": "logistics",
-    "id": "J7"
+    "id": "J8"
    },
    {
     "kind": "crossing",
@@ -18228,6 +18701,20 @@
     "ways": 4,
     "near": "heavy",
     "id": "X2"
+   },
+   {
+    "kind": "crossing",
+    "pt": [
+     10890.0,
+     15009.4
+    ],
+    "tracks": [
+     "oilfield–oil",
+     "oil–west_export"
+    ],
+    "ways": 4,
+    "near": "food2",
+    "id": "X3"
    },
    {
     "kind": "road",
@@ -19274,7 +19761,7 @@
     "x": 10890,
     "y": 13420,
     "w": 440,
-    "h": 97.0
+    "h": 184.7
    },
    "town": null,
    "port": [
@@ -19287,19 +19774,19 @@
    "district": "oilfield",
    "pt": [
     10890,
-    13544.0
+    13628.7
    ],
    "rect": {
     "x": 10890,
-    "y": 13540,
+    "y": 13624.7,
     "w": 440,
-    "h": 97.0
+    "h": 184.7
    },
    "town": null,
    "reserve": true,
    "port": [
     10890,
-    13544.0
+    13628.7
    ]
   },
   {
@@ -20500,7 +20987,7 @@
     "rail.crossing_chain"
    ],
    "status": "pass",
-   "detail": "7 junctions, 2 crossings of two railways, 18 crossings with a road",
+   "detail": "8 junctions, 3 crossings of two railways, 18 crossings with a road",
    "district": null
   },
   {
@@ -20860,6 +21347,17 @@
    "status": "pass",
    "detail": "11 buildings, 1 substation, 0 direct (F1-grid alignment not modelled)",
    "district": "materials"
+  },
+  {
+   "id": "supply.power.oilfield",
+   "rule": "every building that uses power is inside a eletric_substation range box (498 m) or has its own connection",
+   "facts": [
+    "elec.substation_range",
+    "gamefiles.direct_connections"
+   ],
+   "status": "pass",
+   "detail": "1 building, 1 substation, 0 direct (F1-grid alignment not modelled)",
+   "district": "oilfield"
   },
   {
    "id": "supply.power.oil",
@@ -21337,6 +21835,26 @@
    "district": "materials"
   },
   {
+   "id": "route.hv.oilfield",
+   "rule": "a high-voltage line reaches every building it should",
+   "facts": [
+    "infra.power_chain"
+   ],
+   "status": "pass",
+   "detail": "0 run through a building; 2 of 2 reached along roads and footpaths",
+   "district": "oilfield"
+  },
+  {
+   "id": "route.power.oilfield",
+   "rule": "a medium-voltage line reaches every building it should",
+   "facts": [
+    "infra.power_chain"
+   ],
+   "status": "pass",
+   "detail": "0 run through a building; 1 of 1 reached along roads and footpaths",
+   "district": "oilfield"
+  },
+  {
    "id": "route.hv.oil",
    "rule": "a high-voltage line reaches every building it should",
    "facts": [
@@ -21698,6 +22216,29 @@
    "district": "materials"
   },
   {
+   "id": "grid.oilfield",
+   "rule": "a high-voltage switch, and one transformer per 6 substations (each substation has its own medium-voltage line)",
+   "facts": [
+    "elec.transformer",
+    "elec.switch",
+    "elec.substation_no_through"
+   ],
+   "status": "pass",
+   "detail": "1 substations, 1 transformer(s), 1 switch(es)",
+   "district": "oilfield"
+  },
+  {
+   "id": "load.oilfield",
+   "rule": "known load per substation at most 2.35 MW (its medium-voltage line)",
+   "facts": [
+    "elec.substation_capacity",
+    "check.eletric_mw"
+   ],
+   "status": "pass",
+   "detail": "highest 0.00 MW",
+   "district": "oilfield"
+  },
+  {
    "id": "grid.oil",
    "rule": "a high-voltage switch, and one transformer per 6 substations (each substation has its own medium-voltage line)",
    "facts": [
@@ -21851,7 +22392,7 @@
     "gamefiles.hv_switch_6"
    ],
    "status": "pass",
-   "detail": "46 switches, 45 lines between them",
+   "detail": "48 switches, 47 lines between them",
    "district": null
   },
   {
@@ -21881,6 +22422,32 @@
    "district": "logistics"
   },
   {
+   "id": "rail.oilfield",
+   "rule": "the railway only runs through buildings that have a track of their own",
+   "facts": [],
+   "status": "pass",
+   "detail": "1 buildings on the track",
+   "district": "oilfield"
+  },
+  {
+   "id": "links.oilfield",
+   "rule": "conveyors, pipes and direct connections do not run through buildings",
+   "facts": [],
+   "status": "pass",
+   "detail": "1 drawn",
+   "district": "oilfield"
+  },
+  {
+   "id": "link.pipe.oilfield",
+   "rule": "each pipe at most 337 m",
+   "facts": [
+    "ind.pipe_max"
+   ],
+   "status": "pass",
+   "detail": "longest 12 m",
+   "district": "oilfield"
+  },
+  {
    "id": "rail.oil",
    "rule": "the railway only runs through buildings that have a track of their own",
    "facts": [],
@@ -21893,7 +22460,7 @@
    "rule": "conveyors, pipes and direct connections do not run through buildings",
    "facts": [],
    "status": "pass",
-   "detail": "4 drawn",
+   "detail": "6 drawn",
    "district": "oil"
   },
   {
@@ -21903,7 +22470,7 @@
     "ind.pipe_max"
    ],
    "status": "pass",
-   "detail": "longest 164 m",
+   "detail": "longest 248 m",
    "district": "oil"
   },
   {
@@ -22380,7 +22947,7 @@
     "poll.standoff.500a"
    ],
    "status": "pass",
-   "detail": "42 on site oilfield2, the closest 2033 m from a home",
+   "detail": "42 on site oilfield2, the closest 1973 m from a home",
    "district": "oilfield"
   },
   {

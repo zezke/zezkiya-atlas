@@ -32,7 +32,8 @@ export function lineMaker({ D, F, V, B }) {
   const wagon = type => rail.filter(x => tag(x, "$TYPE")[0] === "VEHICLETYPE_RAIL_VAGON" && tag(x, "$RESOURCE_TRANSPORT_TYPE")[0] === type).sort((a, b) => tag(b, "$RESOURCE_CAPACITY")[0] - tag(a, "$RESOURCE_CAPACITY")[0])[0];
   const bld = new Map(B.buildings.map(b => [b.id, b]));
   const perDay = (ref, key, res) => (bld.get(ref)?.tags[key] || []).filter(x => x[0] === res).reduce((t, x) => t + x[1], 0) * (bld.get(ref)?.tags["$WORKERS_NEEDED"]?.[0]?.[0] || 0);
-  const CUSTOMS = fact("stats.customs_length").large, LOAD = Math.round(bld.get("rail_station_rumble_loading_v2").size.width_x);
+  const CUSTOMS = fact("stats.customs_length").large, LOAD = Math.round(bld.get("rail_station_rumble_loading_v2").size.width_x),
+    PUMP = Math.round(bld.get("rail_pumping_station").size.width_x);
   const LINES = [
     { name: "TRAIN COAL 1", from: "coal", to: "heavy", goods: "coal", type: "RESOURCE_TRANSPORT_GRAVEL", at: { coal: "rail_station_rumble_loading_v2", heavy: "rail_station_rumble_unloading_v2" }, maxLen: LOAD,
       t: c => Math.min(c("coal_processing", "$PRODUCTION", "coal"), c("steel_mill_v2", "$CONSUMPTION", "coal") + c("powerplant_coal_v2", "$CONSUMPTION", "coal")) },
@@ -40,8 +41,10 @@ export function lineMaker({ D, F, V, B }) {
       t: c => c("iron_mine", "$PRODUCTION", "rawiron") - c("iron_processing", "$CONSUMPTION", "rawiron") },
     { name: "TRAIN STEEL 1", from: "heavy", to: "somhasca", goods: "steel", type: "RESOURCE_TRANSPORT_OPEN", at: { heavy: "steel_mill_v2" }, maxLen: CUSTOMS,
       t: c => c("steel_mill_v2", "$PRODUCTION", "steel") - c("mechanical_components_factory", "$CONSUMPTION", "steel") },
-    { name: "TRAIN FUEL 1", from: "oil", to: "somhasca", goods: "fuel", type: "RESOURCE_TRANSPORT_OIL", at: { oil: "rail_pumping_station" }, maxLen: CUSTOMS, t: c => c("oil_rafinery_v2", "$PRODUCTION", "fuel") },
-    { name: "TRAIN BITUMEN 1", from: "oil", to: "somhasca", goods: "bitumen", type: "RESOURCE_TRANSPORT_OIL", at: { oil: "rail_pumping_station" }, maxLen: CUSTOMS, t: c => c("oil_rafinery_v2", "$PRODUCTION", "bitumen") },
+    { name: "TRAIN OIL 1", from: "oilfield", to: "oil", goods: "crude oil", type: "RESOURCE_TRANSPORT_OIL", at: { oilfield: "rail_pumping_station", oil: "rail_pumping_station" }, maxLen: PUMP,
+      t: c => c("oil_rafinery_v2", "$CONSUMPTION", "oil") + c("plastics_factory", "$CONSUMPTION", "oil") + c("chemical_plant", "$CONSUMPTION", "oil") },
+    { name: "TRAIN FUEL 1", from: "oil", to: "somhasca", goods: "fuel", type: "RESOURCE_TRANSPORT_OIL", at: { oil: "rail_pumping_station" }, maxLen: Math.min(CUSTOMS, PUMP), t: c => c("oil_rafinery_v2", "$PRODUCTION", "fuel") },
+    { name: "TRAIN BITUMEN 1", from: "oil", to: "somhasca", goods: "bitumen", type: "RESOURCE_TRANSPORT_OIL", at: { oil: "rail_pumping_station" }, maxLen: Math.min(CUSTOMS, PUMP), t: c => c("oil_rafinery_v2", "$PRODUCTION", "bitumen") },
     { name: "TRAIN CARS 1", from: "light", to: "west_export", goods: "new cars", type: "RESOURCE_TRANSPORT_OPEN", at: { light: "spaceforvehicles_big", west_export: "rail_station_cargo2" }, maxLen: CUSTOMS, t: () => null, when: "production_vehicle" },
   ];
   /** countOf(ref): buildings in the plan; used: ids of districts' sites in use. */

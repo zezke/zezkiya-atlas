@@ -275,3 +275,20 @@ test("trainRoute: west along the middle corridor, round, east along the south co
   assert.deepEqual(pts, [[80, 0], [0, 0], [0, 100], [90, 100], [90, 200], [50, 200], [40, 200]]);
   assert.equal(plen(pts), 80 + 100 + 90 + 100 + 40 + 10);
 });
+
+test("stepDiff: one more microdistrict never removes a building", async () => {
+  const { stepDiff, scalePlan } = await import("../site/js/calc.js");
+  const D = JSON.parse(readFileSync(new URL("../site/data/districts.json", import.meta.url)));
+  const md = D.districts.find(d => d.id === "microdistrict"), res = md.buildings.reduce((t, b) => t + (b.residents || 0), 0);
+  let prev = null;
+  for (let n = 1; n <= md.instances.length; n++) {
+    const cur = scalePlan(n * res, D.districts, P), diff = stepDiff(cur, prev);
+    const mdRow = diff.find(d => d.id === "microdistrict");
+    assert.equal(mdRow.sites, 1, `step ${n}: one new microdistrict`);
+    for (const d of diff) {
+      if (d.id === "microdistrict") continue;
+      for (const g of d.groups) assert.ok(g.add > 0, `step ${n}: ${d.id} ${g.ref} ${g.add}`);
+    }
+    prev = cur;
+  }
+});

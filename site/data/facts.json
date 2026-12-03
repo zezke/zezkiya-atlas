@@ -7342,6 +7342,69 @@
    "notes": "Confirmed as t/day, best case, by my reading (ingame.pumpjack_best)."
   },
   {
+   "id": "gamefiles.pumpjack_pipe",
+   "topic": "gamefiles",
+   "subject": "oil pumpjack",
+   "property": "has a pipe output and a road connection; stores 15 t of oil",
+   "value": 15,
+   "unit": "t",
+   "kind": "game config file",
+   "source": {
+    "file": "docs/game-files/media_soviet/buildings_types/oil_mine.ini",
+    "section": "$CONNECTION_PIPE_OUTPUT",
+    "page": 1
+   },
+   "quote": [
+    "$STORAGE_EXPORT RESOURCE_TRANSPORT_OIL 15",
+    "$CONNECTION_PIPE_OUTPUT"
+   ]
+  },
+  {
+   "id": "gamefiles.rail_pumping_station",
+   "topic": "gamefiles",
+   "subject": "oil/fuel loading & unloading (rail)",
+   "property": "cargo station for liquids on the railway: rail connections, pipe inputs and outputs",
+   "value": null,
+   "unit": null,
+   "kind": "game config file",
+   "source": {
+    "file": "docs/game-files/media_soviet/buildings_types/rail_pumping_station.ini",
+    "section": "$TYPE_CARGO_STATION",
+    "page": 1
+   },
+   "quote": [
+    "$TYPE_CARGO_STATION",
+    "$STORAGE RESOURCE_TRANSPORT_OIL 1",
+    "$CONNECTION_RAIL_ALLOWPASS",
+    "$CONNECTION_PIPE_INPUT",
+    "$CONNECTION_PIPE_OUTPUT"
+   ]
+  },
+  {
+   "id": "gamefiles.oil_storage_pipes",
+   "topic": "gamefiles",
+   "subject": "oil/fuel storage (1,500 t)",
+   "property": "2 pipe inputs, 2 pipe outputs",
+   "value": {
+    "inputs": 2,
+    "outputs": 2,
+    "tonnes": 1500
+   },
+   "kind": "game config file",
+   "source": {
+    "file": "docs/game-files/media_soviet/buildings_types/oil_storage.ini",
+    "section": "$CONNECTION_PIPE_INPUT",
+    "page": 1
+   },
+   "quote": [
+    "$STORAGE RESOURCE_TRANSPORT_OIL 1500",
+    "$CONNECTION_PIPE_INPUT",
+    "$CONNECTION_PIPE_OUTPUT"
+   ],
+   "value_is_derived_from_quote": true,
+   "notes": "Counted: 2 × $CONNECTION_PIPE_INPUT and 2 × $CONNECTION_PIPE_OUTPUT in the file."
+  },
+  {
    "id": "ingame.prefab_unavailable",
    "topic": "ingame",
    "subject": "prefab flats",

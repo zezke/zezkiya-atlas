@@ -2,7 +2,7 @@
 import { $, esc, load, fmt, factLink, factHref } from "./common.js";
 import { zoomable, detail, labels, labelText, hud, hudBoxes } from "./plandraw.js";
 import { lineMaker, isStation, RAIL_STATIONS } from "./lines.js";
-import { scalePlan, neededBuildings, powerLoad, mwhPerDay, textBox, dropOverlaps, perWorkersPerDay, foodChain, buildingYield, fieldYield, pickYield, polylineLength } from "./calc.js";
+import { scalePlan, neededBuildings, powerLoad, mwhPerDay, textBox, dropOverlaps, perWorkersPerDay, stepDiff, foodChain, buildingYield, fieldYield, pickYield, polylineLength } from "./calc.js";
 
 const [D, F, B, V] = await Promise.all([load("data/districts.json"), load("data/facts.json"), load("data/buildings.json"), load("data/vehicles.json")]);
 const fact = new Map(F.facts.map(f => [f.id, f]));
@@ -15,12 +15,15 @@ const P = {
   popPerWorker: v("pop.ratio", "population") / v("pop.ratio", "workers"), workersPerJob: v("evid.workers_x3", "factor"), maxUnemployment: Math.max(...Object.values(v("evid.unemployment_band")).filter(x => typeof x === "number")), minUnemployment: Math.min(...Object.values(v("evid.unemployment_band")).filter(x => typeof x === "number")),
 };
 
-// Population control: range from docs/my-game.md, default my goal; ticks at the two achievements.
+// Population control: whole microdistricts (my request, 2026-12-03); range from docs/my-game.md, default my goal; ticks at the two achievements.
 const GOAL = v("my.goal.population");
 const [POP_MIN, POP_MAX] = v("my.slider.range");
-$("#control").innerHTML = `<label for="pop"><strong>Population</strong></label>
-  <input type="range" id="pop" min="${POP_MIN}" max="${POP_MAX}" step="${POP_MIN}" value="${GOAL}" list="marks">
-  <datalist id="marks"><option value="${v("ach.soviet_society", "pop")}" label="Soviet Society"></option><option value="${GOAL}" label="Soviet Paradise"></option></datalist>
+const MD = D.districts.find(d => d.id === "microdistrict"), MD_RES = MD.buildings.reduce((t, b) => t + (b.residents || 0), 0);
+const nMdFor = pop => Math.max(1, Math.ceil(pop / MD_RES));
+const N_MAX = Math.min(MD.instances.length, nMdFor(POP_MAX));
+$("#control").innerHTML = `<label for="pop"><strong>Microdistricts</strong></label>
+  <input type="range" id="pop" min="${nMdFor(POP_MIN)}" max="${N_MAX}" step="1" value="${nMdFor(GOAL)}" list="marks">
+  <datalist id="marks"><option value="${nMdFor(v("ach.soviet_society", "pop"))}" label="Soviet Society"></option><option value="${nMdFor(GOAL)}" label="Soviet Paradise"></option></datalist>
   <output id="popout" for="pop"></output>`;
 
 const KIND = { farm: "#cfe0a8", residential: "#d9c9a3", civic: "#c27b62", logistics: "#7d8fa3", utility: "#5aa0c8", waste: "#8d969b", industry: "#a86a52", transport: "#6b6b6b" };
@@ -51,6 +54,9 @@ let busCache = null;
 /** Bus and train lines for the plan being shown (lines.js): microdistricts in use, and the jobs of the buildings needed. */
 function linesOf(s) {
   if (busCache?.s === s) return busCache;
+  return busCache = linesFor(s);
+}
+function linesFor(s) {
   const md = D.districts.find(d => d.id === "microdistrict"), spare = s.housed / s.microdistricts / P.popPerWorker / P.workersPerJob - md.buildings.reduce((t, b) => t + (b.staff || 0), 0);
   const jobsAt = new Map(), needAt = new Map();
   for (const d of D.districts) neededBuildings(d, s.districts.find(x => x.id === d.id)).forEach((row, i) => {
@@ -61,8 +67,7 @@ function linesOf(s) {
   const inUse = md.instances.slice(0, s.microdistricts), east = inUse.filter(i => i.town === "east").length;
   const byTrain = [...jobsAt].filter(([id]) => LM.isTrainWork(id)).reduce((t, [, j]) => t + j, 0), busJobs = new Map([...jobsAt].filter(([id]) => !LM.isTrainWork(id)));
   const bus = s.microdistricts ? LM.busLines(inUse.map(i => ({ id: i.id, jobs: spare - (i.town === "east" ? byTrain / east : 0) })), busJobs) : [];
-  busCache = { s, bus, ptrain: LM.passengerLines(jobsAt, activeIds(s)), truck: LM.truckLines(count), train: LM.trainLines(count, activeIds(s)), needAt };
-  return busCache;
+  return { s, bus, ptrain: LM.passengerLines(jobsAt, activeIds(s)), truck: LM.truckLines(count), train: LM.trainLines(count, activeIds(s)), needAt };
 }
 // ---- railway junctions (tools/design_districts.py finds them where the drawn tracks meet; signals from the Ultimate Train Guide)
 const SIGNALS = {
@@ -235,7 +240,7 @@ function busLines(s) {
     <p class="sub">Heavy industry goes by train (decision 22), everything else by bus. Wagons: seats nearest jobs ÷ 3.5 and at least jobs ÷ 4, as many as fit the 160 m platform; trains = 3600 × circuit km ÷ (speed × ${LM.INTERVAL} s) ${factLink("transit.vehicles_formula", "(formula)")}. Time = ${LM.INTERVAL} s wait + ride at top speed from the first station, without stops, so it is a minimum. Citizens wait at most one day ${factLink("jobs.wait_one_day")}. ${Math.round(D.networks.passenger.reach.row1 * 100)} % of the homes in the southern row and ${Math.round(D.networks.passenger.reach.row0 * 100)} % in the northern row can walk to a platform; the others work in the coal mines (by bus) and in the services. Each platform has two tracks; the line is drawn as one.</p>
     <h3>Freight trains</h3>
     ${trains ? `<div class="table-wrap"><table class="data"><thead><tr><th>Line</th><th>Route</th><th>Goods</th><th class="num">A day</th><th class="num">Circuit</th><th>One train</th><th class="num">Trains</th><th class="num">Wagons</th></tr></thead><tbody>${trains}</tbody></table></div>` : `<p class="none">No freight trains at this population.</p>`}
-    <p class="sub">Goods a day: the most the plants can send at full staff (made − used here); how much to sell is open ${`<a href="missing.html#m-export.amounts">(missing data)</a>`}. Wagons = 60 × t a day × circuit km ÷ (speed × t per wagon) ${factLink("cargo.vehicles_formula", "(formula)")}, rounded up; trains = wagons ÷ wagons that fit, with the locomotive, in the shorter of the stations checked (customs ${v("stats.customs_length", "large")} m ${factLink("stats.customs_length")}, aggregate loading station). These are minimums: full trains, top speed, no waiting or gradients.
+    <p class="sub">Goods a day: the most the plants can send at full staff (made − used here); how much to sell is open ${`<a href="missing.html#m-export.amounts">(missing data)</a>`}. Wagons = 60 × t a day × circuit km ÷ (speed × t per wagon) ${factLink("cargo.vehicles_formula", "(formula)")}, rounded up; trains = wagons ÷ wagons that fit, with the locomotive, in the shorter of the stations checked (customs ${v("stats.customs_length", "large")} m ${factLink("stats.customs_length")}, aggregate loading station, oil loading station ${Math.round(B.buildings.find(b => b.id === "rail_pumping_station").size.width_x)} m from its game model). Whether a train longer than its station still loads is not in docs/ <a href="missing.html#m-rail.train_longer_than_station">(missing data)</a>; if it does, the oil lines need far fewer trains. These are minimums: full trains, top speed, no waiting or gradients.
     Locomotive: the fastest diesel for roubles in ${LM.YEAR}, wagon: the biggest for that cargo (my choice; lengths from the game's bbox.bin, buffers included). Whether the locomotive can pull that many wagons is not checked. Densities are 100 % ${factLink("density.bulk")}. How many cars fit a flatcar is not in docs/.</p>
     <h3>Imports by truck</h3>
     ${L.truck.length ? `<div class="table-wrap"><table class="data"><thead><tr><th>Line</th><th>Route</th><th>Goods</th><th class="num">A day</th><th class="num">Circuit</th><th>Truck</th><th class="num">Trucks</th></tr></thead><tbody>${L.truck.map(l => `<tr><td><strong>${esc(l.name)}</strong></td><td>${esc(LM.route(l))}</td><td>${esc(l.goods)}</td><td class="num">${fmt(l.tonnes, 1)} t</td><td class="num">${fmt(l.circuit, 1)} km</td><td>${esc(l.truck.name.trim())} <span class="sub">${l.truck.tags["$RESOURCE_CAPACITY"][0][0]} t, ${l.truck.tags["$MOVEMENT_SPEED"][0][0]} km/h</span></td><td class="num">${l.n}</td></tr>`).join("")}</tbody></table></div>` : `<p class="none">No imports by truck at this population.</p>`}
@@ -365,9 +370,9 @@ function counts(s) {
 }
 
 $("#rules").innerHTML = `<ul>
-  <li>Microdistricts = population ÷ ${fmt(s0().housed / Math.max(1, s0().microdistricts), 0)} residents each, rounded up ${factLink("check.residents_tag", "(residents per block)")}.</li>
+  <li>The slider moves one microdistrict at a time: population = microdistricts × ${fmt(MD_RES, 0)} residents ${factLink("check.residents_tag", "(residents per block)")}. Your goal of ${fmt(GOAL, 0)} needs ${nMdFor(GOAL)}; Soviet Society (${fmt(v("ach.soviet_society", "pop"), 0)}) needs ${nMdFor(v("ach.soviet_society", "pop"))}.</li>
   <li>Water wells = water per day ÷ ${wellOutput} m³ per big well (or your corrected yield) ${factLink("water.per_100_citizens", "(decision 1)")}; water treatment = population ÷ ${fmt(P.wtpBigPop)} ${factLink("water.wtp_big_pop")}; sewage = big plants (${fmt(P.stpBigPop)}) plus a small one (${fmt(P.stpSmallPop)}) ${factLink("water.stp_big_pop")}.</li>
-  <li>Industry and waste buildings = their count in the 50,000 plan × population ÷ ${fmt(D.summary.residents)}, rounded up, as far as there are workers: the plan grows in steps of 1,000 and never loses a building; each town adds jobs, in order, as long as unemployment stays at ${P.minUnemployment} % or more, and skips ahead in the order only when it would be above ${P.maxUnemployment} % ${factLink("evid.unemployment_band")}.
+  <li>Industry and waste buildings = their count in the 50,000 plan × population ÷ ${fmt(D.summary.residents)}, rounded up, as far as there are workers: the plan is worked out in steps of 1,000 citizens up to the slider and never loses a building; each town adds jobs, in order, as long as unemployment stays at ${P.minUnemployment} % or more, and skips ahead in the order only when it would be above ${P.maxUnemployment} % ${factLink("evid.unemployment_band")}.
     Main town (food first and building materials last are my choices): food, secret police, waste, clothes, wood and chemicals, universities, recycling, refinery, plastics, electronics, vehicles, airport, car dealer, building materials. East town: whole steel lines, then extra iron and coal mines for export ${factLink("evid.expand_with_industry")}.</li>
   <li>Food-chain factories = city need ÷ <a href="#yields">yield</a>; chemical plants, woodcutting posts and pumpjacks = what the plants use ÷ yield; fields = both ÷ yield; rounded up.</li>
   <li>Above the plan a second site of each growing district comes into use, with only the buildings that are needed; pumps, water towers and outlets come once per site.</li>
@@ -376,13 +381,35 @@ $("#rules").innerHTML = `<ul>
   <li>Distribution offices are drawn from the start, but need research first ${factLink("gamefiles.do_research")}: until then trucks and trains run on lines ${factLink("dist.first_trains")}.</li>
   <li>Workers = population ÷ 1.5 ${factLink("pop.ratio")}; workers needed = jobs × 3 ${factLink("evid.workers_x3")}.</li></ul>`;
 
-function s0() { return scalePlan(GOAL, D.districts, P); }
+// ---- what one more microdistrict needs (stepDiff in calc.js)
+function step(s, prev, n) {
+  const inst = MD.instances[n - 1], town = inst.town === "east" ? "east town, by the heavy industry" : "main town, by Somhasca";
+  const rows = stepDiff(s, prev).filter(d => d.id !== "microdistrict").map(d => `<tr><td><a href="districts/${d.id}.html">${esc(d.name)}</a></td>
+      <td class="num">${d.sites > 0 ? `+${d.sites}` : ""}</td>
+      <td>${d.groups.map(g => `${g.add > 0 ? "+" : ""}${g.add} × ${esc(g.name)}`).join(", ") || "—"}</td></tr>`).join("");
+  // buses: totals per model (line names are shared out again at every step); trains and trucks: per line
+  const buses = x => { const m = new Map(); for (const l of linesFor(x).bus) m.set(l.bus.name, (m.get(l.bus.name) || 0) + l.n); return m; };
+  const others = x => { const L = linesFor(x); return new Map([...L.ptrain, ...L.train, ...L.truck].map(l => [l.name, LM.vehicles(l)])); };
+  const ba = buses(s), bb = prev ? buses(prev) : new Map(), nb = x => x ? linesFor(x).bus.length : 0;
+  const busDiff = [...new Set([...ba.keys(), ...bb.keys()])].map(k => [k, (ba.get(k) || 0) - (bb.get(k) || 0)]).filter(([, n]) => n).map(([k, n]) => `${n > 0 ? "+" : ""}${n} × ${esc(k)}`);
+  const a = others(s), b = prev ? others(prev) : new Map();
+  const lines = [`<li><strong>Buses</strong>: ${nb(prev)} → ${nb(s)} lines; ${busDiff.join(", ") || "same buses"} (see <a href="#buses">Getting to work</a> for the lines)</li>`]
+    .concat([...a].filter(([k, x]) => b.get(k) !== x).map(([k, x]) => `<li><strong>${esc(k)}</strong>: ${b.has(k) ? `${esc(b.get(k))} → ` : "new line, "}${esc(x)}</li>`)).join("");
+  const d = (k, f = 0) => prev ? `${s[k] - prev[k] >= 0 ? "+" : ""}${fmt(s[k] - prev[k], f)}` : fmt(s[k], f);
+  $("#step").innerHTML = `<p>Microdistrict ${n} is <strong>${esc(inst.id)}</strong> (${town}): ${prev ? `+${fmt(MD_RES, 0)} citizens over ${n - 1} microdistricts` : `the first ${fmt(MD_RES, 0)} citizens`}.
+      Workers ${d("workers")}, jobs per shift ${d("jobs")}, unemployment ${s.unemploymentPct === null ? "—" : fmt(s.unemploymentPct, 1) + " %"}${prev && prev.unemploymentPct !== null ? ` (was ${fmt(prev.unemploymentPct, 1)} %)` : ""}.</p>
+    ${rows ? `<div class="table-wrap"><table class="data"><thead><tr><th>District</th><th class="num">Sites in use</th><th>Buildings to add</th></tr></thead><tbody>${rows}</tbody></table></div>` : "<p>No other buildings: the jobs already there are enough.</p>"}
+    ${lines ? `<p><strong>Lines and vehicles</strong></p><ul class="steplines">${lines}</ul>` : ""}
+    <p class="sub">Compared with the plan for ${n - 1} microdistricts, using the same rules as the rest of the page (<a href="#rules">How it scales</a>). The plan never loses a building as it grows. Bus lines are shared out again at every step, so their names can move; the bus totals per model are what to buy or move (a minus means a bus is freed for another line).</p>`;
+}
+function s0() { return scalePlan(nMdFor(GOAL) * MD_RES, D.districts, P); }
 let zoomer = null;
 function update() {
-  const pop = +$("#pop").value;
-  $("#popout").textContent = fmt(pop, 0);
+  const n = +$("#pop").value, pop = n * MD_RES;
+  $("#popout").textContent = `${n} × ${fmt(MD_RES, 0)} = ${fmt(pop, 0)} citizens`;
   const s = scalePlan(pop, D.districts, params());
   now = s;
+  step(s, n > 1 ? scalePlan((n - 1) * MD_RES, D.districts, params()) : null, n);
   zoomer ? zoomer.redraw() : zoomer = zoomable($("#mapsvg"), { home: TOWNS, bounds: [0, 0, ...M.size], draw: drawMap, wide: true });
   legendList(s); summary(s); counts(s); busLines(s); junctions(s); power(s); food(s); yields(s); exports_(s);
 }

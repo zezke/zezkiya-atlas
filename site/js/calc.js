@@ -337,8 +337,9 @@ export function scalePlan(population, districts, p) {
   const sum = (d, k) => d.groups.reduce((t, g) => t + g.count * g[k], 0) * d.copies;
   const out = list.map(x => {
     const d = districts.find(y => y.id === x.id), drawn = d.id === "microdistrict" ? x.copies : sitesNeeded(d, x);
-    // water and sewage: pumps, towers, outlets and the like come once per site
-    const groups = drawn > 1 && (d.id === "water" || d.id === "sewage") ? x.groups.map(g => g.rule ? g : { ...g, count: g.count * drawn }) : x.groups;
+    // once per site in use: bus stops, substations and the like; in water and sewage also pumps, towers and outlets
+    const one = new Map(groupBuildings(d.buildings).map(g => [g.ref || g.name, g.count]));
+    const groups = d.id === "microdistrict" ? x.groups : x.groups.map(g => perSite(d, g.ref) && !(g.rule && g.rule !== "proportional") ? { ...g, count: (one.get(g.ref || g.name) || 0) * drawn } : g);
     return { ...x, groups, drawn };
   }).map(d => ({ ...d, staff: sum(d, "staff"), residents: sum(d, "residents") }));
   const missing = [];
@@ -709,3 +710,18 @@ export function powerLoad(scaled, mw, districts) {
 
 /** MWh a day = MW x seconds in a day (60: fact elec.mwh_60). */
 export function mwhPerDay(mw, daySeconds) { return mw * daySeconds; }
+
+/** What a plan adds over the previous one: per district, sites newly in use and buildings added (copies × count per building type).
+ *  cur, prev = scalePlan results. Returns [{id, name, sites, groups: [{ref, name, add}]}], only districts with something new. */
+export function stepDiff(cur, prev) {
+  const total = (s, id) => {
+    const d = s?.districts.find(x => x.id === id), m = new Map();
+    if (d) for (const g of d.groups) { const k = g.ref || g.name; m.set(k, { name: g.name, n: (m.get(k)?.n || 0) + g.count * d.copies }); }
+    return { m, drawn: d?.drawn || 0 };
+  };
+  return cur.districts.map(d => {
+    const a = total(cur, d.id), b = total(prev, d.id);
+    const groups = [...a.m].map(([ref, x]) => ({ ref, name: x.name, add: x.n - (b.m.get(ref)?.n || 0) })).filter(g => g.add !== 0);
+    return { id: d.id, name: d.name, sites: a.drawn - b.drawn, groups };
+  }).filter(d => d.sites || d.groups.length);
+}
