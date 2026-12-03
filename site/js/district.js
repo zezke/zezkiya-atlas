@@ -132,7 +132,7 @@ const LINES = (() => {
   return { bus: LM.busLines(plan.map(i => ({ id: i.id, jobs: spare - (i.town === "east" ? byTrain / east : 0) })), new Map([...jobs].filter(([i]) => !LM.isTrainWork(i)))),
     ptrain: LM.passengerLines(new Map([["heavy", sum(hd.buildings, "staff")]]), used), train: LM.trainLines(count, new Set(D.districts.map(x => x.instances[0].id))) };
 })();
-const ALL_LINES = [...LINES.bus, ...LINES.ptrain, ...LINES.train];
+const ALL_LINES = [...LINES.bus, ...LINES.ptrain, ...LINES.train, ...LM.truckLines(ref => D.districts.reduce((n, x) => n + x.buildings.filter(b => b.ref === ref).length * (x.id === "microdistrict" ? 0 : 1), 0))];
 function transit() {
   const first = d.instances[0].id, isMd = id === "microdistrict", mine = LINES.bus.filter(l => isMd || l.works.includes(first));
   const stops = d.buildings.filter(b => b.ref === "busstop").length;

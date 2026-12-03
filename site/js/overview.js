@@ -61,7 +61,7 @@ function linesOf(s) {
   const inUse = md.instances.slice(0, s.microdistricts), east = inUse.filter(i => i.town === "east").length;
   const byTrain = [...jobsAt].filter(([id]) => LM.isTrainWork(id)).reduce((t, [, j]) => t + j, 0), busJobs = new Map([...jobsAt].filter(([id]) => !LM.isTrainWork(id)));
   const bus = s.microdistricts ? LM.busLines(inUse.map(i => ({ id: i.id, jobs: spare - (i.town === "east" ? byTrain / east : 0) })), busJobs) : [];
-  busCache = { s, bus, ptrain: LM.passengerLines(jobsAt, activeIds(s)), train: LM.trainLines(count, activeIds(s)), needAt };
+  busCache = { s, bus, ptrain: LM.passengerLines(jobsAt, activeIds(s)), truck: LM.truckLines(count), train: LM.trainLines(count, activeIds(s)), needAt };
   return busCache;
 }
 // ---- railway junctions (tools/design_districts.py finds them where the drawn tracks meet; signals from the Ultimate Train Guide)
@@ -145,7 +145,7 @@ function drawMap(view, upp) {
       const area = `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${on ? (close ? "#f6f3ec" : KIND[d.kind] || "#ccc") : "none"}" stroke="#1f1d1a" stroke-width="${upp}" ${on ? "" : `stroke-dasharray="${4 * upp} ${3 * upp}" opacity="0.55"`}><title>${title}${on ? "" : " — not needed at this population"}</title></rect>`;
       if (close) closeAreas += area; else areas += area;
       if (close) {
-        const L = linesOf(s), at = bd => isStation(bd.ref) ? LM.linesAt(d, inst.id, bd, [...L.bus, ...L.ptrain, ...L.train]).map(l => `${l.name}: ${LM.vehicles(l)}`) : [];
+        const L = linesOf(s), at = bd => isStation(bd.ref) ? LM.linesAt(d, inst.id, bd, [...L.bus, ...L.ptrain, ...L.train, ...L.truck]).map(l => `${l.name}: ${LM.vehicles(l)}`) : [];
         details += `<g transform="translate(${x} ${y})">${detail(d, upp, { on: need[i], layers: shown, note: bd => at(bd).join("; ") })}</g>`;
         for (const bd of d.buildings) {
           const ls = at(bd);
@@ -205,7 +205,7 @@ function summary(s) {
 // ---- getting to work: one bus line per workplace (route from districts.json, maths in calc.js)
 
 function busLines(s) {
-  const limit = v("jobs.travel_5h", "seconds"), L = linesOf(s), list = L.bus, all = [...L.bus, ...L.ptrain, ...L.train];
+  const limit = v("jobs.travel_5h", "seconds"), L = linesOf(s), list = L.bus, all = [...L.bus, ...L.ptrain, ...L.train, ...L.truck];
   const over = list.filter(l => l.sec > limit).length, far = list.filter(l => l.longest > v("evid.commute_2km") * 1000).length;
   const name = x => { const n = nodeDistrict.get(x); return `<a href="districts/${n.district}.html">${esc(x)}</a>`; };
   const rows = list.map(l => `<tr><td><strong>${esc(l.name)}</strong></td><td>${l.mds.map(m => `${name(m)} <span class="sub">${l.stopAt[m]} stop</span>`).join(" → ")}</td><td>${l.works.map(name).join(" → ")}</td>
@@ -223,7 +223,7 @@ function busLines(s) {
       stations.push({ id: inst.id, ref: b.ref, html: `<tr><td>${name(inst.id)}</td><td>${esc(LM.stationName(d, b))}</td><td>${ls.length ? ls.map(l => `<strong>${esc(l.name)}</strong>: ${esc(LM.vehicles(l))}`).join("<br>") : "no line in the plan"}</td></tr>` });
     });
   });
-  stations.push({ id: "somhasca", html: `<tr><td>Somhasca</td><td>Customs house</td><td>${L.train.filter(l => l.to === "somhasca").map(l => `<strong>${esc(l.name)}</strong>: ${esc(LM.vehicles(l))}`).join("<br>") || "no line in the plan"}</td></tr>` });
+  stations.push({ id: "somhasca", html: `<tr><td>Somhasca</td><td>Customs house</td><td>${[...L.train, ...L.truck].filter(l => l.to === "somhasca" || l.from === "somhasca").map(l => `<strong>${esc(l.name)}</strong>: ${esc(LM.vehicles(l))}`).join("<br>") || "no line in the plan"}</td></tr>` });
   $("#buses").innerHTML = `<p>${list.length} bus lines. Longest ride ${fmt(Math.max(0, ...list.map(l => l.sec)), 0)} s; ${over} above the ${limit} s at which citizens get upset ${factLink("jobs.travel_5h")}; ${far} of ${list.length} above the ${v("evid.commute_2km")} km the guide advises ${factLink("evid.commute_2km")}.</p>
     <div class="table-wrap"><table class="data"><thead><tr><th>Line</th><th>From</th><th>To</th><th class="num">Jobs/shift</th><th class="num">Longest ride</th><th class="num">Time</th><th class="num">Circuit</th><th>Bus (${LM.YEAR})</th><th class="num">Buses</th></tr></thead>
     <tbody>${rows}</tbody></table></div>
@@ -237,6 +237,9 @@ function busLines(s) {
     ${trains ? `<div class="table-wrap"><table class="data"><thead><tr><th>Line</th><th>Route</th><th>Goods</th><th class="num">A day</th><th class="num">Circuit</th><th>One train</th><th class="num">Trains</th><th class="num">Wagons</th></tr></thead><tbody>${trains}</tbody></table></div>` : `<p class="none">No freight trains at this population.</p>`}
     <p class="sub">Goods a day: the most the plants can send at full staff (made − used here); how much to sell is open ${`<a href="missing.html#m-export.amounts">(missing data)</a>`}. Wagons = 60 × t a day × circuit km ÷ (speed × t per wagon) ${factLink("cargo.vehicles_formula", "(formula)")}, rounded up; trains = wagons ÷ wagons that fit, with the locomotive, in the shorter of the stations checked (customs ${v("stats.customs_length", "large")} m ${factLink("stats.customs_length")}, aggregate loading station). These are minimums: full trains, top speed, no waiting or gradients.
     Locomotive: the fastest diesel for roubles in ${LM.YEAR}, wagon: the biggest for that cargo (my choice; lengths from the game's bbox.bin, buffers included). Whether the locomotive can pull that many wagons is not checked. Densities are 100 % ${factLink("density.bulk")}. How many cars fit a flatcar is not in docs/.</p>
+    <h3>Imports by truck</h3>
+    ${L.truck.length ? `<div class="table-wrap"><table class="data"><thead><tr><th>Line</th><th>Route</th><th>Goods</th><th class="num">A day</th><th class="num">Circuit</th><th>Truck</th><th class="num">Trucks</th></tr></thead><tbody>${L.truck.map(l => `<tr><td><strong>${esc(l.name)}</strong></td><td>${esc(LM.route(l))}</td><td>${esc(l.goods)}</td><td class="num">${fmt(l.tonnes, 1)} t</td><td class="num">${fmt(l.circuit, 1)} km</td><td>${esc(l.truck.name.trim())} <span class="sub">${l.truck.tags["$RESOURCE_CAPACITY"][0][0]} t, ${l.truck.tags["$MOVEMENT_SPEED"][0][0]} km/h</span></td><td class="num">${l.n}</td></tr>`).join("")}</tbody></table></div>` : `<p class="none">No imports by truck at this population.</p>`}
+    <p class="sub">The chemical plants use gravel, and the map has no gravel quarry yet (<a href="missing.html#m-map.gravel">missing data</a>), so it is bought at Somhasca, whose customs house takes gravel ${factLink("gamefiles.customs_goods")} (decision 23). Gravel a day = chemical plants × their game-file use at full staff; trucks = 60 × t a day × circuit km ÷ (speed × t per truck) ${factLink("cargo.vehicles_formula", "(formula)")}, along the trunk roads. Truck: the rouble dumper of ${LM.YEAR} that moves the most (speed × load), my choice.</p>
     <h3>Stations and lines</h3>
     <details><summary>${stations.length} stations: which line calls where</summary><div class="table-wrap"><table class="data"><thead><tr><th>Site</th><th>Station</th><th>Lines and vehicles</th></tr></thead><tbody>${stations.map(x => x.html).join("")}</tbody></table></div></details>
     <p class="sub">Metro: none in the plan. The train platform and bus stations in the centre have no line yet. Zoom in on the map, or hover a station, to see its lines.</p>`;

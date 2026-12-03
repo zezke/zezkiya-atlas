@@ -122,6 +122,7 @@ beginning", "You're overfocussing on that achievement, relax"), and Claude's pro
 | 20 | Two coal power plants at 50,000, for margin (2026-12-02). |
 | 21 | Map redesign (2026-12-02, "yes to both"): mines and pumpjacks on their deposits, coal mining a district of its own, districts closer to the homes, direct roads, at most four jobs per bus seat. |
 | 22 | Passenger trains to the heavy industry: "despite your solid advice I want trains" (2026-12-02). Bus stops: every workplace within walking distance of one. |
+| 23 | Gravel for the chemical plants is imported through Somhasca until a gravel deposit is found: "Import for now" (2026-12-03). |
 
 ## Site requests (2026-12-02)
 

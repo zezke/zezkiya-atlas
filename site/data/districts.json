@@ -9295,6 +9295,10 @@
      "from": "oil field (pipeline)"
     },
     {
+     "in": "gravel for the chemical plants",
+     "from": "Somhasca (import, by truck)"
+    },
+    {
      "out": "fuel and bitumen for export",
      "to": "Somhasca by rail"
     },
@@ -9320,6 +9324,12 @@
     {
      "text": "9 chemical plants: water and sewage treatment, fabric, plastics and electronic components use 6.56 t of chemicals a day, a plant gives 0.81 (game files, full staff). Needs the chemistry_init research.",
      "facts": []
+    },
+    {
+     "text": "The chemical plants also use 6.48 t of gravel a day. There is no quarry on the map yet, so it is imported through Somhasca by truck (decision 23).",
+     "facts": [
+      "gamefiles.customs_goods"
+     ]
     },
     {
      "text": "Fuel and bitumen: refinery -> pipe -> one oil/fuel storage each (1,500 t) -> pipe -> oil/fuel loading station on the track. The guide says both must be exported by train.",
@@ -22733,6 +22743,16 @@
    "status": "pass",
    "detail": "1848 t/day made, 1680 t/day used",
    "district": "heavy"
+  },
+  {
+   "id": "chain.gravel",
+   "rule": "gravel for the chemical plants (no quarry on the map: imported through Somhasca, decision 23)",
+   "facts": [
+    "gamefiles.customs_goods"
+   ],
+   "status": "pass",
+   "detail": "6.48 t/day imported by truck",
+   "district": "oil"
   },
   {
    "id": "chain.chemicals",

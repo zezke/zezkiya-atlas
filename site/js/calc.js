@@ -532,6 +532,12 @@ export function trainRoute(P, site, columns) {
   return [[Math.max(...columns), P.y_mid], [P.x_west, P.y_mid], [P.x_west, P.y_south], [xe, P.y_south], [xe, site.tail[0][1]], ...site.tail];
 }
 
+/** Road or rail vehicles for a cargo line: N = 60 x T x D / (S x C), rounded up (cargo.vehicles_formula). T t a day, D circuit km, S km/h, C t. */
+export function cargoVehicles(tonnes, circuitKm, speed, capacity) {
+  if (!(tonnes > 0 && circuitKm > 0 && speed > 0 && capacity > 0)) return null;
+  return Math.ceil(60 * tonnes * circuitKm / (speed * capacity) - 1e-9);
+}
+
 /** Length of the shortest chain of edges [{from, to, pts}] between two nodes, in metres (null if not connected). */
 export function chainLength(edges, from, to) {
   const dist = new Map([[from, 0]]), open = new Set([from]);

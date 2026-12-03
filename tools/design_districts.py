@@ -966,10 +966,11 @@ DIST.append(district("oilfield", "Oil field", "industry", [("oil_mine", N_PUMP, 
 
 DIST.append(district("oil", "Oil and chemicals", "industry", [
     ("chemical_plant", N_CHEM, "chemicals"), ("plastics_factory", 1, "plastics")], 600, [10850, 15560],
-    [{"in": "crude oil", "from": "oil field (pipeline)"}, {"out": "fuel and bitumen for export", "to": "Somhasca by rail"}, {"out": "chemicals, plastics", "to": "water treatment, light industry"}],
+    [{"in": "crude oil", "from": "oil field (pipeline)"}, {"in": "gravel for the chemical plants", "from": "Somhasca (import, by truck)"}, {"out": "fuel and bitumen for export", "to": "Somhasca by rail"}, {"out": "chemicals, plastics", "to": "water treatment, light industry"}],
     [{"text": "Refinery and chemicals 1,250 m from homes; the pumpjacks are a district of their own, on the deposit.", "facts": ["poll.standoff.1250"]},
      {"text": "Fuel and bitumen are the main exports (decision 18): the most profit per factory in the Factory Guide.", "facts": ["profit.bitumen", "profit.fuel"]},
      {"text": f"{N_CHEM} chemical plants: water and sewage treatment, fabric, plastics and electronic components use {CHEM_NEED:.2f} t of chemicals a day, a plant gives 0.81 (game files, full staff). Needs the chemistry_init research.", "facts": []},
+     {"text": f"The chemical plants also use {N_CHEM * per_day('chemical_plant', '$CONSUMPTION', 'gravel'):.2f} t of gravel a day. There is no quarry on the map yet, so it is imported through Somhasca by truck (decision 23).", "facts": ["gamefiles.customs_goods"]},
      {"text": "Fuel and bitumen: refinery -> pipe -> one oil/fuel storage each (1,500 t) -> pipe -> oil/fuel loading station on the track. The guide says both must be exported by train.", "facts": ["ind.refinery_trains", "ind.pipe_max"]}],
     rail=[("rail_pumping_station", 1, "rail", 0)], below=[("oil_storage", 1, "storage"), ("oil_rafinery_v2", 1, "refinery"), ("oil_storage", 1, "storage")],
     links=[("oil_storage", "rail_pumping_station", "pipe"), ("oil_storage", "oil_rafinery_v2", "pipe")]))
@@ -1837,6 +1838,8 @@ for item, use in [("iron", IRON_NEED), ("coal", COAL_NEED), ("rawiron", N_IRON_P
 
 # 13. chemicals, wood, oil: over every building in the plan
 every = [b["ref"] for d in DIST for b in d["buildings"] for i in d["instances"] if b["ref"] and not i.get("reserve")]
+_gv = N_CHEM * per_day("chemical_plant", "$CONSUMPTION", "gravel")
+check("chain.gravel", "gravel for the chemical plants (no quarry on the map: imported through Somhasca, decision 23)", ["gamefiles.customs_goods"], "pass", f"{_gv:.2f} t/day imported by truck", "oil")
 for item, did in [("chemicals", "oil"), ("wood", "materials"), ("oil", "oilfield")]:
     made = sum(a[1] * (staff(r) or 1) for r in every for a in BLD[r]["tags"].get("$PRODUCTION", []) if a[0] == item)
     use = sum(per_day(r, "$CONSUMPTION", item) for r in every)
