@@ -139,6 +139,7 @@ beginning", "You're overfocussing on that achievement, relax"), and Claude's pro
 | 37 | No technical services in the logistics district: no road maintenance needed (2026-12-04, "We don't need road maintenance in this scenario"; maintenance and seasons are disabled). The logistics yard throat is double track: one track in, one out (2026-12-04, "Make it a double for the throat"). |
 | 38 | Imports go straight from the Somhasca customs house to their users, with no stop in the logistics warehouses (2026-12-04, "Yes" to starting each import line at customs): the customs house keeps no stock, so a truck buys as it loads. The shop trucks stop at the customs house first for goods whose plant is not built yet. |
 | 39 | A long train depot on every railway network (2026-12-04): one behind the warehouse in food processing for the crop railway, one at the east end of the iron mine station for the passenger railway. Longer trains are accepted until tested in the game (2026-12-04, "Access the longer trains for now until I have an in-game test"). |
+| 40 | The western export district and its railway are built with the car plant, not from the start (2026-12-04, "Yes"): the only goods sold at the western border are the new cars. |
 
 ## Site requests (2026-12-02)
 

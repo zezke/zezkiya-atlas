@@ -1117,6 +1117,7 @@ DIST.append(district("west_export", "Western export (north border)", "logistics"
     [{"in": "new Trabi cars, export goods", "from": "light industry by rail, about 13 km"}, {"out": "exports", "to": "western countries"}],
     [{"text": "Western borders are at the north; needed to sell Trabis to western countries (Trabi Maker).", "facts": ["ingame.western_border_north", "ach.trabi"]},
      {"text": "The distribution office needs research; until then use lines (see Customs and logistics).", "facts": ["gamefiles.do_research", "dist.first_trains"]},
+     {"text": "Built together with the car plant in the light industry, not before (decision 40): new cars are the only goods sold here, and the railway to it is the longest on the map.", "facts": ["cars.new_full_price"]},
      {"text": "The cargo station and the warehouse each stand on a siding of their own, one way round like the Somhasca yard (decision 33).", "facts": ["rail.avoid_busy_sidings", "rail.one_way_blocks"]},
      {"text": "Only new cars sell at the border for full price. The train takes them straight to customs; the cargo station and warehouse are for other goods.", "facts": ["cars.new_full_price", "vehicle.sell_by_carrier"]}],
     rail=[("rail_station_cargo2", 1, "rail", 0), ("warehouse_covered_combined", 1, "storage", 90)], anchor="rail_station_cargo2", ladder=True))

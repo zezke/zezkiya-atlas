@@ -330,6 +330,9 @@ export function scalePlan(population, districts, p) {
   });
   list = sizeByYield(list, workersHoused, { chain: (p.chain || []).filter(c => c.use && !FOLLOWS_USE.has(c.ref)) });
   list = list.map(d => d.id === "oilfield" && !d.groups.some(g => g.ref === "oil_mine" && g.count > 0) ? { ...d, copies: 0 } : d);
+  // the western export point only sells the new cars (decision 40): built with the car plant, not before
+  const carPlant = list.some(d => d.id === "light" && d.copies > 0 && d.groups.some(g => g.ref === "production_vehicle" && g.count > 0));
+  list = list.map(d => d.id === "west_export" && !carPlant ? { ...d, copies: 0, groups: d.groups.map(g => ({ ...g, count: 0 })) } : d);
   // passenger stations follow the east town and the heavy industry: two corridors per column of microdistricts, platforms per heavy site
   const heavy = list.find(d => d.id === "heavy"), heavySites = heavy ? sitesNeeded(districts.find(d => d.id === "heavy"), heavy) : 0;
   const md0 = districts.find(d => d.id === "microdistrict"), columns = new Set(md0.instances.slice(0, nMd).filter(i => i.town === "east").map(i => i.origin[0])).size;

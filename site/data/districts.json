@@ -12115,6 +12115,12 @@
      ]
     },
     {
+     "text": "Built together with the car plant in the light industry, not before (decision 40): new cars are the only goods sold here, and the railway to it is the longest on the map.",
+     "facts": [
+      "cars.new_full_price"
+     ]
+    },
+    {
      "text": "The cargo station and the warehouse each stand on a siding of their own, one way round like the Somhasca yard (decision 33).",
      "facts": [
       "rail.avoid_busy_sidings",
