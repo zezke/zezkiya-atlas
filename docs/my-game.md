@@ -136,6 +136,8 @@ beginning", "You're overfocussing on that achievement, relax"), and Claude's pro
 | 34 | Crops from the farmland to food processing by train (2026-12-04, "B"): covered trucks from the farms to a warehouse on the track, the crop train to a warehouse in food processing, covered trucks the last stretch. Crops for the fabric factory and the chemical plants go on from food processing by covered truck. |
 | 35 | Railway track: concrete tied (2026-12-04, "Concrete tied (Recommended)"): 150 km/h allowed, so trains run at their own top speed. |
 | 36 | Mines and processing redesigned around aggregate storages (2026-12-04, "Redesign around storages"): each mine directly connected to a large aggregate storage, conveyors to the processing plants, iron to the steel mills and through storages to the loading station, coal from the unloading station to the mills and power plants (Industry Guide setup). Every other unplanned transport goes by truck (2026-12-04, "Fix the unplanned transports"). |
+| 37 | No technical services in the logistics district: no road maintenance needed (2026-12-04, "We don't need road maintenance in this scenario"; maintenance and seasons are disabled). The logistics yard throat is double track: one track in, one out (2026-12-04, "Make it a double for the throat"). |
+| 38 | Imports go straight from the Somhasca customs house to their users, with no stop in the logistics warehouses (2026-12-04, "Yes" to starting each import line at customs): the customs house keeps no stock, so a truck buys as it loads. The shop trucks stop at the customs house first for goods whose plant is not built yet. |
 
 ## Site requests (2026-12-02)
 

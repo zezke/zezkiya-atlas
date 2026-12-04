@@ -683,6 +683,7 @@ def track_offset(ref, rot):
 
 
 YARD_RUN = 30.0      # room for the switches at each end of a siding: switch length and curve radius are not in docs/ (schematic)
+THROAT_GAP = 6.0     # between the two tracks of the yard throat: track spacing is not in docs/ (schematic)
 
 
 def rail_yard(d, width, rail, below, links, anchor=None, ladder=False, below2=(), side=()):
@@ -707,9 +708,11 @@ def rail_yard(d, width, rail, below, links, anchor=None, ladder=False, below2=()
             y += b["h"] + gap
         RX = round(LX + 2 * YARD_RUN + max(b["w"] for b in stack), 1)
         bottom, Y, end = y - gap, top, RX
-        yard_rails = [{"pts": [[0, top], [RX, top]]}, {"pts": [[LX, top], [LX, sid[-1]]]}, {"pts": [[RX, top], [RX, sid[-1]]]}] + [{"pts": [[LX, s_], [RX, s_]]} for s_ in sid]
+        # the throat is double (decision 37): trains come in on the lower track and leave on the upper one, which is the way back along the top
+        T = THROAT_GAP
+        yard_rails = [{"pts": [[0, top], [RX, top]]}, {"pts": [[0, top + T], [LX, top + T]]}, {"pts": [[LX, top + T], [LX, sid[-1]]]}, {"pts": [[RX, top], [RX, sid[-1]]]}] + [{"pts": [[LX, s_], [RX, s_]]} for s_ in sid]
         # chain signal into each junction, normal signal out of it (rail.chain_junction, rail.chain_station); one-way, so trains go round
-        yard_signals = [{"pt": [LX / 2, top], "dir": [1, 0], "kinds": ["chain"]}, {"pt": [LX + YARD_RUN / 2, top], "dir": [-1, 0], "kinds": ["chain"]}]
+        yard_signals = [{"pt": [LX / 2, top + T], "dir": [1, 0], "kinds": ["chain"]}, {"pt": [LX / 2, top], "dir": [-1, 0], "kinds": ["chain"]}]
         for s_ in sid:
             yard_signals += [{"pt": [LX + YARD_RUN / 2, s_], "dir": [1, 0], "kinds": ["normal"]}, {"pt": [RX - YARD_RUN / 2, s_], "dir": [1, 0], "kinds": ["chain"]}]
     else:
@@ -974,16 +977,17 @@ DIST.append(district("centre", "Town centre", "civic", [
 
 DIST.append(district("logistics", "Customs and logistics (Somhasca)", "logistics", [
     ("distribution_office_medium", 2, "distribution"),
-    ("construction_office3", 2, "construction"), ("technical_services", 1, "technical")], 500, [11620, 17600],
+    ("construction_office3", 2, "construction")], 500, [11620, 17600],
     [{"in": "imports (rubles)", "from": "Somhasca customs"}, {"out": "consumer goods", "to": "microdistrict shops (trucks)"},
      {"in": "food, meat, clothes, electronics, alcohol", "from": "food processing and light industry"},
      {"out": "steel, iron ore, fuel, bitumen", "to": "Somhasca customs, by train straight from the heavy industry and the refinery"}],
     [{"text": "Somhasca, the existing customs house on the south border, is just west of this district: do not build it. Distribution offices go next to customs.", "facts": ["ingame.customs_somhasca", "evid.do_at_customs"]},
+     {"text": "No technical services here (decision 37): with maintenance and seasons switched off there are no roads to repair and no snow to plough. The waste transfer district keeps its small technical services for the garbage trucks.", "facts": ["my.setting.maintenance", "my.setting.seasons", "vehicle.snowplow"]},
      {"text": "Distribution offices need research first: Logistics Optimization, Distribution Office, and Railway Distribution Office for trains, at the Headquarters of the Communist Party. Whether the free distribution office needs it is not in docs/.", "facts": ["gamefiles.do_research"]},
      {"text": "Until then, put trucks and trains on lines (docs/ names no research for lines): load at the plant or warehouse, unload at customs or the shop. Wait until loaded, then a second stop that just loads. The first trains are simple export trains.", "facts": ["vehicle.need_route", "dist.line_wait", "dist.first_trains"]},
      {"text": "The customs house has no workers (game files). Somhasca has 3 tracks and power, so export trains can reach it; three tracks matches the large model (inferred).", "facts": ["gamefiles.customs_no_staff", "my.somhasca_tracks", "gamefiles.customs_rail"]},
      {"text": "Warehouses and open storages have a track of their own running through them (game files), so trains can stop in them. Each rail building stands on a siding of its own (decision 33), so a train only enters the building it serves and never runs through a busy one.", "facts": ["evid.warehouse_periphery", "evid.trucks_last_mile", "dist.storage_to_storage", "rail.avoid_busy_sidings"]},
-     {"text": "Trains go round the yard one way: in at the west, down the west ladder, east through one siding, up the east ladder and back west along the top. One-way signals keep them to it: a chain signal into each ladder, a normal one at the start of each siding. Switch lengths are not in docs/: 30 m at each end of a siding is a sketch.", "facts": ["rail.chain_junction", "rail.chain_station", "rail.one_way_blocks", "my.freight_double_track"]},
+     {"text": "Trains go round the yard one way: in at the west on the lower throat track, down the west ladder, east through one siding, up the east ladder and back west along the top and out on the upper throat track (the throat is double, decision 37). One-way signals keep them to it: a chain signal into each ladder, a normal one at the start of each siding. Switch lengths are not in docs/: 30 m at each end of a siding is a sketch.", "facts": ["rail.chain_junction", "rail.chain_station", "rail.one_way_blocks", "my.freight_double_track"]},
      {"text": "The meat storage (150 t, refrigerated) is connected directly to the cargo station; the shops take meat by refrigerated truck.", "facts": ["dist.rail_do"]},
      {"text": "Whether the train distribution office also counts storages with their own track, and how long a direct connection may be, is not in docs/.", "facts": ["dist.rail_do"]},
      {"text": "Foreign power (max 18 MW) arrives here at a high-voltage switch; high-voltage lines run from switch to switch, each district has its own transformer, and each substation its own medium-voltage line.", "facts": ["infra.power_chain", "elec.foreign_connection", "elec.switch", "elec.transformer", "elec.substation_no_through"]},

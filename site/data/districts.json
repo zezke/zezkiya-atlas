@@ -3959,16 +3959,6 @@
      "role": "construction"
     },
     {
-     "ref": "technical_services",
-     "name": "Technical services",
-     "x": 291.0,
-     "y": 10.0,
-     "w": 59.7,
-     "h": 56.9,
-     "rot": 0,
-     "role": "technical"
-    },
-    {
      "ref": "warehouse_covered_combined",
      "name": "Warehouse",
      "x": 60.0,
@@ -4174,6 +4164,14 @@
      ]
     },
     {
+     "text": "No technical services here (decision 37): with maintenance and seasons switched off there are no roads to repair and no snow to plough. The waste transfer district keeps its small technical services for the garbage trucks.",
+     "facts": [
+      "my.setting.maintenance",
+      "my.setting.seasons",
+      "vehicle.snowplow"
+     ]
+    },
+    {
      "text": "Distribution offices need research first: Logistics Optimization, Distribution Office, and Railway Distribution Office for trains, at the Headquarters of the Communist Party. Whether the free distribution office needs it is not in docs/.",
      "facts": [
       "gamefiles.do_research"
@@ -4205,7 +4203,7 @@
      ]
     },
     {
-     "text": "Trains go round the yard one way: in at the west, down the west ladder, east through one siding, up the east ladder and back west along the top. One-way signals keep them to it: a chain signal into each ladder, a normal one at the start of each siding. Switch lengths are not in docs/: 30 m at each end of a siding is a sketch.",
+     "text": "Trains go round the yard one way: in at the west on the lower throat track, down the west ladder, east through one siding, up the east ladder and back west along the top and out on the upper throat track (the throat is double, decision 37). One-way signals keep them to it: a chain signal into each ladder, a normal one at the start of each siding. Switch lengths are not in docs/: 30 m at each end of a siding is a sketch.",
      "facts": [
       "rail.chain_junction",
       "rail.chain_station",
@@ -4275,8 +4273,20 @@
     {
      "pts": [
       [
+       0,
+       115.3
+      ],
+      [
        30.0,
-       109.3
+       115.3
+      ]
+     ]
+    },
+    {
+     "pts": [
+      [
+       30.0,
+       115.3
       ],
       [
        30.0,
@@ -4409,7 +4419,7 @@
     {
      "pt": [
       15.0,
-      109.3
+      115.3
      ],
      "dir": [
       1,
@@ -4421,7 +4431,7 @@
     },
     {
      "pt": [
-      45.0,
+      15.0,
       109.3
      ],
      "dir": [
@@ -4770,7 +4780,7 @@
     }
    ],
    "totals": {
-    "buildings": 16,
+    "buildings": 15,
     "staff_per_shift": 0,
     "staff_now": 0,
     "residents": 0
@@ -12122,8 +12132,20 @@
     {
      "pts": [
       [
+       0,
+       94.0
+      ],
+      [
        30.0,
-       88.0
+       94.0
+      ]
+     ]
+    },
+    {
+     "pts": [
+      [
+       30.0,
+       94.0
       ],
       [
        30.0,
@@ -12172,7 +12194,7 @@
     {
      "pt": [
       15.0,
-      88.0
+      94.0
      ],
      "dir": [
       1,
@@ -12184,7 +12206,7 @@
     },
     {
      "pt": [
-      45.0,
+      15.0,
       88.0
      ],
      "dir": [
@@ -28114,10 +28136,6 @@
    "from": "no value in docs/"
   },
   "storage_rumble_big": {
-   "mw": null,
-   "from": "no value in docs/"
-  },
-  "technical_services": {
    "mw": null,
    "from": "no value in docs/"
   },

@@ -173,11 +173,12 @@ export function lineMaker({ D, F, V, B }) {
       const v = TRUCK[kind], circuit = 2 * m / 1000;
       out.push({ kind: "truck", name, from, to, goods, tonnes, circuit, stops, n: cargoVehicles(tonnes, circuit, tag(v, "$MOVEMENT_SPEED")[0], capOf(v, key)) + stops, truck: v, at, inside: what });
     };
-    /** From the plant's district, or imported (Somhasca, logistics district) while it is not built. */
-    const src = (refs, did) => n(refs) > 0 ? did : "logistics";
+    /** From the plant's district, or while it is not built, bought at the Somhasca customs house and taken straight to its users:
+     *  the customs house keeps no stock (1 t of each cargo, gamefiles.customs_goods), a truck buys as it loads (decision 38). */
+    const src = (refs, did) => n(refs) > 0 ? did : "somhasca";
     const go = (from, to, tonnes, name, goods, key, kind, at, stops, fromRefs, toRefs) => from === to
       ? add(name, goods, key, kind, from, to, tonnes, between(from, fromRefs, toRefs), at, stops, `${fromRefs.map(r => bld.get(r).name.trim().toLowerCase()).join(", ")} → ${toRefs.map(r => bld.get(r).name.trim().toLowerCase()).join(", ")}`)
-      : add(name, from === "logistics" && !goods.includes("to the shops") ? `${goods} (import)` : goods, key, kind, from, to, tonnes, road(from, to), at, stops);
+      : add(name, from === "somhasca" ? `${goods} (import)` : goods, key, kind, from, to, tonnes, road(from, to), at, stops);
 
     // gravel for the chemical plants (decision 23), from Somhasca
     const chem = countOf("chemical_plant");
@@ -213,9 +214,16 @@ export function lineMaker({ D, F, V, B }) {
     if (ctx.workers > 0 && ctx.mds?.length) {
       const legs = ctx.mds.map(m => road("logistics", m)).filter(x => x !== null);
       const m = legs.length ? legs.reduce((a, b) => a + b, 0) / legs.length : null, stops = 1 + ctx.mds.length;
-      add("TRUCK SHOPS 1", "food, alcohol and clothes to the shops", "food", "covered", "logistics", "shops", kg("food") + kg("alcohol") + kg("clothes"), m, { logistics: "warehouse_covered_combined" }, stops);
-      add("TRUCK SHOPS 2", "electronics to the shops", "electronics", "covered", "logistics", "shops", kg("electronics"), m, { logistics: "warehouse_covered_combined" }, stops);
-      add("TRUCK SHOPS 3", "meat to the shops", "meat", "cooler", "logistics", "shops", kg("meat"), m, { logistics: "storage_meat" }, stops);
+      // goods whose plant is not built yet: the same trucks first stop at the customs house to buy them (one stop more)
+      const PLANT = { food: "food_factory", alcohol: "distillery", clothes: "clothing_factory", electronics: "eletronic_factory", meat: "slaughterhouse" };
+      const shop = (name, goods, list, key, kind, at) => {
+        const bought = list.filter(g => !countOf(PLANT[g])), own = list.filter(g => countOf(PLANT[g]));
+        const text = `${goods} to the shops${bought.length ? `; ${bought.join(", ")} bought at the customs house` : ""}`;
+        add(name, text, key, kind, "logistics", "shops", list.reduce((a, g) => a + kg(g), 0), m, own.length ? at : {}, stops + (bought.length ? 1 : 0) - (own.length ? 0 : 1));
+      };
+      shop("TRUCK SHOPS 1", "food, alcohol and clothes", ["food", "alcohol", "clothes"], "food", "covered", { logistics: "warehouse_covered_combined" });
+      shop("TRUCK SHOPS 2", "electronics", ["electronics"], "electronics", "covered", { logistics: "warehouse_covered_combined" });
+      shop("TRUCK SHOPS 3", "meat", ["meat"], "meat", "cooler", { logistics: "storage_meat" });
     }
     return out;
   }
@@ -233,7 +241,7 @@ export function lineMaker({ D, F, V, B }) {
     if (!t) return "number unknown";
     return `${t.trains} × train: ${l.loco.name.trim()} + ${t.k} × ${l.wagon.name.replace(/"/g, "").trim()}, ${fmt1(l.length)} m (up to ${fmt1(l.maxLen)} m)`;
   };
-  const route = l => l.kind === "truck" ? (l.inside ? `inside ${l.from}: ${l.inside}` : l.to === "shops" ? `logistics → the shops in the microdistricts in use (by road)` : `${l.from === "somhasca" ? "Somhasca" : l.from === "logistics" ? "Somhasca (logistics)" : l.from} → ${l.to} (by road)`) : l.kind === "ptrain" ? `${[...l.stations, ...l.to].join(" → ")}` : l.kind === "bus" ? `${l.mds.map(m => `${m} (${l.stopAt[m]} stop)`).join(" → ")} → ${l.works.join(" → ")}` : `${l.from} → ${l.to === "somhasca" ? "Somhasca" : l.to}`;
+  const route = l => l.kind === "truck" ? (l.inside ? `inside ${l.from}: ${l.inside}` : l.to === "shops" ? `${l.goods.includes("customs house") ? "Somhasca customs + " : ""}logistics → the shops in the microdistricts in use (by road)` : `${l.from === "somhasca" ? "Somhasca" : l.from} → ${l.to} (by road)`) : l.kind === "ptrain" ? `${[...l.stations, ...l.to].join(" → ")}` : l.kind === "bus" ? `${l.mds.map(m => `${m} (${l.stopAt[m]} stop)`).join(" → ")} → ${l.works.join(" → ")}` : `${l.from} → ${l.to === "somhasca" ? "Somhasca" : l.to}`;
   /** Lines that call at building b of site `inst` (district d). Microdistrict stops: "south" or "north". */
   function linesAt(d, inst, b, all) {
     if (b.ref === "busstop") {
