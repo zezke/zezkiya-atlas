@@ -28,17 +28,18 @@ const DEP = { coal: "#222", iron: "#b5523b", oil: "#c79a1f", bauxite: "#d26fa5" 
 
 // Network layers (designed in tools/design_districts.py; drawn offset so they do not hide each other).
 const LAYERS = [   // w and off in screen pixels
-  { id: "road", label: "trunk roads", colour: "#6b6b6b", w: 2.5, off: 0 },
+  { id: "road", label: "main roads (between the districts)", colour: "#6b6b6b", w: 2.5, off: 0 },
   { id: "rail", label: "railway (double track)", colour: "#1f1d1a", w: 2, off: -3, double: true },
   { id: "power", label: "high-voltage lines", colour: "#e09200", w: 1.8, off: 3 },
   { id: "water", label: "water mains", colour: "#2b7bd6", w: 1.8, off: 6 },
   { id: "sewage", label: "sewage mains", colour: "#7a5230", w: 1.8, off: 9 },
   { id: "passenger", label: "passenger railway (double track)", colour: "#7b1fa2", w: 2.5, off: 0, double: true },
   { id: "bus", label: "bus lines", colour: "#c0392b", w: 1.6, off: -6, dash: [4, 3] },
+  { id: "droad", label: "district roads (inside the districts)", colour: "#6b6b6b", inside: true },
   { id: "path", label: "footpaths (inside the districts)", colour: "#3f7a3a", inside: true },
   { id: "signal", label: "train signals (zoom in)", colour: "#1f1d1a", inside: true },
 ];
-const shown = new Set(["road", "power", "water", "sewage", "bus", "rail", "passenger", "path", "signal"]);
+const shown = new Set(["road", "droad", "power", "water", "sewage", "bus", "rail", "passenger", "path", "signal"]);
 const VIEW = { hide: false, fresh: true, dims: true }; // hide what is not needed; outline what this microdistrict adds; district borders and sizes
 const nodeDistrict = new Map(D.nodes.map(n => [n.id, n]));
 function activeIds(s) {
@@ -205,7 +206,8 @@ $("#map").innerHTML = `<div class="viewtoggle"><button type="button" data-zoom="
   <svg id="mapsvg" viewBox="0 0 ${M.size.join(" ")}" role="img" aria-label="Map of the republic"></svg>
   <div class="legend">${Object.entries(DEP).map(([k, c]) => `<span><i style="background:${c};opacity:.5;height:10px"></i>${k}</span>`).join("")}
     <span><i style="background:#b3261e"></i>Soviet border</span><span><i style="background:#2457c5"></i>western border</span><span><i style="background:#6f9fd0"></i>river</span>
-    <span><i style="background:${NEW_COLOUR}"></i>new with this microdistrict</span><span>dashed district: not needed at this population</span><span>dashed building: unknown size</span><span>pale building: not needed at this population</span></div>
+    <span><i style="background:${NEW_COLOUR}"></i>new with this microdistrict</span><span>dashed district: not needed at this population</span><span>dashed building: unknown size</span><span>pale building: not needed at this population</span>
+    <span><b class="sig">▶</b>normal signal</span><span><b class="sig">▷</b>chain signal (into a junction, crossing or yard)</span><span>signals stand beside the track they control and point the way trains may pass; ${fmt(v("my.signal_spacing"), 0)} m apart (zoom in)</span></div>
   <fieldset class="layers"><legend>View</legend><label><input type="checkbox" data-view="hide"> hide what is not needed at this population</label>
     <label><input type="checkbox" data-view="fresh" checked> <i style="background:${NEW_COLOUR}"></i>outline what this microdistrict adds</label>
     <label><input type="checkbox" data-view="dims" checked> district borders and sizes (west–east × north–south, m)</label></fieldset>
@@ -275,7 +277,7 @@ function busLines(s) {
   $("#buses").innerHTML = `<p>${list.length} bus lines. Longest ride ${fmt(Math.max(0, ...list.map(l => l.sec)), 0)} s; ${over} above the ${limit} s at which citizens get upset ${factLink("jobs.travel_5h")}; ${far} of ${list.length} above the ${v("evid.commute_2km")} km the guide advises ${factLink("evid.commute_2km")}.</p>
     <div class="table-wrap"><table class="data"><thead><tr><th>Line</th><th>From</th><th>To</th><th class="num">Jobs/shift</th><th class="num">Longest ride</th><th class="num">Time</th><th class="num">Circuit</th><th>Bus (${LM.YEAR})</th><th class="num">Buses</th></tr></thead>
     <tbody>${rows}</tbody></table></div>
-    <p class="sub">Line names: the workplace and a number, TRAIN for trains (my naming; they can change with the population). Each microdistrict has two bus stops, used in turn: every home is within ${fmt(Math.min(...v("walk.distance")), 0)} m walk of one ${factLink("walk.distance")}; a ride from the north stop includes the way past the south stop. Each workplace gets only as many microdistricts as it needs, the nearest along the trunk roads (longest rides weigh most). Stops share a line only while every ride stays within 1.2 × its own road distance (my choice) and the line serves at most ${LM.maxJobs} jobs, four times the biggest bus.
+    <p class="sub">Line names: the workplace and a number, TRAIN for trains (my naming; they can change with the population). Each microdistrict has two bus stops, used in turn: every home is within ${fmt(Math.min(...v("walk.distance")), 0)} m walk of one ${factLink("walk.distance")}; a ride from the north stop includes the way past the south stop. Each workplace gets only as many microdistricts as it needs, the nearest along the main roads (longest rides weigh most). Stops share a line only while every ride stays within 1.2 × its own road distance (my choice) and the line serves at most ${LM.maxJobs} jobs, four times the biggest bus.
     Time = ${LM.INTERVAL} s wait + ride ÷ (bus top speed ÷ 3.6), without stops, traffic or slower roads, so it is a minimum ${factLink("time.speed_km_per_day")}.
     Bus: available in ${LM.YEAR}, capacity nearest jobs ÷ 3.5 and at least jobs ÷ 4 ${factLink("transit.capacity_fraction", "(1/3–1/4 of the jobs)")}. Buses = 3600 × circuit km ÷ (speed × ${LM.INTERVAL} s interval) ${factLink("transit.vehicles_formula", "(formula)")} ${factLink("transit.interval_start", "(interval)")}, rounded up; the circuit is twice the route.</p>
     <h3>Passenger trains</h3>
@@ -287,7 +289,7 @@ function busLines(s) {
     Locomotive: the fastest diesel for roubles in ${LM.YEAR}, wagon: the biggest for that cargo (my choice; lengths from the game's bbox.bin, buffers included). Whether the locomotive can pull that many wagons is not checked. Densities are 100 % ${factLink("density.bulk")}. How many cars fit a flatcar is not in docs/.</p>
     <h3>Imports by truck</h3>
     ${L.truck.length ? `<div class="table-wrap"><table class="data"><thead><tr><th>Line</th><th>Route</th><th>Goods</th><th class="num">A day</th><th class="num">Circuit</th><th>Truck</th><th class="num">Trucks</th></tr></thead><tbody>${L.truck.map(l => `<tr><td><strong>${esc(l.name)}</strong></td><td>${esc(LM.route(l))}</td><td>${esc(l.goods)}</td><td class="num">${fmt(l.tonnes, 1)} t</td><td class="num">${fmt(l.circuit, 1)} km</td><td>${esc(l.truck.name.trim())} <span class="sub">${l.truck.tags["$RESOURCE_CAPACITY"][0][0]} t, ${l.truck.tags["$MOVEMENT_SPEED"][0][0]} km/h</span></td><td class="num">${l.n}</td></tr>`).join("")}</tbody></table></div>` : `<p class="none">No imports by truck at this population.</p>`}
-    <p class="sub">The chemical plants use gravel, and the map has no gravel quarry yet (<a href="missing.html#m-map.gravel">missing data</a>), so it is bought at Somhasca, whose customs house takes gravel ${factLink("gamefiles.customs_goods")} (decision 23). Gravel a day = chemical plants × their game-file use at full staff; trucks = 60 × t a day × circuit km ÷ (speed × t per truck) ${factLink("cargo.vehicles_formula", "(formula)")}, along the trunk roads. Truck: the rouble dumper of ${LM.YEAR} that moves the most (speed × load), my choice.</p>
+    <p class="sub">The chemical plants use gravel, and the map has no gravel quarry yet (<a href="missing.html#m-map.gravel">missing data</a>), so it is bought at Somhasca, whose customs house takes gravel ${factLink("gamefiles.customs_goods")} (decision 23). Gravel a day = chemical plants × their game-file use at full staff; trucks = 60 × t a day × circuit km ÷ (speed × t per truck) ${factLink("cargo.vehicles_formula", "(formula)")}, along the main roads. Truck: the rouble dumper of ${LM.YEAR} that moves the most (speed × load), my choice.</p>
     <h3>Stations and lines</h3>
     <details><summary>${stations.length} stations: which line calls where</summary><div class="table-wrap"><table class="data"><thead><tr><th>Site</th><th>Station</th><th>Lines and vehicles</th></tr></thead><tbody>${stations.map(x => x.html).join("")}</tbody></table></div></details>
     <p class="sub">Metro: none in the plan. The train platform and bus stations in the centre have no line yet. Zoom in on the map, or hover a station, to see its lines.</p>`;

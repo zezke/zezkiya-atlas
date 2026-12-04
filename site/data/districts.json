@@ -51,7 +51,7 @@
     ]
    },
    {
-    "choice": "Trunk networks are trees grown from the sources, routed around the districts. Bus lines follow the trunk roads; each workplace gets the nearest microdistricts it needs (calc.js busPlan). The heavy industry is served from the east town, everything else from the main town",
+    "choice": "Main networks (between the districts) are trees grown from the sources, routed around the districts. Bus lines follow the main roads; each workplace gets the nearest microdistricts it needs (calc.js busPlan). The heavy industry is served from the east town, everything else from the main town",
     "why": "a sketch of the connections: exact routes depend on the terrain in the game",
     "facts": [
      "city.transit_first",
