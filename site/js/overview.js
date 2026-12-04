@@ -65,7 +65,7 @@ function linesFor(s) {
   const { jobsAt, needAt } = LM.busInputs(s, P);
   const count = ref => s.districts.reduce((n, d) => n + d.copies * d.groups.filter(g => g.ref === ref).reduce((a, g) => a + g.count, 0), 0);
   const bus = s.microdistricts ? LM.busSeries(s.microdistricts, k => scalePlan(k * MD_RES, D.districts, params()), P, JSON.stringify(params())) : [];
-  return { s, bus, ptrain: LM.passengerLines(jobsAt, activeIds(s)), truck: LM.truckLines(count), train: LM.trainLines(count, activeIds(s)), needAt };
+  return { s, bus, ptrain: LM.passengerLines(jobsAt, activeIds(s)), truck: LM.truckLines(count, { workers: s.workers, mds: MD.instances.map(i => i.id).filter(id => activeIds(s).has(id)) }), train: LM.trainLines(count, activeIds(s)), needAt };
 }
 // ---- railway junctions (tools/design_districts.py finds them where the drawn tracks meet; signals from the Ultimate Train Guide)
 const SIGNALS = {
@@ -294,7 +294,7 @@ function busLines(s) {
     <h3>Trucks</h3>
     ${L.truck.length ? `<div class="table-wrap"><table class="data"><thead><tr><th>Line</th><th>Route</th><th>Goods</th><th class="num">A day</th><th class="num">Circuit</th><th>Truck</th><th class="num">Trucks</th></tr></thead><tbody>${L.truck.map(l => `<tr><td><strong>${esc(l.name)}</strong></td><td>${esc(LM.route(l))}</td><td>${esc(l.goods)}</td><td class="num">${fmt(l.tonnes, 1)} t</td><td class="num">${fmt(l.circuit, 1)} km</td><td>${esc(l.truck.name.trim())} <span class="sub">${l.truck.tags["$RESOURCE_CAPACITY"][0][0]} t, ${l.truck.tags["$MOVEMENT_SPEED"][0][0]} km/h</span></td><td class="num">${l.n}</td></tr>`).join("")}</tbody></table></div>` : `<p class="none">No truck lines at this population.</p>`}
     <p class="sub">The chemical plants use gravel, and the map has no gravel quarry yet (<a href="missing.html#m-map.gravel">missing data</a>), so it is bought at Somhasca, whose customs house takes gravel ${factLink("gamefiles.customs_goods")} (decision 23). Gravel a day = chemical plants × their game-file use at full staff; trucks = 60 × t a day × circuit km ÷ (speed × t per truck) ${factLink("cargo.vehicles_formula", "(formula)")} + 1 truck for each stop, for loading and unloading ${factLink("cargo.extra_per_stop")}; t per truck = generic tonnage × density (crops ${fmt(v("density.crops"), 0)} %) ${factLink("cargo.true_capacity")}. Along the main roads, taken as asphalt like the district roads (110 km/h ${factLink("road.speeds")}, above the trucks' top speed; the main roads' surface is my assumption). Truck: the rouble dumper of ${LM.YEAR} that moves the most (speed × load), my choice.
-      Crops (decision 34): the farms, the food factory, livestock farm, distillery, fabric factory and chemical plants connect by road only ${factLink("gamefiles.crops_road_only")} ${factLink("gamefiles.food_factory_road_only")}, so covered trucks bring the crops to and from the warehouses on the track ${factLink("gamefiles.warehouse_rail")}; crops a day = each plant's game-file use at full staff. Inside a district the circuit is twice the longest way from the warehouse to a farm or factory along the axes (a sketch). Truck: the rouble covered truck of ${LM.YEAR} that moves the most (speed × load), my choice.</p>
+      Crops (decision 34): the farms, the food factory, livestock farm, distillery, fabric factory and chemical plants connect by road only ${factLink("gamefiles.crops_road_only")} ${factLink("gamefiles.food_factory_road_only")}, so covered trucks bring the crops to and from the warehouses on the track ${factLink("gamefiles.warehouse_rail")}; crops a day = each plant's game-file use at full staff. Inside a district the circuit is twice the longest way from the warehouse to a farm or factory along the axes (a sketch). Trucks for every other good (decision 36): consumer goods follow what the citizens use ${factLink("pop.use.food")} and their inputs follow the game-file recipes; industrial inputs (crude oil, chemicals, wood, gravel) are what the plants use at full staff. Each truck carries generic tonnage × the good's density ${factLink("density.goods")} ${factLink("density.covered")}; livestock goes in covered trucks (35 %): there is no livestock lorry in ${LM.YEAR}. A good whose plant is not built yet is imported at Somhasca and its truck starts at the logistics district. The shop trucks go round the microdistricts in use: circuit = twice the average road distance from logistics to them, one stop each. Truck: for each cargo type, the rouble model of ${LM.YEAR} that moves the most (speed × load), my choice.</p>
     <h3>Stations and lines</h3>
     <details><summary>${stations.length} stations: which line calls where</summary><div class="table-wrap"><table class="data"><thead><tr><th>Site</th><th>Station</th><th>Lines and vehicles</th></tr></thead><tbody>${stations.map(x => x.html).join("")}</tbody></table></div></details>
     <p class="sub">Metro: none in the plan. The train platform and bus stations in the centre have no line yet. Zoom in on the map, or hover a station, to see its lines.</p>`;
@@ -435,44 +435,47 @@ const { needsResearch, rName } = researchModel({ B, RS });
 // ---- production chains: what each stage uses and makes (game files), and how it moves on (the plan's lines; gaps said plainly)
 const GOODS = { rawcoal: "raw coal", plants: "crops", rawiron: "iron ore", rawgravel: "raw gravel", ecomponents: "electrical components", mcomponents: "mechanical components", eletronics: "electronics", eletric: "electricity", prefabpanels: "prefab panels", vehicles: "cars" };
 const goodsName = id => GOODS[id] || id;
-const LINE = n => ({ line: n }), GAP = t => ({ gap: t }), OFFICE = t => ({ office: t }), LINK = (k, t) => ({ link: k, text: t });
+const LINE = n => ({ line: n }), CONV = (d, from, to, kind = "conveyor") => ({ link: kind, d, from, to }), UNKNOWN = t => ({ unknown: t });
 const CHAINS = [
   { name: "Food, meat and alcohol", end: "the shops in the microdistricts", stages: [
     { d: "farmland", refs: ["field_big", "farm_large"], to: "food processing", via: [LINE("TRUCK CROPS 1"), LINE("TRAIN CROPS 1")] },
-    { d: "food", refs: ["food_factory", "distillery"], to: "the logistics warehouses", via: [LINE("TRUCK CROPS 2"), OFFICE("food and alcohol to the warehouses")] },
-    { d: "food", refs: ["animal_farm"], to: "the slaughterhouse next door", via: [LINE("TRUCK CROPS 2"), GAP("livestock carriers")] },
-    { d: "food", refs: ["slaughterhouse"], to: "the meat storage at Somhasca", via: [GAP("refrigerated trucks")] },
-    { d: "logistics", refs: ["warehouse_covered_combined", "storage_meat"], to: "the shops", via: [OFFICE("covered and refrigerated trucks to the shops")] }] },
+    { d: "food", refs: ["food_factory", "distillery"], to: "the logistics warehouses", via: [LINE("TRUCK CROPS 2"), LINE("TRUCK FOOD 1")] },
+    { d: "food", refs: ["animal_farm"], to: "the slaughterhouse next door", via: [LINE("TRUCK CROPS 2"), LINE("TRUCK LIVESTOCK 1")] },
+    { d: "food", refs: ["slaughterhouse"], to: "the meat storage at Somhasca", via: [LINE("TRUCK MEAT 1")] },
+    { d: "logistics", refs: ["warehouse_covered_combined", "storage_meat"], to: "the shops", via: [LINE("TRUCK SHOPS 1"), LINE("TRUCK SHOPS 3")] }] },
   { name: "Clothes", end: "the shops in the microdistricts", stages: [
-    { d: "light", refs: ["fabric_factory"], to: "the clothing factory next door", via: [LINE("TRUCK CROPS 3"), GAP("chemicals from the oil district; fabric to the clothing factory")] },
-    { d: "light", refs: ["clothing_factory"], to: "the logistics warehouses", via: [OFFICE("clothes to the warehouses, then the shops")] }] },
+    { d: "light", refs: ["fabric_factory"], to: "the clothing factory next door", via: [LINE("TRUCK CROPS 3"), LINE("TRUCK CHEMICALS 2"), LINE("TRUCK FABRIC 1")] },
+    { d: "light", refs: ["clothing_factory"], to: "the logistics warehouses, then the shops", via: [LINE("TRUCK CLOTHES 1"), LINE("TRUCK SHOPS 1")] }] },
   { name: "Electronics", end: "the shops and the car plant", stages: [
-    { d: "light", refs: ["eletronic_components_factory"], to: "the electronics assembly hall", via: [GAP("plastics and chemicals from the oil district, steel from the heavy industry")] },
-    { d: "light", refs: ["eletronic_factory"], to: "the logistics warehouses and the car plant", via: [GAP("mechanical components from the heavy industry"), OFFICE("electronics to the warehouses, then the shops")] }] },
+    { d: "light", refs: ["eletronic_components_factory"], to: "the electronics assembly hall", via: [LINE("TRUCK PLASTICS 1"), LINE("TRUCK CHEMICALS 2"), LINE("TRUCK STEEL 1"), LINE("TRUCK PARTS 1")] },
+    { d: "light", refs: ["eletronic_factory"], to: "the logistics warehouses, then the shops", via: [LINE("TRUCK MCOMP 1"), LINE("TRUCK ELECTRONICS 1"), LINE("TRUCK SHOPS 2")] }] },
   { name: "Iron and steel", end: "Somhasca customs (export)", stages: [
-    { d: "heavy", refs: ["iron_mine"], to: "the loading station and the processing plants", via: [LINK("conveyor", "conveyors to the loading station"), GAP("ore to the iron processing plants")] },
-    { d: "heavy", refs: ["iron_processing"], to: "the steel mills and Somhasca", via: [GAP("iron to the loading station and the steel mills"), LINE("TRAIN IRON 1")] },
-    { d: "coal", refs: ["coal_mine", "coal_processing"], to: "the heavy industry", via: [GAP("coal from the mines to the processing plants"), LINK("conveyor", "conveyors to the loading station"), LINE("TRAIN COAL 1")] },
-    { d: "heavy", refs: ["powerplant_coal_v2"], to: "the power grid", via: [GAP("coal from the unloading station to the power plants")] },
-    { d: "heavy", refs: ["steel_mill_v2"], to: "Somhasca", via: [LINE("TRAIN STEEL 1")] },
-    { d: "heavy", refs: ["mechanical_components_factory"], to: "the light industry", via: [GAP("mechanical components to the light industry")] }] },
+    { d: "heavy", refs: ["iron_mine", "storage_rumble_big"], to: "the processing plants", via: [CONV("heavy", "iron_mine", "storage_rumble_big|ore storage", "direct"), CONV("heavy", "storage_rumble_big|ore storage", "iron_processing")] },
+    { d: "heavy", refs: ["iron_processing"], to: "the steel mills and Somhasca", via: [CONV("heavy", "iron_processing", "steel_mill_v2"), CONV("heavy", "iron_processing", "storage_rumble_big|iron storage"), CONV("heavy", "storage_rumble_big|iron storage", "rail_station_rumble_loading_v2"), LINE("TRAIN IRON 1")] },
+    { d: "coal", refs: ["coal_mine", "coal_processing"], to: "the heavy industry", via: [CONV("coal", "coal_mine", "storage_rumble_big|ore storage", "direct"), CONV("coal", "storage_rumble_big|ore storage", "coal_processing"), CONV("coal", "coal_processing", "storage_rumble_big|coal storage"), CONV("coal", "storage_rumble_big|coal storage", "rail_station_rumble_loading_v2"), LINE("TRAIN COAL 1")] },
+    { d: "heavy", refs: ["powerplant_coal_v2"], to: "the power grid", via: [CONV("heavy", "powerplant_coal_v2", "rail_station_rumble_unloading_v2")] },
+    { d: "heavy", refs: ["steel_mill_v2"], to: "Somhasca and the light industry", via: [CONV("heavy", "steel_mill_v2", "rail_station_rumble_unloading_v2"), LINE("TRAIN STEEL 1"), LINE("TRUCK STEEL 1")] },
+    { d: "heavy", refs: ["mechanical_components_factory"], to: "the light industry", via: [LINE("TRUCK MCOMP 1")] }] },
   { name: "Oil: fuel, bitumen, plastics and chemicals", end: "Somhasca customs (fuel, bitumen); the light industry, water treatment (chemicals, plastics)", stages: [
-    { d: "oilfield", refs: ["oil_mine"], to: "the oil district", via: [LINK("pipe", "pipes to the storage and the loading station"), LINE("TRAIN OIL 1")] },
-    { d: "oil", refs: ["oil_rafinery_v2"], to: "Somhasca", via: [LINK("pipe", "pipes from the storages"), LINE("TRAIN FUEL 1"), LINE("TRAIN BITUMEN 1")] },
-    { d: "oil", refs: ["chemical_plant"], to: "the fabric factory, plastics factory and water treatment", via: [LINE("TRUCK GRAVEL 1"), LINE("TRUCK CROPS 4"), GAP("crude oil from the storages, wood from the building-materials district; chemicals onward")] },
-    { d: "oil", refs: ["plastics_factory"], to: "the light industry", via: [GAP("oil from the storages; plastics to the light industry")] }] },
+    { d: "oilfield", refs: ["oil_mine"], to: "the oil district", via: [CONV("oilfield", "oil_storage", "rail_pumping_station", "pipe"), LINE("TRAIN OIL 1")] },
+    { d: "oil", refs: ["oil_rafinery_v2"], to: "Somhasca", via: [CONV("oil", "oil_storage", "oil_rafinery_v2", "pipe"), LINE("TRAIN FUEL 1"), LINE("TRAIN BITUMEN 1")] },
+    { d: "oil", refs: ["chemical_plant"], to: "the fabric factory, plastics factory and water treatment", via: [LINE("TRUCK CRUDE 1"), LINE("TRUCK GRAVEL 1"), LINE("TRUCK CROPS 4"), LINE("TRUCK WOOD 1"), LINE("TRUCK CHEMICALS 1"), LINE("TRUCK CHEMICALS 2"), LINE("TRUCK CHEMICALS 3")] },
+    { d: "oil", refs: ["plastics_factory"], to: "the light industry", via: [LINE("TRUCK CRUDE 1"), LINE("TRUCK CHEMICALS 1"), LINE("TRUCK PLASTICS 1")] }] },
   { name: "Cars (Trabi)", end: "the western border (export)", stages: [
-    { d: "light", refs: ["production_vehicle"], to: "the western customs house", via: [GAP("steel, plastics, fabric, components and electronics in"), LINK("direct", "direct connection to the space for vehicles"), LINE("TRAIN CARS 1")] }] },
+    { d: "light", refs: ["production_vehicle"], to: "the western customs house", via: [UNKNOWN("steel, plastics, fabric, components and electronics in"), CONV("light", "production_vehicle", "spaceforvehicles_big", "direct"), LINE("TRAIN CARS 1")] }] },
 ];
 function chains(s) {
   const L = linesOf(s), lines = new Map([...L.train, ...L.truck].map(l => [l.name, l]));
   const count = (did, ref) => { const d = s.districts.find(x => x.id === did); return d ? d.copies * d.groups.filter(g => g.ref === ref).reduce((a, g) => a + g.count, 0) : 0; };
   const dName = id => D.districts.find(d => d.id === id)?.name || id;
   const tags = (ref, k) => (bld.get(ref)?.tags[k] || []).map(x => x[0]).filter(x => x !== "water" && (k === "$PRODUCTION" || x !== "eletric"));
-  const via = x => x.line ? (lines.has(x.line) ? `<strong>${esc(x.line)}</strong>: ${esc(LM.spec(lines.get(x.line)))}` : `<span class="sub">${esc(x.line)}: not at this population</span>`)
-    : x.link ? `${esc(x.text)} <span class="sub">(drawn in the district)</span>`
-    : x.office ? `${esc(x.office)}: distribution-office trucks <span class="chip warn">not sized</span>`
-    : `${esc(x.gap)} <span class="chip warn">not designed yet</span>`;
+  // a, b: "ref" or "ref|role" (the large aggregate storages are told apart by their role: ore, iron or coal storage)
+  const end = (l, k, spec) => { const [r, role] = spec.split("|"); return l.ends[k] === r && (!role || l.roles?.[k] === role); };
+  const linkCount = (did, a, b, kind) => (D.districts.find(d => d.id === did)?.links || []).filter(l => l.kind === kind && ((end(l, 0, a) && end(l, 1, b)) || (end(l, 0, b) && end(l, 1, a)))).reduce((t, l) => t + (l.n || 1), 0);
+  const refName = x => { const [r, role] = x.split("|"); return role || (bld.get(r)?.name || r).trim().toLowerCase(); };
+  const via = x => x.line ? (lines.has(x.line) ? `<strong>${esc(x.line)}</strong>: ${esc(LM.spec(lines.get(x.line)))}${lines.get(x.line).kind === "truck" ? ` <span class="sub">${esc(lines.get(x.line).goods)}, ${fmt(lines.get(x.line).tonnes, 1)} t a day</span>` : ""}` : `<span class="sub">${esc(x.line)}: not at this population</span>`)
+    : x.link ? `${linkCount(x.d, x.from, x.to, x.link)} × ${x.link === "direct" ? "direct connection" : x.link}: ${esc(refName(x.from))} – ${esc(refName(x.to))} <span class="sub">(drawn in the district, per site)</span>`
+    : `${esc(x.unknown)}: trucks, number unknown <a href="missing.html#m-cars.plant_rate">(missing data)</a>`;
   const out = CHAINS.map(c => {
     const rows = c.stages.map(st => {
       const n = st.refs.map(r => [r, count(st.d, r)]), on = n.some(([, k]) => k > 0);
@@ -483,7 +486,7 @@ function chains(s) {
     return `<h3>${esc(c.name)} <span class="sub">ends at ${esc(c.end)}</span></h3><div class="table-wrap"><table class="data"><thead><tr><th>Where</th><th>Buildings</th><th>Uses</th><th>Makes</th><th>How it moves on</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }).join("");
   $("#chains").innerHTML = `<p>For ${s.microdistricts} microdistricts: each stage with its buildings in the plan, what they use and make (game files; water and power used left out), and how the goods move on: the plan's train and truck lines, conveyors and pipes drawn in the districts, or the distribution offices. Faded: not built yet at this population, so what it makes is imported.</p>${out}
-    <p class="sub">"not designed yet": the plan has no line or link for that step yet. "not sized": the distribution offices move it once researched ${factLink("gamefiles.do_research")}; until then run trucks on lines set to wait until loaded / unloaded ${factLink("dist.wait_until_loaded")}; how many trucks is not worked out yet.</p>`;
+    <p class="sub">Every step has a line, a conveyor, a pipe or a direct connection (decision 36); the truck lines are in <a href="#buses">Getting to work → Trucks</a> with their formula. Run them on lines set to wait until loaded / unloaded ${factLink("dist.wait_until_loaded")}; once the distribution offices are researched ${factLink("gamefiles.do_research")} they can take these trucks over. A good whose plant is not built yet is imported at Somhasca and its truck starts at the logistics district.</p>`;
 }
 function s0() { return scalePlan(nMdFor(GOAL) * MD_RES, D.districts, P); }
 let zoomer = null;

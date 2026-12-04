@@ -3525,6 +3525,66 @@
    "quote": "Industrial buildings should almost always have storage for inputs and outputs"
   },
   {
+   "id": "ind.storage_setup",
+   "topic": "industry",
+   "subject": "coal and iron",
+   "property": "mine -> aggregate storage -> processing plants -> aggregate storage",
+   "value": null,
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Simple Series - Industry Guide.pdf",
+    "page": 2,
+    "section": "Steel Mill"
+   },
+   "quote": "Coal Mine -> Aggregate Storage (Coal Ore) -> Coal Processing Plant (x4) -> Aggregate Storage"
+  },
+  {
+   "id": "ind.mixed_conveyor",
+   "topic": "industry",
+   "subject": "conveyors",
+   "property": "one conveyor line can carry iron and coal together to a steel mill",
+   "value": null,
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Simple Series - Industry Guide.pdf",
+    "page": 2,
+    "section": "Steel Mill"
+   },
+   "quote": "So you can run a single conveyor line that brings both coal and iron to the steel mine."
+  },
+  {
+   "id": "ind.direct_storage",
+   "topic": "industry",
+   "subject": "mines",
+   "property": "a very high quality iron or coal mine needs a direct connection to an aggregate storage for its full output (one conveyor engine moves 600 t a day)",
+   "value": null,
+   "kind": "guide statement",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Deposit Quality & Yields",
+    "page": 46
+   },
+   "quote": "will require a direct connection to an aggregate storage to get their maximum production rates"
+  },
+  {
+   "id": "gamefiles.conveyor_slots",
+   "topic": "gamefiles",
+   "subject": "conveyor connections",
+   "property": "conveyor inputs and outputs: large aggregate storage 4 in, 6 out; iron processing plant 5 in, 4 out; steel mill 4 in; coal power plant 3 in; aggregate loading station 3 in; aggregate unloading station 4 out; mines 1 out",
+   "value": null,
+   "kind": "game config file",
+   "source": {
+    "file": "docs/game-files/media_soviet/buildings_types/storage_rumble_big.ini",
+    "section": "$CONNECTION_CONVEYOR",
+    "page": 1
+   },
+   "quote": [
+    "$STORAGE RESOURCE_TRANSPORT_GRAVEL 1950",
+    "$CONNECTION_CONVEYOR_INPUT",
+    "$CONNECTION_CONVEYOR_OUTPUT"
+   ]
+  },
+  {
    "id": "ind.farms_no_workers",
    "topic": "industry",
    "subject": "farms, gravel and bauxite mines",
@@ -8564,6 +8624,40 @@
    },
    "quote": [
     "Oil 100% Liquid"
+   ]
+  },
+  {
+   "id": "density.goods",
+   "topic": "logistics",
+   "subject": "density of goods",
+   "property": "share of a vehicle's generic tonnage each good fills (covered unless noted)",
+   "value": {
+    "meat": 50,
+    "fabric": 70,
+    "chemicals": 30,
+    "plastics": 25,
+    "ecomponents": 35,
+    "mcomponents": 50,
+    "wood": 100,
+    "livestock": 75,
+    "livestock_covered": 35
+   },
+   "unit": "%",
+   "kind": "config",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Resource Stats",
+    "page": 2
+   },
+   "quote": [
+    "Meat 50% (25%) Refrigerated",
+    "Fabric 70% Covered-Hull",
+    "Chemicals 30% Covered-Hull",
+    "Plastics 25% Covered-Hull",
+    "Electric Comp. 35% Covered-Hull",
+    "Mechanical Comp. 50% Covered-Hull",
+    "Wood 100% Open-Hull",
+    "Livestock 75% (35%) Livestock** (Covered-Hull)"
    ]
   },
   {

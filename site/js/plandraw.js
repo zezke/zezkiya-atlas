@@ -84,7 +84,7 @@ export function detail(d, upp, { selected = null, data = false, on = null, layer
     d.buildings.map((b, i) => hideOff && on && !on[i] ? "" : `${fresh?.[i] ? `<rect x="${b.x - 3 * upp}" y="${b.y - 3 * upp}" width="${b.w + 6 * upp}" height="${b.h + 6 * upp}" fill="none" stroke="${NEW_COLOUR}" stroke-width="${3 * upp}"><title>new with this microdistrict</title></rect>` : ""}<rect class="bld${b.unknown_size ? " unknown" : ""}${i === selected ? " sel" : ""}" ${data ? `data-i="${i}"` : ""} x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="${b.unknown_size || (on && !on[i]) ? "#fff" : roleColour(b.role)}"
       ${b.unknown_size ? `fill-opacity="0.4"` : ""} ${on && !on[i] ? `stroke-opacity="0.5"` : ""} stroke-width="${(i === selected ? 2.5 : 1) * upp}" ${b.unknown_size || (on && !on[i]) ? `stroke-dasharray="${(b.unknown_size ? 6 : 2) * upp} ${(b.unknown_size ? 4 : 2) * upp}"` : ""}><title>${esc(b.name)}${note?.(b) ? " — " + esc(note(b)) : ""}${on && !on[i] ? " — not needed at this population" : ""}${b.unknown_size ? " — unknown size" : ""}${b.capacity ? ` — capacity ${b.capacity}` : ""}${b.residents ? ` — ${b.residents} residents` : ""}${vehicleText(b.ref) ? ` — ${esc(vehicleText(b.ref))}` : ""}</title></rect>`).join("") +
     (layers && !layers.has("signal") ? [] : signalMarks(d.signals || [], upp)) +
-    (d.links || []).map(l => `<polyline points="${l.pts.map(p => p.join(",")).join(" ")}" fill="none" stroke="${LINK[l.kind].colour}" stroke-width="${3 * upp}"><title>${LINK[l.kind].label}: ${esc(l.from)} – ${esc(l.to)}, ${l.m} m</title></polyline>`).join("");
+    (d.links || []).map(l => `<polyline points="${l.pts.map(p => p.join(",")).join(" ")}" fill="none" stroke="${LINK[l.kind].colour}" stroke-width="${3 * upp}"${LINK[l.kind].dash ? ` stroke-dasharray="${LINK[l.kind].dash.map(x => x * upp).join(" ")}"` : ""}><title>${LINK[l.kind].label}: ${esc(l.from)} – ${esc(l.to)}, ${l.m} m</title></polyline>`).join("");
 }
 
 /** Railway signals as triangles beside the track, pointing the way they let trains go: filled = normal, white = chain.
@@ -99,7 +99,7 @@ export function signalMarks(list, upp, opacity = () => 1) {
   }).join("")).join("");
 }
 
-export const LINK = { conveyor: { colour: "#5b4636", label: "conveyor" }, pipe: { colour: "#8a3fa0", label: "oil pipe" }, direct: { colour: "#c2185b", label: "direct connection" } };
+export const LINK = { conveyor: { colour: "#3d2e22", label: "conveyor", dash: [7, 3] }, pipe: { colour: "#8a3fa0", label: "oil pipe" }, direct: { colour: "#c2185b", label: "direct connection" } };
 export const labelText = b => b.unknown_size ? `${b.name} (unknown size)` : b.name;
 
 /** Labels for [{x, y, w, h, text, code}] in the given view. */

@@ -56,7 +56,7 @@ function plan() {
     <div class="legend">${roles.map(r => `<span><i style="background:${roleColour(r)};height:10px"></i>${esc(r)}</span>`).join("")}
       ${d.roads.length ? `<span><i style="background:#6b6b6b"></i>road</span>` : ""}${d.paths.length ? `<span><i style="background:#3f7a3a"></i>footpath</span>` : ""}
       ${(d.supply || []).filter(x => x.segments.length).map(x => `<span><i style="background:${SUPPLY[x.kind].colour}"></i>${SUPPLY[x.kind].label}</span>`).join("")}
-      ${d.rails ? `<span><i style="background:#1f1d1a"></i>railway</span>` : ""}${[...new Set((d.links || []).map(l => l.kind))].map(k => `<span><i style="background:${LINK[k].colour}"></i>${LINK[k].label}</span>`).join("")}
+      ${d.rails ? `<span><i style="background:#1f1d1a"></i>railway</span>` : ""}${[...new Set((d.links || []).map(l => l.kind))].map(k => `<span><i style="${LINK[k].dash ? `background:repeating-linear-gradient(90deg, ${LINK[k].colour} 0 7px, transparent 7px 10px)` : `background:${LINK[k].colour}`}"></i>${LINK[k].label}${LINK[k].dash ? " (dashed)" : ""}</span>`).join("")}
       ${d.buildings.some(b => b.unknown_size) ? `<span>dashed: unknown size</span>` : ""}</div>
     ${hasSubs ? `<label class="sub"><input type="checkbox" id="ranges"> Show substation range boxes (dashed, clipped to the district)</label>` : ""}
     <figcaption>To scale: 1 unit = 1 m, north up. Footprints from the game's <code>.bbox</code> files. Hover or tap a building for its capacity.

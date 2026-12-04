@@ -443,6 +443,16 @@
    "blocks": [
     "crop trucks and the crop train at harvest time"
    ]
+  },
+  {
+   "rank": 47,
+   "id": "cars.plant_rate",
+   "item": "How many cars the vehicle production line makes a day",
+   "detail": "The game file gives its inputs per car (1 t each of steel, plastics, mechanical and electrical components, fabric and electronics), not how many cars a day it makes, so the trucks bringing its parts and the car train cannot be counted.",
+   "blocks": [
+    "trucks to the car plant",
+    "TRAIN CARS 1"
+   ]
   }
  ]
 }

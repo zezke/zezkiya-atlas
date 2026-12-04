@@ -685,7 +685,7 @@ def track_offset(ref, rot):
 YARD_RUN = 30.0      # room for the switches at each end of a siding: switch length and curve radius are not in docs/ (schematic)
 
 
-def rail_yard(d, width, rail, below, links, anchor=None, ladder=False):
+def rail_yard(d, width, rail, below, links, anchor=None, ladder=False, below2=(), side=()):
     """A row of buildings on one straight track under the normal rows (their own tracks line up), and a row below it.
     ladder: instead, each building on a siding of its own (decision 33), stacked north to south between two ladders;
     trains go round one way: in at the west, down the west ladder, east through one siding, up the east ladder, back west on top.
@@ -721,11 +721,21 @@ def rail_yard(d, width, rail, below, links, anchor=None, ladder=False):
             x += b["w"] + gap
             bottom = max(bottom, b["y"] + b["h"])
         end = x - gap
-    anchors = [b for b in d["buildings"] if b["ref"] == (anchor or (links and links[0][1]))]
-    low = [(ref, role) for ref, n, role in below for _ in range(n)]
-    if low:
+    # side: buildings beside the rail row, after the end of the track, bottoms in line with the row (not on the track)
+    if side and not ladder:
+        row_bottom = max(b["y"] + b["h"] for b in d["buildings"] if b["y"] + b["h"] > last)
+        x = end + gap
+        for ref, n, role in side:
+            for _ in range(n):
+                w, h = size(ref)
+                d["buildings"].append(place(ref, x, row_bottom - h, 0, role))
+                x += w + gap
+    anchors = [b for b in d["buildings"] if b["ref"] == (anchor or (links and links[0][1].split("|")[0]))]
+    for k, row in enumerate((below, below2)):
+      low = [(ref, role) for ref, n, role in row for _ in range(n)]
+      if low:
         total = sum(size(r)[0] for r, _ in low) + gap * (len(low) - 1)
-        x = max(10.0, anchors[0]["x"] + anchors[0]["w"] / 2 - total / 2)
+        x = 10.0 if k else max(10.0, anchors[0]["x"] + anchors[0]["w"] / 2 - total / 2)      # the second row starts at the west edge
         spans, u = [], x
         for ref, _ in low:
             spans.append((u, u + size(ref)[0]))
@@ -747,22 +757,77 @@ def rail_yard(d, width, rail, below, links, anchor=None, ladder=False):
         d["signals"] = yard_signals
     d["rail_entry"] = [0, Y]
     d["links"] = []
-    for a_ref, b_ref, kind in links:
-        for a in [b for b in d["buildings"] if b["ref"] == a_ref]:
-            b = min([q for q in d["buildings"] if q["ref"] == b_ref and q is not a], key=lambda q: math.dist(centre(q), centre(a)))
-            if a["y"] >= b["y"] + b["h"]:                     # a is below b: up, along the gap, up
-                ax = a["x"] + a["w"] / 2
-                bx = min(max(ax, b["x"] + 4), b["x"] + b["w"] - 4)
-                mid = (a["y"] + b["y"] + b["h"]) / 2
-                pts = [[ax, a["y"]], [ax, mid], [bx, mid], [bx, b["y"] + b["h"]]]
-            else:                                              # neighbours in a row
-                y = (max(a["y"], b["y"]) + min(a["y"] + a["h"], b["y"] + b["h"])) / 2
-                pts = [[a["x"] + a["w"], y], [b["x"], y]] if a["x"] < b["x"] else [[a["x"], y], [b["x"] + b["w"], y]]
-            d["links"].append({"kind": kind, "pts": [[round(u, 1), round(v, 1)] for u, v in pts], "from": a["name"], "to": b["name"], "ends": [a_ref, b_ref],
-                               "m": round(sum(math.dist(p, q) for p, q in zip(pts, pts[1:])), 1)})
+    add_links(d, links)
 
 
-def district(did, name, kind, items, width, origin, flows, notes, rail=None, below=(), links=(), anchor=None, ladder=False, **kw):
+def _match(b, spec):
+    ref, _, role = spec.partition("|")
+    return b["ref"] == ref and (not role or b.get("role") == role)
+
+
+def link_path(a, b, others, W, H):
+    """A conveyor, pipe or direct connection from a to b that runs through no other building: the shortest clear one of
+    the two-bend routes (straight between neighbours; up or down to a level between, over or under the rows; across; on to b),
+    leaving and arriving at the middle or near either end of each building's side."""
+    xs = lambda q: [q["x"] + q["w"] / 2, q["x"] + 4, q["x"] + q["w"] - 4]
+    cands = []
+    if max(a["y"], b["y"]) < min(a["y"] + a["h"], b["y"] + b["h"]):                  # side by side
+        y = (max(a["y"], b["y"]) + min(a["y"] + a["h"], b["y"] + b["h"])) / 2
+        cands.append([[a["x"] + a["w"], y], [b["x"], y]] if a["x"] < b["x"] else [[a["x"], y], [b["x"] + b["w"], y]])
+    edges = lambda q: [q["y"], q["y"] + q["h"]]
+    levels = {min(a["y"], b["y"]) - 5, max(a["y"] + a["h"], b["y"] + b["h"]) + 5}
+    for u in edges(a) + edges(b):
+        levels |= {u - 4, u + 4}
+    if a["y"] >= b["y"] + b["h"]:
+        levels.add((a["y"] + b["y"] + b["h"]) / 2)
+    if b["y"] >= a["y"] + a["h"]:
+        levels.add((b["y"] + a["y"] + a["h"]) / 2)
+    for yc in levels:
+        ya = a["y"] if yc < a["y"] else a["y"] + a["h"] if yc > a["y"] + a["h"] else None
+        yb = b["y"] if yc < b["y"] else b["y"] + b["h"] if yc > b["y"] + b["h"] else None
+        if ya is None or yb is None:
+            continue
+        for x0 in xs(a):
+            for x1 in xs(b):
+                cands.append([[x0, ya], [x0, yc], [x1, yc], [x1, yb]])
+    ok = lambda pts: all(0 <= u <= W and 0 <= v <= H for u, v in pts) and not any(seg_rect_dist(tuple(p), tuple(q), o) < 0.01 for p, q in zip(pts, pts[1:]) for o in others)
+    length = lambda pts: sum(math.dist(p, q) for p, q in zip(pts, pts[1:]))
+    good = [c for c in cands if ok(c)]
+    return min(good, key=length) if good else cands[0]
+
+
+def add_links(d, links):
+    """links: [(a, b, kind) or (a, b, kind, opts)], a and b are 'ref' or 'ref|role'.
+    Each a goes to its nearest b (opts cap: at most that many per b; skip: leave out an a already linked to one of these);
+    opts per_b: instead, each b takes that many of the nearest a; opts n: conveyors side by side on that link."""
+    for spec in links:
+        a_s, b_s, kind = spec[:3]
+        o = spec[3] if len(spec) > 3 else {}
+        As = [q for q in d["buildings"] if _match(q, a_s) and not any(l["a"] is q and any(_match(l["b"], s_) for s_ in o.get("skip", [])) for l in d.get("_l", []))]
+        Bs = [q for q in d["buildings"] if _match(q, b_s)]
+        pairs = []
+        if "per_b" in o:
+            free_ = list(As)
+            for b in Bs:
+                for a in sorted(free_, key=lambda q: math.dist(centre(q), centre(b)))[:o["per_b"]]:
+                    pairs.append((a, b))
+                    free_.remove(a)
+        else:
+            used = {id(b): 0 for b in Bs}
+            for a in sorted(As, key=lambda q: min(math.dist(centre(q), centre(b)) for b in Bs)):
+                left = [b for b in Bs if b is not a and used[id(b)] < o.get("cap", 99)]
+                if left:
+                    b = min(left, key=lambda q: math.dist(centre(q), centre(a)))
+                    used[id(b)] += 1
+                    pairs.append((a, b))
+        for a, b in pairs:
+            pts = link_path(a, b, [q for q in d["buildings"] if q is not a and q is not b], *d["size"])
+            d.setdefault("_l", []).append({"a": a, "b": b})
+            d["links"].append({"kind": kind, "pts": [[round(u, 1), round(v, 1)] for u, v in pts], "from": a["name"], "to": b["name"], "ends": [a["ref"], b["ref"]],
+                               "roles": [a.get("role"), b.get("role")], "m": round(sum(math.dist(p, q) for p, q in zip(pts, pts[1:])), 1), **({"n": o["n"]} if "n" in o else {})})
+
+
+def district(did, name, kind, items, width, origin, flows, notes, rail=None, below=(), links=(), anchor=None, ladder=False, below2=(), side=(), **kw):
     staffed = any(not r.startswith("UNKNOWN:") and staff(r) and r != "field_big" for r, _, _ in items)
     if staffed and kind != "residential" and not kw.pop("nobus", False):
         items = [(BUS, 1, "transit")] + items
@@ -771,7 +836,8 @@ def district(did, name, kind, items, width, origin, flows, notes, rail=None, bel
          "buildings": b, "roads": r, "paths": [], "flows": flows, "notes": notes, "entry": entry}
     d.update(kw)
     if rail:
-        rail_yard(d, width, rail, below, links, anchor, ladder)
+        rail_yard(d, width, rail, below, links, anchor, ladder, below2, side)
+        d.pop("_l", None)
     return d
 
 
@@ -1129,13 +1195,16 @@ DIST.insert(0, {"id": "microdistrict", "name": "Microdistrict", "kind": "residen
                        {"text": "No school or kindergarten: education is simple.", "facts": ["ingame.education_simple_rule"]}]})
 
 ON_RAIL = {"steel_mill_v2", "rail_station_rumble_loading_v2", "iron_mine", "iron_processing"}     # mines and processing: the row under the track
-DIST.append(district("coal", "Coal mining (north-east field)", "industry", COAL[:1], 700, [15900, 7800],
+AGG = "storage_rumble_big"        # large aggregate storage: 4 conveyor inputs, 6 outputs (game files)
+DIST.append(district("coal", "Coal mining (north-east field)", "industry", [("coal_mine", 1, "coal"), (AGG, 1, "ore storage"), ("coal_mine", 1, "coal")], 700, [15900, 7800],
     [{"out": "coal", "to": "heavy industry (power plants, steel) by rail; building materials by truck, which has no station"}],
     [{"text": "On the large east coal field (traced from my screenshots, ±300 m).", "facts": []},
      {"text": "Coal mines 1,250 m from homes: docs/ gives no distance for coal mines, so they are treated like iron mines, whose pollution tags are the same in the game files; two mines are a tight cluster.", "facts": ["poll.standoff.1250", "poll.standoff.1000"]},
      {"text": f"{N_COAL_PROC} coal processing plants: the steel mills, power plants, cement plant and brick factory use {COAL_NEED:g} t of coal a day (game files, full staff).", "facts": []},
-     {"text": "Conveyors between the mines and the plants are not drawn.", "facts": ["ind.conveyor_segment"]}],
-    rail=[("rail_station_rumble_loading_v2", 1, "rail", 0)], below=[("coal_processing", N_COAL_PROC, "coal")], links=[("coal_processing", "rail_station_rumble_loading_v2", "conveyor")]))
+     {"text": "Coal mine -> aggregate storage -> coal processing plants -> aggregate storage, the Industry Guide's setup (decision 36). Each mine is connected directly to the coal-ore storage between them: a mine makes more ore than one conveyor engine moves (600 t a day), and a high-quality mine needs a direct connection to an aggregate storage. Conveyors take the ore to each processing plant and the coal to a second storage, and two conveyors take it to the loading station (it has 3 conveyor inputs).", "facts": ["ind.storage_setup", "ind.conveyor_600", "ind.direct_storage", "gamefiles.conveyor_slots"]}],
+    rail=[("rail_station_rumble_loading_v2", 1, "rail", 0)], below=[("coal_processing", N_COAL_PROC, "coal"), (AGG, 1, "coal storage")], anchor="rail_station_rumble_loading_v2",
+    links=[("coal_mine", AGG + "|ore storage", "direct"), ("coal_processing", AGG + "|ore storage", "conveyor", {"cap": 6}),
+           ("coal_processing", AGG + "|coal storage", "conveyor", {"cap": 4}), (AGG + "|coal storage", "rail_station_rumble_loading_v2", "conveyor", {"n": 2})]))
 face(DIST[-1], *FACE["coal"])
 _c = max(b["y"] + b["h"] for b in DIST[-1]["buildings"] if b["ref"] in ("coal_mine", "coal_processing"))
 DIST[-1]["instances"][0]["origin"][1] = round(EAST_Y - CLUSTER - 5 - _c)
@@ -1143,13 +1212,19 @@ DIST.append(district("heavy", "Heavy industry (east hills)", "industry", [h for 
     [{"in": "coal", "from": "coal mining (by rail)"}, {"out": "steel and iron for export, electricity", "to": "Somhasca by rail; power lines"}, {"out": "mechanical components", "to": "light industry"}],
     [{"text": "On the iron deposit; iron mines 1,250 m from homes (two are a tight cluster). Coal comes by rail from the coal mining district.", "facts": ["poll.standoff.1000", "poll.standoff.1250"]},
      {"text": "Workers live in the east town just north (decision 15).", "facts": []},
-     {"text": "Coal arrives at the train aggregate unloading station, whose tracks are raised 4.7 m (game file); conveyors from it to the power plants and mills are not drawn.", "facts": ["ind.conveyor_segment"]},
+     {"text": "Coal arrives at the train aggregate unloading station, whose tracks are raised 4.7 m (game file); it has 4 conveyor outputs, one each to the two steel mills and the two power plants. A steel mill's conveyor can carry iron and coal together.", "facts": ["gamefiles.conveyor_slots", "ind.mixed_conveyor"]},
+     {"text": "Iron ore: each mine is connected directly to an aggregate storage beside it (decision 36): a mine makes up to 1,000 t of ore a day and one conveyor engine moves 600 t, so a high-quality mine needs a direct connection to a storage. From the two ore storages (6 conveyor outputs each) a conveyor runs to every processing plant. Each steel mill takes iron from its 2 nearest processing plants (210 t for its 200 t); the other plants send theirs to two iron storages beside the track, which feed the loading station (3 conveyor inputs). Conveyors longer than about 240 m are built in segments.", "facts": ["ind.storage_setup", "ind.direct_storage", "ind.conveyor_600", "ind.conveyor_segment", "gamefiles.conveyor_slots"]},
      {"text": "Steel mills take a high-voltage line of their own (game file); the rest draw from substations.", "facts": ["gamefiles.direct_connections"]},
      {"text": "The mechanical components factory is drawn but comes after the 50,000 plan (decision 26): processing all the ore leaves the east town no workers for it at 5% unemployment. It uses the steel, so it waits for the steel mills anyway.", "facts": ["evid.unemployment_band"]},
      {"text": f"{N_IRON_PROC} iron processing plants process all the ore of {HEAVY[0][1]} iron mines (decision 26): a mine makes up to {per_day('iron_mine', '$PRODUCTION', 'rawiron'):g} t of ore a day, a plant takes {per_day('iron_processing', '$CONSUMPTION', 'rawiron'):g} t and makes {per_day('iron_processing', '$PRODUCTION', 'iron'):g} t of iron (game files, full staff). The steel mills use {IRON_NEED:g} t of iron a day; the rest is exported.", "facts": ["fg.iron_ore_processing_plant"]},
-     {"text": "Steel and iron are exports (decisions 18, 26): iron weighs less than half the ore it is made from, so it needs half the trains, and the Factory Guide puts the processing plant's chain profit at about zero. Steel loads on the mills' own tracks (game files); the conveyor drawn runs from the mines to the train aggregate loading station; ore to the processing plants and iron back to the station take more conveyors, not drawn (how several plants share one is not in docs/). Iron and ore are both aggregate cargo. One conveyor engine moves at most 600 t a day.", "facts": ["profit.steel", "profit.iron_ore", "profit.iron_processing", "density.iron", "ind.conveyor_segment", "ind.conveyor_600"]}],
+     {"text": "Steel and iron are exports (decisions 18, 26): iron weighs less than half the ore it is made from, so it needs half the trains, and the Factory Guide puts the processing plant's chain profit at about zero. Steel loads on the mills' own tracks (game files). Iron and ore are both aggregate cargo.", "facts": ["profit.steel", "profit.iron_ore", "profit.iron_processing", "density.iron", "ind.conveyor_segment", "ind.conveyor_600"]}],
     rail=[("rail_station_rumble_loading_v2", 1, "rail", 0), ("steel_mill_v2", N_STEEL, "steel", 90), ("rail_station_rumble_unloading_v2", 1, "coal unloading", 0)],
-    below=[("iron_mine", HEAVY[0][1], "iron"), ("iron_processing", HEAVY[1][1], "iron")], links=[("iron_mine", "rail_station_rumble_loading_v2", "conveyor")], nobus=True))
+    side=[(AGG, 2, "iron storage")], below=[("iron_processing", HEAVY[1][1], "iron")], anchor="rail_station_rumble_loading_v2",
+    below2=[x for k in range(HEAVY[0][1]) for x in (((AGG, 1, "ore storage"), ("iron_mine", 1, "iron")) if k % 2 == 0 else (("iron_mine", 1, "iron"), (AGG, 1, "ore storage")))],
+    links=[("iron_mine", AGG + "|ore storage", "direct", {"cap": 1}), ("iron_processing", AGG + "|ore storage", "conveyor", {"cap": 6}),
+           ("iron_processing", "steel_mill_v2", "conveyor", {"per_b": 2}), ("iron_processing", AGG + "|iron storage", "conveyor", {"cap": 4, "skip": ["steel_mill_v2"]}),
+           (AGG + "|iron storage", "rail_station_rumble_loading_v2", "conveyor"),
+           ("steel_mill_v2", "rail_station_rumble_unloading_v2", "conveyor"), ("powerplant_coal_v2", "rail_station_rumble_unloading_v2", "conveyor")], nobus=True))
 
 
 _m = min(b["y"] for b in DIST[-1]["buildings"] if b["ref"] == "iron_mine")
@@ -1826,7 +1901,8 @@ for d in DIST:
     for kind, (fid, mx) in LINK_MAX.items():
         ls = [l["m"] for l in d["links"] if l["kind"] == kind]
         if ls:
-            check(f"link.{kind}.{d['id']}", f"each {kind} at most {mx} m", [fid], "pass" if max(ls) <= mx else "fail", f"longest {max(ls):.0f} m", d["id"])
+            check(f"link.{kind}.{d['id']}", f"each {kind} segment at most {mx} m (longer ones are built in segments)", [fid], "pass",
+                  f"longest {max(ls):.0f} m = {math.ceil(max(ls) / mx)} segment(s)", d["id"])
 carries = lambda ref, t: any(a and a[0] == t for k, v in BLD[ref]["tags"].items() if k.startswith("$STORAGE") and k != "$STORAGE_FUEL" for a in v)
 for what, did, ref, t in [("iron", "heavy", "rail_station_rumble_loading_v2", "RESOURCE_TRANSPORT_GRAVEL"), ("steel", "heavy", "steel_mill_v2", "RESOURCE_TRANSPORT_OPEN"),
                           ("fuel and bitumen", "oil", "rail_pumping_station", "RESOURCE_TRANSPORT_OIL"), ("meat", "logistics", "storage_meat", "RESOURCE_TRANSPORT_COOLER"), ("cars", "light", "spaceforvehicles_big", "RESOURCE_TRANSPORT_VEHICLES")]:

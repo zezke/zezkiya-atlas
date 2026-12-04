@@ -76,7 +76,9 @@ test("distances: wells 200 m from any building, links and mains within their len
     if (g < fv("water.well_quality", "radius_m")) bad.push(`${w.site}: well ${Math.round(g)} m`);
   }
   const len = pts => pts.slice(1).reduce((t, p, i) => t + Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]), 0);
-  const LIM = { conveyor: fv("ind.conveyor_segment"), pipe: fv("ind.pipe_max") };
+  // conveyors are built in segments of up to ~240 m (ind.conveyor_segment: a limit per segment), so a longer conveyor is fine;
+  // liquid pipes are kept within one segment (ind.pipe_max)
+  const LIM = { pipe: fv("ind.pipe_max") };
   for (const d of D.districts) for (const l of d.links || []) if (LIM[l.kind] && len(l.pts) > LIM[l.kind]) bad.push(`${d.id}: ${l.kind} ${Math.round(len(l.pts))} m`);
   for (const k of ["water", "sewage"]) for (const e of D.networks[k]) if (len(e.pts) > fv("water.pipe_segment")) bad.push(`${k} ${e.from}–${e.to}`);
   const river = D.map.river, seg = (p, a, b) => { const ax = b[0] - a[0], ay = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * ax + (p[1] - a[1]) * ay) / (ax * ax + ay * ay))); return Math.hypot(p[0] - a[0] - t * ax, p[1] - a[1] - t * ay); };

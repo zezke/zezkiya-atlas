@@ -4681,11 +4681,11 @@
       ],
       [
        105.5,
-       590.8
+       588.8
       ],
       [
        105.5,
-       590.8
+       588.8
       ],
       [
        105.5,
@@ -4697,6 +4697,10 @@
      "ends": [
       "storage_meat",
       "rail_station_cargo2"
+     ],
+     "roles": [
+      "storage",
+      "rail"
      ],
      "m": 12.0
     }
@@ -9623,11 +9627,11 @@
       ],
       [
        35.0,
-       126.7
+       128.7
       ],
       [
        35.0,
-       126.7
+       128.7
       ],
       [
        35.0,
@@ -9639,6 +9643,10 @@
      "ends": [
       "oil_storage",
       "rail_pumping_station"
+     ],
+     "roles": [
+      "storage",
+      "rail"
      ],
      "m": 12.0
     }
@@ -10275,19 +10283,19 @@
      "kind": "pipe",
      "pts": [
       [
-       569.2,
+       586.0,
        173.9
       ],
       [
-       569.2,
-       167.9
+       586.0,
+       165.9
       ],
       [
-       569.2,
-       167.9
+       586.0,
+       165.9
       ],
       [
-       569.2,
+       586.0,
        161.9
       ]
      ],
@@ -10296,6 +10304,10 @@
      "ends": [
       "oil_storage",
       "rail_pumping_station"
+     ],
+     "roles": [
+      "storage",
+      "rail"
      ],
      "m": 12.0
     },
@@ -10303,16 +10315,16 @@
      "kind": "pipe",
      "pts": [
       [
-       391.7,
+       408.5,
        173.9
       ],
       [
-       391.7,
-       167.9
+       408.5,
+       165.9
       ],
       [
        544.1,
-       167.9
+       165.9
       ],
       [
        544.1,
@@ -10325,22 +10337,26 @@
       "oil_storage",
       "rail_pumping_station"
      ],
-     "m": 164.4
+     "roles": [
+      "storage",
+      "rail"
+     ],
+     "m": 147.6
     },
     {
      "kind": "pipe",
      "pts": [
       [
-       338.1,
+       354.9,
        173.9
       ],
       [
-       338.1,
-       167.9
+       354.9,
+       165.9
       ],
       [
        544.1,
-       167.9
+       165.9
       ],
       [
        544.1,
@@ -10353,27 +10369,11 @@
       "oil_storage",
       "rail_pumping_station"
      ],
-     "m": 218.0
-    },
-    {
-     "kind": "pipe",
-     "pts": [
-      [
-       548.4,
-       191.9
-      ],
-      [
-       536.4,
-       191.9
-      ]
+     "roles": [
+      "storage",
+      "rail"
      ],
-     "from": "Oil/fuel storage",
-     "to": "Oil refinery",
-     "ends": [
-      "oil_storage",
-      "oil_rafinery_v2"
-     ],
-     "m": 12.0
+     "m": 201.2
     },
     {
      "kind": "pipe",
@@ -10393,7 +10393,67 @@
       "oil_storage",
       "oil_rafinery_v2"
      ],
+     "roles": [
+      "storage",
+      "refinery"
+     ],
      "m": 12.0
+    },
+    {
+     "kind": "pipe",
+     "pts": [
+      [
+       548.4,
+       191.9
+      ],
+      [
+       536.4,
+       191.9
+      ]
+     ],
+     "from": "Oil/fuel storage",
+     "to": "Oil refinery",
+     "ends": [
+      "oil_storage",
+      "oil_rafinery_v2"
+     ],
+     "roles": [
+      "storage",
+      "refinery"
+     ],
+     "m": 12.0
+    },
+    {
+     "kind": "pipe",
+     "pts": [
+      [
+       354.9,
+       173.9
+      ],
+      [
+       354.9,
+       169.9
+      ],
+      [
+       428.5,
+       169.9
+      ],
+      [
+       428.5,
+       173.9
+      ]
+     ],
+     "from": "Oil/fuel storage",
+     "to": "Oil refinery",
+     "ends": [
+      "oil_storage",
+      "oil_rafinery_v2"
+     ],
+     "roles": [
+      "storage",
+      "refinery"
+     ],
+     "m": 81.6
     },
     {
      "kind": "pipe",
@@ -11492,19 +11552,19 @@
      "kind": "direct",
      "pts": [
       [
-       100.7,
+       14.0,
        128.0
       ],
       [
-       100.7,
-       122.0
+       14.0,
+       120.0
       ],
       [
-       100.7,
-       122.0
+       14.0,
+       120.0
       ],
       [
-       100.7,
+       14.0,
        116.0
       ]
      ],
@@ -11513,6 +11573,10 @@
      "ends": [
       "production_vehicle",
       "spaceforvehicles_big"
+     ],
+     "roles": [
+      "vehicles",
+      "vehicle storage"
      ],
      "m": 12.0
     }
@@ -12663,21 +12727,21 @@
    "kind": "industry",
    "size": [
     700,
-    188.9
+    212.0
    ],
    "instances": [
     {
      "id": "coal",
      "origin": [
       15900,
-      7966
+      7943
      ]
     },
     {
      "id": "coal2",
      "origin": [
       15900,
-      7666
+      7643
      ],
      "reserve": true
     }
@@ -12687,7 +12751,7 @@
      "ref": "busstop",
      "name": "Bus stop",
      "x": 10.0,
-     "y": 158.5,
+     "y": 181.6,
      "w": 32.0,
      "h": 20.4,
      "rot": 180,
@@ -12697,7 +12761,7 @@
      "ref": "coal_mine",
      "name": "Coal mine",
      "x": 54.0,
-     "y": 153.6,
+     "y": 176.7,
      "w": 37.0,
      "h": 25.3,
      "rot": 180,
@@ -12705,10 +12769,20 @@
      "staff": 220
     },
     {
-     "ref": "coal_mine",
-     "name": "Coal mine",
+     "ref": "storage_rumble_big",
+     "name": "Large aggregate storage",
      "x": 103.0,
      "y": 153.6,
+     "w": 91.8,
+     "h": 48.4,
+     "rot": 180,
+     "role": "ore storage"
+    },
+    {
+     "ref": "coal_mine",
+     "name": "Coal mine",
+     "x": 206.8,
+     "y": 176.7,
      "w": 37.0,
      "h": 25.3,
      "rot": 180,
@@ -12770,6 +12844,16 @@
      "staff": 30
     },
     {
+     "ref": "storage_rumble_big",
+     "name": "Large aggregate storage",
+     "x": 366.4,
+     "y": 46.3,
+     "w": 91.8,
+     "h": 48.4,
+     "rot": 180,
+     "role": "coal storage"
+    },
+    {
      "ref": "busstop",
      "name": "Bus stop",
      "x": 360,
@@ -12782,8 +12866,8 @@
     {
      "ref": "eletric_substation",
      "name": "Electric substation",
-     "x": 112,
-     "y": 136,
+     "x": 68,
+     "y": 168,
      "w": 8.6,
      "h": 5.9,
      "rot": 0,
@@ -12792,8 +12876,8 @@
     {
      "ref": "water_substation",
      "name": "Water substation",
-     "x": 96,
-     "y": 164,
+     "x": 80,
+     "y": 168,
      "w": 4.7,
      "h": 5.1,
      "rot": 0,
@@ -12802,8 +12886,8 @@
     {
      "ref": "sewage_substation",
      "name": "Sewage tank",
-     "x": 124,
-     "y": 136,
+     "x": 88,
+     "y": 168,
      "w": 5.5,
      "h": 4.8,
      "rot": 0,
@@ -12812,8 +12896,8 @@
     {
      "ref": "eletric_switch_high_big",
      "name": "High-voltage switch 6x",
-     "x": 116,
-     "y": 108,
+     "x": 8,
+     "y": 156,
      "w": 37.9,
      "h": 23.3,
      "rot": 90,
@@ -12822,8 +12906,8 @@
     {
      "ref": "eletric_transformator",
      "name": "Power transformer",
-     "x": 144,
-     "y": 156,
+     "x": 196,
+     "y": 117,
      "w": 53.5,
      "h": 23.3,
      "rot": 90,
@@ -12836,11 +12920,11 @@
      "pts": [
       [
        0,
-       184.9
+       208.0
       ],
       [
        700,
-       184.9
+       208.0
       ]
      ]
     },
@@ -12862,7 +12946,7 @@
      "pts": [
       [
        0,
-       184.9
+       208.0
       ],
       [
        0,
@@ -12921,15 +13005,18 @@
      "facts": []
     },
     {
-     "text": "Conveyors between the mines and the plants are not drawn.",
+     "text": "Coal mine -> aggregate storage -> coal processing plants -> aggregate storage, the Industry Guide's setup (decision 36). Each mine is connected directly to the coal-ore storage between them: a mine makes more ore than one conveyor engine moves (600 t a day), and a high-quality mine needs a direct connection to an aggregate storage. Conveyors take the ore to each processing plant and the coal to a second storage, and two conveyors take it to the loading station (it has 3 conveyor inputs).",
      "facts": [
-      "ind.conveyor_segment"
+      "ind.storage_setup",
+      "ind.conveyor_600",
+      "ind.direct_storage",
+      "gamefiles.conveyor_slots"
      ]
     }
    ],
    "entry": [
     0,
-    184.9
+    208.0
    ],
    "rails": [
     {
@@ -12951,30 +13038,50 @@
    ],
    "links": [
     {
-     "kind": "conveyor",
+     "kind": "direct",
      "pts": [
       [
-       48.5,
-       94.7
+       91.0,
+       189.4
       ],
       [
-       48.5,
-       100.7
-      ],
-      [
-       48.5,
-       100.7
-      ],
-      [
-       48.5,
-       106.7
+       103.0,
+       189.4
       ]
      ],
-     "from": "Coal processing plant",
-     "to": "Train aggregate loading",
+     "from": "Coal mine",
+     "to": "Large aggregate storage",
      "ends": [
-      "coal_processing",
-      "rail_station_rumble_loading_v2"
+      "coal_mine",
+      "storage_rumble_big"
+     ],
+     "roles": [
+      "coal",
+      "ore storage"
+     ],
+     "m": 12.0
+    },
+    {
+     "kind": "direct",
+     "pts": [
+      [
+       206.8,
+       189.4
+      ],
+      [
+       194.8,
+       189.4
+      ]
+     ],
+     "from": "Coal mine",
+     "to": "Large aggregate storage",
+     "ends": [
+      "coal_mine",
+      "storage_rumble_big"
+     ],
+     "roles": [
+      "coal",
+      "ore storage"
      ],
      "m": 12.0
     },
@@ -12987,83 +13094,280 @@
       ],
       [
        137.6,
-       100.7
+       98.7
       ],
       [
-       105.7,
-       100.7
+       148.9,
+       98.7
       ],
       [
-       105.7,
-       106.7
+       148.9,
+       153.6
       ]
      ],
      "from": "Coal processing plant",
-     "to": "Train aggregate loading",
+     "to": "Large aggregate storage",
      "ends": [
       "coal_processing",
-      "rail_station_rumble_loading_v2"
+      "storage_rumble_big"
      ],
-     "m": 43.9
+     "roles": [
+      "coal",
+      "ore storage"
+     ],
+     "m": 70.2
     },
     {
      "kind": "conveyor",
      "pts": [
       [
-       226.8,
+       192.2,
        94.7
       ],
       [
-       226.8,
-       100.7
+       192.2,
+       98.7
       ],
       [
-       105.7,
-       100.7
+       190.8,
+       98.7
       ],
       [
-       105.7,
-       106.7
+       190.8,
+       153.6
       ]
      ],
      "from": "Coal processing plant",
-     "to": "Train aggregate loading",
+     "to": "Large aggregate storage",
      "ends": [
       "coal_processing",
-      "rail_station_rumble_loading_v2"
+      "storage_rumble_big"
      ],
-     "m": 133.1
+     "roles": [
+      "coal",
+      "ore storage"
+     ],
+     "m": 60.3
     },
     {
      "kind": "conveyor",
      "pts": [
       [
-       315.9,
+       83.1,
        94.7
       ],
       [
-       315.9,
-       100.7
+       83.1,
+       98.7
+      ],
+      [
+       148.9,
+       98.7
+      ],
+      [
+       148.9,
+       153.6
+      ]
+     ],
+     "from": "Coal processing plant",
+     "to": "Large aggregate storage",
+     "ends": [
+      "coal_processing",
+      "storage_rumble_big"
+     ],
+     "roles": [
+      "coal",
+      "ore storage"
+     ],
+     "m": 124.7
+    },
+    {
+     "kind": "conveyor",
+     "pts": [
+      [
+       281.3,
+       94.7
+      ],
+      [
+       281.3,
+       98.7
+      ],
+      [
+       190.8,
+       98.7
+      ],
+      [
+       190.8,
+       153.6
+      ]
+     ],
+     "from": "Coal processing plant",
+     "to": "Large aggregate storage",
+     "ends": [
+      "coal_processing",
+      "storage_rumble_big"
+     ],
+     "roles": [
+      "coal",
+      "ore storage"
+     ],
+     "m": 149.4
+    },
+    {
+     "kind": "conveyor",
+     "pts": [
+      [
+       354.4,
+       70.5
+      ],
+      [
+       366.4,
+       70.5
+      ]
+     ],
+     "from": "Coal processing plant",
+     "to": "Large aggregate storage",
+     "ends": [
+      "coal_processing",
+      "storage_rumble_big"
+     ],
+     "roles": [
+      "coal",
+      "coal storage"
+     ],
+     "m": 12.0
+    },
+    {
+     "kind": "conveyor",
+     "pts": [
+      [
+       261.3,
+       94.7
+      ],
+      [
+       261.3,
+       98.7
+      ],
+      [
+       370.4,
+       98.7
+      ],
+      [
+       370.4,
+       94.7
+      ]
+     ],
+     "from": "Coal processing plant",
+     "to": "Large aggregate storage",
+     "ends": [
+      "coal_processing",
+      "storage_rumble_big"
+     ],
+     "roles": [
+      "coal",
+      "coal storage"
+     ],
+     "m": 117.1
+    },
+    {
+     "kind": "conveyor",
+     "pts": [
+      [
+       172.2,
+       94.7
+      ],
+      [
+       172.2,
+       98.7
+      ],
+      [
+       370.4,
+       98.7
+      ],
+      [
+       370.4,
+       94.7
+      ]
+     ],
+     "from": "Coal processing plant",
+     "to": "Large aggregate storage",
+     "ends": [
+      "coal_processing",
+      "storage_rumble_big"
+     ],
+     "roles": [
+      "coal",
+      "coal storage"
+     ],
+     "m": 206.2
+    },
+    {
+     "kind": "conveyor",
+     "pts": [
+      [
+       83.1,
+       94.7
+      ],
+      [
+       83.1,
+       98.7
+      ],
+      [
+       370.4,
+       98.7
+      ],
+      [
+       370.4,
+       94.7
+      ]
+     ],
+     "from": "Coal processing plant",
+     "to": "Large aggregate storage",
+     "ends": [
+      "coal_processing",
+      "storage_rumble_big"
+     ],
+     "roles": [
+      "coal",
+      "coal storage"
+     ],
+     "m": 295.3
+    },
+    {
+     "kind": "conveyor",
+     "pts": [
+      [
+       370.4,
+       94.7
+      ],
+      [
+       370.4,
+       102.7
       ],
       [
        105.7,
-       100.7
+       102.7
       ],
       [
        105.7,
        106.7
       ]
      ],
-     "from": "Coal processing plant",
+     "from": "Large aggregate storage",
      "to": "Train aggregate loading",
      "ends": [
-      "coal_processing",
+      "storage_rumble_big",
       "rail_station_rumble_loading_v2"
      ],
-     "m": 222.2
+     "roles": [
+      "coal storage",
+      "rail"
+     ],
+     "m": 276.7,
+     "n": 2
     }
    ],
-   "bus_m": 550.9,
+   "bus_m": 574.0,
    "supply": [
     {
      "kind": "hv",
@@ -13075,7 +13379,7 @@
        ],
        [
         0.0,
-        184.9
+        167.65
        ]
       ],
       [
@@ -13091,101 +13395,71 @@
       [
        [
         0.0,
-        184.9
+        167.65
        ],
        [
-        26.0,
-        184.9
+        0.0,
+        208.0
        ]
       ],
       [
        [
-        26.0,
-        184.9
+        0.0,
+        167.65
        ],
        [
-        72.5,
-        184.9
-       ]
-      ],
-      [
-       [
-        59.85,
-        147.6
-       ],
-       [
-        116.3,
-        147.6
-       ]
-      ],
-      [
-       [
-        72.5,
-        184.9
-       ],
-       [
-        98.35,
-        184.9
-       ]
-      ],
-      [
-       [
-        98.35,
-        184.9
-       ],
-       [
-        121.5,
-        184.9
-       ]
-      ],
-      [
-       [
-        116.3,
-        147.6
-       ],
-       [
-        126.75,
-        147.6
-       ]
-      ],
-      [
-       [
-        121.5,
-        184.9
-       ],
-       [
-        170.75,
-        184.9
-       ]
-      ],
-      [
-       [
-        126.75,
-        147.6
-       ],
-       [
-        134.95,
-        147.6
-       ]
-      ],
-      [
-       [
-        134.95,
-        147.6
-       ],
-       [
-        134.9,
-        119.7
-       ]
-      ],
-      [
-       [
-        170.75,
-        184.9
-       ],
-       [
-        170.8,
+        26.9,
         167.7
+       ]
+      ],
+      [
+       [
+        59.85,
+        147.6
+       ],
+       [
+        72.3,
+        147.6
+       ]
+      ],
+      [
+       [
+        72.3,
+        147.6
+       ],
+       [
+        82.35,
+        147.6
+       ]
+      ],
+      [
+       [
+        82.35,
+        147.6
+       ],
+       [
+        90.75,
+        147.6
+       ]
+      ],
+      [
+       [
+        90.75,
+        147.6
+       ],
+       [
+        222.75,
+        147.6
+       ]
+      ],
+      [
+       [
+        222.75,
+        147.6
+       ],
+       [
+        222.8,
+        128.7
        ]
       ]
      ],
@@ -13198,102 +13472,52 @@
      "segments": [
       [
        [
-        0.0,
+        72.3,
         147.6
        ],
        [
-        0.0,
-        184.9
+        72.3,
+        170.9
        ]
       ],
       [
        [
-        0.0,
+        72.3,
         147.6
        ],
        [
-        59.85,
-        147.6
-       ]
-      ],
-      [
-       [
-        0.0,
-        184.9
-       ],
-       [
-        26.0,
-        184.9
-       ]
-      ],
-      [
-       [
-        26.0,
-        184.9
-       ],
-       [
-        72.5,
-        184.9
-       ]
-      ],
-      [
-       [
-        59.85,
-        147.6
-       ],
-       [
-        116.3,
+        82.35,
         147.6
        ]
       ],
       [
        [
-        72.5,
-        184.9
-       ],
-       [
-        98.35,
-        184.9
-       ]
-      ],
-      [
-       [
-        98.35,
-        184.9
-       ],
-       [
-        121.5,
-        184.9
-       ]
-      ],
-      [
-       [
-        116.3,
+        82.35,
         147.6
        ],
        [
-        116.3,
-        138.9
+        90.75,
+        147.6
        ]
       ],
       [
        [
-        121.5,
-        184.9
+        90.75,
+        147.6
        ],
        [
-        170.75,
-        184.9
+        222.75,
+        147.6
        ]
       ],
       [
        [
-        170.75,
-        184.9
+        222.75,
+        147.6
        ],
        [
-        170.8,
-        167.7
+        222.8,
+        128.7
        ]
       ]
      ],
@@ -13307,41 +13531,61 @@
       [
        [
         0.0,
-        184.9
+        147.6
        ],
        [
-        26.0,
-        184.9
+        0.0,
+        167.65
        ]
       ],
       [
        [
-        26.0,
-        184.9
+        0.0,
+        147.6
        ],
        [
-        72.5,
-        184.9
+        59.85,
+        147.6
        ]
       ],
       [
        [
-        72.5,
-        184.9
+        0.0,
+        167.65
        ],
        [
-        98.35,
-        184.9
+        0.0,
+        208.0
        ]
       ],
       [
        [
-        98.35,
-        184.9
+        59.85,
+        147.6
        ],
        [
-        98.3,
-        166.6
+        72.3,
+        147.6
+       ]
+      ],
+      [
+       [
+        72.3,
+        147.6
+       ],
+       [
+        82.35,
+        147.6
+       ]
+      ],
+      [
+       [
+        82.35,
+        147.6
+       ],
+       [
+        82.3,
+        170.6
        ]
       ]
      ],
@@ -13359,7 +13603,7 @@
        ],
        [
         0.0,
-        184.9
+        167.65
        ]
       ],
       [
@@ -13374,32 +13618,52 @@
       ],
       [
        [
+        0.0,
+        167.65
+       ],
+       [
+        0.0,
+        208.0
+       ]
+      ],
+      [
+       [
         59.85,
         147.6
        ],
        [
-        116.3,
+        72.3,
         147.6
        ]
       ],
       [
        [
-        116.3,
+        72.3,
         147.6
        ],
        [
-        126.75,
+        82.35,
         147.6
        ]
       ],
       [
        [
-        126.75,
+        82.35,
         147.6
        ],
        [
-        126.8,
-        138.4
+        90.75,
+        147.6
+       ]
+      ],
+      [
+       [
+        90.75,
+        147.6
+       ],
+       [
+        90.8,
+        170.4
        ]
       ]
      ],
@@ -13409,7 +13673,7 @@
     }
    ],
    "totals": {
-    "buildings": 14,
+    "buildings": 16,
     "staff_per_shift": 560,
     "staff_now": 560,
     "residents": 0
@@ -13421,21 +13685,21 @@
    "kind": "industry",
    "size": [
     900,
-    333.7
+    394.1
    ],
    "instances": [
     {
      "id": "heavy",
      "origin": [
       15850,
-      11666
+      11575
      ]
     },
     {
      "id": "heavy2",
      "origin": [
       16930,
-      12916
+      12825
      ],
      "reserve": true
     }
@@ -13523,10 +13787,148 @@
      "role": "coal unloading"
     },
     {
+     "ref": "storage_rumble_big",
+     "name": "Large aggregate storage",
+     "x": 151.8,
+     "y": 178.6,
+     "w": 91.8,
+     "h": 48.4,
+     "rot": 180,
+     "role": "iron storage"
+    },
+    {
+     "ref": "storage_rumble_big",
+     "name": "Large aggregate storage",
+     "x": 48.0,
+     "y": 178.6,
+     "w": 91.8,
+     "h": 48.4,
+     "rot": 180,
+     "role": "iron storage"
+    },
+    {
+     "ref": "iron_processing",
+     "name": "Iron processing plant",
+     "x": 812.9,
+     "y": 239.0,
+     "w": 77.1,
+     "h": 78.7,
+     "rot": 180,
+     "role": "iron",
+     "staff": 15,
+     "platform": "south"
+    },
+    {
+     "ref": "iron_processing",
+     "name": "Iron processing plant",
+     "x": 723.8,
+     "y": 239.0,
+     "w": 77.1,
+     "h": 78.7,
+     "rot": 180,
+     "role": "iron",
+     "staff": 15,
+     "platform": "south"
+    },
+    {
+     "ref": "iron_processing",
+     "name": "Iron processing plant",
+     "x": 634.7,
+     "y": 239.0,
+     "w": 77.1,
+     "h": 78.7,
+     "rot": 180,
+     "role": "iron",
+     "staff": 15,
+     "platform": "south"
+    },
+    {
+     "ref": "iron_processing",
+     "name": "Iron processing plant",
+     "x": 545.6,
+     "y": 239.0,
+     "w": 77.1,
+     "h": 78.7,
+     "rot": 180,
+     "role": "iron",
+     "staff": 15,
+     "platform": "south"
+    },
+    {
+     "ref": "iron_processing",
+     "name": "Iron processing plant",
+     "x": 456.5,
+     "y": 239.0,
+     "w": 77.1,
+     "h": 78.7,
+     "rot": 180,
+     "role": "iron",
+     "staff": 15,
+     "platform": "south"
+    },
+    {
+     "ref": "iron_processing",
+     "name": "Iron processing plant",
+     "x": 367.4,
+     "y": 239.0,
+     "w": 77.1,
+     "h": 78.7,
+     "rot": 180,
+     "role": "iron",
+     "staff": 15,
+     "platform": "south"
+    },
+    {
+     "ref": "iron_processing",
+     "name": "Iron processing plant",
+     "x": 278.3,
+     "y": 239.0,
+     "w": 77.1,
+     "h": 78.7,
+     "rot": 180,
+     "role": "iron",
+     "staff": 15,
+     "platform": "south"
+    },
+    {
+     "ref": "iron_processing",
+     "name": "Iron processing plant",
+     "x": 189.2,
+     "y": 239.0,
+     "w": 77.1,
+     "h": 78.7,
+     "rot": 180,
+     "role": "iron",
+     "staff": 15,
+     "platform": "south"
+    },
+    {
+     "ref": "iron_processing",
+     "name": "Iron processing plant",
+     "x": 100.1,
+     "y": 239.0,
+     "w": 77.1,
+     "h": 78.7,
+     "rot": 180,
+     "role": "iron",
+     "staff": 15,
+     "platform": "south"
+    },
+    {
+     "ref": "storage_rumble_big",
+     "name": "Large aggregate storage",
+     "x": 798.2,
+     "y": 329.7,
+     "w": 91.8,
+     "h": 48.4,
+     "rot": 180,
+     "role": "ore storage"
+    },
+    {
      "ref": "iron_mine",
      "name": "Iron mine",
-     "x": 853.0,
-     "y": 239.0,
+     "x": 749.2,
+     "y": 329.7,
      "w": 37.0,
      "h": 25.3,
      "rot": 180,
@@ -13537,8 +13939,8 @@
     {
      "ref": "iron_mine",
      "name": "Iron mine",
-     "x": 804.0,
-     "y": 239.0,
+     "x": 700.2,
+     "y": 329.7,
      "w": 37.0,
      "h": 25.3,
      "rot": 180,
@@ -13547,117 +13949,19 @@
      "platform": "south"
     },
     {
-     "ref": "iron_processing",
-     "name": "Iron processing plant",
-     "x": 714.9,
-     "y": 239.0,
-     "w": 77.1,
-     "h": 78.7,
+     "ref": "storage_rumble_big",
+     "name": "Large aggregate storage",
+     "x": 596.4,
+     "y": 329.7,
+     "w": 91.8,
+     "h": 48.4,
      "rot": 180,
-     "role": "iron",
-     "staff": 15,
-     "platform": "south"
-    },
-    {
-     "ref": "iron_processing",
-     "name": "Iron processing plant",
-     "x": 625.8,
-     "y": 239.0,
-     "w": 77.1,
-     "h": 78.7,
-     "rot": 180,
-     "role": "iron",
-     "staff": 15,
-     "platform": "south"
-    },
-    {
-     "ref": "iron_processing",
-     "name": "Iron processing plant",
-     "x": 536.7,
-     "y": 239.0,
-     "w": 77.1,
-     "h": 78.7,
-     "rot": 180,
-     "role": "iron",
-     "staff": 15,
-     "platform": "south"
-    },
-    {
-     "ref": "iron_processing",
-     "name": "Iron processing plant",
-     "x": 447.6,
-     "y": 239.0,
-     "w": 77.1,
-     "h": 78.7,
-     "rot": 180,
-     "role": "iron",
-     "staff": 15,
-     "platform": "south"
-    },
-    {
-     "ref": "iron_processing",
-     "name": "Iron processing plant",
-     "x": 358.5,
-     "y": 239.0,
-     "w": 77.1,
-     "h": 78.7,
-     "rot": 180,
-     "role": "iron",
-     "staff": 15,
-     "platform": "south"
-    },
-    {
-     "ref": "iron_processing",
-     "name": "Iron processing plant",
-     "x": 269.4,
-     "y": 239.0,
-     "w": 77.1,
-     "h": 78.7,
-     "rot": 180,
-     "role": "iron",
-     "staff": 15,
-     "platform": "south"
-    },
-    {
-     "ref": "iron_processing",
-     "name": "Iron processing plant",
-     "x": 180.3,
-     "y": 239.0,
-     "w": 77.1,
-     "h": 78.7,
-     "rot": 180,
-     "role": "iron",
-     "staff": 15,
-     "platform": "south"
-    },
-    {
-     "ref": "iron_processing",
-     "name": "Iron processing plant",
-     "x": 91.2,
-     "y": 239.0,
-     "w": 77.1,
-     "h": 78.7,
-     "rot": 180,
-     "role": "iron",
-     "staff": 15,
-     "platform": "south"
-    },
-    {
-     "ref": "iron_processing",
-     "name": "Iron processing plant",
-     "x": 2.1,
-     "y": 239.0,
-     "w": 77.1,
-     "h": 78.7,
-     "rot": 180,
-     "role": "iron",
-     "staff": 15,
-     "platform": "south"
+     "role": "ore storage"
     },
     {
      "ref": "eletric_substation",
      "name": "Electric substation",
-     "x": 623,
+     "x": 551,
      "y": 216,
      "w": 8.6,
      "h": 5.9,
@@ -13667,8 +13971,18 @@
     {
      "ref": "eletric_substation",
      "name": "Electric substation",
-     "x": 281,
-     "y": 168,
+     "x": 839,
+     "y": 224,
+     "w": 8.6,
+     "h": 5.9,
+     "rot": 0,
+     "role": "utility"
+    },
+    {
+     "ref": "eletric_substation",
+     "name": "Electric substation",
+     "x": 224,
+     "y": 333,
      "w": 8.6,
      "h": 5.9,
      "rot": 0,
@@ -13677,8 +13991,8 @@
     {
      "ref": "water_substation",
      "name": "Water substation",
-     "x": 638,
-     "y": 224,
+     "x": 798,
+     "y": 112,
      "w": 4.7,
      "h": 5.1,
      "rot": 0,
@@ -13687,8 +14001,8 @@
     {
      "ref": "water_substation",
      "name": "Water substation",
-     "x": 282,
-     "y": 229,
+     "x": 383,
+     "y": 152,
      "w": 4.7,
      "h": 5.1,
      "rot": 0,
@@ -13697,8 +14011,8 @@
     {
      "ref": "sewage_substation",
      "name": "Sewage tank",
-     "x": 638,
-     "y": 232,
+     "x": 790,
+     "y": 112,
      "w": 5.5,
      "h": 4.8,
      "rot": 0,
@@ -13707,8 +14021,8 @@
     {
      "ref": "sewage_substation",
      "name": "Sewage tank",
-     "x": 266,
-     "y": 229,
+     "x": 375,
+     "y": 152,
      "w": 5.5,
      "h": 4.8,
      "rot": 0,
@@ -13790,11 +14104,11 @@
      "pts": [
       [
        900,
-       323.7
+       384.1
       ],
       [
        0,
-       323.7
+       384.1
       ]
      ]
     },
@@ -13807,7 +14121,7 @@
       ],
       [
        900,
-       323.7
+       384.1
       ]
      ]
     }
@@ -13867,9 +14181,20 @@
      "facts": []
     },
     {
-     "text": "Coal arrives at the train aggregate unloading station, whose tracks are raised 4.7 m (game file); conveyors from it to the power plants and mills are not drawn.",
+     "text": "Coal arrives at the train aggregate unloading station, whose tracks are raised 4.7 m (game file); it has 4 conveyor outputs, one each to the two steel mills and the two power plants. A steel mill's conveyor can carry iron and coal together.",
      "facts": [
-      "ind.conveyor_segment"
+      "gamefiles.conveyor_slots",
+      "ind.mixed_conveyor"
+     ]
+    },
+    {
+     "text": "Iron ore: each mine is connected directly to an aggregate storage beside it (decision 36): a mine makes up to 1,000 t of ore a day and one conveyor engine moves 600 t, so a high-quality mine needs a direct connection to a storage. From the two ore storages (6 conveyor outputs each) a conveyor runs to every processing plant. Each steel mill takes iron from its 2 nearest processing plants (210 t for its 200 t); the other plants send theirs to two iron storages beside the track, which feed the loading station (3 conveyor inputs). Conveyors longer than about 240 m are built in segments.",
+     "facts": [
+      "ind.storage_setup",
+      "ind.direct_storage",
+      "ind.conveyor_600",
+      "ind.conveyor_segment",
+      "gamefiles.conveyor_slots"
      ]
     },
     {
@@ -13891,7 +14216,7 @@
      ]
     },
     {
-     "text": "Steel and iron are exports (decisions 18, 26): iron weighs less than half the ore it is made from, so it needs half the trains, and the Factory Guide puts the processing plant's chain profit at about zero. Steel loads on the mills' own tracks (game files); the conveyor drawn runs from the mines to the train aggregate loading station; ore to the processing plants and iron back to the station take more conveyors, not drawn (how several plants share one is not in docs/). Iron and ore are both aggregate cargo. One conveyor engine moves at most 600 t a day.",
+     "text": "Steel and iron are exports (decisions 18, 26): iron weighs less than half the ore it is made from, so it needs half the trains, and the Factory Guide puts the processing plant's chain profit at about zero. Steel loads on the mills' own tracks (game files). Iron and ore are both aggregate cargo.",
      "facts": [
       "profit.steel",
       "profit.iron_ore",
@@ -13926,60 +14251,812 @@
    ],
    "links": [
     {
-     "kind": "conveyor",
+     "kind": "direct",
      "pts": [
       [
-       871.5,
-       239.0
+       700.2,
+       342.4
       ],
       [
-       871.5,
-       228.2
-      ],
-      [
-       871.5,
-       228.2
-      ],
-      [
-       871.5,
-       217.4
+       688.2,
+       342.4
       ]
      ],
      "from": "Iron mine",
-     "to": "Train aggregate loading",
+     "to": "Large aggregate storage",
      "ends": [
       "iron_mine",
-      "rail_station_rumble_loading_v2"
+      "storage_rumble_big"
      ],
-     "m": 21.6
+     "roles": [
+      "iron",
+      "ore storage"
+     ],
+     "m": 12.0
+    },
+    {
+     "kind": "direct",
+     "pts": [
+      [
+       786.2,
+       342.4
+      ],
+      [
+       798.2,
+       342.4
+      ]
+     ],
+     "from": "Iron mine",
+     "to": "Large aggregate storage",
+     "ends": [
+      "iron_mine",
+      "storage_rumble_big"
+     ],
+     "roles": [
+      "iron",
+      "ore storage"
+     ],
+     "m": 12.0
     },
     {
      "kind": "conveyor",
      "pts": [
       [
-       822.5,
+       886.0,
+       317.7
+      ],
+      [
+       886.0,
+       321.7
+      ],
+      [
+       886.0,
+       321.7
+      ],
+      [
+       886.0,
+       329.7
+      ]
+     ],
+     "from": "Iron processing plant",
+     "to": "Large aggregate storage",
+     "ends": [
+      "iron_processing",
+      "storage_rumble_big"
+     ],
+     "roles": [
+      "iron",
+      "ore storage"
+     ],
+     "m": 12.0
+    },
+    {
+     "kind": "conveyor",
+     "pts": [
+      [
+       638.7,
+       317.7
+      ],
+      [
+       638.7,
+       321.7
+      ],
+      [
+       642.3,
+       321.7
+      ],
+      [
+       642.3,
+       329.7
+      ]
+     ],
+     "from": "Iron processing plant",
+     "to": "Large aggregate storage",
+     "ends": [
+      "iron_processing",
+      "storage_rumble_big"
+     ],
+     "roles": [
+      "iron",
+      "ore storage"
+     ],
+     "m": 15.6
+    },
+    {
+     "kind": "conveyor",
+     "pts": [
+      [
+       584.1,
+       317.7
+      ],
+      [
+       584.1,
+       321.7
+      ],
+      [
+       600.4,
+       321.7
+      ],
+      [
+       600.4,
+       329.7
+      ]
+     ],
+     "from": "Iron processing plant",
+     "to": "Large aggregate storage",
+     "ends": [
+      "iron_processing",
+      "storage_rumble_big"
+     ],
+     "roles": [
+      "iron",
+      "ore storage"
+     ],
+     "m": 28.2
+    },
+    {
+     "kind": "conveyor",
+     "pts": [
+      [
+       796.9,
+       317.7
+      ],
+      [
+       796.9,
+       321.7
+      ],
+      [
+       802.2,
+       321.7
+      ],
+      [
+       802.2,
+       329.7
+      ]
+     ],
+     "from": "Iron processing plant",
+     "to": "Large aggregate storage",
+     "ends": [
+      "iron_processing",
+      "storage_rumble_big"
+     ],
+     "roles": [
+      "iron",
+      "ore storage"
+     ],
+     "m": 17.3
+    },
+    {
+     "kind": "conveyor",
+     "pts": [
+      [
+       529.6,
+       317.7
+      ],
+      [
+       529.6,
+       321.7
+      ],
+      [
+       600.4,
+       321.7
+      ],
+      [
+       600.4,
+       329.7
+      ]
+     ],
+     "from": "Iron processing plant",
+     "to": "Large aggregate storage",
+     "ends": [
+      "iron_processing",
+      "storage_rumble_big"
+     ],
+     "roles": [
+      "iron",
+      "ore storage"
+     ],
+     "m": 82.8
+    },
+    {
+     "kind": "conveyor",
+     "pts": [
+      [
+       440.5,
+       317.7
+      ],
+      [
+       440.5,
+       321.7
+      ],
+      [
+       600.4,
+       321.7
+      ],
+      [
+       600.4,
+       329.7
+      ]
+     ],
+     "from": "Iron processing plant",
+     "to": "Large aggregate storage",
+     "ends": [
+      "iron_processing",
+      "storage_rumble_big"
+     ],
+     "roles": [
+      "iron",
+      "ore storage"
+     ],
+     "m": 171.9
+    },
+    {
+     "kind": "conveyor",
+     "pts": [
+      [
+       351.4,
+       317.7
+      ],
+      [
+       351.4,
+       321.7
+      ],
+      [
+       600.4,
+       321.7
+      ],
+      [
+       600.4,
+       329.7
+      ]
+     ],
+     "from": "Iron processing plant",
+     "to": "Large aggregate storage",
+     "ends": [
+      "iron_processing",
+      "storage_rumble_big"
+     ],
+     "roles": [
+      "iron",
+      "ore storage"
+     ],
+     "m": 261.0
+    },
+    {
+     "kind": "conveyor",
+     "pts": [
+      [
+       262.3,
+       317.7
+      ],
+      [
+       262.3,
+       321.7
+      ],
+      [
+       600.4,
+       321.7
+      ],
+      [
+       600.4,
+       329.7
+      ]
+     ],
+     "from": "Iron processing plant",
+     "to": "Large aggregate storage",
+     "ends": [
+      "iron_processing",
+      "storage_rumble_big"
+     ],
+     "roles": [
+      "iron",
+      "ore storage"
+     ],
+     "m": 350.1
+    },
+    {
+     "kind": "conveyor",
+     "pts": [
+      [
+       173.2,
+       317.7
+      ],
+      [
+       173.2,
+       321.7
+      ],
+      [
+       802.2,
+       321.7
+      ],
+      [
+       802.2,
+       329.7
+      ]
+     ],
+     "from": "Iron processing plant",
+     "to": "Large aggregate storage",
+     "ends": [
+      "iron_processing",
+      "storage_rumble_big"
+     ],
+     "roles": [
+      "iron",
+      "ore storage"
+     ],
+     "m": 641.0
+    },
+    {
+     "kind": "conveyor",
+     "pts": [
+      [
+       707.8,
        239.0
       ],
       [
-       822.5,
-       228.2
+       707.8,
+       235.0
       ],
       [
-       822.5,
-       228.2
+       690.9,
+       235.0
       ],
       [
-       822.5,
+       690.9,
+       207.4
+      ]
+     ],
+     "from": "Iron processing plant",
+     "to": "Steel mill",
+     "ends": [
+      "iron_processing",
+      "steel_mill_v2"
+     ],
+     "roles": [
+      "iron",
+      "steel"
+     ],
+     "m": 48.5
+    },
+    {
+     "kind": "conveyor",
+     "pts": [
+      [
+       762.4,
+       239.0
+      ],
+      [
+       762.4,
+       235.0
+      ],
+      [
+       774.3,
+       235.0
+      ],
+      [
+       774.3,
+       207.4
+      ]
+     ],
+     "from": "Iron processing plant",
+     "to": "Steel mill",
+     "ends": [
+      "iron_processing",
+      "steel_mill_v2"
+     ],
+     "roles": [
+      "iron",
+      "steel"
+     ],
+     "m": 43.5
+    },
+    {
+     "kind": "conveyor",
+     "pts": [
+      [
+       495.1,
+       239.0
+      ],
+      [
+       495.1,
+       235.0
+      ],
+      [
+       504.2,
+       235.0
+      ],
+      [
+       504.2,
+       207.4
+      ]
+     ],
+     "from": "Iron processing plant",
+     "to": "Steel mill",
+     "ends": [
+      "iron_processing",
+      "steel_mill_v2"
+     ],
+     "roles": [
+      "iron",
+      "steel"
+     ],
+     "m": 40.8
+    },
+    {
+     "kind": "conveyor",
+     "pts": [
+      [
+       584.1,
+       239.0
+      ],
+      [
+       584.1,
+       235.0
+      ],
+      [
+       587.6,
+       235.0
+      ],
+      [
+       587.6,
+       207.4
+      ]
+     ],
+     "from": "Iron processing plant",
+     "to": "Steel mill",
+     "ends": [
+      "iron_processing",
+      "steel_mill_v2"
+     ],
+     "roles": [
+      "iron",
+      "steel"
+     ],
+     "m": 35.1
+    },
+    {
+     "kind": "conveyor",
+     "pts": [
+      [
+       193.2,
+       239.0
+      ],
+      [
+       193.2,
+       231.0
+      ],
+      [
+       197.7,
+       231.0
+      ],
+      [
+       197.7,
+       227.0
+      ]
+     ],
+     "from": "Iron processing plant",
+     "to": "Large aggregate storage",
+     "ends": [
+      "iron_processing",
+      "storage_rumble_big"
+     ],
+     "roles": [
+      "iron",
+      "iron storage"
+     ],
+     "m": 16.5
+    },
+    {
+     "kind": "conveyor",
+     "pts": [
+      [
+       138.7,
+       239.0
+      ],
+      [
+       138.7,
+       231.0
+      ],
+      [
+       135.8,
+       231.0
+      ],
+      [
+       135.8,
+       227.0
+      ]
+     ],
+     "from": "Iron processing plant",
+     "to": "Large aggregate storage",
+     "ends": [
+      "iron_processing",
+      "storage_rumble_big"
+     ],
+     "roles": [
+      "iron",
+      "iron storage"
+     ],
+     "m": 14.9
+    },
+    {
+     "kind": "conveyor",
+     "pts": [
+      [
+       282.3,
+       239.0
+      ],
+      [
+       282.3,
+       231.0
+      ],
+      [
+       239.6,
+       231.0
+      ],
+      [
+       239.6,
+       227.0
+      ]
+     ],
+     "from": "Iron processing plant",
+     "to": "Large aggregate storage",
+     "ends": [
+      "iron_processing",
+      "storage_rumble_big"
+     ],
+     "roles": [
+      "iron",
+      "iron storage"
+     ],
+     "m": 54.7
+    },
+    {
+     "kind": "conveyor",
+     "pts": [
+      [
+       371.4,
+       239.0
+      ],
+      [
+       371.4,
+       231.0
+      ],
+      [
+       239.6,
+       231.0
+      ],
+      [
+       239.6,
+       227.0
+      ]
+     ],
+     "from": "Iron processing plant",
+     "to": "Large aggregate storage",
+     "ends": [
+      "iron_processing",
+      "storage_rumble_big"
+     ],
+     "roles": [
+      "iron",
+      "iron storage"
+     ],
+     "m": 143.8
+    },
+    {
+     "kind": "conveyor",
+     "pts": [
+      [
+       816.9,
+       239.0
+      ],
+      [
+       816.9,
+       231.0
+      ],
+      [
+       239.6,
+       231.0
+      ],
+      [
+       239.6,
+       227.0
+      ]
+     ],
+     "from": "Iron processing plant",
+     "to": "Large aggregate storage",
+     "ends": [
+      "iron_processing",
+      "storage_rumble_big"
+     ],
+     "roles": [
+      "iron",
+      "iron storage"
+     ],
+     "m": 589.3
+    },
+    {
+     "kind": "conveyor",
+     "pts": [
+      [
+       239.6,
+       227.0
+      ],
+      [
+       239.6,
+       231.0
+      ],
+      [
+       794.3,
+       231.0
+      ],
+      [
+       794.3,
        217.4
       ]
      ],
-     "from": "Iron mine",
+     "from": "Large aggregate storage",
      "to": "Train aggregate loading",
      "ends": [
-      "iron_mine",
+      "storage_rumble_big",
       "rail_station_rumble_loading_v2"
      ],
-     "m": 21.6
+     "roles": [
+      "iron storage",
+      "rail"
+     ],
+     "m": 572.3
+    },
+    {
+     "kind": "conveyor",
+     "pts": [
+      [
+       135.8,
+       227.0
+      ],
+      [
+       135.8,
+       231.0
+      ],
+      [
+       794.3,
+       231.0
+      ],
+      [
+       794.3,
+       217.4
+      ]
+     ],
+     "from": "Large aggregate storage",
+     "to": "Train aggregate loading",
+     "ends": [
+      "storage_rumble_big",
+      "rail_station_rumble_loading_v2"
+     ],
+     "roles": [
+      "iron storage",
+      "rail"
+     ],
+     "m": 676.1
+    },
+    {
+     "kind": "conveyor",
+     "pts": [
+      [
+       416.9,
+       193.9
+      ],
+      [
+       404.9,
+       193.9
+      ]
+     ],
+     "from": "Steel mill",
+     "to": "Train aggregate unloading ",
+     "ends": [
+      "steel_mill_v2",
+      "rail_station_rumble_unloading_v2"
+     ],
+     "roles": [
+      "steel",
+      "coal unloading"
+     ],
+     "m": 12.0
+    },
+    {
+     "kind": "conveyor",
+     "pts": [
+      [
+       607.6,
+       207.4
+      ],
+      [
+       607.6,
+       231.0
+      ],
+      [
+       400.9,
+       231.0
+      ],
+      [
+       400.9,
+       227.0
+      ]
+     ],
+     "from": "Steel mill",
+     "to": "Train aggregate unloading ",
+     "ends": [
+      "steel_mill_v2",
+      "rail_station_rumble_unloading_v2"
+     ],
+     "roles": [
+      "steel",
+      "coal unloading"
+     ],
+     "m": 234.3
+    },
+    {
+     "kind": "conveyor",
+     "pts": [
+      [
+       615.0,
+       95.6
+      ],
+      [
+       615.0,
+       99.6
+      ],
+      [
+       400.9,
+       99.6
+      ],
+      [
+       400.9,
+       180.5
+      ]
+     ],
+     "from": "Coal power plant",
+     "to": "Train aggregate unloading ",
+     "ends": [
+      "powerplant_coal_v2",
+      "rail_station_rumble_unloading_v2"
+     ],
+     "roles": [
+      "power",
+      "coal unloading"
+     ],
+     "m": 299.0
+    },
+    {
+     "kind": "conveyor",
+     "pts": [
+      [
+       760.5,
+       95.6
+      ],
+      [
+       760.5,
+       99.6
+      ],
+      [
+       400.9,
+       99.6
+      ],
+      [
+       400.9,
+       180.5
+      ]
+     ],
+     "from": "Coal power plant",
+     "to": "Train aggregate unloading ",
+     "ends": [
+      "powerplant_coal_v2",
+      "rail_station_rumble_unloading_v2"
+     ],
+     "roles": [
+      "power",
+      "coal unloading"
+     ],
+     "m": 444.5
     }
    ],
    "supply": [
@@ -14069,6 +15146,26 @@
       [
        [
         750.5,
+        101.6
+       ],
+       [
+        792.75,
+        101.6
+       ]
+      ],
+      [
+       [
+        792.75,
+        101.6
+       ],
+       [
+        800.35,
+        101.6
+       ]
+      ],
+      [
+       [
+        800.35,
         101.6
        ],
        [
@@ -14176,102 +15273,122 @@
      "segments": [
       [
        [
-        285.3,
-        101.6
+        228.3,
+        384.1
        ],
        [
-        285.3,
-        170.9
+        228.3,
+        335.9
        ]
       ],
       [
        [
-        285.3,
-        101.6
+        228.3,
+        384.1
        ],
        [
-        330.25,
-        101.6
+        316.85,
+        384.1
        ]
       ],
       [
        [
-        330.25,
-        101.6
+        316.85,
+        384.1
        ],
        [
-        504.25,
-        101.6
+        405.95,
+        384.1
        ]
       ],
       [
        [
-        504.25,
-        101.6
+        405.95,
+        384.1
        ],
        [
-        605.0,
-        101.6
+        495.05,
+        384.1
        ]
       ],
       [
        [
-        605.0,
-        101.6
+        495.05,
+        384.1
        ],
        [
-        690.95,
-        101.6
+        584.15,
+        384.1
        ]
       ],
       [
        [
-        690.95,
-        101.6
+        584.15,
+        384.1
        ],
        [
-        750.5,
-        101.6
+        642.3,
+        384.1
        ]
       ],
       [
        [
-        750.5,
-        101.6
+        642.3,
+        384.1
        ],
        [
-        834.95,
-        101.6
+        673.25,
+        384.1
        ]
       ],
       [
        [
-        834.95,
-        101.6
+        673.25,
+        384.1
+       ],
+       [
+        718.7,
+        384.1
+       ]
+      ],
+      [
+       [
+        718.7,
+        384.1
+       ],
+       [
+        762.35,
+        384.1
+       ]
+      ],
+      [
+       [
+        762.35,
+        384.1
+       ],
+       [
+        767.7,
+        384.1
+       ]
+      ],
+      [
+       [
+        767.7,
+        384.1
+       ],
+       [
+        844.1,
+        384.1
+       ]
+      ],
+      [
+       [
+        844.1,
+        384.1
        ],
        [
         900.0,
-        101.6
-       ]
-      ],
-      [
-       [
-        900.0,
-        101.6
-       ],
-       [
-        900.0,
-        119.65
-       ]
-      ],
-      [
-       [
-        900.0,
-        119.65
-       ],
-       [
-        900.0,
-        146.65
+        384.1
        ]
       ],
       [
@@ -14310,18 +15427,168 @@
         218.95
        ],
        [
-        627.3,
+        555.3,
         218.9
+       ]
+      ],
+      [
+       [
+        900.0,
+        218.95
+       ],
+       [
+        900.0,
+        226.95
+       ]
+      ],
+      [
+       [
+        900.0,
+        226.95
+       ],
+       [
+        843.3,
+        226.9
+       ]
+      ],
+      [
+       [
+        900.0,
+        226.95
+       ],
+       [
+        900.0,
+        278.35
+       ]
+      ],
+      [
+       [
+        900.0,
+        278.35
+       ],
+       [
+        900.0,
+        384.1
        ]
       ]
      ],
-     "targets": 2,
-     "reached": 2,
+     "targets": 3,
+     "reached": 3,
      "through": []
     },
     {
      "kind": "water",
      "segments": [
+      [
+       [
+        385.35,
+        101.6
+       ],
+       [
+        385.4,
+        154.6
+       ]
+      ],
+      [
+       [
+        385.35,
+        101.6
+       ],
+       [
+        504.25,
+        101.6
+       ]
+      ],
+      [
+       [
+        504.25,
+        101.6
+       ],
+       [
+        605.0,
+        101.6
+       ]
+      ],
+      [
+       [
+        605.0,
+        4.0
+       ],
+       [
+        605.0,
+        101.6
+       ]
+      ],
+      [
+       [
+        605.0,
+        4.0
+       ],
+       [
+        677.75,
+        4.0
+       ]
+      ],
+      [
+       [
+        677.75,
+        4.0
+       ],
+       [
+        750.5,
+        4.0
+       ]
+      ],
+      [
+       [
+        750.5,
+        4.0
+       ],
+       [
+        823.25,
+        4.0
+       ]
+      ],
+      [
+       [
+        800.35,
+        101.6
+       ],
+       [
+        800.4,
+        114.5
+       ]
+      ],
+      [
+       [
+        800.35,
+        101.6
+       ],
+       [
+        834.95,
+        101.6
+       ]
+      ],
+      [
+       [
+        823.25,
+        4.0
+       ],
+       [
+        900.0,
+        4.0
+       ]
+      ],
+      [
+       [
+        834.95,
+        101.6
+       ],
+       [
+        900.0,
+        101.6
+       ]
+      ],
       [
        [
         900.0,
@@ -14330,86 +15597,6 @@
        [
         900.0,
         101.6
-       ]
-      ],
-      [
-       [
-        900.0,
-        101.6
-       ],
-       [
-        900.0,
-        119.65
-       ]
-      ],
-      [
-       [
-        900.0,
-        119.65
-       ],
-       [
-        900.0,
-        146.65
-       ]
-      ],
-      [
-       [
-        900.0,
-        146.65
-       ],
-       [
-        900.0,
-        199.95
-       ]
-      ],
-      [
-       [
-        900.0,
-        199.95
-       ],
-       [
-        900.0,
-        218.95
-       ]
-      ],
-      [
-       [
-        900.0,
-        218.95
-       ],
-       [
-        900.0,
-        226.55
-       ]
-      ],
-      [
-       [
-        900.0,
-        226.55
-       ],
-       [
-        640.4,
-        226.6
-       ]
-      ],
-      [
-       [
-        900.0,
-        226.55
-       ],
-       [
-        900.0,
-        231.55
-       ]
-      ],
-      [
-       [
-        900.0,
-        231.55
-       ],
-       [
-        284.4,
-        231.6
        ]
       ]
      ],
@@ -14422,82 +15609,132 @@
      "segments": [
       [
        [
-        268.75,
-        323.7
+        377.75,
+        101.6
        ],
        [
-        268.8,
-        231.4
+        377.8,
+        154.4
        ]
       ],
       [
        [
-        268.75,
-        323.7
+        377.75,
+        101.6
        ],
        [
-        307.95,
-        323.7
+        385.35,
+        101.6
        ]
       ],
       [
        [
-        307.95,
-        323.7
+        385.35,
+        101.6
        ],
        [
-        397.05,
-        323.7
+        504.25,
+        101.6
        ]
       ],
       [
        [
-        397.05,
-        323.7
+        504.25,
+        101.6
        ],
        [
-        486.15,
-        323.7
+        605.0,
+        101.6
        ]
       ],
       [
        [
-        486.15,
-        323.7
+        605.0,
+        4.0
        ],
        [
-        575.25,
-        323.7
+        605.0,
+        101.6
        ]
       ],
       [
        [
-        575.25,
-        323.7
+        605.0,
+        4.0
        ],
        [
-        664.35,
-        323.7
+        677.75,
+        4.0
        ]
       ],
       [
        [
-        664.35,
-        323.7
+        677.75,
+        4.0
        ],
        [
-        753.45,
-        323.7
+        750.5,
+        4.0
        ]
       ],
       [
        [
-        753.45,
-        323.7
+        750.5,
+        4.0
+       ],
+       [
+        823.25,
+        4.0
+       ]
+      ],
+      [
+       [
+        792.75,
+        101.6
+       ],
+       [
+        792.8,
+        114.4
+       ]
+      ],
+      [
+       [
+        792.75,
+        101.6
+       ],
+       [
+        800.35,
+        101.6
+       ]
+      ],
+      [
+       [
+        800.35,
+        101.6
+       ],
+       [
+        834.95,
+        101.6
+       ]
+      ],
+      [
+       [
+        823.25,
+        4.0
        ],
        [
         900.0,
-        323.7
+        4.0
+       ]
+      ],
+      [
+       [
+        834.95,
+        101.6
+       ],
+       [
+        900.0,
+        101.6
        ]
       ],
       [
@@ -14509,106 +15746,6 @@
         900.0,
         101.6
        ]
-      ],
-      [
-       [
-        900.0,
-        101.6
-       ],
-       [
-        900.0,
-        119.65
-       ]
-      ],
-      [
-       [
-        900.0,
-        119.65
-       ],
-       [
-        900.0,
-        146.65
-       ]
-      ],
-      [
-       [
-        900.0,
-        146.65
-       ],
-       [
-        900.0,
-        199.95
-       ]
-      ],
-      [
-       [
-        900.0,
-        199.95
-       ],
-       [
-        900.0,
-        218.95
-       ]
-      ],
-      [
-       [
-        900.0,
-        218.95
-       ],
-       [
-        900.0,
-        226.55
-       ]
-      ],
-      [
-       [
-        900.0,
-        226.55
-       ],
-       [
-        900.0,
-        231.55
-       ]
-      ],
-      [
-       [
-        900.0,
-        231.55
-       ],
-       [
-        900.0,
-        234.4
-       ]
-      ],
-      [
-       [
-        900.0,
-        234.4
-       ],
-       [
-        640.8,
-        234.4
-       ]
-      ],
-      [
-       [
-        900.0,
-        234.4
-       ],
-       [
-        900.0,
-        251.65
-       ]
-      ],
-      [
-       [
-        900.0,
-        251.65
-       ],
-       [
-        900.0,
-        323.7
-       ]
       ]
      ],
      "targets": 2,
@@ -14617,7 +15754,7 @@
     }
    ],
    "totals": {
-    "buildings": 27,
+    "buildings": 32,
     "staff_per_shift": 1825,
     "staff_now": 1675,
     "residents": 0
@@ -14825,14 +15962,14 @@
      "id": "heavy_station",
      "origin": [
       15850,
-      11610
+      11519
      ]
     },
     {
      "id": "heavy_station2",
      "origin": [
       16930,
-      12860
+      12769
      ],
      "reserve": true
     }
@@ -15005,14 +16142,14 @@
      "id": "mine_station",
      "origin": [
       15850,
-      12002
+      11971
      ]
     },
     {
      "id": "mine_station2",
      "origin": [
       16930,
-      13252
+      13221
      ],
      "reserve": true
     }
@@ -15569,11 +16706,11 @@
      ],
      [
       15110,
-      12002
+      11971
      ],
      [
       15850,
-      12002
+      11971
      ]
     ]
    },
@@ -15583,29 +16720,11 @@
     "pts": [
      [
       15850,
-      12002
+      11971
      ],
      [
       15850,
-      11610
-     ]
-    ]
-   },
-   {
-    "from": "heavy_station",
-    "to": "heavy",
-    "pts": [
-     [
-      15850,
-      11610
-     ],
-     [
-      16750,
-      11610
-     ],
-     [
-      16750,
-      11670.0
+      11519
      ]
     ]
    },
@@ -15615,11 +16734,11 @@
     "pts": [
      [
       15850,
-      11610
+      11519
      ],
      [
       15815,
-      11610
+      11519
      ],
      [
       15815,
@@ -15750,6 +16869,24 @@
     ]
    },
    {
+    "from": "heavy_station",
+    "to": "heavy",
+    "pts": [
+     [
+      15850,
+      11519
+     ],
+     [
+      16750,
+      11519
+     ],
+     [
+      16750,
+      11579.0
+     ]
+    ]
+   },
+   {
     "from": "east3",
     "to": "coal",
     "pts": [
@@ -15759,11 +16896,11 @@
      ],
      [
       15815,
-      8150.9
+      8151.0
      ],
      [
       15900,
-      8150.9
+      8151.0
      ]
     ]
    },
@@ -15937,11 +17074,11 @@
     "pts": [
      [
       15900,
-      8150.9
+      8151.0
      ],
      [
       15900,
-      7850.9
+      7851.0
      ]
     ]
    },
@@ -16289,15 +17426,15 @@
     "pts": [
      [
       16750,
-      11670.0
+      11579.0
      ],
      [
       16930,
-      11670.0
+      11579.0
      ],
      [
       16930,
-      12860
+      12769
      ]
     ]
    },
@@ -16307,11 +17444,11 @@
     "pts": [
      [
       16930,
-      12860
+      12769
      ],
      [
       16930,
-      13252
+      13221
      ]
     ]
    },
@@ -16321,15 +17458,15 @@
     "pts": [
      [
       16930,
-      12860
+      12769
      ],
      [
       17830,
-      12860
+      12769
      ],
      [
       17830,
-      12920.0
+      12829.0
      ]
     ]
    },
@@ -16515,7 +17652,7 @@
     "pts": [
      [
       16750,
-      11670.0
+      11579.0
      ],
      [
       16750,
@@ -16538,7 +17675,7 @@
     "pts": [
      [
       17830,
-      12920.0
+      12829.0
      ],
      [
       17830,
@@ -16911,15 +18048,15 @@
      ],
      [
       16250,
-      12058
+      12027
      ],
      [
       16750,
-      12058
+      12027
      ],
      [
       16750,
-      11670.0
+      11579.0
      ]
     ]
    },
@@ -16929,7 +18066,7 @@
     "pts": [
      [
       16750,
-      11670.0
+      11579.0
      ],
      [
       16750,
@@ -17013,11 +18150,11 @@
      ],
      [
       15815,
-      8150.9
+      8151.0
      ],
      [
       15900,
-      8150.9
+      8151.0
      ]
     ]
    },
@@ -17097,11 +18234,11 @@
     "pts": [
      [
       15900,
-      8150.9
+      8151.0
      ],
      [
       15900,
-      7850.9
+      7851.0
      ]
     ]
    },
@@ -17397,15 +18534,15 @@
      ],
      [
       16845,
-      12916
+      12825
      ],
      [
       17830,
-      12916
+      12825
      ],
      [
       17830,
-      12920.0
+      12829.0
      ]
     ]
    },
@@ -17419,15 +18556,15 @@
      ],
      [
       15110,
-      11999.7
+      11969.1
      ],
      [
       16750,
-      11999.7
+      11969.1
      ],
      [
       16750,
-      11670.0
+      11579.0
      ]
     ]
    },
@@ -17441,15 +18578,15 @@
      ],
      [
       16250,
-      13249.7
+      13219.1
      ],
      [
       17830,
-      13249.7
+      13219.1
      ],
      [
       17830,
-      12920.0
+      12829.0
      ]
     ]
    }
@@ -17747,15 +18884,15 @@
      ],
      [
       16250,
-      12058
+      12027
      ],
      [
       16750,
-      12058
+      12027
      ],
      [
       16750,
-      11670.0
+      11579.0
      ]
     ]
    },
@@ -17765,7 +18902,7 @@
     "pts": [
      [
       16750,
-      11670.0
+      11579.0
      ],
      [
       16750,
@@ -17849,11 +18986,11 @@
      ],
      [
       15815,
-      8150.9
+      8151.0
      ],
      [
       15900,
-      8150.9
+      8151.0
      ]
     ]
    },
@@ -17933,11 +19070,11 @@
     "pts": [
      [
       15900,
-      8150.9
+      8151.0
      ],
      [
       15900,
-      7850.9
+      7851.0
      ]
     ]
    },
@@ -18201,15 +19338,15 @@
     "pts": [
      [
       16750,
-      11670.0
+      11579.0
      ],
      [
       17830,
-      11670.0
+      11579.0
      ],
      [
       17830,
-      12920.0
+      12829.0
      ]
     ]
    }
@@ -18507,15 +19644,15 @@
      ],
      [
       16250,
-      12058
+      12027
      ],
      [
       16750,
-      12058
+      12027
      ],
      [
       16750,
-      11670.0
+      11579.0
      ]
     ]
    },
@@ -18525,7 +19662,7 @@
     "pts": [
      [
       16750,
-      11670.0
+      11579.0
      ],
      [
       16750,
@@ -18609,11 +19746,11 @@
      ],
      [
       15815,
-      8150.9
+      8151.0
      ],
      [
       15900,
-      8150.9
+      8151.0
      ]
     ]
    },
@@ -18679,11 +19816,11 @@
     "pts": [
      [
       15900,
-      8150.9
+      8151.0
      ],
      [
       15900,
-      7850.9
+      7851.0
      ]
     ]
    },
@@ -18961,15 +20098,15 @@
     "pts": [
      [
       16750,
-      11670.0
+      11579.0
      ],
      [
       17830,
-      11670.0
+      11579.0
      ],
      [
       17830,
-      12920.0
+      12829.0
      ]
     ]
    },
@@ -19075,15 +20212,15 @@
      ],
      [
       12000,
-      11999.7
+      11969.1
      ],
      [
       16750,
-      11999.7
+      11969.1
      ],
      [
       16750,
-      11866.8
+      11775.8
      ]
     ]
    },
@@ -19093,11 +20230,11 @@
     "pts": [
      [
       15900,
-      8089.3
+      8066.3
      ],
      [
       15900,
-      7789.3
+      7766.3
      ]
     ]
    },
@@ -19195,15 +20332,15 @@
     "pts": [
      [
       16750,
-      11866.8
+      11775.8
      ],
      [
       17830,
-      11866.8
+      11775.8
      ],
      [
       17830,
-      13116.8
+      13025.8
      ]
     ]
    },
@@ -19281,23 +20418,23 @@
     "pts": [
      [
       16750,
-      11866.8
+      11775.8
      ],
      [
       17420,
-      11866.8
+      11775.8
      ],
      [
       17420,
-      8194.9
+      8195.0
      ],
      [
       15900,
-      8194.9
+      8195.0
      ],
      [
       15900,
-      8089.3
+      8066.3
      ]
     ]
    }
@@ -19314,19 +20451,19 @@
      "tail": [
       [
        16750,
-       11638
+       11547
       ],
       [
        15830,
-       11638
+       11547
       ],
       [
        15830,
-       12030
+       11999
       ],
       [
        16000,
-       12030
+       11999
       ]
      ]
     },
@@ -19340,19 +20477,19 @@
      "tail": [
       [
        17830,
-       12888
+       12797
       ],
       [
        16910,
-       12888
+       12797
       ],
       [
        16910,
-       13280
+       13249
       ],
       [
        17080,
-       13280
+       13249
       ]
      ]
     }
@@ -19385,7 +20522,7 @@
     "kind": "junction",
     "pt": [
      17420.0,
-     11866.8
+     11775.8
     ],
     "tracks": [
      "heavy–coal",
@@ -19399,7 +20536,7 @@
     "kind": "junction",
     "pt": [
      17830.0,
-     12888.0
+     12797.0
     ],
     "tracks": [
      "heavy–heavy2",
@@ -19503,7 +20640,7 @@
     "kind": "crossing",
     "pt": [
      12300.0,
-     11999.7
+     11969.1
     ],
     "tracks": [
      "farmland–food",
@@ -19517,7 +20654,7 @@
     "kind": "crossing",
     "pt": [
      15830.0,
-     11999.7
+     11969.1
     ],
     "tracks": [
      "logistics–heavy",
@@ -19629,7 +20766,7 @@
     "kind": "road",
     "pt": [
      15850.0,
-     11638.0
+     11547.0
     ],
     "tracks": [
      "passenger heavy",
@@ -19643,7 +20780,7 @@
     "kind": "road",
     "pt": [
      16930.0,
-     11866.8
+     11775.8
     ],
     "tracks": [
      "heavy–heavy2",
@@ -19657,7 +20794,7 @@
     "kind": "road",
     "pt": [
      15850.0,
-     11999.7
+     11969.1
     ],
     "tracks": [
      "logistics–heavy",
@@ -19671,7 +20808,7 @@
     "kind": "road",
     "pt": [
      16930.0,
-     12888.0
+     12797.0
     ],
     "tracks": [
      "passenger heavy2",
@@ -21931,7 +23068,7 @@
    {
     "pt": [
      12000.0,
-     14557.2
+     14555.2
     ],
     "dir": [
      0.0,
@@ -21949,7 +23086,7 @@
    {
     "pt": [
      12000.0,
-     14354.5
+     14350.5
     ],
     "dir": [
      0.0,
@@ -21967,7 +23104,7 @@
    {
     "pt": [
      12000.0,
-     14151.9
+     14145.7
     ],
     "dir": [
      0.0,
@@ -21985,7 +23122,7 @@
    {
     "pt": [
      12000.0,
-     13949.2
+     13941.0
     ],
     "dir": [
      0.0,
@@ -22003,7 +23140,7 @@
    {
     "pt": [
      12000.0,
-     13746.5
+     13736.3
     ],
     "dir": [
      0.0,
@@ -22021,7 +23158,7 @@
    {
     "pt": [
      12000.0,
-     13543.8
+     13531.6
     ],
     "dir": [
      0.0,
@@ -22039,7 +23176,7 @@
    {
     "pt": [
      12000.0,
-     13341.1
+     13326.9
     ],
     "dir": [
      0.0,
@@ -22057,7 +23194,7 @@
    {
     "pt": [
      12000.0,
-     13138.5
+     13122.1
     ],
     "dir": [
      0.0,
@@ -22075,7 +23212,7 @@
    {
     "pt": [
      12000.0,
-     12935.8
+     12917.4
     ],
     "dir": [
      0.0,
@@ -22093,7 +23230,7 @@
    {
     "pt": [
      12000.0,
-     12733.1
+     12712.7
     ],
     "dir": [
      0.0,
@@ -22111,7 +23248,7 @@
    {
     "pt": [
      12000.0,
-     12530.4
+     12508.0
     ],
     "dir": [
      0.0,
@@ -22129,7 +23266,7 @@
    {
     "pt": [
      12000.0,
-     12327.7
+     12303.3
     ],
     "dir": [
      0.0,
@@ -22147,7 +23284,7 @@
    {
     "pt": [
      12000.0,
-     12125.1
+     12098.5
     ],
     "dir": [
      0.0,
@@ -22164,8 +23301,8 @@
    },
    {
     "pt": [
-     12077.3,
-     11999.7
+     12075.3,
+     11969.1
     ],
     "dir": [
      1.0,
@@ -22183,7 +23320,7 @@
    {
     "pt": [
      12280.0,
-     11999.7
+     11969.1
     ],
     "dir": [
      1.0,
@@ -22254,7 +23391,7 @@
    },
    {
     "pt": [
-     12222.7,
+     12224.7,
      14779.9
     ],
     "dir": [
@@ -22273,7 +23410,7 @@
    {
     "pt": [
      12300.0,
-     14654.5
+     14650.5
     ],
     "dir": [
      0.0,
@@ -22291,7 +23428,7 @@
    {
     "pt": [
      12300.0,
-     14451.9
+     14445.7
     ],
     "dir": [
      0.0,
@@ -22309,7 +23446,7 @@
    {
     "pt": [
      12300.0,
-     14249.2
+     14241.0
     ],
     "dir": [
      0.0,
@@ -22327,7 +23464,7 @@
    {
     "pt": [
      12300.0,
-     14046.5
+     14036.3
     ],
     "dir": [
      0.0,
@@ -22345,7 +23482,7 @@
    {
     "pt": [
      12300.0,
-     13843.8
+     13831.6
     ],
     "dir": [
      0.0,
@@ -22363,7 +23500,7 @@
    {
     "pt": [
      12300.0,
-     13641.1
+     13626.9
     ],
     "dir": [
      0.0,
@@ -22381,7 +23518,7 @@
    {
     "pt": [
      12300.0,
-     13438.5
+     13422.1
     ],
     "dir": [
      0.0,
@@ -22399,7 +23536,7 @@
    {
     "pt": [
      12300.0,
-     13235.8
+     13217.4
     ],
     "dir": [
      0.0,
@@ -22417,7 +23554,7 @@
    {
     "pt": [
      12300.0,
-     13033.1
+     13012.7
     ],
     "dir": [
      0.0,
@@ -22435,7 +23572,7 @@
    {
     "pt": [
      12300.0,
-     12830.4
+     12808.0
     ],
     "dir": [
      0.0,
@@ -22453,7 +23590,7 @@
    {
     "pt": [
      12300.0,
-     12627.7
+     12603.3
     ],
     "dir": [
      0.0,
@@ -22471,7 +23608,7 @@
    {
     "pt": [
      12300.0,
-     12425.1
+     12398.5
     ],
     "dir": [
      0.0,
@@ -22489,7 +23626,7 @@
    {
     "pt": [
      12300.0,
-     12222.4
+     12193.8
     ],
     "dir": [
      0.0,
@@ -22507,7 +23644,7 @@
    {
     "pt": [
      12300.0,
-     12019.7
+     11989.1
     ],
     "dir": [
      0.0,
@@ -23041,7 +24178,7 @@
    {
     "pt": [
      12300.0,
-     10760.2
+     10789.0
     ],
     "dir": [
      0.0,
@@ -23059,7 +24196,7 @@
    {
     "pt": [
      12300.0,
-     10963.5
+     11021.0
     ],
     "dir": [
      0.0,
@@ -23077,7 +24214,7 @@
    {
     "pt": [
      12300.0,
-     11166.7
+     11253.0
     ],
     "dir": [
      0.0,
@@ -23095,7 +24232,7 @@
    {
     "pt": [
      12300.0,
-     11370.0
+     11485.1
     ],
     "dir": [
      0.0,
@@ -23113,7 +24250,7 @@
    {
     "pt": [
      12300.0,
-     11573.2
+     11717.1
     ],
     "dir": [
      0.0,
@@ -23131,25 +24268,7 @@
    {
     "pt": [
      12300.0,
-     11776.5
-    ],
-    "dir": [
-     0.0,
-     1.0
-    ],
-    "kinds": [
-     "normal",
-     "normal"
-    ],
-    "tracks": [
-     "farmland–food"
-    ],
-    "double": true
-   },
-   {
-    "pt": [
-     12300.0,
-     11979.7
+     11949.1
     ],
     "dir": [
      0.0,
@@ -23167,7 +24286,7 @@
    {
     "pt": [
      12320.0,
-     11999.7
+     11969.1
     ],
     "dir": [
      1.0,
@@ -23185,7 +24304,7 @@
    {
     "pt": [
      12525.3,
-     11999.7
+     11969.1
     ],
     "dir": [
      1.0,
@@ -23203,7 +24322,7 @@
    {
     "pt": [
      12730.6,
-     11999.7
+     11969.1
     ],
     "dir": [
      1.0,
@@ -23221,7 +24340,7 @@
    {
     "pt": [
      12935.9,
-     11999.7
+     11969.1
     ],
     "dir": [
      1.0,
@@ -23239,7 +24358,7 @@
    {
     "pt": [
      13141.2,
-     11999.7
+     11969.1
     ],
     "dir": [
      1.0,
@@ -23257,7 +24376,7 @@
    {
     "pt": [
      13346.5,
-     11999.7
+     11969.1
     ],
     "dir": [
      1.0,
@@ -23275,7 +24394,7 @@
    {
     "pt": [
      13551.8,
-     11999.7
+     11969.1
     ],
     "dir": [
      1.0,
@@ -23293,7 +24412,7 @@
    {
     "pt": [
      13757.1,
-     11999.7
+     11969.1
     ],
     "dir": [
      1.0,
@@ -23311,7 +24430,7 @@
    {
     "pt": [
      13962.4,
-     11999.7
+     11969.1
     ],
     "dir": [
      1.0,
@@ -23329,7 +24448,7 @@
    {
     "pt": [
      14167.6,
-     11999.7
+     11969.1
     ],
     "dir": [
      1.0,
@@ -23347,7 +24466,7 @@
    {
     "pt": [
      14372.9,
-     11999.7
+     11969.1
     ],
     "dir": [
      1.0,
@@ -23365,7 +24484,7 @@
    {
     "pt": [
      14578.2,
-     11999.7
+     11969.1
     ],
     "dir": [
      1.0,
@@ -23383,7 +24502,7 @@
    {
     "pt": [
      14783.5,
-     11999.7
+     11969.1
     ],
     "dir": [
      1.0,
@@ -23401,7 +24520,7 @@
    {
     "pt": [
      14988.8,
-     11999.7
+     11969.1
     ],
     "dir": [
      1.0,
@@ -23419,7 +24538,7 @@
    {
     "pt": [
      15194.1,
-     11999.7
+     11969.1
     ],
     "dir": [
      1.0,
@@ -23437,7 +24556,7 @@
    {
     "pt": [
      15399.4,
-     11999.7
+     11969.1
     ],
     "dir": [
      1.0,
@@ -23455,7 +24574,7 @@
    {
     "pt": [
      15604.7,
-     11999.7
+     11969.1
     ],
     "dir": [
      1.0,
@@ -23473,7 +24592,7 @@
    {
     "pt": [
      15810.0,
-     11999.7
+     11969.1
     ],
     "dir": [
      1.0,
@@ -23491,7 +24610,7 @@
    {
     "pt": [
      15830.0,
-     11979.7
+     11949.1
     ],
     "dir": [
      0.0,
@@ -23509,7 +24628,7 @@
    {
     "pt": [
      15830.0,
-     11777.6
+     11733.8
     ],
     "dir": [
      0.0,
@@ -23526,8 +24645,8 @@
    },
    {
     "pt": [
-     15892.5,
-     11638.0
+     15858.5,
+     11547.0
     ],
     "dir": [
      1.0,
@@ -23544,8 +24663,8 @@
    },
    {
     "pt": [
-     16094.6,
-     11638.0
+     16073.7,
+     11547.0
     ],
     "dir": [
      1.0,
@@ -23562,8 +24681,8 @@
    },
    {
     "pt": [
-     16296.6,
-     11638.0
+     16289.0,
+     11547.0
     ],
     "dir": [
      1.0,
@@ -23580,8 +24699,8 @@
    },
    {
     "pt": [
-     16498.7,
-     11638.0
+     16504.3,
+     11547.0
     ],
     "dir": [
      1.0,
@@ -23598,8 +24717,8 @@
    },
    {
     "pt": [
-     16700.8,
-     11638.0
+     16719.6,
+     11547.0
     ],
     "dir": [
      1.0,
@@ -23616,8 +24735,8 @@
    },
    {
     "pt": [
-     16902.9,
-     11638.0
+     16934.8,
+     11547.0
     ],
     "dir": [
      1.0,
@@ -23634,8 +24753,8 @@
    },
    {
     "pt": [
-     17105.0,
-     11638.0
+     17150.1,
+     11547.0
     ],
     "dir": [
      1.0,
@@ -23652,8 +24771,8 @@
    },
    {
     "pt": [
-     17307.1,
-     11638.0
+     17365.4,
+     11547.0
     ],
     "dir": [
      1.0,
@@ -23671,7 +24790,7 @@
    {
     "pt": [
      17379.5,
-     11508.3
+     11345.8
     ],
     "dir": [
      0.0,
@@ -23689,7 +24808,7 @@
    {
     "pt": [
      17379.5,
-     11306.3
+     11130.6
     ],
     "dir": [
      0.0,
@@ -23707,25 +24826,7 @@
    {
     "pt": [
      17379.5,
-     11104.2
-    ],
-    "dir": [
-     0.0,
-     -1.0
-    ],
-    "kinds": [
-     "normal",
-     "normal"
-    ],
-    "tracks": [
-     "passenger heavy"
-    ],
-    "double": true
-   },
-   {
-    "pt": [
-     17379.5,
-     10902.1
+     10915.3
     ],
     "dir": [
      0.0,
@@ -23761,7 +24862,7 @@
    {
     "pt": [
      15830.0,
-     12019.7
+     11989.1
     ],
     "dir": [
      0.0,
@@ -23779,7 +24880,7 @@
    {
     "pt": [
      15980.0,
-     12030.0
+     11999.0
     ],
     "dir": [
      1.0,
@@ -23797,7 +24898,7 @@
    {
     "pt": [
      15850.0,
-     11999.7
+     11969.1
     ],
     "dir": [
      1.0,
@@ -23816,8 +24917,8 @@
    },
    {
     "pt": [
-     16060.4,
-     11999.7
+     16067.9,
+     11969.1
     ],
     "dir": [
      1.0,
@@ -23836,8 +24937,8 @@
    },
    {
     "pt": [
-     16270.7,
-     11999.7
+     16285.8,
+     11969.1
     ],
     "dir": [
      1.0,
@@ -23856,8 +24957,8 @@
    },
    {
     "pt": [
-     16481.1,
-     11999.7
+     16503.7,
+     11969.1
     ],
     "dir": [
      1.0,
@@ -23876,8 +24977,8 @@
    },
    {
     "pt": [
-     16691.5,
-     11999.7
+     16721.7,
+     11969.1
     ],
     "dir": [
      1.0,
@@ -23896,8 +24997,28 @@
    },
    {
     "pt": [
-     16768.9,
-     11866.8
+     16750.0,
+     11779.5
+    ],
+    "dir": [
+     0.0,
+     -1.0
+    ],
+    "kinds": [
+     "normal",
+     "normal"
+    ],
+    "tracks": [
+     "heavy–coal",
+     "heavy–heavy2",
+     "logistics–heavy"
+    ],
+    "double": true
+   },
+   {
+    "pt": [
+     16964.2,
+     11775.8
     ],
     "dir": [
      1.0,
@@ -23916,28 +25037,8 @@
    },
    {
     "pt": [
-     16979.3,
-     11866.8
-    ],
-    "dir": [
-     1.0,
-     0.0
-    ],
-    "kinds": [
-     "normal",
-     "normal"
-    ],
-    "tracks": [
-     "heavy–coal",
-     "heavy–heavy2",
-     "logistics–heavy"
-    ],
-    "double": true
-   },
-   {
-    "pt": [
-     17189.6,
-     11866.8
+     17182.1,
+     11775.8
     ],
     "dir": [
      1.0,
@@ -23957,7 +25058,7 @@
    {
     "pt": [
      17400.0,
-     11866.8
+     11775.8
     ],
     "dir": [
      1.0,
@@ -23977,7 +25078,7 @@
    {
     "pt": [
      15900.0,
-     7809.3
+     7786.3
     ],
     "dir": [
      0.0,
@@ -23996,7 +25097,7 @@
    {
     "pt": [
      15900.0,
-     8017.4
+     7995.5
     ],
     "dir": [
      0.0,
@@ -24014,8 +25115,8 @@
    },
    {
     "pt": [
-     15930.7,
-     8194.9
+     15909.7,
+     8195.0
     ],
     "dir": [
      1.0,
@@ -24033,8 +25134,8 @@
    },
    {
     "pt": [
-     16138.8,
-     8194.9
+     16119.0,
+     8195.0
     ],
     "dir": [
      1.0,
@@ -24052,8 +25153,8 @@
    },
    {
     "pt": [
-     16346.9,
-     8194.9
+     16328.2,
+     8195.0
     ],
     "dir": [
      1.0,
@@ -24071,8 +25172,8 @@
    },
    {
     "pt": [
-     16555.0,
-     8194.9
+     16537.4,
+     8195.0
     ],
     "dir": [
      1.0,
@@ -24090,8 +25191,8 @@
    },
    {
     "pt": [
-     16763.2,
-     8194.9
+     16746.6,
+     8195.0
     ],
     "dir": [
      1.0,
@@ -24109,8 +25210,8 @@
    },
    {
     "pt": [
-     16971.3,
-     8194.9
+     16955.9,
+     8195.0
     ],
     "dir": [
      1.0,
@@ -24128,8 +25229,8 @@
    },
    {
     "pt": [
-     17179.4,
-     8194.9
+     17165.1,
+     8195.0
     ],
     "dir": [
      1.0,
@@ -24147,8 +25248,8 @@
    },
    {
     "pt": [
-     17387.6,
-     8194.9
+     17374.3,
+     8195.0
     ],
     "dir": [
      1.0,
@@ -24167,7 +25268,7 @@
    {
     "pt": [
      17420.0,
-     8370.6
+     8358.5
     ],
     "dir": [
      0.0,
@@ -24186,7 +25287,7 @@
    {
     "pt": [
      17420.0,
-     8578.7
+     8567.8
     ],
     "dir": [
      0.0,
@@ -24205,7 +25306,7 @@
    {
     "pt": [
      17420.0,
-     8786.8
+     8777.0
     ],
     "dir": [
      0.0,
@@ -24224,7 +25325,7 @@
    {
     "pt": [
      17420.0,
-     8995.0
+     8986.2
     ],
     "dir": [
      0.0,
@@ -24243,7 +25344,7 @@
    {
     "pt": [
      17420.0,
-     9203.1
+     9195.4
     ],
     "dir": [
      0.0,
@@ -24262,7 +25363,7 @@
    {
     "pt": [
      17420.0,
-     9411.2
+     9404.7
     ],
     "dir": [
      0.0,
@@ -24281,7 +25382,7 @@
    {
     "pt": [
      17420.0,
-     9619.4
+     9613.9
     ],
     "dir": [
      0.0,
@@ -24300,7 +25401,7 @@
    {
     "pt": [
      17420.0,
-     9827.5
+     9823.1
     ],
     "dir": [
      0.0,
@@ -24319,7 +25420,7 @@
    {
     "pt": [
      17420.0,
-     10035.6
+     10032.3
     ],
     "dir": [
      0.0,
@@ -24338,7 +25439,7 @@
    {
     "pt": [
      17420.0,
-     10243.7
+     10241.6
     ],
     "dir": [
      0.0,
@@ -24357,7 +25458,7 @@
    {
     "pt": [
      17420.0,
-     10451.9
+     10450.8
     ],
     "dir": [
      0.0,
@@ -24395,7 +25496,7 @@
    {
     "pt": [
      17060.0,
-     13280.0
+     13249.0
     ],
     "dir": [
      -1.0,
@@ -24413,7 +25514,7 @@
    {
     "pt": [
      16910.0,
-     13224.0
+     13184.4
     ],
     "dir": [
      0.0,
@@ -24431,7 +25532,7 @@
    {
     "pt": [
      16910.0,
-     13018.0
+     12969.9
     ],
     "dir": [
      0.0,
@@ -24448,8 +25549,8 @@
    },
    {
     "pt": [
-     16986.0,
-     12888.0
+     16951.7,
+     12797.0
     ],
     "dir": [
      1.0,
@@ -24466,8 +25567,8 @@
    },
    {
     "pt": [
-     17192.0,
-     12888.0
+     17166.3,
+     12797.0
     ],
     "dir": [
      1.0,
@@ -24484,8 +25585,8 @@
    },
    {
     "pt": [
-     17398.0,
-     12888.0
+     17380.9,
+     12797.0
     ],
     "dir": [
      1.0,
@@ -24502,8 +25603,8 @@
    },
    {
     "pt": [
-     17604.0,
-     12888.0
+     17595.4,
+     12797.0
     ],
     "dir": [
      1.0,
@@ -24521,7 +25622,7 @@
    {
     "pt": [
      17810.0,
-     12888.0
+     12797.0
     ],
     "dir": [
      1.0,
@@ -24994,7 +26095,7 @@
    {
     "pt": [
      17420.0,
-     10929.4
+     10911.2
     ],
     "dir": [
      0.0,
@@ -25012,7 +26113,7 @@
    {
     "pt": [
      17420.0,
-     11158.7
+     11122.3
     ],
     "dir": [
      0.0,
@@ -25030,7 +26131,7 @@
    {
     "pt": [
      17420.0,
-     11388.1
+     11333.5
     ],
     "dir": [
      0.0,
@@ -25048,7 +26149,7 @@
    {
     "pt": [
      17420.0,
-     11617.4
+     11544.6
     ],
     "dir": [
      0.0,
@@ -25066,7 +26167,7 @@
    {
     "pt": [
      17420.0,
-     11846.8
+     11755.8
     ],
     "dir": [
      0.0,
@@ -25101,25 +26202,7 @@
    },
    {
     "pt": [
-     17641.4,
-     10680.0
-    ],
-    "dir": [
-     1.0,
-     0.0
-    ],
-    "kinds": [
-     "normal",
-     "normal"
-    ],
-    "tracks": [
-     "passenger heavy2"
-    ],
-    "double": true
-   },
-   {
-    "pt": [
-     17842.8,
+     17650.6,
      10680.0
     ],
     "dir": [
@@ -25138,7 +26221,7 @@
    {
     "pt": [
      17850.0,
-     10874.2
+     10691.2
     ],
     "dir": [
      0.0,
@@ -25156,7 +26239,7 @@
    {
     "pt": [
      17850.0,
-     11075.5
+     10901.8
     ],
     "dir": [
      0.0,
@@ -25174,7 +26257,7 @@
    {
     "pt": [
      17850.0,
-     11276.9
+     11112.3
     ],
     "dir": [
      0.0,
@@ -25192,7 +26275,7 @@
    {
     "pt": [
      17850.0,
-     11478.3
+     11322.9
     ],
     "dir": [
      0.0,
@@ -25210,7 +26293,7 @@
    {
     "pt": [
      17850.0,
-     11679.7
+     11533.5
     ],
     "dir": [
      0.0,
@@ -25228,7 +26311,7 @@
    {
     "pt": [
      17850.0,
-     11881.1
+     11744.1
     ],
     "dir": [
      0.0,
@@ -25246,7 +26329,7 @@
    {
     "pt": [
      17850.0,
-     12082.5
+     11954.7
     ],
     "dir": [
      0.0,
@@ -25264,7 +26347,7 @@
    {
     "pt": [
      17850.0,
-     12283.8
+     12165.2
     ],
     "dir": [
      0.0,
@@ -25282,7 +26365,7 @@
    {
     "pt": [
      17850.0,
-     12485.2
+     12375.8
     ],
     "dir": [
      0.0,
@@ -25300,7 +26383,7 @@
    {
     "pt": [
      17850.0,
-     12686.6
+     12586.4
     ],
     "dir": [
      0.0,
@@ -25318,7 +26401,7 @@
    {
     "pt": [
      17850.0,
-     12888.0
+     12797.0
     ],
     "dir": [
      0.0,
@@ -25336,7 +26419,7 @@
    {
     "pt": [
      17440.0,
-     11866.8
+     11775.8
     ],
     "dir": [
      1.0,
@@ -25354,7 +26437,7 @@
    {
     "pt": [
      17671.9,
-     11866.8
+     11775.8
     ],
     "dir": [
      1.0,
@@ -25372,7 +26455,7 @@
    {
     "pt": [
      17830.0,
-     11940.5
+     11849.5
     ],
     "dir": [
      0.0,
@@ -25390,7 +26473,7 @@
    {
     "pt": [
      17830.0,
-     12172.4
+     12081.4
     ],
     "dir": [
      0.0,
@@ -25408,7 +26491,7 @@
    {
     "pt": [
      17830.0,
-     12404.3
+     12313.3
     ],
     "dir": [
      0.0,
@@ -25426,7 +26509,7 @@
    {
     "pt": [
      17830.0,
-     12636.1
+     12545.1
     ],
     "dir": [
      0.0,
@@ -25444,7 +26527,7 @@
    {
     "pt": [
      17830.0,
-     12868.0
+     12777.0
     ],
     "dir": [
      0.0,
@@ -25462,7 +26545,7 @@
    {
     "pt": [
      17830.0,
-     12908.0
+     12817.0
     ],
     "dir": [
      0.0,
@@ -25480,7 +26563,7 @@
    {
     "pt": [
      17830.0,
-     13096.8
+     13005.8
     ],
     "dir": [
      0.0,
@@ -26437,18 +27520,18 @@
    "district": "coal",
    "pt": [
     15900,
-    8150.9
+    8151.0
    ],
    "rect": {
     "x": 15900,
-    "y": 7966,
+    "y": 7943,
     "w": 700,
-    "h": 188.9
+    "h": 212.0
    },
    "town": null,
    "port": [
     15900,
-    8150.9
+    8151.0
    ]
   },
   {
@@ -26456,19 +27539,19 @@
    "district": "coal",
    "pt": [
     15900,
-    7850.9
+    7851.0
    ],
    "rect": {
     "x": 15900,
-    "y": 7666,
+    "y": 7643,
     "w": 700,
-    "h": 188.9
+    "h": 212.0
    },
    "town": null,
    "reserve": true,
    "port": [
     15900,
-    7850.9
+    7851.0
    ]
   },
   {
@@ -26476,18 +27559,18 @@
    "district": "heavy",
    "pt": [
     16750,
-    11670.0
+    11579.0
    ],
    "rect": {
     "x": 15850,
-    "y": 11666,
+    "y": 11575,
     "w": 900,
-    "h": 333.7
+    "h": 394.1
    },
    "town": null,
    "port": [
     16750,
-    11670.0
+    11579.0
    ]
   },
   {
@@ -26495,19 +27578,19 @@
    "district": "heavy",
    "pt": [
     17830,
-    12920.0
+    12829.0
    ],
    "rect": {
     "x": 16930,
-    "y": 12916,
+    "y": 12825,
     "w": 900,
-    "h": 333.7
+    "h": 394.1
    },
    "town": null,
    "reserve": true,
    "port": [
     17830,
-    12920.0
+    12829.0
    ]
   },
   {
@@ -26671,18 +27754,18 @@
    "district": "heavy_station",
    "pt": [
     15850,
-    11610
+    11519
    ],
    "rect": {
     "x": 15850,
-    "y": 11610,
+    "y": 11519,
     "w": 900,
     "h": 56
    },
    "town": null,
    "port": [
     15850,
-    11610
+    11519
    ]
   },
   {
@@ -26690,11 +27773,11 @@
    "district": "heavy_station",
    "pt": [
     16930,
-    12860
+    12769
    ],
    "rect": {
     "x": 16930,
-    "y": 12860,
+    "y": 12769,
     "w": 900,
     "h": 56
    },
@@ -26702,7 +27785,7 @@
    "reserve": true,
    "port": [
     16930,
-    12860
+    12769
    ]
   },
   {
@@ -26710,18 +27793,18 @@
    "district": "mine_station",
    "pt": [
     15850,
-    12002
+    11971
    ],
    "rect": {
     "x": 15850,
-    "y": 12002,
+    "y": 11971,
     "w": 900,
     "h": 56
    },
    "town": null,
    "port": [
     15850,
-    12002
+    11971
    ]
   },
   {
@@ -26729,11 +27812,11 @@
    "district": "mine_station",
    "pt": [
     16930,
-    13252
+    13221
    ],
    "rect": {
     "x": 16930,
-    "y": 13252,
+    "y": 13221,
     "w": 900,
     "h": 56
    },
@@ -26741,7 +27824,7 @@
    "reserve": true,
    "port": [
     16930,
-    13252
+    13221
    ]
   }
  ],
@@ -27027,6 +28110,10 @@
    "from": "game file $CONSUMPTION_PER_SECOND"
   },
   "storage_meat": {
+   "mw": null,
+   "from": "no value in docs/"
+  },
+  "storage_rumble_big": {
    "mw": null,
    "from": "no value in docs/"
   },
@@ -27626,7 +28713,7 @@
     "walk.distance"
    ],
    "status": "pass",
-   "detail": "6 workplaces, 2 stops, worst 261 m",
+   "detail": "6 workplaces, 2 stops, worst 285 m",
    "district": "coal"
   },
   {
@@ -27636,7 +28723,7 @@
     "walk.distance"
    ],
    "status": "pass",
-   "detail": "16 workplaces, worst 305 m",
+   "detail": "16 workplaces, worst 355 m",
    "district": "heavy"
   },
   {
@@ -28030,7 +29117,7 @@
     "gamefiles.direct_connections"
    ],
    "status": "pass",
-   "detail": "16 buildings, 2 substations, 2 direct (F1-grid alignment not modelled)",
+   "detail": "16 buildings, 3 substations, 2 direct (F1-grid alignment not modelled)",
    "district": "heavy"
   },
   {
@@ -28562,7 +29649,7 @@
     "infra.power_chain"
    ],
    "status": "pass",
-   "detail": "0 run through a building; 2 of 2 reached along roads and footpaths",
+   "detail": "0 run through a building; 3 of 3 reached along roads and footpaths",
    "district": "heavy"
   },
   {
@@ -28870,7 +29957,7 @@
     "elec.substation_no_through"
    ],
    "status": "pass",
-   "detail": "2 substations, 1 transformer(s), 2 switch(es)",
+   "detail": "3 substations, 1 transformer(s), 2 switch(es)",
    "district": "heavy"
   },
   {
@@ -28881,7 +29968,7 @@
     "check.eletric_mw"
    ],
    "status": "pass",
-   "detail": "highest 1.68 MW",
+   "detail": "highest 1.26 MW",
    "district": "heavy"
   },
   {
@@ -29002,12 +30089,12 @@
   },
   {
    "id": "link.pipe.oilfield",
-   "rule": "each pipe at most 337 m",
+   "rule": "each pipe segment at most 337 m (longer ones are built in segments)",
    "facts": [
     "ind.pipe_max"
    ],
    "status": "pass",
-   "detail": "longest 12 m",
+   "detail": "longest 12 m = 1 segment(s)",
    "district": "oilfield"
   },
   {
@@ -29023,17 +30110,17 @@
    "rule": "conveyors, pipes and direct connections do not run through buildings",
    "facts": [],
    "status": "pass",
-   "detail": "6 drawn",
+   "detail": "7 drawn",
    "district": "oil"
   },
   {
    "id": "link.pipe.oil",
-   "rule": "each pipe at most 337 m",
+   "rule": "each pipe segment at most 337 m (longer ones are built in segments)",
    "facts": [
     "ind.pipe_max"
    ],
    "status": "pass",
-   "detail": "longest 248 m",
+   "detail": "longest 248 m = 1 segment(s)",
    "district": "oil"
   },
   {
@@ -29081,17 +30168,17 @@
    "rule": "conveyors, pipes and direct connections do not run through buildings",
    "facts": [],
    "status": "pass",
-   "detail": "4 drawn",
+   "detail": "11 drawn",
    "district": "coal"
   },
   {
    "id": "link.conveyor.coal",
-   "rule": "each conveyor at most 240 m",
+   "rule": "each conveyor segment at most 240 m (longer ones are built in segments)",
    "facts": [
     "ind.conveyor_segment"
    ],
    "status": "pass",
-   "detail": "longest 222 m",
+   "detail": "longest 295 m = 2 segment(s)",
    "district": "coal"
   },
   {
@@ -29107,17 +30194,17 @@
    "rule": "conveyors, pipes and direct connections do not run through buildings",
    "facts": [],
    "status": "pass",
-   "detail": "2 drawn",
+   "detail": "26 drawn",
    "district": "heavy"
   },
   {
    "id": "link.conveyor.heavy",
-   "rule": "each conveyor at most 240 m",
+   "rule": "each conveyor segment at most 240 m (longer ones are built in segments)",
    "facts": [
     "ind.conveyor_segment"
    ],
    "status": "pass",
-   "detail": "longest 22 m",
+   "detail": "longest 676 m = 3 segment(s)",
    "district": "heavy"
   },
   {
@@ -29620,7 +30707,7 @@
     "poll.standoff.1250"
    ],
    "status": "pass",
-   "detail": "2 on site heavy, the closest 1315 m from a home",
+   "detail": "2 on site heavy, the closest 1314 m from a home",
    "district": "heavy"
   },
   {
@@ -29630,7 +30717,7 @@
     "poll.standoff.1250"
    ],
    "status": "pass",
-   "detail": "2 on site heavy2, the closest 2616 m from a home",
+   "detail": "2 on site heavy2, the closest 2597 m from a home",
    "district": "heavy"
   },
   {
@@ -29640,7 +30727,7 @@
     "poll.standoff.300"
    ],
    "status": "unknown",
-   "detail": "no distance in docs/ for: Asphalt plant, Brick factory, Cement plant, Clothing factory, Coal power plant, Coal processing plant, Concrete plant, Distillery, Fabric factory, Food factory, High-voltage switch 6x, Iron processing plant, Livestock farm, Mechanical components factory, Oil/fuel loading & unloading, Oil/fuel storage, Plastics factory, Power transformer, Prefab panels factory, Slaughterhouse, Space for vehicles/containers (large), Steel mill, Train aggregate loading, Train aggregate unloading , Vehicle production line, Warehouse, Woodcutting post",
+   "detail": "no distance in docs/ for: Asphalt plant, Brick factory, Cement plant, Clothing factory, Coal power plant, Coal processing plant, Concrete plant, Distillery, Fabric factory, Food factory, High-voltage switch 6x, Iron processing plant, Large aggregate storage, Livestock farm, Mechanical components factory, Oil/fuel loading & unloading, Oil/fuel storage, Plastics factory, Power transformer, Prefab panels factory, Slaughterhouse, Space for vehicles/containers (large), Steel mill, Train aggregate loading, Train aggregate unloading , Vehicle production line, Warehouse, Woodcutting post",
    "district": null
   },
   {

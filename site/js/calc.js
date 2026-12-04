@@ -124,7 +124,7 @@ export function pickYield(corrected, fallback) {
 }
 
 // Support buildings stand on every site that is in use; they do not decide how many sites are needed.
-const SUPPORT = new Set(["eletric_transformator", "eletric_switch_high_big", "eletric_substation", "water_substation", "sewage_substation", "busstop"]);
+const SUPPORT = new Set(["eletric_transformator", "eletric_switch_high_big", "eletric_substation", "water_substation", "sewage_substation", "busstop", "storage_rumble_big"]);   // + the aggregate storages of each mine and plant layout (decision 36)
 const perSite = (d, ref) => SUPPORT.has(ref) || ((d.id === "water" || d.id === "sewage") && !/well|treatment/.test(ref || ""));
 
 /** How many sites of a district are in use: the second one when some building is needed more often than one site holds. */
