@@ -1,8 +1,8 @@
 // Bus and train lines, and which of them call at each station (maths in calc.js).
-import { roadGraph, busPlan, nameLines, pickBus, lineVehicles, rideSeconds, polylineLength, trainNeeds, cargoVehicles, passengerTrain, trainRoute, chainLength, availableIn, neededBuildings, EAST_DISTRICTS } from "./calc.js";
+import { fieldYield, roadGraph, busPlan, nameLines, pickBus, lineVehicles, rideSeconds, polylineLength, trainNeeds, cargoVehicles, passengerTrain, trainRoute, chainLength, availableIn, neededBuildings, EAST_DISTRICTS } from "./calc.js";
 
-export const RAIL_STATIONS = { rail_station_rumble_loading_v2: "loads", rail_station_rumble_unloading_v2: "unloads", steel_mill_v2: "loads", rail_pumping_station: "loads", spaceforvehicles_big: "loads", rail_station_cargo2: "", "cwc/rail_station_passenger_big": "" };
-export const isStation = ref => ref === "busstop" || ref === "chemical_plant" || ref === "cwc/BusStationLarge" || ref === "bus_endstation_big" || ref in RAIL_STATIONS;
+export const RAIL_STATIONS = { rail_station_rumble_loading_v2: "loads", rail_station_rumble_unloading_v2: "unloads", steel_mill_v2: "loads", rail_pumping_station: "loads", spaceforvehicles_big: "loads", rail_station_cargo2: "", "cwc/rail_station_passenger_big": "", warehouse_covered_combined: "" };
+export const isStation = ref => ref === "busstop" || ref === "chemical_plant" || ref === "farm_large" || ref === "food_factory" || ref === "fabric_factory" || ref === "cwc/BusStationLarge" || ref === "bus_endstation_big" || ref in RAIL_STATIONS;
 
 /** The plan's parameters for scalePlan (calc.js), from the facts and the game files' buildings. */
 export function planParams(F, B) {
@@ -35,7 +35,8 @@ export function lineMaker({ D, F, V, B }) {
     return nameLines(busPlan(mds.map(m => ({ ...nodes.get(m.id), jobs: m.jobs })), works, roads, { maxJobs, within, prev: keep }), north, taken).map(l => {
       const was = prev.find(p => p.name === l.name)?.bus;          // keep the line's buses while they still seat a quarter of its jobs
       const bus = was && was.capacity >= l.jobs / 4 ? was : pickBus(BUSES, YEAR, l.jobs), circuit = 2 * l.length / 1000;
-      return { ...l, kind: "bus", bus, circuit, n: bus && lineVehicles(circuit, bus.speed, INTERVAL), sec: bus && rideSeconds(l.longest, bus.speed, INTERVAL) };
+      const nStops = l.mds.length + l.works.length;            // + 1 bus for each stop (cargo.extra_per_stop)
+      return { ...l, kind: "bus", bus, circuit, nStops, n: bus && lineVehicles(circuit, bus.speed, INTERVAL) + nStops, sec: bus && rideSeconds(l.longest, bus.speed, INTERVAL) };
     });
   }
 
@@ -70,6 +71,11 @@ export function lineMaker({ D, F, V, B }) {
   const loco = rail.filter(x => tag(x, "$TYPE")[0] === "VEHICLETYPE_RAIL_LOCOMOTIVE" && / diesel$/.test(x.name || "")).sort((a, b) => tag(b, "$MOVEMENT_SPEED")[0] - tag(a, "$MOVEMENT_SPEED")[0])[0];
   const wagon = type => rail.filter(x => tag(x, "$TYPE")[0] === "VEHICLETYPE_RAIL_VAGON" && tag(x, "$RESOURCE_TRANSPORT_TYPE")[0] === type).sort((a, b) => tag(b, "$RESOURCE_CAPACITY")[0] - tag(a, "$RESOURCE_CAPACITY")[0])[0];
   const bld = new Map(B.buildings.map(b => [b.id, b]));
+  // speed on the line: the locomotive's top speed, no more than the track allows (concrete tied, decision 35; cargo.track_speed)
+  const TRACK = fact("rail.track_speeds")[fact("my.track_type")], trainSpeed = Math.min(tag(loco, "$MOVEMENT_SPEED")[0], TRACK);
+  // true capacity = generic tonnage x the cargo's density (cargo.true_capacity): crops 80 %, the rest of the plan's cargo 100 %
+  const DENSITY = { crops: fact("density.crops") / 100 };
+  const capOf = (vehicle, goods) => tag(vehicle, "$RESOURCE_CAPACITY")[0] * (DENSITY[goods] ?? 1);
   const perDay = (ref, key, res) => (bld.get(ref)?.tags[key] || []).filter(x => x[0] === res).reduce((t, x) => t + x[1], 0) * (bld.get(ref)?.tags["$WORKERS_NEEDED"]?.[0]?.[0] || 0);
   const CUSTOMS = fact("stats.customs_length").large;
   // Stations each line calls at, with the length a train can use there: the station's length along its track as placed in the
@@ -82,6 +88,10 @@ export function lineMaker({ D, F, V, B }) {
   const NO_BONUS = new Set(["rail_pumping_station"]);
   const st = (where, ref) => where === "somhasca" ? { where, name: "Somhasca customs house (large)", len: CUSTOMS, limits: true }
     : { where, ref, name: bld.get(ref).name.trim(), len: Math.round(placed(where, ref) * 10) / 10, limits: !NO_BONUS.has(ref) };
+  // crops a day: what the plants use at full staff, but no more than the fields grow (decision 19, default yield; my-game: Stats Handbook)
+  const FIELD_T = fieldYield(fact("farm.yield_noseasons"), fact("farm.field_sizes").big, fact("farm.xls_constants").growth_days);
+  const grown = countOf => countOf("field_big") * FIELD_T;
+  const CROP_USERS = ["food_factory", "animal_farm", "distillery", "fabric_factory", "chemical_plant"];
   const LINES = [
     { name: "TRAIN COAL 1", from: "coal", to: "heavy", goods: "coal", type: "RESOURCE_TRANSPORT_GRAVEL", ends: [st("coal", "rail_station_rumble_loading_v2"), st("heavy", "rail_station_rumble_unloading_v2")],
       t: c => Math.min(c("coal_processing", "$PRODUCTION", "coal"), c("steel_mill_v2", "$CONSUMPTION", "coal") + c("powerplant_coal_v2", "$CONSUMPTION", "coal")) },
@@ -95,16 +105,18 @@ export function lineMaker({ D, F, V, B }) {
       t: c => c("oil_rafinery_v2", "$CONSUMPTION", "oil") + c("plastics_factory", "$CONSUMPTION", "oil") + c("chemical_plant", "$CONSUMPTION", "oil") },
     { name: "TRAIN FUEL 1", from: "oil", to: "somhasca", goods: "fuel", type: "RESOURCE_TRANSPORT_OIL", ends: [st("oil", "rail_pumping_station"), st("somhasca")], t: c => c("oil_rafinery_v2", "$PRODUCTION", "fuel") },
     { name: "TRAIN BITUMEN 1", from: "oil", to: "somhasca", goods: "bitumen", type: "RESOURCE_TRANSPORT_OIL", ends: [st("oil", "rail_pumping_station"), st("somhasca")], t: c => c("oil_rafinery_v2", "$PRODUCTION", "bitumen") },
+    { name: "TRAIN CROPS 1", from: "farmland", to: "food", goods: "crops", type: "RESOURCE_TRANSPORT_COVERED", ends: [st("farmland", "warehouse_covered_combined"), st("food", "warehouse_covered_combined")],
+      t: (c, countOf) => Math.min(CROP_USERS.reduce((t, r) => t + c(r, "$CONSUMPTION", "plants"), 0), grown(countOf)) },      // decision 34: all crops to food processing; some go on by truck
     { name: "TRAIN CARS 1", from: "light", to: "west_export", goods: "new cars", type: "RESOURCE_TRANSPORT_OPEN", ends: [st("light", "spaceforvehicles_big"), st("west_export", "rail_station_cargo2")], t: () => null, when: "production_vehicle" },
   ].map(l => ({ ...l, at: Object.fromEntries(l.ends.filter(e => e.ref).map(e => [e.where, e.ref])), maxLen: Math.min(ASSEMBLY, ...l.ends.filter(e => e.limits).map(e => e.len)) }));
   /** countOf(ref): buildings in the plan; used: ids of districts' sites in use. */
   function trainLines(countOf, used) {
     const c = (ref, key, res) => countOf(ref) * perDay(ref, key, res);
     return LINES.filter(l => !l.when || countOf(l.when) > 0).flatMap(l => {
-      const t = l.t(c), site = id => used.has(id + "2") ? id + "2" : id, m = chainLength(D.networks.rail, site(l.from), l.to === "heavy" ? "heavy" : l.to);
+      const t = l.t(c, countOf), site = id => used.has(id + "2") ? id + "2" : id, m = chainLength(D.networks.rail, site(l.from), l.to === "heavy" ? "heavy" : l.to);
       if (t !== null && !(t > 0)) return [];
       const w = wagon(l.type), circuit = m === null ? null : 2 * m / 1000;
-      const need = t === null ? null : trainNeeds({ tonnes: t, circuitKm: circuit, speed: tag(loco, "$MOVEMENT_SPEED")[0], wagonCap: tag(w, "$RESOURCE_CAPACITY")[0], wagonLen: w.length_m, locoLen: loco.length_m, maxLen: l.maxLen });
+      const need = t === null ? null : trainNeeds({ tonnes: t, circuitKm: circuit, speed: trainSpeed, wagonCap: capOf(w, l.goods), wagonLen: w.length_m, locoLen: loco.length_m, maxLen: l.maxLen });
       const length = need ? Math.round((loco.length_m + need.perTrain * w.length_m) * 10) / 10 : null;
       return [{ ...l, kind: "train", tonnes: t, circuit, need, loco, wagon: w, length, fits: length === null || length <= l.maxLen + 1e-9, outside: length === null ? [] : l.ends.filter(e => !e.limits && length > e.len + 1e-9) }];
     });
@@ -121,7 +133,7 @@ export function lineMaker({ D, F, V, B }) {
     return P.sites.flatMap(p => {
       const jobs = jobsAt.get(p.site) || 0;
       if (!jobs || !mids.length) return [];
-      const pts = trainRoute(P, p, mids.map(at)), m = polylineLength(pts), circuit = 2 * m / 1000, speed = tag(loco, "$MOVEMENT_SPEED")[0];
+      const pts = trainRoute(P, p, mids.map(at)), m = polylineLength(pts), circuit = 2 * m / 1000, speed = trainSpeed;
       const t = passengerTrain({ jobs, circuitKm: circuit, speed, wagonCap: tag(coach, "$RESOURCE_CAPACITY")[0], wagonLen: coach.length_m, locoLen: loco.length_m, platform: Math.min(PLATFORM, ASSEMBLY), intervalS: INTERVAL });
       const length = Math.round((loco.length_m + t.wagons * coach.length_m) * 10) / 10, ends = [{ name: "Train platform", len: Math.round(PLATFORM * 10) / 10 }];
       return Array.from({ length: t.lines }, (_, k) => ({ kind: "ptrain", name: `TRAIN ${p.site.toUpperCase()} ${k + 1}`, site: p.site, to: p.stations, stations: [...mids, ...souths], pts, circuit, jobs: t.jobs, t, loco, wagon: coach, longest: m, sec: rideSeconds(m, speed, INTERVAL),
@@ -132,12 +144,34 @@ export function lineMaker({ D, F, V, B }) {
   // ---- imports by truck: gravel for the chemical plants (decision 23), from Somhasca by road
   const dumper = V.vehicles.filter(x => tag(x, "$TYPE")[0] === "VEHICLETYPE_ROAD" && tag(x, "$RESOURCE_TRANSPORT_TYPE")[0] === "RESOURCE_TRANSPORT_GRAVEL" && x.tags["$COST_RUB"] && availableIn(YEAR, tag(x, "$AVAILABLE")[0], tag(x, "$AVAILABLE")[1]))
     .sort((a, b) => tag(b, "$MOVEMENT_SPEED")[0] * tag(b, "$RESOURCE_CAPACITY")[0] - tag(a, "$MOVEMENT_SPEED")[0] * tag(a, "$RESOURCE_CAPACITY")[0])[0];
+  const covered = V.vehicles.filter(x => tag(x, "$TYPE")[0] === "VEHICLETYPE_ROAD" && tag(x, "$RESOURCE_TRANSPORT_TYPE")[0] === "RESOURCE_TRANSPORT_COVERED" && x.tags["$COST_RUB"] && availableIn(YEAR, tag(x, "$AVAILABLE")[0], tag(x, "$AVAILABLE")[1]))
+    .sort((a, b) => tag(b, "$MOVEMENT_SPEED")[0] * tag(b, "$RESOURCE_CAPACITY")[0] - tag(a, "$MOVEMENT_SPEED")[0] * tag(a, "$RESOURCE_CAPACITY")[0])[0];
+  /** Inside a district: the longest way (along the axes) from its warehouse to one of these buildings, in metres. */
+  const inside = (district, refs) => {
+    const d = D.districts.find(x => x.id === district), w = d?.buildings.find(b => b.ref === "warehouse_covered_combined");
+    const c = b => [b.x + b.w / 2, b.y + b.h / 2], ends = d ? d.buildings.filter(b => refs.includes(b.ref)) : [];
+    return w && ends.length ? Math.max(...ends.map(b => Math.abs(c(b)[0] - c(w)[0]) + Math.abs(c(b)[1] - c(w)[1]))) : null;
+  };
   function truckLines(countOf) {
     const t = countOf("chemical_plant") * perDay("chemical_plant", "$CONSUMPTION", "gravel");
-    if (!(t > 0)) return [];
     const m = chainLength(D.networks.road, "somhasca", "oil"), circuit = m === null ? null : 2 * m / 1000;
-    const n = cargoVehicles(t, circuit, tag(dumper, "$MOVEMENT_SPEED")[0], tag(dumper, "$RESOURCE_CAPACITY")[0]);
-    return [{ kind: "truck", name: "TRUCK GRAVEL 1", from: "somhasca", to: "oil", goods: "gravel (import)", tonnes: t, circuit, n, truck: dumper, at: { oil: "chemical_plant" } }];
+    const n = t > 0 ? cargoVehicles(t, circuit, tag(dumper, "$MOVEMENT_SPEED")[0], capOf(dumper, "gravel")) + 2 : 0;     // + 1 truck per stop (2 stops)
+    const out = t > 0 ? [{ kind: "truck", name: "TRUCK GRAVEL 1", from: "somhasca", to: "oil", goods: "gravel (import)", tonnes: t, circuit, n, stops: 2, truck: dumper, at: { oil: "chemical_plant" } }] : [];
+    // crops (decision 34): farms -> warehouse on the track, train, warehouse -> the factories (road connections only, gamefiles.crops_road_only)
+    const use = r => countOf(r) * perDay(r, "$CONSUMPTION", "plants"), want = CROP_USERS.reduce((a, r) => a + use(r), 0);
+    const share = want > 0 ? Math.min(1, grown(countOf) / want) : 0, crops = r => use(r) * share, all = want * share;     // short of crops: each plant gets its share
+    const food = ["food_factory", "animal_farm", "distillery"].reduce((a, r) => a + crops(r), 0);
+    const truck = (name, from, to, goods, tonnes, m, at, what, stops = 2) => {      // + 1 truck per stop (cargo.extra_per_stop)
+      if (!(tonnes > 0) || m === null) return [];
+      const circuit = 2 * m / 1000;
+      return [{ kind: "truck", name, from, to, goods, tonnes, circuit, stops, n: cargoVehicles(tonnes, circuit, tag(covered, "$MOVEMENT_SPEED")[0], capOf(covered, "crops")) + stops, truck: covered, at, inside: what }];
+    };
+    const farms = countOf("farm_large") ? D.districts.find(d => d.id === "farmland").buildings.filter(b => b.ref === "farm_large").length : 0;
+    return [...out,
+      ...truck("TRUCK CROPS 1", "farmland", "farmland", "crops", all, inside("farmland", ["farm_large"]), { farmland: "farm_large" }, "farms → warehouse", farms + 1),
+      ...truck("TRUCK CROPS 2", "food", "food", "crops", food, inside("food", ["food_factory", "animal_farm", "distillery"]), { food: "food_factory" }, "warehouse → food factory, livestock farm, distillery", 1 + ["food_factory", "animal_farm", "distillery"].filter(r => countOf(r) > 0).length),
+      ...truck("TRUCK CROPS 3", "food", "light", "crops", crops("fabric_factory"), chainLength(D.networks.road, "food", "light"), { light: "fabric_factory" }),
+      ...truck("TRUCK CROPS 4", "food", "oil", "crops", crops("chemical_plant"), chainLength(D.networks.road, "food", "oil"), { oil: "chemical_plant" })];
   }
 
   const vehicles = l => l.kind === "truck" ? `${l.n} × ${l.truck.name.trim()}` : l.kind === "ptrain" ? `${l.t.trains} × train (${l.loco.name.trim()} + ${l.t.wagons} × ${l.wagon.name.trim()})` : l.kind === "bus" ? `${l.n} × ${l.bus.name}` :
@@ -153,7 +187,7 @@ export function lineMaker({ D, F, V, B }) {
     if (!t) return "number unknown";
     return `${t.trains} × train: ${l.loco.name.trim()} + ${t.k} × ${l.wagon.name.replace(/"/g, "").trim()}, ${fmt1(l.length)} m (up to ${fmt1(l.maxLen)} m)`;
   };
-  const route = l => l.kind === "truck" ? `Somhasca → ${l.to} (by road)` : l.kind === "ptrain" ? `${[...l.stations, ...l.to].join(" → ")}` : l.kind === "bus" ? `${l.mds.map(m => `${m} (${l.stopAt[m]} stop)`).join(" → ")} → ${l.works.join(" → ")}` : `${l.from} → ${l.to === "somhasca" ? "Somhasca" : l.to}`;
+  const route = l => l.kind === "truck" ? (l.inside ? `inside ${l.from}: ${l.inside}` : `${l.from === "somhasca" ? "Somhasca" : l.from} → ${l.to} (by road)`) : l.kind === "ptrain" ? `${[...l.stations, ...l.to].join(" → ")}` : l.kind === "bus" ? `${l.mds.map(m => `${m} (${l.stopAt[m]} stop)`).join(" → ")} → ${l.works.join(" → ")}` : `${l.from} → ${l.to === "somhasca" ? "Somhasca" : l.to}`;
   /** Lines that call at building b of site `inst` (district d). Microdistrict stops: "south" or "north". */
   function linesAt(d, inst, b, all) {
     if (b.ref === "busstop") {
@@ -165,5 +199,5 @@ export function lineMaker({ D, F, V, B }) {
     return all.filter(l => (l.kind === "train" || l.kind === "truck") && l.at[d.id] === b.ref);
   }
   const stationName = (d, b) => d.id === "microdistrict" && b.ref === "busstop" ? `Bus stop (${b.y === Math.max(...stops) ? "south" : "north"})` : b.name.trim();
-  return { busLines, busInputs, busSeries, spec, stationsText, ASSEMBLY, trainLines, truckLines, passengerLines, isTrainWork, linesAt, vehicles, route, stationName, maxJobs, YEAR, INTERVAL, loco, polylineLength };
+  return { trainSpeed, TRACK, capOf, busLines, busInputs, busSeries, spec, stationsText, ASSEMBLY, trainLines, truckLines, passengerLines, isTrainWork, linesAt, vehicles, route, stationName, maxJobs, YEAR, INTERVAL, loco, polylineLength };
 }

@@ -6,7 +6,7 @@ import json, pathlib, html
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
 D = json.loads((SITE / "data" / "districts.json").read_text())["districts"]
-NAV = '<nav><a href="../index.html">Overview</a><a href="../wiki.html">Wiki</a><a href="../achievements.html">Achievements</a><a href="../sources.html">Sources</a><a href="../missing.html">Missing data</a></nav>'
+NAV = '<nav><a href="../index.html">Overview</a><a href="../wiki.html">Wiki</a><a href="../research.html">Research</a><a href="../achievements.html">Achievements</a><a href="../sources.html">Sources</a><a href="../missing.html">Missing data</a></nav>'
 out = SITE / "districts"
 out.mkdir(exist_ok=True)
 for old in out.glob("*.html"):

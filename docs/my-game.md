@@ -133,6 +133,8 @@ beginning", "You're overfocussing on that achievement, relax"), and Claude's pro
 | 31 | Party headquarters before the technical university (2026-12-03, "Party HQ first"): the distribution offices are not researched at the start ("when building the first residential microdistrict I won't have distribution office yet"), and their research is done at the Party HQ. Until it is done, the logistics vehicles run on lines with "wait until loaded/unloaded". |
 | 32 | Signals 200 m apart (2026-12-03, "Signal spacing should be 150 or 200m, larger than our trains"): every block holds a whole train (up to 155 m). |
 | 33 | Freight railway double track too (2026-12-03, "Freight trains should be double too"). In the logistics and western export yards each storage gets a siding of its own, so trains only enter the building they serve ("Do the points"). |
+| 34 | Crops from the farmland to food processing by train (2026-12-04, "B"): covered trucks from the farms to a warehouse on the track, the crop train to a warehouse in food processing, covered trucks the last stretch. Crops for the fabric factory and the chemical plants go on from food processing by covered truck. |
+| 35 | Railway track: concrete tied (2026-12-04, "Concrete tied (Recommended)"): 150 km/h allowed, so trains run at their own top speed. |
 
 ## Site requests (2026-12-02)
 

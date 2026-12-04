@@ -7394,6 +7394,61 @@
    ]
   },
   {
+   "id": "gamefiles.crops_road_only",
+   "topic": "gamefiles",
+   "subject": "large farm",
+   "property": "the farm keeps its harvest as covered goods and connects by road only (no rail or conveyor)",
+   "value": 180,
+   "unit": "t",
+   "kind": "game config file",
+   "source": {
+    "file": "docs/game-files/media_soviet/buildings_types/farm_large.ini",
+    "section": "$STORAGE_EXPORT",
+    "page": 1
+   },
+   "quote": [
+    "$STORAGE_EXPORT RESOURCE_TRANSPORT_COVERED 180.00",
+    "$CONNECTION_ROAD"
+   ]
+  },
+  {
+   "id": "gamefiles.food_factory_road_only",
+   "topic": "gamefiles",
+   "subject": "food factory",
+   "property": "takes covered goods (crops) and connects by road only",
+   "value": 90,
+   "unit": "t",
+   "kind": "game config file",
+   "source": {
+    "file": "docs/game-files/media_soviet/buildings_types/food_factory.ini",
+    "section": "$STORAGE_IMPORT",
+    "page": 1
+   },
+   "quote": [
+    "$STORAGE_IMPORT RESOURCE_TRANSPORT_COVERED 90",
+    "$CONNECTION_ROAD"
+   ]
+  },
+  {
+   "id": "gamefiles.warehouse_rail",
+   "topic": "gamefiles",
+   "subject": "warehouse",
+   "property": "650 t of covered goods, with a track of its own and a road connection",
+   "value": 650,
+   "unit": "t",
+   "kind": "game config file",
+   "source": {
+    "file": "docs/game-files/media_soviet/buildings_types/warehouse_covered_combined.ini",
+    "section": "$STORAGE",
+    "page": 1
+   },
+   "quote": [
+    "$STORAGE RESOURCE_TRANSPORT_COVERED 650",
+    "$CONNECTION_RAIL_ALLOWPASS",
+    "$CONNECTION_ROAD"
+   ]
+  },
+  {
    "id": "gamefiles.oil_storage_pipes",
    "topic": "gamefiles",
    "subject": "oil/fuel storage (1,500 t)",
@@ -7645,6 +7700,20 @@
     "page": 1
    },
    "quote": "when building the first residential microdistrict I won't have distribution office yet"
+  },
+  {
+   "id": "my.track_type",
+   "topic": "settings",
+   "subject": "railway",
+   "property": "track laid: concrete tied",
+   "value": "concrete",
+   "kind": "my requirement",
+   "source": {
+    "file": "docs/my-game.md",
+    "section": "Plan changes (2026-12-02)",
+    "page": 1
+   },
+   "quote": "Railway track: concrete tied"
   },
   {
    "id": "my.signal_spacing",
@@ -8464,6 +8533,82 @@
    ]
   },
   {
+   "id": "density.crops",
+   "topic": "logistics",
+   "subject": "density of crops",
+   "property": "crops fill a covered-hull vehicle to 80% of its generic tonnage",
+   "value": 80,
+   "unit": "%",
+   "kind": "config",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Resource Stats",
+    "page": 2
+   },
+   "quote": [
+    "Crops 80% Covered-Hull"
+   ]
+  },
+  {
+   "id": "density.oil",
+   "topic": "logistics",
+   "subject": "density of crude oil",
+   "property": "crude oil fills a liquid vehicle to 100% of its generic tonnage",
+   "value": 100,
+   "unit": "%",
+   "kind": "config",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Resource Stats",
+    "page": 2
+   },
+   "quote": [
+    "Oil 100% Liquid"
+   ]
+  },
+  {
+   "id": "cargo.true_capacity",
+   "topic": "logistics",
+   "subject": "vehicle capacity",
+   "property": "true capacity = generic tonnage in the config file × the cargo's density",
+   "value": null,
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Estimating the Vehicles Needed",
+    "page": 4
+   },
+   "quote": "then multiply that by the resource's density multiplier to determine its true capacity"
+  },
+  {
+   "id": "cargo.extra_per_stop",
+   "topic": "logistics",
+   "subject": "truck and bus lines",
+   "property": "truck and bus lines: add one vehicle for each stop (loading, unloading); the formula leaves out un/loading and acceleration",
+   "value": null,
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Estimating the Vehicles Needed",
+    "page": 4
+   },
+   "quote": "simply add an extra truck/bus for each stop"
+  },
+  {
+   "id": "cargo.track_speed",
+   "topic": "logistics",
+   "subject": "vehicle speed",
+   "property": "use a speed the road or track allows",
+   "value": null,
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Stats and Figures Handbook.pdf",
+    "section": "Estimating the Vehicles Needed",
+    "page": 5
+   },
+   "quote": "Make sure the road/track can support this"
+  },
+  {
    "id": "density.iron",
    "topic": "logistics",
    "subject": "iron",
@@ -8564,6 +8709,27 @@
     "Cargo Stations (54m, 83m, 91m, 156m) 1.0 1.0",
     "Pumping Stations (all) 1.0 1.0",
     "Aggregate Loading (100m) 15.0 1.0"
+   ]
+  },
+  {
+   "id": "rail.track_speeds",
+   "topic": "railways",
+   "subject": "track types",
+   "property": "speed limit by track: wooden tied 70 km/h, concrete tied 150 km/h",
+   "value": {
+    "wooden": 70,
+    "concrete": 150
+   },
+   "unit": "km/h",
+   "kind": "guide statement",
+   "source": {
+    "file": "docs/Ultimate Train Guide.pdf",
+    "section": "Track Restrictions",
+    "page": 19
+   },
+   "quote": [
+    "Wooden Tied - 70 km/hr",
+    "Concrete Tied - 150 km/hr"
    ]
   },
   {

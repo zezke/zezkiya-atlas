@@ -425,6 +425,24 @@
    "blocks": [
     "yard ladders in Customs and logistics and Western export"
    ]
+  },
+  {
+   "rank": 45,
+   "id": "rail.loading_time",
+   "item": "How long a train takes to load and unload",
+   "detail": "The Stats Handbook's vehicle formula leaves out loading, unloading and speeding up, and says trains spend more time on these; it gives no figure. Train counts are the formula's minimum. (For trucks and buses the guide says to add one vehicle per stop; the trucks have that.)",
+   "blocks": [
+    "train counts on every freight line"
+   ]
+  },
+  {
+   "rank": 46,
+   "id": "farm.harvest_timing",
+   "item": "When the fields are harvested",
+   "detail": "Crops are counted as a daily average (one harvest per 53 days). A big field gives about 120 t at once; whether its fields are harvested together or spread over the 53 days, and how much the farm can hold before it loses crops (180 t export storage in the game files), decides the peak the trucks and the crop train must carry. Not in docs/.",
+   "blocks": [
+    "crop trucks and the crop train at harvest time"
+   ]
   }
  ]
 }

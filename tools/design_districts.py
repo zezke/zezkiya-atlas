@@ -963,15 +963,19 @@ DIST.append(district("waste", "Waste processing", "waste", [
 DIST.append(district("food", "Food processing", "industry", [
     ("food_factory", FC["food_factory"], "food"), ("animal_farm", FC["animal_farm"], "livestock"), ("slaughterhouse", FC["slaughterhouse"], "meat"),
     ("distillery", FC["distillery"], "alcohol")], 600, [11350, 14760],
-    [{"in": "crops", "from": "farmland"}, {"in": "water", "from": "water supply"}, {"out": "food, meat, alcohol", "to": "logistics"}],
-    [{"text": f"Sized to the city's need: {FOOD['food']:.1f} t food, {FOOD['meat']:.1f} t meat, {FOOD['alcohol']:.1f} t alcohol a day.", "facts": ["pop.use.food", "pop.use.meat", "pop.use.alcohol", "fg.food_factory", "fg.slaughterhouse", "fg.distillery", "fg.livestock_farm"]}]))
+    [{"in": "crops", "from": "farmland (train)"}, {"in": "water", "from": "water supply"}, {"out": "food, meat, alcohol", "to": "logistics"}],
+    [{"text": f"Sized to the city's need: {FOOD['food']:.1f} t food, {FOOD['meat']:.1f} t meat, {FOOD['alcohol']:.1f} t alcohol a day.", "facts": ["pop.use.food", "pop.use.meat", "pop.use.alcohol", "fg.food_factory", "fg.slaughterhouse", "fg.distillery", "fg.livestock_farm"]},
+     {"text": "Crops arrive by train (decision 34) at a warehouse with a track of its own; covered trucks take them the last stretch to the food factory, livestock farm and distillery, which have road connections only (game files). Crops for the fabric factory and the chemical plants go on from here by covered truck.", "facts": ["gamefiles.food_factory_road_only", "gamefiles.warehouse_rail", "evid.trucks_last_mile"]}],
+    rail=[("warehouse_covered_combined", 1, "storage", 90)]))
 
 DIST.append(district("farmland", "Farmland", "farm", [("farm_large", 2, "farm"), ("field_big", N_FIELDS, "field")], 2400, [12300, 9600],
-    [{"out": f"{CROPS_NEED:.0f} t crops a day", "to": "food processing, fabric factory, chemical plants"}],
+    [{"out": f"{CROPS_NEED:.0f} t crops a day", "to": "food processing by train, then the fabric factory and chemical plants by truck"}],
     [{"text": f"{N_FIELDS} big fields for {CROPS_NEED:.1f} t of crops a day, {CHEM_CROPS:.1f} of them for chemicals (decision 19, Stats Handbook): 25 t per ha per harvest × 4.81 ha ÷ 53 days = {FIELD_T:.2f} t per field per day. Best case: 100% fertility, machines, and no days lost between harvests.", "facts": ["farm.yield_noseasons", "farm.field_sizes", "farm.xls_constants"]},
      {"text": "Fields worked with machines need no workers.", "facts": ["ind.farms_no_workers", "gamefiles.field_big_workers"]},
      {"text": "Farmland is not affected by pollution: a filler between industry and homes.", "facts": ["poll.farmland_filler"]},
-     {"text": "How many farm buildings the field area needs is not in docs/ (the farm calculator's 'level' is not explained): 2 is a guess.", "facts": ["farm.xls_constants"]}]))
+     {"text": "How many farm buildings the field area needs is not in docs/ (the farm calculator's 'level' is not explained): 2 is a guess.", "facts": ["farm.xls_constants"]},
+     {"text": "The farms keep the harvest as covered goods and have road connections only (game files): covered trucks take it to the warehouse on the track, and the crop train takes it to food processing (decision 34).", "facts": ["gamefiles.crops_road_only", "gamefiles.warehouse_rail"]}],
+    rail=[("warehouse_covered_combined", 1, "storage", 90)]))
 
 DIST.append(district("materials", "Building materials", "industry", [
     ("gravel_processing", 1, "gravel"), ("cement_plant_v3", 1, "cement"), ("concrete_plant_v2", 1, "concrete"),
@@ -1185,12 +1189,12 @@ for d in DIST:
 
 
 # second sites for populations above the plan, up to 100,000: offset (dx, dy) from the first site
-SECOND = {"sewage_outlet": (20, -160), "centre": (0, 420), "water": (0, -400), "sewage": (0, -300), "waste": (0, 200), "food": (0, 140), "farmland": (0, -950),
+SECOND = {"sewage_outlet": (20, -160), "centre": (0, 420), "water": (0, -400), "sewage": (0, -300), "waste": (0, 200), "food": (0, None), "farmland": (0, "above"),
           "materials": (0, 220), "oil": (0, 340), "oilfield": (0, None), "light": (0, 330), "heavy": (1080, 1250), "heavy_station": (1080, 1250), "mine_station": (1080, 1250), "coal": (0, -300)}
 for d in DIST:
     if d["id"] in SECOND:
         (x, y), (dx, dy) = d["instances"][0]["origin"], SECOND[d["id"]]
-        dy = d["size"][1] + 20 if dy is None else dy                       # right under the first site
+        dy = d["size"][1] + 20 if dy is None else -(d["size"][1] + 20) if dy == "above" else dy      # right under / right above the first site
         d["instances"].append({"id": d["id"] + "2", "origin": [x + dx, y + dy], "reserve": True})
 
 _hv = next(d for d in DIST if d["id"] == "heavy")
@@ -1479,7 +1483,7 @@ def rail_node(i):
     return {**n, "port": [round(n["rect"]["x"] + d["rail_entry"][0], 1), round(n["rect"]["y"] + d["rail_entry"][1], 1)]}
 
 
-for a, b in [("somhasca", "logistics"), ("logistics", "oil"), ("logistics", "heavy"), ("coal", "coal2"), ("logistics", "centre"), ("oil", "west_export"), ("oil", "light"), ("oil", "oil2"), ("heavy", "heavy2"), ("light", "light2"), ("oilfield", "oil"), ("oilfield", "oilfield2")]:
+for a, b in [("somhasca", "logistics"), ("logistics", "oil"), ("logistics", "heavy"), ("coal", "coal2"), ("logistics", "centre"), ("oil", "west_export"), ("oil", "light"), ("oil", "oil2"), ("heavy", "heavy2"), ("light", "light2"), ("oilfield", "oil"), ("oilfield", "oilfield2"), ("farmland", "food")]:
     na, nb = rail_node(a), rail_node(b)
     NET["rail"].append({"from": a, "to": b, "pts": (add_grid_line(na["port"]), add_grid_line(nb["port"]), around(na["port"], nb["port"], rail=True))[2]})
 
