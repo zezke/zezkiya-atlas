@@ -18,8 +18,11 @@ const [POP_MIN, POP_MAX] = v("my.slider.range");
 const MD = D.districts.find(d => d.id === "microdistrict"), MD_RES = MD.buildings.reduce((t, b) => t + (b.residents || 0), 0);
 const nMdFor = pop => Math.max(1, Math.ceil(pop / MD_RES));
 const N_MAX = Math.min(MD.instances.length, nMdFor(POP_MAX));
+// ?md=N keeps the number of microdistricts on a refresh or in a shared link
+const N_URL = Math.round(+new URLSearchParams(location.search).get("md"));
+const N_START = N_URL >= nMdFor(POP_MIN) && N_URL <= N_MAX ? N_URL : nMdFor(GOAL);
 $("#control").innerHTML = `<label for="pop"><strong>Microdistricts</strong></label>
-  <input type="range" id="pop" min="${nMdFor(POP_MIN)}" max="${N_MAX}" step="1" value="${nMdFor(GOAL)}" list="marks">
+  <input type="range" id="pop" min="${nMdFor(POP_MIN)}" max="${N_MAX}" step="1" value="${N_START}" list="marks">
   <datalist id="marks"><option value="${nMdFor(v("ach.soviet_society", "pop"))}" label="Soviet Society"></option><option value="${nMdFor(GOAL)}" label="Soviet Paradise"></option></datalist>
   <output id="popout" for="pop"></output>`;
 
@@ -462,6 +465,9 @@ function s0() { return scalePlan(nMdFor(GOAL) * MD_RES, D.districts, P); }
 let zoomer = null;
 function update() {
   const n = +$("#pop").value, pop = n * MD_RES;
+  const url = new URL(location.href);
+  url.searchParams.set("md", n);
+  history.replaceState(null, "", url);
   $("#popout").textContent = `${n} × ${fmt(MD_RES, 0)} = ${fmt(pop, 0)} citizens`;
   const s = scalePlan(pop, D.districts, params());
   now = s;
