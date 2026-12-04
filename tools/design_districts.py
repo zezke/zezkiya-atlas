@@ -1036,7 +1036,8 @@ DIST.append(district("food", "Food processing", "industry", [
     [{"in": "crops", "from": "farmland (train)"}, {"in": "water", "from": "water supply"}, {"out": "food, meat, alcohol", "to": "logistics"}],
     [{"text": f"Sized to the city's need: {FOOD['food']:.1f} t food, {FOOD['meat']:.1f} t meat, {FOOD['alcohol']:.1f} t alcohol a day.", "facts": ["pop.use.food", "pop.use.meat", "pop.use.alcohol", "fg.food_factory", "fg.slaughterhouse", "fg.distillery", "fg.livestock_farm"]},
      {"text": "Crops arrive by train (decision 34) at a warehouse with a track of its own; covered trucks take them the last stretch to the food factory, livestock farm and distillery, which have road connections only (game files). Crops for the fabric factory and the chemical plants go on from here by covered truck.", "facts": ["gamefiles.food_factory_road_only", "gamefiles.warehouse_rail", "evid.trucks_last_mile"]}],
-    rail=[("warehouse_covered_combined", 1, "storage", 90)]))
+    rail=[("warehouse_covered_combined", 1, "storage", 90), ("raildepobig", 1, "depot", 0)]))
+DIST[-1]["notes"].append({"text": "A long train depot behind the warehouse (decision 39): the crop railway is not joined to the main network, so the crop trains are bought and put together here.", "facts": ["rail.bought_length", "rail.assembly_length"]})
 
 DIST.append(district("farmland", "Farmland", "farm", [("farm_large", 2, "farm"), ("field_big", N_FIELDS, "field")], 2400, [12300, 9600],
     [{"out": f"{CROPS_NEED:.0f} t crops a day", "to": "food processing by train, then the fabric factory and chemical plants by truck"}],
@@ -1236,11 +1237,14 @@ DIST[-1]["instances"][0]["origin"][1] = round(EAST_BOTTOM + CLUSTER + 5 - _m)
 PLATFORM = "cwc/rail_station_passenger_big"       # two tracks of its own, footpaths on both sides
 
 
-def station(did, name, width, xs, instances, flows, notes):
-    """Platforms in a row on a double track; footpaths to both long sides."""
+def station(did, name, width, xs, instances, flows, notes, depot_x=None):
+    """Platforms in a row on a double track; footpaths to both long sides. depot_x: a long train depot on the same two tracks
+    at the dead east end (decision 39), its tracks in line with the platforms' (game files: both 6 m apart)."""
     w, h = size(PLATFORM)
     y0 = 10.0
     b = [place(PLATFORM, x, y0, 0, "transit") for x in xs]
+    if depot_x is not None:
+        b.append(place(DEPOT, depot_x, round(y0 + h / 2 - 3 - track_offset(DEPOT, 0), 1), 0, "depot"))
     stubs = [[[x + w / 2, 0], [x + w / 2, y0 - 1]] for x in xs] + [[[x + w / 2, y0 + h + 1], [x + w / 2, 56]] for x in xs]
     return {"id": did, "name": name, "kind": "transport", "size": [width, 56], "instances": instances, "buildings": b, "roads": [],
             "paths": [{"surface": "asphalt footpath with lamps", "pts": q} for q in stubs], "flows": flows, "notes": notes, "entry": [0, 0],
@@ -1260,8 +1264,10 @@ DIST.append(station("east_station", "East town stations", 180, [10.0],
     [{"in": "workers", "from": "the microdistricts beside it"}, {"out": "workers", "to": "heavy industry (train)"}], TRAIN_NOTE))
 DIST.append(station("heavy_station", "Heavy industry stations", 900, [150.0, 590.0], [{"id": "heavy_station", "origin": [HX, HY - 56]}],
     [{"in": "workers", "from": "east town (train)"}, {"out": "workers", "to": "heavy industry, on foot"}], TRAIN_NOTE))
-DIST.append(station("mine_station", "Iron mine and processing station", 900, [150.0, 670.0], [{"id": "mine_station", "origin": [HX, HY + round(next(d for d in DIST if d["id"] == "heavy")["size"][1]) + 2]}],
-    [{"in": "workers", "from": "east town (train)"}, {"out": "workers", "to": "iron mines, on foot"}], TRAIN_NOTE))
+DEPOT = "raildepobig"
+DIST.append(station("mine_station", "Iron mine and processing station", 980, [150.0, 670.0], [{"id": "mine_station", "origin": [HX, HY + round(next(d for d in DIST if d["id"] == "heavy")["size"][1]) + 2]}],
+    [{"in": "workers", "from": "east town (train)"}, {"out": "workers", "to": "iron mines, on foot"}],
+    TRAIN_NOTE + [{"text": "A long train depot at the dead east end of the tracks (decision 39): the passenger railway only crosses the freight lines, so its trains are bought and put together here. At 110.4 m it is shorter than the 118 m passenger trains; you are trying the longer trains in the game first (decisions 30, 39).", "facts": ["rail.bought_length", "rail.assembly_length", "my.max_train_length"]}], depot_x=842.0))
 for d in DIST:
     if d["id"] in FACE and d["id"] != "coal":
         face(d, *FACE[d["id"]])
@@ -1889,6 +1895,27 @@ check("grid.ports", "no high-voltage switch has more than six lines", ["gamefile
 chain = max(HV_DEPTH.values()) + 2
 check("grid.chain", f"at most {fv('elec.node_limits', 'nodes')} nodes in a chain (switches + transformer + substation)", ["elec.node_limits"], "pass" if chain <= fv("elec.node_limits", "nodes") else "fail", f"longest chain {chain} nodes", None)
 NAMES = {"hv": "high-voltage line", "power": "medium-voltage line", "water": "water pipe", "sewage": "sewage pipe", "treated": "treated-water pipe"}
+
+# every railway network has a building where trains are bought and put together: a depot, or the customs house (rail.bought_length)
+_dep = {i["id"] for d in DIST for i in d["instances"] if any("TYPE_RAILDEPO" in (BLD[b["ref"]].get("types") or []) for b in d["buildings"] if b["ref"])} | {"somhasca"}
+_adj = {}
+for e in NET["rail"]:
+    _adj.setdefault(e["from"], set()).add(e["to"]); _adj.setdefault(e["to"], set()).add(e["from"])
+_nets, _seen = [], set()
+for n0 in _adj:
+    if n0 in _seen:
+        continue
+    st_, comp = [n0], set()
+    while st_:
+        x_ = st_.pop()
+        if x_ not in comp:
+            comp.add(x_); st_ += list(_adj[x_] - comp)
+    _seen |= comp
+    _nets.append(("freight: " + ", ".join(sorted(comp)), comp))
+_nets += [(f"passenger {p_['site']}: " + ", ".join(p_["stations"]), set(p_["stations"])) for p_ in NET["passenger"]["sites"]]
+_bad = [lab for lab, comp in _nets if not comp & _dep]
+check("rail.depots", "every railway network has a depot or a customs house to buy and put trains together", ["rail.bought_length"], "fail" if _bad else "pass",
+      f"{len(_nets)} networks" + (f"; without: {_bad}" if _bad else ": " + "; ".join(f"{lab.split(':')[0]} via {', '.join(sorted(comp & _dep))}" for lab, comp in _nets)))
 
 LINK_MAX = {"conveyor": ("ind.conveyor_segment", fv("ind.conveyor_segment")), "pipe": ("ind.pipe_max", fv("ind.pipe_max"))}
 for d in DIST:
