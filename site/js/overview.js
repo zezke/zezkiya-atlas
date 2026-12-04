@@ -3,7 +3,7 @@ import { $, esc, load, fmt, factLink, factHref } from "./common.js";
 import { zoomable, detail, labels, labelText, hud, hudBoxes, NEW_COLOUR, signalMarks } from "./plandraw.js";
 import { lineMaker, isStation, RAIL_STATIONS } from "./lines.js";
 import { planModel } from "./plan.js";
-import { scalePlan, neededBuildings, powerLoad, mwhPerDay, textBox, dropOverlaps, perWorkersPerDay, stepDiff, researchOrder, findSite, findText, foodChain, buildingYield, fieldYield, pickYield, polylineLength } from "./calc.js";
+import { scalePlan, neededBuildings, powerLoad, mwhPerDay, textBox, dropOverlaps, boxesHit, perWorkersPerDay, stepDiff, researchOrder, findSite, findText, foodChain, buildingYield, fieldYield, pickYield, polylineLength } from "./calc.js";
 
 const [D, F, B, V, RS] = await Promise.all([load("data/districts.json"), load("data/facts.json"), load("data/buildings.json"), load("data/vehicles.json"), load("data/research.json")]);
 const fact = new Map(F.facts.map(f => [f.id, f]));
@@ -153,7 +153,7 @@ function drawMap(view, upp) {
   const deps = Object.entries(M.deposits).map(([k, list]) => list.map(([x, y, r]) =>
     `<circle cx="${x}" cy="${y}" r="${r}" fill="${DEP[k]}" fill-opacity="0.22" stroke="${DEP[k]}" stroke-opacity="0.5" stroke-width="${upp}"><title>${k} deposit (traced)</title></circle>`).join("")).join("");
   let areas = "", closeAreas = "", details = "", badges = "";
-  const names = [];
+  const names = [], sites = [];
   const items = [];
   D.districts.forEach((d, n) => {
     const sd = s.districts.find(x => x.id === d.id), copies = sd.drawn, need = neededBuildings(d, sd);
@@ -178,7 +178,9 @@ function drawMap(view, upp) {
         }
       }
       const short = (d.id === "microdistrict" && upp > DETAIL_UPP ? inst.id : title) + (VIEW.dims ? ` · ${fmt(w, 0)} × ${fmt(h, 0)} m` : "");
-      if (upp <= NAME_UPP) names.push({ text: short, x: x + 2 * upp, y: y - 5 * upp, box: textBox(short, x + 2 * upp, y - 5 * upp, 12 * upp) });
+      if (upp <= NAME_UPP) names.push({ text: short, x: x + 2 * upp, y: y - 5 * upp, box: textBox(short, x + 2 * upp, y - 5 * upp, 12 * upp), id: inst.id,
+        inside: { y: y + 14 * upp, box: textBox(short, x + 2 * upp, y + 14 * upp, 12 * upp) }, blds: on ? d.buildings.map(b => ({ x: x + b.x, y: y + b.y, w: b.w, h: b.h })) : [] });
+      if (on || !VIEW.hide) sites.push({ id: inst.id, x, y, w, h });
       else if (i === (VIEW.hide ? d.instances.findIndex((_, k) => k < copies) : 0)) badges += `<circle cx="${x + w / 2}" cy="${y + h / 2}" r="${9 * upp}" fill="#fff" stroke="#1f1d1a" stroke-width="${upp}"/><text x="${x + w / 2}" y="${y + h / 2 + 4 * upp}" font-size="${11 * upp}" text-anchor="middle">${n + 1}</text>`;
     });
   });
@@ -187,7 +189,14 @@ function drawMap(view, upp) {
     <text class="lab" stroke-width="${3 * upp}" x="${c.x + t * 0.85}" y="${c.y + t}">${esc(c.name)}</text>
     <path d="M${wc.x} ${wc.y + t} l${-t * 0.62} ${-t} h${t * 1.24}z" fill="#2457c5"><title>western border crossing (approximate)</title></path>
     <text class="lab" stroke-width="${3 * upp}" x="${wc.x - t * 0.85}" y="${wc.y + t * 0.8}" text-anchor="end">west (approx.)</text></g>`;
-  const hudTaken = hudBoxes(view, upp), shownNames = dropOverlaps(names, hudTaken);
+  // a name goes above its district; where that would cover the district next to it, inside its top edge if no building is there, else it is left out
+  const placed = names.flatMap(n => {
+    const other = r => sites.some(o => o.id !== n.id && boxesHit(r, o));
+    if (!other(n.box)) return [n];
+    if (!other(n.inside.box) && !n.blds.some(b => boxesHit(n.inside.box, b))) return [{ ...n, y: n.inside.y, box: n.inside.box }];
+    return [];
+  });
+  const hudTaken = hudBoxes(view, upp), shownNames = dropOverlaps(placed, hudTaken);
   const nameText = shownNames.map(n => `<text class="lab dname" x="${n.x}" y="${n.y}" font-size="${12 * upp}" stroke-width="${3 * upp}">${n.text}</text>`).join("");
   $("#mapsvg").innerHTML = `<rect width="${M.size[0]}" height="${M.size[1]}" fill="#eef0e4"/>${deps}${line(M.river, 4, "#6f9fd0")}${line(M.tributary, 4, "#6f9fd0")}${border}
     ${areas}${networks(s, upp, id => id === "bus")}${closeAreas}${networks(s, upp, id => id !== "bus")}${junctionMarks(s, upp)}${netSignals(s, upp, view)}${details}${items.length ? labels(items.filter(inView), view, upp, [...hudTaken, ...shownNames.map(n => n.box)]) : ""}${nameText}${badges}${marks}${hud(view, upp)}`;
