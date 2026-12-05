@@ -360,3 +360,12 @@ test("findSite and findText: from the customs house, the river and the nearest s
   assert.deepEqual(f.near, { id: "md1", gap: 100, side: "east" });
   assert.equal(findText(f), "north-west corner 2,000 m north and 600 m west of the Somhasca customs house; west edge 400 m east of the river; on the iron deposit; 100 m from md1 (to its west)");
 });
+
+test("neededEdges keeps the road through an empty plot to a site in use, and drops dead ends", async () => {
+  const { neededEdges } = await import("../site/js/calc.js");
+  // centre - md1 - md5 - sewage, and md5 - md6 (dead end); md5 and md6 not in use
+  const edges = [{ from: "centre", to: "md1" }, { from: "md1", to: "md5" }, { from: "md5", to: "sewage" }, { from: "md5", to: "md6" }];
+  const need = neededEdges(edges, new Set(["centre", "md1", "sewage"]));
+  assert.deepEqual([...need].sort(), [0, 1, 2]);
+  assert.deepEqual([...neededEdges(edges, new Set(["centre"]))], []);
+});

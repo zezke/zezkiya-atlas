@@ -1057,7 +1057,8 @@ DIST.append(district("farmland", "Farmland", "farm", [("farm_large", 2, "farm"),
      {"text": "Fields worked with machines need no workers.", "facts": ["ind.farms_no_workers", "gamefiles.field_big_workers"]},
      {"text": "Farmland is not affected by pollution: a filler between industry and homes.", "facts": ["poll.farmland_filler"]},
      {"text": "How many farm buildings the field area needs is not in docs/ (the farm calculator's 'level' is not explained): 2 is a guess.", "facts": ["farm.xls_constants"]},
-     {"text": "The farms keep the harvest as covered goods and have road connections only (game files): covered trucks take it to the warehouse on the track, and the crop train takes it to food processing (decision 34).", "facts": ["gamefiles.crops_road_only", "gamefiles.warehouse_rail"]}],
+     {"text": "The farms keep the harvest as covered goods and have road connections only (game files): covered trucks take it to the warehouse on the track, and the crop train takes it to food processing (decision 34).", "facts": ["gamefiles.crops_road_only", "gamefiles.warehouse_rail"]},
+     {"text": "The second farmland site, north of the first, has its own track down to the first one's and on to food processing (decision 45): the crop train loads at both warehouses, and is counted over the longer way, from the second site.", "facts": ["gamefiles.warehouse_rail"]}],
     rail=[("warehouse_covered_combined", 1, "storage", 90)]))
 
 DIST.append(district("materials", "Building materials", "industry", [
@@ -1581,7 +1582,7 @@ def rail_node(i):
     return {**n, "port": [round(n["rect"]["x"] + d["rail_entry"][0], 1), round(n["rect"]["y"] + d["rail_entry"][1], 1)]}
 
 
-for a, b in [("somhasca", "logistics"), ("logistics", "oil"), ("logistics", "heavy"), ("coal", "coal2"), ("logistics", "centre"), ("oil", "west_export"), ("oil", "light"), ("oil", "oil2"), ("heavy", "heavy2"), ("light", "light2"), ("oilfield", "oil"), ("oilfield", "oilfield2"), ("farmland", "food")]:
+for a, b in [("somhasca", "logistics"), ("logistics", "oil"), ("logistics", "heavy"), ("coal", "coal2"), ("logistics", "centre"), ("oil", "west_export"), ("oil", "light"), ("oil", "oil2"), ("heavy", "heavy2"), ("light", "light2"), ("oilfield", "oil"), ("oilfield", "oilfield2"), ("farmland", "food"), ("farmland2", "farmland")]:
     na, nb = rail_node(a), rail_node(b)
     NET["rail"].append({"from": a, "to": b, "pts": (add_grid_line(na["port"]), add_grid_line(nb["port"]), around(na["port"], nb["port"], rail=True))[2]})
 

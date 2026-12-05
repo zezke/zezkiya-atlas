@@ -4,7 +4,7 @@ import { zoomable, detail, labels, labelText, hud, hudBoxes, NEW_COLOUR, signalM
 import { lineMaker, isStation, RAIL_STATIONS } from "./lines.js";
 import { planModel } from "./plan.js";
 import { researchModel } from "./research.js";
-import { scalePlan, neededBuildings, powerLoad, mwhPerDay, textBox, dropOverlaps, boxesHit, perWorkersPerDay, stepDiff, findSite, findText, foodChain, buildingYield, fieldYield, pickYield, polylineLength } from "./calc.js";
+import { scalePlan, neededBuildings, powerLoad, mwhPerDay, textBox, dropOverlaps, boxesHit, perWorkersPerDay, stepDiff, neededEdges, findSite, findText, foodChain, buildingYield, fieldYield, pickYield, polylineLength } from "./calc.js";
 
 const [D, F, B, V, RS] = await Promise.all([load("data/districts.json"), load("data/facts.json"), load("data/buildings.json"), load("data/vehicles.json"), load("data/research.json")]);
 const fact = new Map(F.facts.map(f => [f.id, f]));
@@ -133,10 +133,14 @@ function networks(s, upp, pick) {
   const act = activeIds(s), was = before ? activeIds(before) : new Set();
   return LAYERS.filter(l => !l.inside && shown.has(l.id) && pick(l.id)).map(l => {
     const list = l.id === "bus" ? linesOf(s).bus.map(b => ({ ...b, from: b.stops[0], to: b.stops.at(-1) })) : l.id === "passenger" ? linesOf(s).ptrain.map(p => ({ ...p, stops: [...p.stations, ...p.to], from: p.stations[0], to: p.to[0] })) : D.networks[l.id];
-    return `<g class="net net-${l.id}" transform="translate(${l.off * upp} ${l.off * upp})">${list.map(e => {
-      const base = x => x.split("~")[0], on = act.has(base(e.from)) && act.has(base(e.to)) && (!e.stops || e.stops.every(x => act.has(x)));
+    // a network edge is in use when it joins sites in use, also past empty plots on the way (neededEdges)
+    const ends = a => { const x = new Set(a); if (!x.has("west_export")) x.delete("west_crossing"); return x; };      // the crossing only with its district
+    const base = x => x.split("~")[0], need = l.id === "bus" || l.id === "passenger" ? null : neededEdges(list, ends(act), base);
+    const wasNeed = need && before ? neededEdges(list, ends(was), base) : need && new Set();
+    return `<g class="net net-${l.id}" transform="translate(${l.off * upp} ${l.off * upp})">${list.map((e, i) => {
+      const on = need ? need.has(i) : act.has(base(e.from)) && act.has(base(e.to)) && (!e.stops || e.stops.every(x => act.has(x)));
       if (!on && VIEW.hide) return "";
-      const isNew = VIEW.fresh && on && l.id !== "bus" && !(was.has(base(e.from)) && was.has(base(e.to)) && (!e.stops || e.stops.every(x => was.has(x))));
+      const isNew = VIEW.fresh && on && l.id !== "bus" && !(wasNeed ? wasNeed.has(i) : was.has(base(e.from)) && was.has(base(e.to)) && (!e.stops || e.stops.every(x => was.has(x))));
       return `${isNew ? `<polyline points="${e.pts.map(p => p.join(",")).join(" ")}" fill="none" stroke="${NEW_COLOUR}" stroke-width="${(l.w + 5) * upp}" stroke-linejoin="round" opacity="0.6"><title>new with this microdistrict: ${esc(l.label)}</title></polyline>` : ""}<polyline points="${e.pts.map(p => p.join(",")).join(" ")}" fill="none" stroke="${e.treated ? "#2a9d8f" : l.colour}" stroke-width="${(l.double ? l.w + 2 : l.w) * upp}" stroke-linejoin="round"
         ${l.dash ? `stroke-dasharray="${l.dash.map(x => x * upp).join(" ")}"` : ""} opacity="${on ? 0.9 : 0.2}"><title>${esc(l.label)}: ${esc(e.from)} – ${esc(e.to)}</title></polyline>${l.double ? `<polyline points="${e.pts.map(p => p.join(",")).join(" ")}" fill="none" stroke="#eef0e4" stroke-width="${(l.w - 0.8) * upp}" stroke-linejoin="round" opacity="${on ? 1 : 0.5}" pointer-events="none"/>` : ""}`;
     }).join("")}</g>`;

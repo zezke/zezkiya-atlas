@@ -584,6 +584,24 @@ export function cargoVehicles(tonnes, circuitKm, speed, capacity) {
   return Math.ceil(60 * tonnes * circuitKm / (speed * capacity) - 1e-9);
 }
 
+/** The edges of a network [{from, to}] that are needed to join the active nodes: every edge, minus those that only lead to sites
+ *  not in use (leaves that are not active are pruned until none is left). A road past an empty plot to a site beyond it stays.
+ *  base(id) maps an edge end to its node (e.g. "logistics~1" -> "logistics"). Returns a Set of edge indices. */
+export function neededEdges(edges, active, base = x => x) {
+  const live = new Set(edges.map((_, i) => i)), deg = new Map();
+  const ends = e => [base(e.from), base(e.to)];
+  edges.forEach(e => ends(e).forEach(n => deg.set(n, (deg.get(n) || 0) + 1)));
+  for (let changed = true; changed;) {
+    changed = false;
+    for (const i of live) {
+      const leaf = ends(edges[i]).find(n => deg.get(n) === 1 && !active.has(n));
+      if (leaf === undefined) continue;
+      live.delete(i); ends(edges[i]).forEach(n => deg.set(n, deg.get(n) - 1)); changed = true;
+    }
+  }
+  return live;
+}
+
 /** Length of the shortest chain of edges [{from, to, pts}] between two nodes, in metres (null if not connected). */
 export function chainLength(edges, from, to) {
   const dist = new Map([[from, 0]]), open = new Set([from]);

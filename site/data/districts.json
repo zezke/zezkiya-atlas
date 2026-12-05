@@ -8372,6 +8372,12 @@
       "gamefiles.crops_road_only",
       "gamefiles.warehouse_rail"
      ]
+    },
+    {
+     "text": "The second farmland site, north of the first, has its own track down to the first one's and on to food processing (decision 45): the crop train loads at both warehouses, and is counted over the longer way, from the second site.",
+     "facts": [
+      "gamefiles.warehouse_rail"
+     ]
     }
    ],
    "entry": [
@@ -20583,6 +20589,20 @@
     ]
    },
    {
+    "from": "farmland2",
+    "to": "farmland",
+    "pts": [
+     [
+      12300,
+      9560.1
+     ],
+     [
+      12300,
+      10537.0
+     ]
+    ]
+   },
+   {
     "from": "heavy",
     "to": "coal",
     "pts": [
@@ -24348,7 +24368,7 @@
    {
     "pt": [
      12300.0,
-     10557.0
+     9580.1
     ],
     "dir": [
      0.0,
@@ -24359,6 +24379,7 @@
      "chain"
     ],
     "tracks": [
+     "farmland2–farmland",
      "farmland–food"
     ],
     "double": true
@@ -24366,7 +24387,7 @@
    {
     "pt": [
      12300.0,
-     10789.0
+     9795.5
     ],
     "dir": [
      0.0,
@@ -24377,6 +24398,7 @@
      "normal"
     ],
     "tracks": [
+     "farmland2–farmland",
      "farmland–food"
     ],
     "double": true
@@ -24384,7 +24406,7 @@
    {
     "pt": [
      12300.0,
-     11021.0
+     10010.8
     ],
     "dir": [
      0.0,
@@ -24395,6 +24417,7 @@
      "normal"
     ],
     "tracks": [
+     "farmland2–farmland",
      "farmland–food"
     ],
     "double": true
@@ -24402,7 +24425,7 @@
    {
     "pt": [
      12300.0,
-     11253.0
+     10226.2
     ],
     "dir": [
      0.0,
@@ -24413,6 +24436,7 @@
      "normal"
     ],
     "tracks": [
+     "farmland2–farmland",
      "farmland–food"
     ],
     "double": true
@@ -24420,7 +24444,7 @@
    {
     "pt": [
      12300.0,
-     11485.1
+     10441.6
     ],
     "dir": [
      0.0,
@@ -24431,6 +24455,7 @@
      "normal"
     ],
     "tracks": [
+     "farmland2–farmland",
      "farmland–food"
     ],
     "double": true
@@ -24438,7 +24463,7 @@
    {
     "pt": [
      12300.0,
-     11717.1
+     10656.9
     ],
     "dir": [
      0.0,
@@ -24449,6 +24474,102 @@
      "normal"
     ],
     "tracks": [
+     "farmland2–farmland",
+     "farmland–food"
+    ],
+    "double": true
+   },
+   {
+    "pt": [
+     12300.0,
+     10872.3
+    ],
+    "dir": [
+     0.0,
+     1.0
+    ],
+    "kinds": [
+     "normal",
+     "normal"
+    ],
+    "tracks": [
+     "farmland2–farmland",
+     "farmland–food"
+    ],
+    "double": true
+   },
+   {
+    "pt": [
+     12300.0,
+     11087.6
+    ],
+    "dir": [
+     0.0,
+     1.0
+    ],
+    "kinds": [
+     "normal",
+     "normal"
+    ],
+    "tracks": [
+     "farmland2–farmland",
+     "farmland–food"
+    ],
+    "double": true
+   },
+   {
+    "pt": [
+     12300.0,
+     11303.0
+    ],
+    "dir": [
+     0.0,
+     1.0
+    ],
+    "kinds": [
+     "normal",
+     "normal"
+    ],
+    "tracks": [
+     "farmland2–farmland",
+     "farmland–food"
+    ],
+    "double": true
+   },
+   {
+    "pt": [
+     12300.0,
+     11518.4
+    ],
+    "dir": [
+     0.0,
+     1.0
+    ],
+    "kinds": [
+     "normal",
+     "normal"
+    ],
+    "tracks": [
+     "farmland2–farmland",
+     "farmland–food"
+    ],
+    "double": true
+   },
+   {
+    "pt": [
+     12300.0,
+     11733.7
+    ],
+    "dir": [
+     0.0,
+     1.0
+    ],
+    "kinds": [
+     "normal",
+     "normal"
+    ],
+    "tracks": [
+     "farmland2–farmland",
      "farmland–food"
     ],
     "double": true
@@ -24467,6 +24588,7 @@
      "normal"
     ],
     "tracks": [
+     "farmland2–farmland",
      "farmland–food"
     ],
     "double": true

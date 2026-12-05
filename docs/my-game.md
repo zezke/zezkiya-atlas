@@ -144,6 +144,7 @@ beginning", "You're overfocussing on that achievement, relax"), and Claude's pro
 | 42 | Garbage (2026-12-05, "Go ahead with the fixes"): the technical services' big garbage trucks bring the stands' garbage to the transfer station; trucks take mixed waste on to separation and the incinerator once they are built, and hazardous waste to the hazardous waste dump, which is built from the first microdistrict. |
 | 43 | Technical services for garbage (2026-12-05, "Agreed"): the largest model (79.7 × 56.9 m, 15 truck slots) in each of two waste transfer sites, one for the main town and one for the east town between its homes and the coal field, built with the first east microdistrict. Food, oil and sewage are out of range; left until workplace garbage is counted. |
 | 44 | A second technical services in the main town (2026-12-05, "Main town needs a second at the right level of microdistricts"): the mid-size model (59.7 × 56.9 m, 8 truck slots), built from the main-town microdistrict at which its garbage trucks outgrow the first office's 15 slots. |
+| 45 | The second farmland site gets its own track to the first and on to food processing (2026-12-05, "A"); the crop train loads at both warehouses. |
 
 ## Site requests (2026-12-02)
 
