@@ -1017,10 +1017,22 @@ DIST.append(district("sewage_outlet", "Sewage outlet", "utility", [("sewage_disc
     [{"in": "treated water", "from": "sewage treatment"}, {"out": "treated water", "to": "river"}],
     [{"text": f"{N_OUTLET} outlets on the water's edge: one serves 50,700 citizens.", "facts": ["infra.sewage_chain", "water.outlet_pop", "water.discharge_1km"]}]))
 
+TECH, TECH2 = "technical_services_big", "technical_services"      # the largest office on every site; a second, mid-size one in the main town
+_tw, _th = (BLD[TECH]["size"]["width_x"], BLD[TECH]["size"]["length_z"])
+_tw2, _th2 = (BLD[TECH2]["size"]["width_x"], BLD[TECH2]["size"]["length_z"])
 DIST.append(district("waste_transfer", "Waste transfer", "waste", [
-    ("containerstorage_big", 2, "transfer"), ("technical_services_small", 1, "technical")], 200, [CITY_E + 250, 16450],
+    ("containerstorage_big", 2, "transfer"), (TECH, 1, "technical"), (TECH2, 1, "technical")], 200, [CITY_E + 250, 16450],
     [{"in": "garbage", "from": "microdistrict stands"}, {"out": "garbage", "to": "waste processing"}],
-    [{"text": "Transfer station at least 200 m from homes.", "facts": ["waste.transfer_200m"]}]))
+    [{"text": "Transfer station at least 200 m from homes.", "facts": ["waste.transfer_200m"]},
+     {"text": f"Technical services, the largest model: {_tw:g} × {_th:g} m, {tag(TECH, '$WORKING_VEHICLES_NEEDED')} truck slots (game files; the small one is 41.5 × 42.6 m with 5). Its big garbage trucks empty the stands of every microdistrict within its working range, up to 3.5 km, into the transfer station (decision 43).", "facts": ["tech.range", "vehicle.technical_waste", "waste.big_truck"]},
+     {"text": "Two sites (decision 43): one for the main town, and one for the east town, between its homes and the coal field, so the east town, the coal mines and the heavy industry are all in range. The east site is built with the first east microdistrict.", "facts": ["tech.range", "waste.transfer_200m"]},
+     {"text": f"A second, mid-size technical services ({_tw2:g} × {_th2:g} m, {tag(TECH2, '$WORKING_VEHICLES_NEEDED')} truck slots) on the main site, once the main town's garbage trucks outgrow the first office (decision 44; check waste.office_slots). The east site does not need one.", "facts": ["cargo.vehicles_formula", "cargo.extra_per_stop"]}]))
+DIST[-1]["instances"].append({"id": "waste_transfer2", "origin": [16230, 8800], "town": "east"})
+for _b in DIST[-1]["buildings"]:          # the office's model is named like the others in the game: show which one, and its size
+    if _b["ref"] == TECH:
+        _b["name"] = f"Technical services (largest, {_tw:g} × {_th:g} m, {tag(TECH, '$WORKING_VEHICLES_NEEDED')} trucks)"
+    if _b["ref"] == TECH2:
+        _b["name"] = f"Technical services (second, {_tw2:g} × {_th2:g} m, {tag(TECH2, '$WORKING_VEHICLES_NEEDED')} trucks)"
 
 DIST.append(district("waste", "Waste processing", "waste", [
     ("waste_generalseparation", 2, "separation"), ("waste_plasticrecycling", 1, "recycling"), ("waste_steelrecycling", 1, "recycling"),
@@ -2050,6 +2062,55 @@ E2 = next(d for d in DIST if d["id"] == "waste")
 gap = max(rect_gap(NODE[i["id"]]["rect"], town_rect["main"]) for i in E2["instances"])
 check("waste.local", "waste handled locally, within 2 km", ["waste.local_2km"], "pass" if gap <= 2000 else "fail",
       f"waste processing {gap:.0f} m from the main town (the incinerator must also be 1,800 m from homes)", "waste")
+
+# 10b. garbage collection: every site in the 50,000 plan where people live or work lies within the working range of a technical
+# services building (tech.range, at most 3.5 km), taken as a straight line to the site's farthest corner (my assumption: whether
+# the range is straight or along roads is not in docs/)
+TECH_RANGE = fv("tech.range", "max")
+_offices = [(NODE[i["id"]]["rect"]["x"] + b["x"] + b["w"] / 2, NODE[i["id"]]["rect"]["y"] + b["y"] + b["h"] / 2)
+            for d in DIST for i in d["instances"] if not i.get("reserve") for b in d["buildings"] if b["ref"] in ("technical_services_small", "technical_services", "technical_services_big")]
+_out = {"home": [], "work": []}
+for d in DIST:
+    if not any(b.get("staff") or b.get("residents") for b in d["buildings"]):
+        continue
+    for i in d["instances"]:
+        if i.get("reserve") or i["id"] not in NODE:
+            continue
+        r = NODE[i["id"]]["rect"]
+        far = min(max(math.dist(o, c) for c in [(r["x"], r["y"]), (r["x"] + r["w"], r["y"]), (r["x"], r["y"] + r["h"]), (r["x"] + r["w"], r["y"] + r["h"])]) for o in _offices) if _offices else math.inf
+        if far > TECH_RANGE:
+            _out["home" if d["id"] == "microdistrict" else "work"].append(f"{i['id']} {far / 1000:.1f} km")
+check("waste.collection", f"every microdistrict is within {TECH_RANGE / 1000:g} km of a technical services building (its garbage trucks' working range)",
+      ["tech.range", "vehicle.technical_waste"], "pass" if not _out["home"] else "fail",
+      f"{len(_offices)} technical services; out of range: " + ", ".join(_out["home"]) if _out["home"] else f"{len(_offices)} technical services; all microdistricts in range", "waste_transfer")
+check("waste.collection_work", f"workplaces within {TECH_RANGE / 1000:g} km of a technical services building (their garbage is not counted yet)",
+      ["tech.range", "vehicle.technical_waste"], "pass" if not _out["work"] else "unknown",
+      ("out of range: " + ", ".join(_out["work"]) + "; how workplace garbage reaches a truck is not modelled (missing data)") if _out["work"] else "all workplaces in range", "waste_transfer")
+
+# 10c. a second technical services in the main town (decision 44) from the number of main-town microdistricts at which its garbage
+# trucks outgrow the first office's slots. Trucks as on the overview (lines.js): N = 60 x T x D / (S x C), rounded up
+# (cargo.vehicles_formula), + 1 per stop (cargo.extra_per_stop): two stands per microdistrict and the transfer station.
+# T = pop.waste.all per 1,000 workers; D = twice the average road distance from the transfer site to the microdistricts in use.
+_VEH = json.loads((DATA / "vehicles.json").read_text())["vehicles"]
+_YEAR = fv("my.setting.year")
+_vt = lambda x, k: (x["tags"].get(k) or [[None]])[0]
+_gt = max((x for x in _VEH if "$SKILL_WASTE_CONTAINER_BIG" in x["tags"] and "$COST_RUB" in x["tags"] and _vt(x, "$AVAILABLE")[0] <= _YEAR <= _vt(x, "$AVAILABLE")[1]),
+          key=lambda x: _vt(x, "$MOVEMENT_SPEED")[0] * _vt(x, "$RESOURCE_CAPACITY")[0])
+_gs, _gc = _vt(_gt, "$MOVEMENT_SPEED")[0], _vt(_gt, "$RESOURCE_CAPACITY")[0]
+_WT = next(d for d in DIST if d["id"] == "waste_transfer")
+_main = [i["id"] for i in next(d for d in DIST if d["id"] == "microdistrict")["instances"] if not i.get("reserve") and i.get("town") == "main"]
+_slots = tag(TECH, "$WORKING_VEHICLES_NEEDED")
+_rg = road_m(NET["road"])
+_WT["office2_from"] = None
+for k in range(1, len(_main) + 1):
+    _dist = sum(along(_rg, "waste_transfer", m) for m in _main[:k]) / k
+    _n = math.ceil(60 * k * MD_WORKERS / 1000 * fv("pop.waste.all") / 1000 * 2 * _dist / 1000 / (_gs * _gc) - 1e-9) + 1 + 2 * k
+    if _n > _slots:
+        _WT["office2_from"] = k
+        break
+check("waste.office_slots", f"the main town's garbage trucks fit its technical services ({_slots} slots, + {tag(TECH2, '$WORKING_VEHICLES_NEEDED')} with the second)",
+      ["cargo.vehicles_formula", "cargo.extra_per_stop", "pop.waste.all"], "pass" if _n <= _slots + tag(TECH2, "$WORKING_VEHICLES_NEEDED") else "fail",
+      (f"second office from main-town microdistrict {_WT['office2_from']}; " if _WT["office2_from"] else "one office is enough; ") + f"{_n} trucks at {k} main-town microdistricts", "waste_transfer")
 
 # 11. food
 crops_grown = N_FIELDS * FIELD_T

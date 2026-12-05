@@ -141,6 +141,9 @@ beginning", "You're overfocussing on that achievement, relax"), and Claude's pro
 | 39 | A long train depot on every railway network (2026-12-04): one behind the warehouse in food processing for the crop railway, one at the east end of the iron mine station for the passenger railway. Longer trains are accepted until tested in the game (2026-12-04, "Access the longer trains for now until I have an in-game test"). |
 | 40 | The western export district and its railway are built with the car plant, not from the start (2026-12-04, "Yes"): the only goods sold at the western border are the new cars. |
 | 41 | Stop and station capacities (2026-12-05, "Assume the game files are correct"): where the wiki disagrees with the game files (bus stop 600 vs 200; train platforms 1,500 / 600 vs 1,200 / 500), the game files are used. |
+| 42 | Garbage (2026-12-05, "Go ahead with the fixes"): the technical services' big garbage trucks bring the stands' garbage to the transfer station; trucks take mixed waste on to separation and the incinerator once they are built, and hazardous waste to the hazardous waste dump, which is built from the first microdistrict. |
+| 43 | Technical services for garbage (2026-12-05, "Agreed"): the largest model (79.7 × 56.9 m, 15 truck slots) in each of two waste transfer sites, one for the main town and one for the east town between its homes and the coal field, built with the first east microdistrict. Food, oil and sewage are out of range; left until workplace garbage is counted. |
+| 44 | A second technical services in the main town (2026-12-05, "Main town needs a second at the right level of microdistricts"): the mid-size model (59.7 × 56.9 m, 8 truck slots), built from the main-town microdistrict at which its garbage trucks outgrow the first office's 15 slots. |
 
 ## Site requests (2026-12-02)
 

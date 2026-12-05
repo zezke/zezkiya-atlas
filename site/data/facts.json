@@ -8138,6 +8138,29 @@
    "quote": "Move a water and sewage truck into the technical office."
   },
   {
+   "id": "tech.range",
+   "topic": "transport",
+   "subject": "technical services",
+   "property": "working range set in its menu: 1, 2, 3 or 3.5 km, or any value between 100 m and 3.5 km; its trucks serve the buildings in that area",
+   "value": {
+    "min": 100,
+    "max": 3500
+   },
+   "unit": "m",
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Ultimate Water Management Guide.pdf",
+    "section": "Technical Office Mechanics",
+    "page": 37
+   },
+   "quote": [
+    "Set its working range (1 km, 2 km, 3 km, 3.5 km, or some value between 100m and 3.5 km).",
+    "Water and sewage trucks can work in a technical office to automatically service the buildings in an"
+   ],
+   "notes": "Written for water and sewage trucks; the Waste Management guide uses the same technical office for garbage (vehicle.technical_waste). Whether the range is a straight line or along roads is not in docs/.",
+   "value_is_derived_from_quote": true
+  },
+  {
    "id": "vehicle.distribution",
    "topic": "vehicles",
    "subject": "distribution offices",

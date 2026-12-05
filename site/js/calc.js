@@ -333,14 +333,23 @@ export function scalePlan(population, districts, p) {
   // the western export point only sells the new cars (decision 40): built with the car plant, not before
   const carPlant = list.some(d => d.id === "light" && d.copies > 0 && d.groups.some(g => g.ref === "production_vehicle" && g.count > 0));
   list = list.map(d => d.id === "west_export" && !carPlant ? { ...d, copies: 0, groups: d.groups.map(g => ({ ...g, count: 0 })) } : d);
+  // the hospitals' hazardous waste needs its dump from the first microdistrict (decision 42): until separation and the incinerator
+  // are needed, the waste processing site holds only the hazardous waste dump
+  list = list.map(d => d.id === "waste" && !d.copies && population > 0 ? { ...d, copies: 1, groups: d.groups.map(g => ({ ...g, count: g.role === "hazard dump" ? 1 : 0 })) } : d);
   // passenger stations follow the east town and the heavy industry: two corridors per column of microdistricts, platforms per heavy site
   const heavy = list.find(d => d.id === "heavy"), heavySites = heavy ? sitesNeeded(districts.find(d => d.id === "heavy"), heavy) : 0;
   const md0 = districts.find(d => d.id === "microdistrict"), columns = new Set(md0.instances.slice(0, nMd).filter(i => i.town === "east").map(i => i.origin[0])).size;
   list = list.map(d => {
-    const n = d.id === "east_station" ? (heavySites ? 2 * columns : 0) : d.id === "heavy_station" || d.id === "mine_station" ? heavySites : null;
+    // waste transfer (decision 43): the main town's site, and the east town's once it has a microdistrict
+    const n = d.id === "east_station" ? (heavySites ? 2 * columns : 0) : d.id === "heavy_station" || d.id === "mine_station" ? heavySites
+      : d.id === "waste_transfer" && d.copies ? 1 + (md0.instances.slice(0, nMd).some(i => i.town === "east") ? 1 : 0) : null;
     if (n === null) return d;
-    const one = new Map(groupBuildings(districts.find(x => x.id === d.id).buildings).map(g => [g.ref, g.count]));
-    return { ...d, copies: n ? 1 : 0, groups: d.groups.map(g => ({ ...g, count: n * one.get(g.ref) })) };
+    const src = districts.find(x => x.id === d.id), one = new Map(groupBuildings(src.buildings).map(g => [g.ref, g.count]));
+    // the main town's second technical services (decision 44): from the main-town microdistrict at which its garbage trucks
+    // outgrow the first office (computed in tools/design_districts.py, check waste.office_slots); first come, so on the main site
+    const mainMds = md0.instances.slice(0, nMd).filter(i => i.town === "main").length;
+    const count = g => d.id === "waste_transfer" && g.ref === "technical_services" ? (src.office2_from && mainMds >= src.office2_from ? 1 : 0) : n * one.get(g.ref);
+    return { ...d, copies: n ? 1 : 0, groups: d.groups.map(g => ({ ...g, count: count(g) })) };
   });
   const sum = (d, k) => d.groups.reduce((t, g) => t + g.count * g[k], 0) * d.copies;
   const out = list.map(x => {

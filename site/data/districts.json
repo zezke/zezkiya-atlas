@@ -6457,7 +6457,7 @@
    "kind": "waste",
    "size": [
     200,
-    68.6
+    151.8
    ],
    "instances": [
     {
@@ -6466,6 +6466,14 @@
       15010,
       16450
      ]
+    },
+    {
+     "id": "waste_transfer2",
+     "origin": [
+      16230,
+      8800
+     ],
+     "town": "east"
     }
    ],
    "buildings": [
@@ -6490,12 +6498,22 @@
      "role": "transfer"
     },
     {
-     "ref": "technical_services_small",
-     "name": "Technical services",
+     "ref": "technical_services_big",
+     "name": "Technical services (largest, 79.7 × 56.9 m, 15 trucks)",
      "x": 100.8,
      "y": 10.0,
-     "w": 41.5,
-     "h": 42.6,
+     "w": 79.7,
+     "h": 56.9,
+     "rot": 0,
+     "role": "technical"
+    },
+    {
+     "ref": "technical_services",
+     "name": "Technical services (second, 59.7 × 56.9 m, 8 trucks)",
+     "x": 10.0,
+     "y": 78.9,
+     "w": 59.7,
+     "h": 56.9,
      "rot": 0,
      "role": "technical"
     }
@@ -6519,11 +6537,24 @@
      "pts": [
       [
        0,
-       58.6
+       72.9
       ],
       [
        200,
-       58.6
+       72.9
+      ]
+     ]
+    },
+    {
+     "surface": "asphalt road",
+     "pts": [
+      [
+       0,
+       141.8
+      ],
+      [
+       200,
+       141.8
       ]
      ]
     },
@@ -6536,7 +6567,7 @@
       ],
       [
        0,
-       58.6
+       141.8
       ]
      ]
     }
@@ -6557,6 +6588,28 @@
      "text": "Transfer station at least 200 m from homes.",
      "facts": [
       "waste.transfer_200m"
+     ]
+    },
+    {
+     "text": "Technical services, the largest model: 79.7 × 56.9 m, 15 truck slots (game files; the small one is 41.5 × 42.6 m with 5). Its big garbage trucks empty the stands of every microdistrict within its working range, up to 3.5 km, into the transfer station (decision 43).",
+     "facts": [
+      "tech.range",
+      "vehicle.technical_waste",
+      "waste.big_truck"
+     ]
+    },
+    {
+     "text": "Two sites (decision 43): one for the main town, and one for the east town, between its homes and the coal field, so the east town, the coal mines and the heavy industry are all in range. The east site is built with the first east microdistrict.",
+     "facts": [
+      "tech.range",
+      "waste.transfer_200m"
+     ]
+    },
+    {
+     "text": "A second, mid-size technical services (59.7 × 56.9 m, 8 truck slots) on the main site, once the main town's garbage trucks outgrow the first office (decision 44; check waste.office_slots). The east site does not need one.",
+     "facts": [
+      "cargo.vehicles_formula",
+      "cargo.extra_per_stop"
      ]
     }
    ],
@@ -6580,8 +6633,9 @@
      "through": []
     }
    ],
+   "office2_from": 5,
    "totals": {
-    "buildings": 3,
+    "buildings": 4,
     "staff_per_shift": 0,
     "staff_now": 0,
     "residents": 0
@@ -16950,16 +17004,38 @@
     ]
    },
    {
-    "from": "east3",
-    "to": "coal",
+    "from": "east4",
+    "to": "waste_transfer2",
     "pts": [
      [
-      15815,
+      16330,
       9985
      ],
      [
-      15815,
-      8151.0
+      16330,
+      8951.8
+     ],
+     [
+      16230,
+      8951.8
+     ],
+     [
+      16230,
+      8804.0
+     ]
+    ]
+   },
+   {
+    "from": "waste_transfer2",
+    "to": "coal",
+    "pts": [
+     [
+      16230,
+      8804.0
+     ],
+     [
+      15900,
+      8804.0
      ],
      [
       15900,
@@ -17705,6 +17781,25 @@
      [
       13730,
       16180
+     ]
+    ],
+    "direct": true
+   },
+   {
+    "from": "east3",
+    "to": "coal",
+    "pts": [
+     [
+      15900,
+      8151.0
+     ],
+     [
+      15815,
+      8151.0
+     ],
+     [
+      15815,
+      9985
      ]
     ],
     "direct": true
@@ -27289,12 +27384,31 @@
     "x": 15010,
     "y": 16450,
     "w": 200,
-    "h": 68.6
+    "h": 151.8
    },
    "town": null,
    "port": [
     15010,
     16454.0
+   ]
+  },
+  {
+   "id": "waste_transfer2",
+   "district": "waste_transfer",
+   "pt": [
+    16230,
+    8804.0
+   ],
+   "rect": {
+    "x": 16230,
+    "y": 8800,
+    "w": 200,
+    "h": 151.8
+   },
+   "town": "east",
+   "port": [
+    16230,
+    8804.0
    ]
   },
   {
@@ -28210,7 +28324,11 @@
    "mw": null,
    "from": "no value in docs/"
   },
-  "technical_services_small": {
+  "technical_services": {
+   "mw": null,
+   "from": "no value in docs/"
+  },
+  "technical_services_big": {
    "mw": null,
    "from": "no value in docs/"
   },
@@ -30580,6 +30698,16 @@
    "district": "waste_transfer"
   },
   {
+   "id": "standoff.waste_transfer2.containerstorage_big",
+   "rule": "Transfer for big garbage containers (large) at least 200 m from homes",
+   "facts": [
+    "waste.transfer_200m"
+   ],
+   "status": "pass",
+   "detail": "2 on site waste_transfer2, the closest 613 m from a home",
+   "district": "waste_transfer"
+  },
+  {
    "id": "standoff.waste.incinerator_big",
    "rule": "Incinerator (large) at least 1800 m from homes",
    "facts": [
@@ -31007,6 +31135,40 @@
    "status": "pass",
    "detail": "waste processing 1490 m from the main town (the incinerator must also be 1,800 m from homes)",
    "district": "waste"
+  },
+  {
+   "id": "waste.collection",
+   "rule": "every microdistrict is within 3.5 km of a technical services building (its garbage trucks' working range)",
+   "facts": [
+    "tech.range",
+    "vehicle.technical_waste"
+   ],
+   "status": "pass",
+   "detail": "4 technical services; all microdistricts in range",
+   "district": "waste_transfer"
+  },
+  {
+   "id": "waste.collection_work",
+   "rule": "workplaces within 3.5 km of a technical services building (their garbage is not counted yet)",
+   "facts": [
+    "tech.range",
+    "vehicle.technical_waste"
+   ],
+   "status": "unknown",
+   "detail": "out of range: sewage 3.6 km, food 4.1 km, oil 4.3 km; how workplace garbage reaches a truck is not modelled (missing data)",
+   "district": "waste_transfer"
+  },
+  {
+   "id": "waste.office_slots",
+   "rule": "the main town's garbage trucks fit its technical services (15 slots, + 8 with the second)",
+   "facts": [
+    "cargo.vehicles_formula",
+    "cargo.extra_per_stop",
+    "pop.waste.all"
+   ],
+   "status": "pass",
+   "detail": "second office from main-town microdistrict 5; 16 trucks at 5 main-town microdistricts",
+   "district": "waste_transfer"
   },
   {
    "id": "food.crops",
