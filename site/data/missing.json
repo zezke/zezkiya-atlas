@@ -453,6 +453,15 @@
     "trucks to the car plant",
     "TRAIN CARS 1"
    ]
+  },
+  {
+   "rank": 48,
+   "id": "transit.stop_waiting_ingame",
+   "item": "How many workers a stop can serve a shift",
+   "detail": "The game files give each passenger stop how many people it holds (bus stop 200, bus platforms 230 to 2000, train platform 2400; used per decision 41, the wiki gives the bus stop 600). docs/ does not say what happens when more people wait than that, or how many a stop can serve a shift when the buses keep emptying it.",
+   "blocks": [
+    "the Passengers column in the stations tables"
+   ]
   }
  ]
 }

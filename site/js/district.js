@@ -38,10 +38,14 @@ const [W, H] = d.size, PAD = Math.max(W, H) * 0.04 + 10, MAXWH = Math.max(W, H);
 const BOUNDS = [-PAD, -PAD, W + 2 * PAD, H + 2 * PAD + MAXWH * 0.07 + 15];
 const ITEMS = d.buildings.map(b => ({ x: b.x, y: b.y, w: b.w, h: b.h, text: labelText(b), code: CODE.get(keyOf(b)) + (b.unknown_size ? " unknown size" : "") }));
 let pinned = null, showRanges = false;
+// hover on a passenger stop (one site only; microdistricts and east stations differ per copy): workers a shift and what it holds
+const stopNote = b => { if (id === "microdistrict" || id === "east_station" || !isStation(b.ref)) return "";
+  const ls = LM.linesAt(d, d.instances[0].id, b, ALL_LINES);
+  return [LM.stopLoadText(LM.stopLoad(d, d.instances[0].id, b, ls)), LM.trackFitText(LM.trackFit(d, b, ls))].filter(x => x && x !== "—").join("; "); };
 function drawPlan(view, upp) {
   $("#plan").innerHTML = `<clipPath id="clip"><rect x="0" y="0" width="${W}" height="${H}"/></clipPath>
     <rect x="0" y="0" width="${W}" height="${H}" class="area" stroke-width="${upp}"/>
-    ${showRanges ? `<g clip-path="url(#clip)">${ranges(upp)}</g>` : ""}${detail(d, upp, { selected: pinned, data: true })}${labels(ITEMS, view, upp, hudBoxes(view, upp, true))}
+    ${showRanges ? `<g clip-path="url(#clip)">${ranges(upp)}</g>` : ""}${detail(d, upp, { selected: pinned, data: true, note: stopNote })}${labels(ITEMS, view, upp, hudBoxes(view, upp, true))}
     <g font-size="${11 * upp}"><text x="${W / 2}" y="${-6 * upp}" text-anchor="middle">${fmt(W)} m</text>
     <text x="${-6 * upp}" y="${H / 2}" text-anchor="middle" transform="rotate(-90 ${-6 * upp} ${H / 2})">${fmt(H)} m</text></g>${hud(view, upp, true)}`;
 }
@@ -146,14 +150,14 @@ function transit() {
     if (!isStation(b.ref) || (b.ref in RAIL_STATIONS && seen.has(inst.id + b.ref))) continue;
     if (b.ref in RAIL_STATIONS) seen.add(inst.id + b.ref);
     const ls = LM.linesAt(d, inst.id, b, ALL_LINES);
-    st.push(`<tr>${isMd || id === "east_station" ? `<td>${esc(inst.id)}</td>` : ""}<td>${esc(LM.stationName(d, b))}</td><td>${ls.length ? ls.map(l => `<strong>${esc(l.name)}</strong> (${esc(LM.route(l))}): ${esc(LM.vehicles(l))}`).join("<br>") : "no line in the plan"}</td></tr>`);
+    st.push(`<tr>${isMd || id === "east_station" ? `<td>${esc(inst.id)}</td>` : ""}<td>${esc(LM.stationName(d, b))}</td><td>${ls.length ? ls.map(l => `<strong>${esc(l.name)}</strong> (${esc(LM.route(l))}): ${esc(LM.vehicles(l))}`).join("<br>") : "no line in the plan"}</td><td>${esc([LM.stopLoadText(LM.stopLoad(d, inst.id, b, ls)), LM.trackFitText(LM.trackFit(d, b, ls))].filter(x => x && x !== "—").join("; ") || "—")}</td></tr>`);
   }
   const lines = !mine.length ? `<p class="none">${d.totals.staff_per_shift ? (id === "heavy" ? "Workers come by train: see the stations of the heavy industry and the iron mines." : "") : "No workers here, so no bus line."}</p>` : `<p>${isMd ? `Two bus stops, on the north and south roads: every home is within walking distance of one ${factLink("walk.distance")}. The 50,000 plan's lines:` :
       `${stops === 1 ? "One bus stop at the entry" : stops + " bus stops, so every workplace is in walking distance of one; the lines call at all of them"}. Workers come from the ${esc(mine[0].town)} town (50,000 plan):`}</p>
     <div class="table-wrap"><table class="data"><thead><tr><th>Line</th><th>Calls at</th><th class="num">Jobs/shift</th><th class="num">Longest ride</th><th class="num">Time</th><th class="num">Circuit</th><th>Bus (${LM.YEAR})</th><th class="num">Buses</th></tr></thead><tbody>${rows}</tbody></table></div>
     <p class="sub">Time = ${LM.INTERVAL} s wait + ride at the bus's top speed, a minimum; citizens get upset above ${facts.get("jobs.travel_5h").value.seconds} s ${factLink("jobs.travel_5h")}, and the guide advises at most 2 km ${factLink("evid.commute_2km")}. Buses = 3600 × circuit km ÷ (speed × ${LM.INTERVAL} s) ${factLink("transit.vehicles_formula", "(formula)")} + 1 for each stop ${factLink("cargo.extra_per_stop")}; bus capacity nearest jobs ÷ 3.5, at least jobs ÷ 4 ${factLink("transit.capacity_fraction")}. Routes follow the main roads on the overview map.</p>`;
-  return lines + (st.length ? `<h3>Stations and lines (50,000 plan)</h3><div class="table-wrap"><table class="data"><thead><tr>${isMd || id === "east_station" ? "<th>Copy</th>" : ""}<th>Station</th><th>Lines and vehicles</th></tr></thead><tbody>${st.join("")}</tbody></table></div>
-    <p class="sub">How trains and buses are counted, for any population: <a href="${BASE}index.html#buses">overview</a>.</p>` : "");
+  return lines + (st.length ? `<h3>Stations and lines (50,000 plan)</h3><div class="table-wrap"><table class="data"><thead><tr>${isMd || id === "east_station" ? "<th>Copy</th>" : ""}<th>Station</th><th>Lines and vehicles</th><th>Size check</th></tr></thead><tbody>${st.join("")}</tbody></table></div>
+    <p class="sub">Size check: for a rail station its length along the track against the longest train calling there. For a passenger stop: how many people it holds (game file ${factLink("gamefiles.stop_waiting")}, decision 41) and the workers a shift who use it in the 50,000 plan; at a workplace the workers are shared evenly over its bus stops (my assumption). How trains and buses are counted, for any population: <a href="${BASE}index.html#buses">overview</a>.</p>` : "");
 }
 
 function checks() {

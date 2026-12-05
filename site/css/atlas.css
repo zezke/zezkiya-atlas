@@ -176,3 +176,4 @@ td details, td details + .sub { min-width: 190px; }
 tr.off { opacity: 0.55; }
 #step .chip { white-space: normal; }
 .legend .sig { font-weight: normal; margin-right: 4px; }
+.legend .over { display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px; border: 1.5px solid #1f1d1a; border-radius: 50%; font-size: 0.7rem; line-height: 1; }

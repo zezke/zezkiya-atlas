@@ -8447,6 +8447,100 @@
    "notes": "All three are $TYPE_SOVIET; the Headquarters of the Communist Party is the Soviet-type university ($SUBTYPE_SOVIET). That building type 43 is the distribution office is inferred from the research name and description; the code table is not in docs/ (missing: gamefiles.type_codes)."
   },
   {
+   "id": "gamefiles.stop_waiting",
+   "topic": "gamefiles",
+   "subject": "passenger stops and stations",
+   "property": "$STORAGE RESOURCE_TRANSPORT_PASSANGER n on a passenger station: the people it holds (bus stop 200; the atlas reads each station's value from buildings.json)",
+   "value": 200,
+   "unit": "passengers",
+   "kind": "game config file",
+   "source": {
+    "file": "docs/game-files/media_soviet/buildings_types/busstop.ini",
+    "section": "$STORAGE",
+    "page": 1
+   },
+   "quote": [
+    "$STORAGE RESOURCE_TRANSPORT_PASSANGER 200",
+    "$TYPE_PASSANGER_STATION"
+   ],
+   "notes": "Same tag on the bus platforms (road_busstation_v2 500, road_busstation_small 230, cwc BusStation1 400, BusStation2 600, BusStation3 800, BusStationLarge 2000) and the passenger train station (cwc/rail_station_passenger_big: 2400); the wiki's passenger capacities match all of these except the bus stop (wiki 600, conflict bus_stop_capacity). On homes this tag is the number of residents, confirmed in the game (check.residents_tag); on stations it is not checked in the game yet.",
+   "conflict": "bus_stop_capacity"
+  },
+  {
+   "id": "wiki.stop_capacity",
+   "topic": "transport",
+   "subject": "bus stops and bus platforms",
+   "property": "passenger capacity: bus stop 600, trolleybus stop 200, free bus stop 100, bus platform 500, small 230, others 400 / 600 / 800 / 2000",
+   "value": {
+    "busstop": 600,
+    "busstop_t": 200,
+    "muddy_busstop": 100,
+    "road_busstation_v2": 500,
+    "road_busstation_small": 230,
+    "BusStation1": 400,
+    "BusStation2": 600,
+    "BusStation3": 800,
+    "BusStationLarge": 2000
+   },
+   "unit": "passengers",
+   "kind": "wiki (screenshots I pasted)",
+   "source": {
+    "file": "docs/ingame/stops-wiki-2026-12-05.md",
+    "section": "Table",
+    "page": 1
+   },
+   "quote": [
+    "| Bus stop | 600 | 2x road access, 4x footpath access | 2 | |",
+    "| Trolleybus stop | 200 | 2x road access, 4x footpath access | 2 | |",
+    "| Bus stop [2] | 100 | 2x road access, 4x footpath access | 2 | Free. Only a limited number of 15 free bus stops can be build. |",
+    "| Bus platform | 500 | 1x road access, 6x footpath access | 2 | |",
+    "| Bus platform small | 230 | 2x road access, 2x footpath access | None | |",
+    "| Bus platform [3] | 400 | 2x road access, 4x footpath access | 2 | |",
+    "| Bus platform [3] | 600 | 2x road access, 5x footpath access | 3 | |",
+    "| Bus platform [3] | 800 | 2x road access, 6x footpath access | 4 | |",
+    "| Bus platform [3] | 2000 | 1x road access, 8x footpath access | 6 | |"
+   ],
+   "conflict": "bus_stop_capacity",
+   "notes": "Matched to game files by capacity and footpath accesses (see the md file). L/U per row is in the same table; its meaning is not in the screenshots."
+  },
+  {
+   "id": "wiki.rail_station_lengths",
+   "topic": "transport",
+   "subject": "rail stations",
+   "property": "station length: train aggregate loading 100 m, unloading 149 m, cargo train station 91 m, oil/fuel loading & unloading 49 m (the plan's stations); train platform 83 m / 1500 passengers, small 40 m / 600",
+   "value": {
+    "rail_station_rumble_loading_v2": 100,
+    "rail_station_rumble_unloading_v2": 149,
+    "rail_station_cargo2": 91,
+    "rail_pumping_station": 49,
+    "rail_station_passanger": {
+     "length": 83,
+     "passengers": 1500
+    },
+    "rail_station_passanger_small": {
+     "length": 40,
+     "passengers": 600
+    }
+   },
+   "unit": "m",
+   "kind": "wiki (screenshots I pasted)",
+   "source": {
+    "file": "docs/ingame/rail-stations-wiki-2026-12-05.md",
+    "section": "Passenger stations; Cargo stations",
+    "page": 1
+   },
+   "quote": [
+    "| Train platform small | 40 m | 600 | 3.0 MWh | 50 kW | 2x road access, 2x footpath access | None |",
+    "| Train platform | 83 m | 1500 | 3.0 MWh | 50 kW | 2x road access, 4x footpath access | None |",
+    "| Oil/fuel loading & unloading | 49 m | 57 MWh | 950 kW | 2x road access, 2x oil/fuel pipes(import), 2x oil/fuel pipes(export) | None |",
+    "| Train aggregate loading | 100 m | 78 MWh | 1305 kW | 2x road access, 3x conveyor connections | 2 |",
+    "| Train aggregate unloading | 149 m | 27 MWh | 450 kW | 2x road access, 4x conveyor connections | 2 |",
+    "| Cargo train station [2] | 91 m | 3.0 MWh | 50 kW | 4x rail track, 2x road access, 6x factory connection | None |"
+   ],
+   "conflict": "train_platform_capacity",
+   "notes": "Matched to game files by name and length (see the md file). The plan's stations agree with their game models within 1 m. The plan's passenger platform (cwc/rail_station_passenger_big) is not in the screenshots."
+  },
+  {
    "id": "gamefiles.customs_no_staff",
    "topic": "gamefiles",
    "subject": "Customs houses",
@@ -9328,6 +9422,48 @@
     "file": "docs/my-game.md",
     "section": "Decisions on conflicting sources",
     "row": 19
+   }
+  },
+  {
+   "id": "bus_stop_capacity",
+   "topic": "transport",
+   "question": "Bus stop passenger capacity: game file busstop.ini $STORAGE RESOURCE_TRANSPORT_PASSANGER 200 vs the wiki's 600. Every other stop and platform in the wiki matches its game file.",
+   "facts": [
+    "gamefiles.stop_waiting",
+    "wiki.stop_capacity"
+   ],
+   "gamefile": {
+    "file": "docs/game-files/media_soviet/buildings_types/busstop.ini",
+    "section": "$STORAGE"
+   },
+   "status": "resolved",
+   "use": "gamefile",
+   "note": "Game files win (standing rule); the wiki's 600 is shown next to it. Confirmed by decision 41.",
+   "decided_in": {
+    "file": "docs/my-game.md",
+    "section": "Plan changes (2026-12-02)",
+    "row": 41
+   }
+  },
+  {
+   "id": "train_platform_capacity",
+   "topic": "transport",
+   "question": "Train platforms not used in the plan: game files rail_station_passanger 85.1 m / 1200 passengers and rail_station_passanger_small 38.5 m / 500, vs the wiki's 83 m / 1500 and 40 m / 600.",
+   "facts": [
+    "wiki.rail_station_lengths",
+    "gamefiles.stop_waiting"
+   ],
+   "gamefile": {
+    "file": "docs/game-files/media_soviet/buildings_types/rail_station_passanger.ini",
+    "section": "$STORAGE"
+   },
+   "status": "resolved",
+   "use": "gamefile",
+   "note": "Game files win (standing rule). Neither platform is in the plan, so no number in the atlas changes. Confirmed by decision 41.",
+   "decided_in": {
+    "file": "docs/my-game.md",
+    "section": "Plan changes (2026-12-02)",
+    "row": 41
    }
   }
  ],

@@ -55,6 +55,13 @@ function activeIds(s) {
   return act;
 }
 const LM = lineMaker({ D, F, V, B });
+/** A passenger stop's load (LM.stopLoad), with a chip when more workers use it a shift than it holds at once. */
+const loadShort = x => `${x.workers ? `${fmt(x.workers, 0)} workers a shift` : "no workers in the plan"}, holds ${x.holds}${x.alt ? ` (wiki: ${x.alt})` : ""}${x.workers > x.holds ? " (more than it holds)" : ""}`;
+/** Map mark for a stop used by more workers a shift than it holds: a circled "!" at its top-right corner (a shape, not a colour). */
+const overMark = (cx, cy, upp, title) => `<g><circle cx="${cx}" cy="${cy}" r="${7 * upp}" fill="#fff" stroke="#1f1d1a" stroke-width="${1.5 * upp}"/><text x="${cx}" y="${cy + 4 * upp}" font-size="${11 * upp}" font-weight="bold" text-anchor="middle">!</text><title>${esc(title)}</title></g>`;
+/** A rail station's length against its longest train (LM.trackFit), with a chip when a train is too long for it. */
+const fitCell = x => !x ? "—" : `${esc(LM.trackFitText(x))}${x.over ? ` <span class="chip warn">too long</span>` : ""}`;
+const stopCell = x => !x ? "—" : `holds ${x.holds}${x.alt ? ` <span class="sub">(wiki: ${x.alt})</span>` : ""}<br>${x.workers ? `${fmt(x.workers, 0)} workers a shift${x.how ? ` <span class="sub">(${esc(x.how)})</span>` : ""}` : "no workers in the plan"}${x.workers > x.holds ? ` <span class="chip warn">more than it holds</span>` : ""}`;
 let busCache = null;
 /** Bus and train lines for the plan being shown (lines.js): microdistricts in use, and the jobs of the buildings needed. */
 function linesOf(s) {
@@ -157,7 +164,7 @@ function drawMap(view, upp) {
   }).join("");
   const deps = Object.entries(M.deposits).map(([k, list]) => list.map(([x, y, r]) =>
     `<circle cx="${x}" cy="${y}" r="${r}" fill="${DEP[k]}" fill-opacity="0.22" stroke="${DEP[k]}" stroke-opacity="0.5" stroke-width="${upp}"><title>${k} deposit (traced)</title></circle>`).join("")).join("");
-  let areas = "", closeAreas = "", details = "", badges = "";
+  let areas = "", closeAreas = "", details = "", badges = "", overs = "";
   const names = [], sites = [];
   const items = [];
   D.districts.forEach((d, n) => {
@@ -174,12 +181,19 @@ function drawMap(view, upp) {
       const mark = newSite ? `<rect x="${x - 6 * upp}" y="${y - 6 * upp}" width="${w + 12 * upp}" height="${h + 12 * upp}" fill="none" stroke="${NEW_COLOUR}" stroke-width="${4 * upp}"><title>${title}: new with this microdistrict</title></rect>` : "";
       if (close) closeAreas += mark + area; else areas += mark + area;
       if (close) {
-        const L = linesOf(s), at = bd => isStation(bd.ref) ? LM.linesAt(d, inst.id, bd, [...L.bus, ...L.ptrain, ...L.train, ...L.truck]).map(l => `${l.name}: ${LM.vehicles(l)}`) : [];
+        const L = linesOf(s), all = [...L.bus, ...L.ptrain, ...L.train, ...L.truck];
+        const lsOf = bd => isStation(bd.ref) ? LM.linesAt(d, inst.id, bd, all) : [];
+        // a passenger stop also shows what it holds and the workers a shift who use it (LM.stopLoad)
+        const at = bd => { const ls = lsOf(bd), load = isStation(bd.ref) ? LM.stopLoad(d, inst.id, bd, ls) : null;
+          const fit = isStation(bd.ref) ? LM.trackFit(d, bd, ls) : null;
+          return [...ls.map(l => `${l.name}: ${LM.vehicles(l)}`), ...(load ? [loadShort(load)] : []), ...(fit ? [LM.trackFitText(fit)] : [])]; };
         details += `<g transform="translate(${x} ${y})">${detail(d, upp, { on: need[i], layers: shown, note: bd => at(bd).join("; "), fresh, hideOff: VIEW.hide })}</g>`;
         for (const [k, bd] of d.buildings.entries()) {
           if (VIEW.hide && !need[i][k]) continue;
-          const ls = at(bd);
-          items.push({ x: x + bd.x, y: y + bd.y, w: bd.w, h: bd.h, text: ls.length ? `${labelText(bd)} – ${ls.join(", ")}` : labelText(bd), code: bd.unknown_size ? "unknown size" : ls.length ? labelText(bd) : undefined });
+          const ls = at(bd), load = isStation(bd.ref) ? LM.stopLoad(d, inst.id, bd, lsOf(bd)) : null, fit = isStation(bd.ref) ? LM.trackFit(d, bd, lsOf(bd)) : null;
+          const sized = [load && `${fmt(load.workers, 0)}/${load.holds}`, fit && `${fit.longest === null ? "?" : fmt(fit.longest, 0)}/${fmt(fit.len, 0)} m`].filter(Boolean).join(" ");
+          items.push({ x: x + bd.x, y: y + bd.y, w: bd.w, h: bd.h, text: ls.length ? `${labelText(bd)} – ${ls.join(", ")}` : labelText(bd), code: bd.unknown_size ? "unknown size" : sized ? `${labelText(bd)} ${sized}` : ls.length ? labelText(bd) : undefined });
+          if ((load && load.workers > load.holds) || fit?.over) overs += overMark(x + bd.x + bd.w, y + bd.y, upp, `${bd.name.trim()}: ${[load && loadShort(load), fit && LM.trackFitText(fit)].filter(Boolean).join("; ")}`);
         }
       }
       const short = (d.id === "microdistrict" && upp > DETAIL_UPP ? inst.id : title) + (VIEW.dims ? ` · ${fmt(w, 0)} × ${fmt(h, 0)} m` : "");
@@ -204,13 +218,14 @@ function drawMap(view, upp) {
   const hudTaken = hudBoxes(view, upp), shownNames = dropOverlaps(placed, hudTaken);
   const nameText = shownNames.map(n => `<text class="lab dname" x="${n.x}" y="${n.y}" font-size="${12 * upp}" stroke-width="${3 * upp}">${n.text}</text>`).join("");
   $("#mapsvg").innerHTML = `<rect width="${M.size[0]}" height="${M.size[1]}" fill="#eef0e4"/>${deps}${line(M.river, 4, "#6f9fd0")}${line(M.tributary, 4, "#6f9fd0")}${border}
-    ${areas}${networks(s, upp, id => id === "bus")}${closeAreas}${networks(s, upp, id => id !== "bus")}${junctionMarks(s, upp)}${netSignals(s, upp, view)}${details}${items.length ? labels(items.filter(inView), view, upp, [...hudTaken, ...shownNames.map(n => n.box)]) : ""}${nameText}${badges}${marks}${hud(view, upp)}`;
+    ${areas}${networks(s, upp, id => id === "bus")}${closeAreas}${networks(s, upp, id => id !== "bus")}${junctionMarks(s, upp)}${netSignals(s, upp, view)}${details}${overs}${items.length ? labels(items.filter(inView), view, upp, [...hudTaken, ...shownNames.map(n => n.box)]) : ""}${nameText}${badges}${marks}${hud(view, upp)}`;
 }
 $("#map").innerHTML = `<div class="viewtoggle"><button type="button" data-zoom="in" aria-label="Zoom in">+</button><button type="button" data-zoom="out" aria-label="Zoom out">−</button></div>
   <svg id="mapsvg" viewBox="0 0 ${M.size.join(" ")}" role="img" aria-label="Map of the republic"></svg>
   <div class="legend">${Object.entries(DEP).map(([k, c]) => `<span><i style="background:${c};opacity:.5;height:10px"></i>${k}</span>`).join("")}
     <span><i style="background:#b3261e"></i>Soviet border</span><span><i style="background:#2457c5"></i>western border</span><span><i style="background:#6f9fd0"></i>river</span>
     <span><i style="background:${NEW_COLOUR}"></i>new with this microdistrict</span><span>dashed district: not needed at this population</span><span>dashed building: unknown size</span><span>pale building: not needed at this population</span>
+    <span>stops and platforms, e.g. "Bus stop 370/200": workers a shift / how many it holds; rail stations, e.g. "99/100 m": longest train / station length (zoom in; hover for more)</span><span><b class="over">!</b>stop used by more workers a shift than it holds, or a train too long for its station</span>
     <span><b class="sig">▶</b>normal signal</span><span><b class="sig">▷</b>chain signal (into a junction, crossing or yard)</span><span>signals stand beside the track they control and point the way trains may pass; ${fmt(v("my.signal_spacing"), 0)} m apart (zoom in)</span></div>
   <fieldset class="layers"><legend>View</legend><label><input type="checkbox" data-view="hide"> hide what is not needed at this population</label>
     <label><input type="checkbox" data-view="fresh" checked> <i style="background:${NEW_COLOUR}"></i>outline what this microdistrict adds</label>
@@ -274,10 +289,10 @@ function busLines(s) {
       if (!isStation(b.ref) || !L.needAt.get(inst.id)[k]) return;
       const ls = LM.linesAt(d, inst.id, b, all);
       if (b.ref in RAIL_STATIONS && stations.some(x => x.id === inst.id && x.ref === b.ref)) return;
-      stations.push({ id: inst.id, ref: b.ref, html: `<tr><td>${name(inst.id)}</td><td>${esc(LM.stationName(d, b))}</td><td>${ls.length ? ls.map(l => `<strong>${esc(l.name)}</strong>: ${esc(LM.vehicles(l))}`).join("<br>") : "no line in the plan"}</td></tr>` });
+      stations.push({ id: inst.id, ref: b.ref, html: `<tr><td>${name(inst.id)}</td><td>${esc(LM.stationName(d, b))}</td><td>${ls.length ? ls.map(l => `<strong>${esc(l.name)}</strong>: ${esc(LM.vehicles(l))}`).join("<br>") : "no line in the plan"}</td><td>${[stopCell(LM.stopLoad(d, inst.id, b, ls)), fitCell(LM.trackFit(d, b, ls))].filter(x => x !== "—").join("<br>") || "—"}</td></tr>` });
     });
   });
-  stations.push({ id: "somhasca", html: `<tr><td>Somhasca</td><td>Customs house</td><td>${[...L.train, ...L.truck].filter(l => l.to === "somhasca" || l.from === "somhasca").map(l => `<strong>${esc(l.name)}</strong>: ${esc(LM.vehicles(l))}`).join("<br>") || "no line in the plan"}</td></tr>` });
+  stations.push({ id: "somhasca", html: `<tr><td>Somhasca</td><td>Customs house</td><td>${[...L.train, ...L.truck].filter(l => l.to === "somhasca" || l.from === "somhasca").map(l => `<strong>${esc(l.name)}</strong>: ${esc(LM.vehicles(l))}`).join("<br>") || "no line in the plan"}</td><td>—</td></tr>` });
   $("#buses").innerHTML = `<p>${list.length} bus lines. Longest ride ${fmt(Math.max(0, ...list.map(l => l.sec)), 0)} s; ${over} above the ${limit} s at which citizens get upset ${factLink("jobs.travel_5h")}; ${far} of ${list.length} above the ${v("evid.commute_2km")} km the guide advises ${factLink("evid.commute_2km")}.</p>
     <div class="table-wrap"><table class="data"><thead><tr><th>Line</th><th>From</th><th>To</th><th class="num">Jobs/shift</th><th class="num">Longest ride</th><th class="num">Time</th><th class="num">Circuit</th><th>Bus (${LM.YEAR})</th><th class="num">Buses</th></tr></thead>
     <tbody>${rows}</tbody></table></div>
@@ -296,8 +311,8 @@ function busLines(s) {
     <p class="sub">The chemical plants use gravel, and the map has no gravel quarry yet (<a href="missing.html#m-map.gravel">missing data</a>), so it is bought at Somhasca, whose customs house takes gravel ${factLink("gamefiles.customs_goods")} (decision 23). Gravel a day = chemical plants × their game-file use at full staff; trucks = 60 × t a day × circuit km ÷ (speed × t per truck) ${factLink("cargo.vehicles_formula", "(formula)")} + 1 truck for each stop, for loading and unloading ${factLink("cargo.extra_per_stop")}; t per truck = generic tonnage × density (crops ${fmt(v("density.crops"), 0)} %) ${factLink("cargo.true_capacity")}. Along the main roads, taken as asphalt like the district roads (110 km/h ${factLink("road.speeds")}, above the trucks' top speed; the main roads' surface is my assumption). Truck: the rouble dumper of ${LM.YEAR} that moves the most (speed × load), my choice.
       Crops (decision 34): the farms, the food factory, livestock farm, distillery, fabric factory and chemical plants connect by road only ${factLink("gamefiles.crops_road_only")} ${factLink("gamefiles.food_factory_road_only")}, so covered trucks bring the crops to and from the warehouses on the track ${factLink("gamefiles.warehouse_rail")}; crops a day = each plant's game-file use at full staff. Inside a district the circuit is twice the longest way from the warehouse to a farm or factory along the axes (a sketch). Trucks for every other good (decision 36): consumer goods follow what the citizens use ${factLink("pop.use.food")} and their inputs follow the game-file recipes; industrial inputs (crude oil, chemicals, wood, gravel) are what the plants use at full staff. Each truck carries generic tonnage × the good's density ${factLink("density.goods")} ${factLink("density.covered")}; livestock goes in covered trucks (35 %): there is no livestock lorry in ${LM.YEAR}. A good whose plant is not built yet is bought at the Somhasca customs house, which keeps no stock ${factLink("gamefiles.customs_goods")}: its truck loads there and drives straight to its users, and the shop trucks stop there first for it (decision 38). The shop trucks go round the microdistricts in use: circuit = twice the average road distance from logistics to them, one stop each. Truck: for each cargo type, the rouble model of ${LM.YEAR} that moves the most (speed × load), my choice.</p>
     <h3>Stations and lines</h3>
-    <details><summary>${stations.length} stations: which line calls where</summary><div class="table-wrap"><table class="data"><thead><tr><th>Site</th><th>Station</th><th>Lines and vehicles</th></tr></thead><tbody>${stations.map(x => x.html).join("")}</tbody></table></div></details>
-    <p class="sub">Metro: none in the plan. The train platform and bus stations in the centre have no line yet. Zoom in on the map, or hover a station, to see its lines.</p>`;
+    <details><summary>${stations.length} stations: which line calls where</summary><div class="table-wrap"><table class="data"><thead><tr><th>Site</th><th>Station</th><th>Lines and vehicles</th><th>Size check</th></tr></thead><tbody>${stations.map(x => x.html).join("")}</tbody></table></div></details>
+    <p class="sub">Passengers: how many people the stop or platform holds, from the game file ${factLink("gamefiles.stop_waiting")}; the wiki agrees on every stop and platform except the bus stop, which it gives ${v("wiki.stop_capacity").busstop} ${factLink("wiki.stop_capacity")}: the game files are used (decision 41), and the workers a shift who use it in this plan: at a microdistrict stop those who board there; at a workplace the workers of the site shared evenly over its bus stops (my assumption: every line calls at all of them); at a train platform the riders of its lines shared evenly over the platforms where they board or get off (my assumption). Rail stations: the station\u2019s length along its track (game model, as placed; it matches the Stats Handbook and the wiki ${factLink("gamefiles.station_length_check")} ${factLink("wiki.rail_station_lengths")}) against the longest train that calls there; trains are sized to fit stations with a loading bonus, and may stick out of oil stations (loading factor 1). Cargo stations keep no stock of their own (1 t per cargo type in the game files): they load from the storages connected to them, so their length is what limits them. How long loading takes, and so how many trains a station can handle a day, is not in docs/ <a href="missing.html#m-rail.loading_time">(missing data)</a>. Whether a stop can serve more workers a shift than it holds depends on how often the vehicles empty it, which docs/ does not give. Metro: none in the plan. The train platform and bus stations in the centre have no line yet. Zoom in on the map, or hover a station, to see its lines.</p>`;
 }
 
 // ---- power: where it comes from and how it is spread

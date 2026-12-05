@@ -140,6 +140,7 @@ beginning", "You're overfocussing on that achievement, relax"), and Claude's pro
 | 38 | Imports go straight from the Somhasca customs house to their users, with no stop in the logistics warehouses (2026-12-04, "Yes" to starting each import line at customs): the customs house keeps no stock, so a truck buys as it loads. The shop trucks stop at the customs house first for goods whose plant is not built yet. |
 | 39 | A long train depot on every railway network (2026-12-04): one behind the warehouse in food processing for the crop railway, one at the east end of the iron mine station for the passenger railway. Longer trains are accepted until tested in the game (2026-12-04, "Access the longer trains for now until I have an in-game test"). |
 | 40 | The western export district and its railway are built with the car plant, not from the start (2026-12-04, "Yes"): the only goods sold at the western border are the new cars. |
+| 41 | Stop and station capacities (2026-12-05, "Assume the game files are correct"): where the wiki disagrees with the game files (bus stop 600 vs 200; train platforms 1,500 / 600 vs 1,200 / 500), the game files are used. |
 
 ## Site requests (2026-12-02)
 

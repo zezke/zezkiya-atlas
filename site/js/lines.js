@@ -252,6 +252,45 @@ export function lineMaker({ D, F, V, B }) {
     if (b.ref === "cwc/rail_station_passenger_big") return all.filter(l => l.kind === "ptrain" && [...l.stations, ...l.to].includes(inst));
     return all.filter(l => (l.kind === "train" || l.kind === "truck") && [].concat(l.at[d.id] ?? []).includes(b.ref));
   }
+  /** Passenger stops: how many people the stop holds (game file: $STORAGE RESOURCE_TRANSPORT_PASSANGER, gamefiles.stop_waiting) and
+   *  how many workers a shift use it in the plan. ls: linesAt(d, inst, b, all). Microdistrict stop: the workers who board there (the
+   *  lines' riders from this microdistrict); workplace stop: the site's arriving workers shared evenly over its bus stops (every line
+   *  calls at all of them; even share is my assumption); train platform: the riders of the lines calling there (at most, when the
+   *  line calls at several). null for cargo stations. */
+  const WIKI_STOPS = fact("wiki.stop_capacity");
+  function stopLoad(d, inst, b, ls) {
+    const holds = (bld.get(b.ref)?.tags["$STORAGE"] || []).find(x => x[0] === "RESOURCE_TRANSPORT_PASSANGER")?.[1] ?? null;
+    if (holds === null) return null;
+    const w = WIKI_STOPS[b.ref.replace(/^cwc\//, "")], alt = w !== undefined && w !== holds ? w : null;     // conflict bus_stop_capacity: game file wins
+    let workers = 0, how = "";
+    if (b.ref === "busstop" && d.id === "microdistrict") {
+      for (const l of ls) for (const [m, , j] of l.pairs || []) if (m === inst) workers += j;
+      how = "board here";
+    } else if (b.ref === "busstop") {
+      const n = d.buildings.filter(x => x.ref === "busstop").length;
+      for (const l of ls) for (const [, w, j] of l.pairs || []) if (w === inst) workers += j / n;
+      how = n > 1 ? `the site's workers ÷ ${n} stops` : "get off here";
+    } else {
+      // train platforms: a line's riders board at its town platforms and get off at its workplace platforms, shared evenly over
+      // them (my assumption, as for the bus stops at a workplace)
+      let n = 0;
+      for (const l of ls) { const side = (l.to || []).includes(inst) ? l.to : l.stations || []; workers += (l.jobs || 0) / Math.max(1, side.length); n = Math.max(n, side.length); }
+      how = n > 1 ? `the lines' riders ÷ ${n} platforms` : "";
+    }
+    return { holds, alt, workers: Math.round(workers), how };
+  }
+  const stopLoadText = x => !x ? "—" : `holds ${x.holds}${x.alt ? ` (wiki: ${x.alt})` : ""}; ${x.workers ? `${x.workers} workers a shift${x.how ? ` (${x.how})` : ""}` : "no workers in the plan"}${x.workers > x.holds ? " — more than it holds at once" : ""}`;
+  /** Rail stations: the station's length along its track (game model, as placed) against the longest train of the lines calling
+   *  there. A train longer than a station with a loading bonus is too long; at a station with loading factor 1 it may stick out
+   *  (rail.long_train_enters, rail.outside_no_factor). null where no train calls. */
+  function trackFit(d, b, ls) {
+    const ts = ls.filter(l => l.kind === "train" || l.kind === "ptrain");
+    if (!ts.length || !(b.ref in RAIL_STATIONS)) return null;
+    const len = Math.round(placed(d.id, b.ref) * 10) / 10, known = ts.map(l => l.length).filter(x => x !== null && x !== undefined);
+    const longest = known.length ? Math.max(...known) : null, limits = !NO_BONUS.has(b.ref);
+    return { len, longest, unknown: known.length < ts.length, limits, over: longest !== null && longest > len + 1e-9 && limits, out: longest !== null && longest > len + 1e-9 && !limits };
+  }
+  const trackFitText = x => !x ? "" : `${fmt1(x.len)} m station; longest train ${x.longest === null ? "unknown" : fmt1(x.longest) + " m"}${x.unknown && x.longest !== null ? " (one train's length unknown)" : ""}${x.over ? " — too long for it" : x.out ? " — sticks out (loading factor 1, no loss)" : ""}`;
   const stationName = (d, b) => d.id === "microdistrict" && b.ref === "busstop" ? `Bus stop (${b.y === Math.max(...stops) ? "south" : "north"})` : b.name.trim();
-  return { trainSpeed, TRACK, capOf, busLines, busInputs, busSeries, spec, stationsText, ASSEMBLY, trainLines, truckLines, passengerLines, isTrainWork, linesAt, vehicles, route, stationName, maxJobs, YEAR, INTERVAL, loco, polylineLength };
+  return { trainSpeed, TRACK, capOf, busLines, busInputs, busSeries, spec, stationsText, ASSEMBLY, trainLines, truckLines, passengerLines, isTrainWork, linesAt, stopLoad, stopLoadText, trackFit, trackFitText, vehicles, route, stationName, maxJobs, YEAR, INTERVAL, loco, polylineLength };
 }
