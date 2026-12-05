@@ -480,6 +480,15 @@
    "blocks": [
     "garbage truck counts at the industries"
    ]
+  },
+  {
+   "rank": 51,
+   "id": "waste.builtin_bins_trucks",
+   "item": "How a building's garbage reaches a garbage stand, and whether homes need small garbage trucks",
+   "detail": "Every building has a built-in bin of only 0.12 t; the Industrial Waste Deep-Dive says to check that all buildings are 'connected to garbage stands', or the bins overflow into pollution. Docs do not say how a building gets connected (a distance from the stand, a link you set, or along roads or footpaths), nor how many buildings one stand takes. The plan puts two big stands (156 t each) beside each microdistrict's bus stops and assumes every home, shop and hospital there is connected to one. Only small garbage trucks empty built-in bins, so if a building is not connected, its bin needs small trucks (in 1970: GZ53-m 4 t, Ifa-W50 5 t or Skd-706 RTK 6.5 t). Hospitals also need containers nearby for their hazardous waste (Waste Management guide).",
+   "blocks": [
+    "the technical services' truck list"
+   ]
   }
  ]
 }

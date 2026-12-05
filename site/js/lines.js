@@ -313,6 +313,18 @@ export function lineMaker({ D, F, V, B }) {
     return { len, longest, unknown: known.length < ts.length, limits, over: longest !== null && longest > len + 1e-9 && limits, out: longest !== null && longest > len + 1e-9 && !limits };
   }
   const trackFitText = x => !x ? "" : `${fmt1(x.len)} m station; longest train ${x.longest === null ? "unknown" : fmt1(x.longest) + " m"}${x.unknown && x.longest !== null ? " (one train's length unknown)" : ""}${x.over ? " — too long for it" : x.out ? " — sticks out (loading factor 1, no loss)" : ""}`;
-  const stationName = (d, b) => d.id === "microdistrict" && b.ref === "busstop" ? `Bus stop (${b.y === Math.max(...stops) ? "south" : "north"})` : b.name.trim();
-  return { trainSpeed, TRACK, capOf, busLines, busInputs, busSeries, spec, stationsText, ASSEMBLY, trainLines, truckLines, passengerLines, isTrainWork, linesAt, stopLoad, stopLoadText, trackFit, trackFitText, vehicles, route, stationName, maxJobs, YEAR, INTERVAL, loco, polylineLength };
+  /** A site's short name for its stops (my naming): md1 -> "MD1", east2 -> "East 2", water -> "Water", water2 -> "Water 2",
+   *  waste_transfer -> "Waste transfer". */
+  const siteLabel = id => /^md\d+$/.test(id) ? id.toUpperCase() : (s => s[0].toUpperCase() + s.slice(1))(id.replace(/_/g, " ").replace(/([a-z])(\d+)$/, "$1 $2"));
+  /** A bus stop's name (my naming): "MD1 North", "MD1 South" in a microdistrict; elsewhere the site's name, numbered west to east
+   *  (then north to south) when the site has more than one stop: "Water 1", "Water 2" — on a second site "Water 2-1". */
+  function stopName(d, inst, b) {
+    const site = siteLabel(inst);
+    if (d.id === "microdistrict") return `${site} ${b.y === Math.max(...stops) ? "South" : "North"}`;
+    const all = d.buildings.filter(x => x.ref === "busstop").sort((p, q) => p.x - q.x || p.y - q.y);
+    return all.length > 1 ? `${site}${/\d$/.test(site) ? "-" : " "}${all.indexOf(b) + 1}` : site;
+  }
+  /** Name of a station in the tables: bus stops by stopName (with the site), the rest by their building name. */
+  const stationName = (d, b, inst = d.instances[0].id) => b.ref === "busstop" ? `Bus stop ${stopName(d, inst, b)}` : b.name.trim();
+  return { trainSpeed, TRACK, capOf, busLines, busInputs, busSeries, spec, stationsText, ASSEMBLY, trainLines, truckLines, passengerLines, isTrainWork, linesAt, stopLoad, stopLoadText, trackFit, trackFitText, vehicles, route, stationName, stopName, maxJobs, YEAR, INTERVAL, loco, polylineLength };
 }

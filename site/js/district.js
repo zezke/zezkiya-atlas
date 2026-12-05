@@ -150,7 +150,7 @@ function transit() {
     if (!isStation(b.ref) || (b.ref in RAIL_STATIONS && seen.has(inst.id + b.ref))) continue;
     if (b.ref in RAIL_STATIONS) seen.add(inst.id + b.ref);
     const ls = LM.linesAt(d, inst.id, b, ALL_LINES);
-    st.push(`<tr>${isMd || id === "east_station" ? `<td>${esc(inst.id)}</td>` : ""}<td>${esc(LM.stationName(d, b))}</td><td>${ls.length ? ls.map(l => `<strong>${esc(l.name)}</strong> (${esc(LM.route(l))}): ${esc(LM.vehicles(l))}`).join("<br>") : "no line in the plan"}</td><td>${esc([LM.stopLoadText(LM.stopLoad(d, inst.id, b, ls)), LM.trackFitText(LM.trackFit(d, b, ls))].filter(x => x && x !== "—").join("; ") || "—")}</td></tr>`);
+    st.push(`<tr>${isMd || id === "east_station" ? `<td>${esc(inst.id)}</td>` : ""}<td>${esc(LM.stationName(d, b, inst.id))}</td><td>${ls.length ? ls.map(l => `<strong>${esc(l.name)}</strong> (${esc(LM.route(l))}): ${esc(LM.vehicles(l))}`).join("<br>") : "no line in the plan"}</td><td>${esc([LM.stopLoadText(LM.stopLoad(d, inst.id, b, ls)), LM.trackFitText(LM.trackFit(d, b, ls))].filter(x => x && x !== "—").join("; ") || "—")}</td></tr>`);
   }
   const lines = !mine.length ? `<p class="none">${d.totals.staff_per_shift ? (id === "heavy" ? "Workers come by train: see the stations of the heavy industry and the iron mines." : "") : "No workers here, so no bus line."}</p>` : `<p>${isMd ? `Two bus stops, on the north and south roads: every home is within walking distance of one ${factLink("walk.distance")}. The 50,000 plan's lines:` :
       `${stops === 1 ? "One bus stop at the entry" : stops + " bus stops, so every workplace is in walking distance of one; the lines call at all of them"}. Workers come from the ${esc(mine[0].town)} town (50,000 plan):`}</p>
