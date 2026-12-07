@@ -2989,7 +2989,7 @@
    "kind": "civic",
    "size": [
     700,
-    296.2
+    312.0
    ],
    "instances": [
     {
@@ -3206,6 +3206,16 @@
      "staff": 15
     },
     {
+     "ref": "technical_services_big",
+     "name": "Technical services (largest, 79.7 × 56.9 m, 15 trucks)",
+     "x": 233.5,
+     "y": 239.1,
+     "w": 79.7,
+     "h": 56.9,
+     "rot": 180,
+     "role": "technical"
+    },
+    {
      "ref": "busstop",
      "name": "Bus stop",
      "x": 12,
@@ -3218,7 +3228,7 @@
     {
      "ref": "busstop",
      "name": "Bus stop",
-     "x": 288,
+     "x": 198,
      "y": 240,
      "w": 32.0,
      "h": 20.4,
@@ -3239,7 +3249,7 @@
      "ref": "busstop",
      "name": "Bus stop",
      "x": 660,
-     "y": 52,
+     "y": 48,
      "w": 32.0,
      "h": 20.4,
      "rot": 0,
@@ -3371,11 +3381,11 @@
      "pts": [
       [
        700,
-       286.20000000000005
+       302.0
       ],
       [
        0,
-       286.20000000000005
+       302.0
       ]
      ]
     },
@@ -3388,7 +3398,7 @@
       ],
       [
        700,
-       286.20000000000005
+       302.0
       ]
      ]
     }
@@ -3429,6 +3439,15 @@
      "text": "Car dealer is optional: Population needs says car shops are not tested.",
      "facts": [
       "pop.need.shops"
+     ]
+    },
+    {
+     "text": "The main town's technical services (decision 49): its working range follows the roads (in-game reading), and from the centre 3.5 km of road reach every main-town microdistrict, food processing, water, sewage, oil and logistics. Small garbage trucks for the stands, big container trucks for the industrial buildings, which stop when their waste is not collected.",
+     "facts": [
+      "tech.range",
+      "ingame.tech_range_roads",
+      "ingame.garbage_stops_production",
+      "waste.big_truck"
      ]
     }
    ],
@@ -3498,13 +3517,13 @@
        ],
        [
         700.0,
-        62.2
+        58.2
        ]
       ],
       [
        [
         700.0,
-        62.2
+        58.2
        ],
        [
         700.0,
@@ -3545,13 +3564,23 @@
         233.1
        ],
        [
-        304.0,
+        214.0,
         233.1
        ]
       ],
       [
        [
-        304.0,
+        214.0,
+        233.1
+       ],
+       [
+        273.35,
+        233.1
+       ]
+      ],
+      [
+       [
+        273.35,
         233.1
        ],
        [
@@ -3743,13 +3772,23 @@
         233.1
        ],
        [
-        304.0,
+        214.0,
         233.1
        ]
       ],
       [
        [
-        304.0,
+        214.0,
+        233.1
+       ],
+       [
+        273.35,
+        233.1
+       ]
+      ],
+      [
+       [
+        273.35,
         233.1
        ],
        [
@@ -3844,13 +3883,13 @@
        ],
        [
         700.0,
-        62.2
+        58.2
        ]
       ],
       [
        [
         700.0,
-        62.2
+        58.2
        ],
        [
         700.0,
@@ -3911,13 +3950,23 @@
         233.1
        ],
        [
-        304.0,
+        214.0,
         233.1
        ]
       ],
       [
        [
-        304.0,
+        214.0,
+        233.1
+       ],
+       [
+        273.35,
+        233.1
+       ]
+      ],
+      [
+       [
+        273.35,
         233.1
        ],
        [
@@ -4012,13 +4061,13 @@
        ],
        [
         700.0,
-        62.2
+        58.2
        ]
       ],
       [
        [
         700.0,
-        62.2
+        58.2
        ],
        [
         700.0,
@@ -4042,7 +4091,7 @@
     }
    ],
    "totals": {
-    "buildings": 30,
+    "buildings": 31,
     "staff_per_shift": 725,
     "staff_now": 725,
     "residents": 0,
@@ -6752,22 +6801,15 @@
   },
   {
    "id": "waste_transfer",
-   "name": "Waste transfer",
+   "name": "East waste transfer",
    "kind": "waste",
    "size": [
-    200,
+    220,
     82.9
    ],
    "instances": [
     {
      "id": "waste_transfer",
-     "origin": [
-      15010,
-      17030
-     ]
-    },
-    {
-     "id": "waste_transfer2",
      "origin": [
       16230,
       8800
@@ -6784,10 +6826,7 @@
      "w": 40.0,
      "h": 31.8,
      "rot": 0,
-     "role": "collection",
-     "sites": [
-      "waste_transfer2"
-     ]
+     "role": "collection"
     },
     {
      "ref": "technical_services_big",
@@ -6809,7 +6848,7 @@
        4.0
       ],
       [
-       200,
+       220,
        4.0
       ]
      ]
@@ -6822,7 +6861,7 @@
        72.9
       ],
       [
-       200,
+       220,
        72.9
       ]
      ]
@@ -6845,48 +6884,33 @@
    "flows": [
     {
      "in": "garbage",
-     "from": "microdistrict stands"
+     "from": "the east office's trucks"
     },
     {
      "out": "garbage",
-     "to": "waste processing"
+     "to": "waste processing (trucks)"
     }
    ],
    "notes": [
     {
-     "text": "East site only: a dump with claw machine (small, 180 t), where the east office's trucks unload the mixed waste and the trucks to waste processing, 9.4 km away, load quickly (decisions 46 and 47). The main town's dump with claw is in waste processing, next to the separation. A transfer station would not do: only big container trucks can use one, and the microdistricts need small trucks.",
+     "text": "East town only (decision 49): a dump with claw machine (small, 180 t), where the east office's trucks unload the mixed waste and the trucks to waste processing, 9.4 km away, load quickly. The main town's dump with claw is in waste processing, next to the separation. Built with the first east microdistrict.",
      "facts": [
       "wiki.stand_default",
       "waste.dumps"
      ]
     },
     {
-     "text": "At least 500 m from homes: the dump holds mixed waste with biowaste, which can decay in dumps 500 m from homes without issue. The main site has only the office, which must stay within 3.5 km of every main-town microdistrict.",
+     "text": "At least 500 m from homes: the dump holds mixed waste with biowaste, which can decay in dumps 500 m from homes without issue.",
      "facts": [
-      "poll.ash_bio_dumps",
-      "tech.range"
+      "poll.ash_bio_dumps"
      ]
     },
     {
-     "text": "Technical services, the largest model: 79.7 × 56.9 m, 15 truck slots (game files; the small one is 41.5 × 42.6 m with 5). Its small garbage trucks empty the stands of every microdistrict within its working range, up to 3.5 km, into the dump with claw next to it, and take hazardous waste to the hazardous waste dump (decisions 43 and 46).",
+     "text": "A technical services here for the coal mines, which the east office south of the town cannot reach along the roads (decision 49): big container trucks for the mines.",
      "facts": [
       "tech.range",
-      "vehicle.technical_waste",
+      "ingame.tech_range_roads",
       "waste.big_truck"
-     ]
-    },
-    {
-     "text": "Two sites (decision 43): one for the main town, and one for the east town, between its homes and the coal field, so the east town, the coal mines and the heavy industry are all in range. The east site is built with the first east microdistrict.",
-     "facts": [
-      "tech.range",
-      "waste.transfer_200m"
-     ]
-    },
-    {
-     "text": "With small trucks counted without an extra truck per stop (decision 46), one office per town is enough: the second office of decision 44 is no longer needed (check waste.office_slots).",
-     "facts": [
-      "reddit.small_trucks",
-      "cargo.vehicles_formula"
      ]
     }
    ],
@@ -6894,6 +6918,7 @@
     0,
     4.0
    ],
+   "nobus": true,
    "supply": [
     {
      "kind": "water",
@@ -6919,12 +6944,138 @@
    }
   },
   {
+   "id": "east_services",
+   "name": "East technical services",
+   "kind": "waste",
+   "size": [
+    110,
+    82.9
+   ],
+   "instances": [
+    {
+     "id": "east_services",
+     "origin": [
+      16230,
+      10760
+     ],
+     "town": "east"
+    }
+   ],
+   "buildings": [
+    {
+     "ref": "technical_services_big",
+     "name": "Technical services (largest, 79.7 × 56.9 m, 15 trucks)",
+     "x": 10.0,
+     "y": 10.0,
+     "w": 79.7,
+     "h": 56.9,
+     "rot": 0,
+     "role": "technical"
+    }
+   ],
+   "roads": [
+    {
+     "surface": "asphalt road",
+     "pts": [
+      [
+       0,
+       4.0
+      ],
+      [
+       110,
+       4.0
+      ]
+     ]
+    },
+    {
+     "surface": "asphalt road",
+     "pts": [
+      [
+       0,
+       72.9
+      ],
+      [
+       110,
+       72.9
+      ]
+     ]
+    },
+    {
+     "surface": "asphalt road",
+     "pts": [
+      [
+       0,
+       4.0
+      ],
+      [
+       0,
+       72.9
+      ]
+     ]
+    }
+   ],
+   "paths": [],
+   "flows": [
+    {
+     "in": "garbage",
+     "from": "east town stands, the heavy industry and the coal mines (trucks)"
+    },
+    {
+     "out": "garbage",
+     "to": "east waste transfer"
+    }
+   ],
+   "notes": [
+    {
+     "text": "Technical services (largest, 79.7 × 56.9 m, 15 trucks): its working range follows the roads (in-game reading), and from here 3.5 km of road reach every east microdistrict, the heavy industry and the coal mines (decision 49). Built with the first east microdistrict.",
+     "facts": [
+      "tech.range",
+      "ingame.tech_range_roads"
+     ]
+    },
+    {
+     "text": "Small garbage trucks for the microdistricts' stands, big container trucks for the industrial buildings: only big trucks empty those, and a factory with nowhere to put its waste stops (decision 49).",
+     "facts": [
+      "waste.big_truck",
+      "waste.small_trucks",
+      "ingame.garbage_stops_production"
+     ]
+    }
+   ],
+   "entry": [
+    0,
+    4.0
+   ],
+   "supply": [
+    {
+     "kind": "water",
+     "segments": [],
+     "targets": 0,
+     "reached": 0,
+     "through": []
+    },
+    {
+     "kind": "sewage",
+     "segments": [],
+     "targets": 0,
+     "reached": 0,
+     "through": []
+    }
+   ],
+   "totals": {
+    "buildings": 1,
+    "staff_per_shift": 0,
+    "staff_now": 0,
+    "residents": 0
+   }
+  },
+  {
    "id": "waste",
    "name": "Waste processing",
    "kind": "waste",
    "size": [
     420,
-    163.6
+    232.5
    ],
    "instances": [
     {
@@ -6938,7 +7089,7 @@
      "id": "waste2",
      "origin": [
       16290,
-      15790
+      15842.5
      ],
      "reserve": true
     }
@@ -7071,9 +7222,19 @@
      "role": "hazard dump"
     },
     {
+     "ref": "technical_services_big",
+     "name": "Technical services (largest, 79.7 × 56.9 m, 15 trucks)",
+     "x": 10.0,
+     "y": 159.6,
+     "w": 79.7,
+     "h": 56.9,
+     "rot": 0,
+     "role": "technical"
+    },
+    {
      "ref": "busstop",
      "name": "Bus stop",
-     "x": 384,
+     "x": 366,
      "y": 88,
      "w": 32.0,
      "h": 20.4,
@@ -7176,11 +7337,24 @@
      "pts": [
       [
        0,
+       222.5
+      ],
+      [
+       420,
+       222.5
+      ]
+     ]
+    },
+    {
+     "surface": "asphalt road",
+     "pts": [
+      [
+       0,
        4.0
       ],
       [
        0,
-       153.6
+       222.5
       ]
      ]
     }
@@ -7248,6 +7422,14 @@
      "facts": [
       "gamefiles.customs_goods",
       "waste.separation_general_pct"
+     ]
+    },
+    {
+     "text": "A technical services for the workplaces east of the main town (waste processing, building materials, light industry, airport), which the centre's office cannot reach along the roads (decision 49): big container trucks for the industrial buildings.",
+     "facts": [
+      "tech.range",
+      "ingame.tech_range_roads",
+      "waste.big_truck"
      ]
     },
     {
@@ -7623,7 +7805,7 @@
      "m": 72.6
     }
    ],
-   "bus_m": 477.6,
+   "bus_m": 459.6,
    "supply": [
     {
      "kind": "hv",
@@ -7949,7 +8131,7 @@
     }
    ],
    "totals": {
-    "buildings": 18,
+    "buildings": 19,
     "staff_per_shift": 190,
     "staff_now": 190,
     "residents": 0
@@ -17497,24 +17679,6 @@
     ]
    },
    {
-    "from": "airport",
-    "to": "waste_transfer",
-    "pts": [
-     [
-      15300,
-      16604.0
-     ],
-     [
-      15010,
-      16604.0
-     ],
-     [
-      15010,
-      17034.0
-     ]
-    ]
-   },
-   {
     "from": "food",
     "to": "oil",
     "pts": [
@@ -17681,6 +17845,28 @@
     ]
    },
    {
+    "from": "east2",
+    "to": "east_services",
+    "pts": [
+     [
+      16330,
+      10640
+     ],
+     [
+      16330,
+      10760
+     ],
+     [
+      16230,
+      10760
+     ],
+     [
+      16230,
+      10764.0
+     ]
+    ]
+   },
+   {
     "from": "east1",
     "to": "east3",
     "pts": [
@@ -17768,7 +17954,7 @@
    },
    {
     "from": "east4",
-    "to": "waste_transfer2",
+    "to": "waste_transfer",
     "pts": [
      [
       16330,
@@ -17789,7 +17975,7 @@
     ]
    },
    {
-    "from": "waste_transfer2",
+    "from": "waste_transfer",
     "to": "coal",
     "pts": [
      [
@@ -17915,20 +18101,6 @@
     ]
    },
    {
-    "from": "waste",
-    "to": "waste2",
-    "pts": [
-     [
-      16290,
-      15594.0
-     ],
-     [
-      16290,
-      15794.0
-     ]
-    ]
-   },
-   {
     "from": "oilfield",
     "to": "oilfield2",
     "pts": [
@@ -17953,6 +18125,20 @@
      [
       15110,
       15324.0
+     ]
+    ]
+   },
+   {
+    "from": "waste",
+    "to": "waste2",
+    "pts": [
+     [
+      16290,
+      15594.0
+     ],
+     [
+      16290,
+      15846.5
      ]
     ]
    },
@@ -18489,11 +18675,11 @@
      ],
      [
       11450,
-      15716.2
+      15420
      ],
      [
       12700,
-      15716.2
+      15420
      ],
      [
       12700,
@@ -19131,20 +19317,6 @@
     ]
    },
    {
-    "from": "waste",
-    "to": "waste2",
-    "pts": [
-     [
-      16290,
-      15594.0
-     ],
-     [
-      16290,
-      15794.0
-     ]
-    ]
-   },
-   {
     "from": "oilfield",
     "to": "oilfield2",
     "pts": [
@@ -19169,6 +19341,20 @@
      [
       15110,
       15324.0
+     ]
+    ]
+   },
+   {
+    "from": "waste",
+    "to": "waste2",
+    "pts": [
+     [
+      16290,
+      15594.0
+     ],
+     [
+      16290,
+      15846.5
      ]
     ]
    },
@@ -19518,7 +19704,7 @@
     "pts": [
      [
       16290,
-      15794.0
+      15846.5
      ],
      [
       16290,
@@ -19971,20 +20157,6 @@
     ]
    },
    {
-    "from": "waste",
-    "to": "waste2",
-    "pts": [
-     [
-      16290,
-      15594.0
-     ],
-     [
-      16290,
-      15794.0
-     ]
-    ]
-   },
-   {
     "from": "materials",
     "to": "materials2",
     "pts": [
@@ -19995,6 +20167,20 @@
      [
       15110,
       15324.0
+     ]
+    ]
+   },
+   {
+    "from": "waste",
+    "to": "waste2",
+    "pts": [
+     [
+      16290,
+      15594.0
+     ],
+     [
+      16290,
+      15846.5
      ]
     ]
    },
@@ -20735,20 +20921,6 @@
     ]
    },
    {
-    "from": "waste",
-    "to": "waste2",
-    "pts": [
-     [
-      16290,
-      15594.0
-     ],
-     [
-      16290,
-      15794.0
-     ]
-    ]
-   },
-   {
     "from": "materials",
     "to": "materials2",
     "pts": [
@@ -20759,6 +20931,20 @@
      [
       15110,
       15324.0
+     ]
+    ]
+   },
+   {
+    "from": "waste",
+    "to": "waste2",
+    "pts": [
+     [
+      16290,
+      15594.0
+     ],
+     [
+      16290,
+      15846.5
      ]
     ]
    },
@@ -21703,6 +21889,20 @@
    {
     "kind": "road",
     "pt": [
+     16330.0,
+     10680.0
+    ],
+    "tracks": [
+     "passenger heavy",
+     "road east2–east_services"
+    ],
+    "ways": 4,
+    "near": "east1",
+    "id": "R4"
+   },
+   {
+    "kind": "road",
+    "pt": [
      16750.0,
      10680.0
     ],
@@ -21712,7 +21912,7 @@
     ],
     "ways": 4,
     "near": "east2",
-    "id": "R4"
+    "id": "R5"
    },
    {
     "kind": "road",
@@ -21726,7 +21926,7 @@
     ],
     "ways": 4,
     "near": "reserve5",
-    "id": "R5"
+    "id": "R6"
    },
    {
     "kind": "road",
@@ -21740,7 +21940,7 @@
     ],
     "ways": 4,
     "near": "heavy_station",
-    "id": "R6"
+    "id": "R7"
    },
    {
     "kind": "road",
@@ -21754,7 +21954,7 @@
     ],
     "ways": 4,
     "near": "heavy",
-    "id": "R7"
+    "id": "R8"
    },
    {
     "kind": "road",
@@ -21768,7 +21968,7 @@
     ],
     "ways": 4,
     "near": "heavy",
-    "id": "R8"
+    "id": "R9"
    },
    {
     "kind": "road",
@@ -21782,7 +21982,7 @@
     ],
     "ways": 4,
     "near": "heavy_station2",
-    "id": "R9"
+    "id": "R10"
    },
    {
     "kind": "road",
@@ -21796,7 +21996,7 @@
     ],
     "ways": 4,
     "near": "oilfield",
-    "id": "R10"
+    "id": "R11"
    },
    {
     "kind": "road",
@@ -21810,7 +22010,7 @@
     ],
     "ways": 4,
     "near": "supply",
-    "id": "R11"
+    "id": "R12"
    },
    {
     "kind": "road",
@@ -21824,7 +22024,7 @@
     ],
     "ways": 4,
     "near": "supply",
-    "id": "R12"
+    "id": "R13"
    },
    {
     "kind": "road",
@@ -21838,7 +22038,7 @@
     ],
     "ways": 4,
     "near": "supply",
-    "id": "R13"
+    "id": "R14"
    },
    {
     "kind": "road",
@@ -21852,7 +22052,7 @@
     ],
     "ways": 4,
     "near": "md1",
-    "id": "R14"
+    "id": "R15"
    },
    {
     "kind": "road",
@@ -21866,7 +22066,7 @@
     ],
     "ways": 4,
     "near": "centre2",
-    "id": "R15"
+    "id": "R16"
    },
    {
     "kind": "road",
@@ -21880,20 +22080,6 @@
     ],
     "ways": 4,
     "near": "materials2",
-    "id": "R16"
-   },
-   {
-    "kind": "road",
-    "pt": [
-     12000.0,
-     15716.2
-    ],
-    "tracks": [
-     "logistics–heavy",
-     "road md1–oil"
-    ],
-    "ways": 4,
-    "near": "centre2",
     "id": "R17"
    },
    {
@@ -28149,7 +28335,7 @@
     "x": 12000,
     "y": 15000,
     "w": 700,
-    "h": 296.2
+    "h": 312.0
    },
    "town": null,
    "port": [
@@ -28168,7 +28354,7 @@
     "x": 12000,
     "y": 15420,
     "w": 700,
-    "h": 296.2
+    "h": 312.0
    },
    "town": null,
    "reserve": true,
@@ -28336,38 +28522,38 @@
    "id": "waste_transfer",
    "district": "waste_transfer",
    "pt": [
-    15010,
-    17034.0
-   ],
-   "rect": {
-    "x": 15010,
-    "y": 17030,
-    "w": 200,
-    "h": 82.9
-   },
-   "town": null,
-   "port": [
-    15010,
-    17034.0
-   ]
-  },
-  {
-   "id": "waste_transfer2",
-   "district": "waste_transfer",
-   "pt": [
     16230,
     8804.0
    ],
    "rect": {
     "x": 16230,
     "y": 8800,
-    "w": 200,
+    "w": 220,
     "h": 82.9
    },
    "town": "east",
    "port": [
     16230,
     8804.0
+   ]
+  },
+  {
+   "id": "east_services",
+   "district": "east_services",
+   "pt": [
+    16230,
+    10764.0
+   ],
+   "rect": {
+    "x": 16230,
+    "y": 10760,
+    "w": 110,
+    "h": 82.9
+   },
+   "town": "east",
+   "port": [
+    16230,
+    10764.0
    ]
   },
   {
@@ -28381,7 +28567,7 @@
     "x": 16290,
     "y": 15590,
     "w": 420,
-    "h": 163.6
+    "h": 232.5
    },
    "town": null,
    "port": [
@@ -28394,19 +28580,19 @@
    "district": "waste",
    "pt": [
     16290,
-    15794.0
+    15846.5
    ],
    "rect": {
     "x": 16290,
-    "y": 15790,
+    "y": 15842.5,
     "w": 420,
-    "h": 163.6
+    "h": 232.5
    },
    "town": null,
    "reserve": true,
    "port": [
     16290,
-    15794.0
+    15846.5
    ]
   },
   {
@@ -29490,6 +29676,22 @@
    "district": "waste_transfer"
   },
   {
+   "id": "overlap.east_services",
+   "rule": "no overlapping footprints; every building inside its district",
+   "facts": [],
+   "status": "pass",
+   "detail": "0 overlaps, 0 outside",
+   "district": "east_services"
+  },
+  {
+   "id": "crossing.east_services",
+   "rule": "no road or footpath through a building",
+   "facts": [],
+   "status": "pass",
+   "detail": "0 buildings crossed",
+   "district": "east_services"
+  },
+  {
    "id": "overlap.waste",
    "rule": "no overlapping footprints; every building inside its district",
    "facts": [],
@@ -29809,7 +30011,7 @@
     "walk.distance"
    ],
    "status": "pass",
-   "detail": "13 workplaces, 5 stops, worst 327 m",
+   "detail": "13 workplaces, 5 stops, worst 331 m",
    "district": "centre"
   },
   {
@@ -31673,17 +31875,7 @@
     "poll.ash_bio_dumps"
    ],
    "status": "pass",
-   "detail": "1 on site waste_transfer, the closest 507 m from a home",
-   "district": "waste_transfer"
-  },
-  {
-   "id": "standoff.waste_transfer2.waste_storage_crane_small",
-   "rule": "Dump with claw machine (small) at least 500 m from homes",
-   "facts": [
-    "poll.ash_bio_dumps"
-   ],
-   "status": "pass",
-   "detail": "1 on site waste_transfer2, the closest 609 m from a home",
+   "detail": "1 on site waste_transfer, the closest 609 m from a home",
    "district": "waste_transfer"
   },
   {
@@ -31733,7 +31925,7 @@
     "poll.ash_bio_dumps"
    ],
    "status": "pass",
-   "detail": "1 on site waste2, the closest 1591 m from a home",
+   "detail": "1 on site waste2, the closest 1594 m from a home",
    "district": "waste"
   },
   {
@@ -31743,7 +31935,7 @@
     "poll.ash_bio_dumps"
    ],
    "status": "pass",
-   "detail": "3 on site waste2, the closest 1553 m from a home",
+   "detail": "3 on site waste2, the closest 1558 m from a home",
    "district": "waste"
   },
   {
@@ -31753,7 +31945,7 @@
     "poll.standoff.1800"
    ],
    "status": "pass",
-   "detail": "1 on site waste2, the closest 1858 m from a home",
+   "detail": "1 on site waste2, the closest 1861 m from a home",
    "district": "waste"
   },
   {
@@ -31763,7 +31955,7 @@
     "poll.hazard_incinerator"
    ],
    "status": "pass",
-   "detail": "1 on site waste2, the closest 1880 m from a home",
+   "detail": "1 on site waste2, the closest 1885 m from a home",
    "district": "waste"
   },
   {
@@ -32137,25 +32329,26 @@
   },
   {
    "id": "waste.collection",
-   "rule": "every microdistrict is within 3.5 km of a technical services building (its garbage trucks' working range)",
+   "rule": "every microdistrict within 3.5 km of road of a technical services building (its garbage trucks' working range)",
    "facts": [
     "tech.range",
-    "vehicle.technical_waste"
+    "ingame.tech_range_roads"
    ],
    "status": "pass",
-   "detail": "2 technical services; all microdistricts in range",
-   "district": "waste_transfer"
+   "detail": "4 technical services (centre, waste_transfer, east_services, waste); all microdistricts in range",
+   "district": "centre"
   },
   {
    "id": "waste.collection_work",
-   "rule": "workplaces within 3.5 km of a technical services building (their garbage is not counted yet)",
+   "rule": "every workplace within 3.5 km of road of a technical services building (factories stop when their waste is not collected)",
    "facts": [
     "tech.range",
-    "vehicle.technical_waste"
+    "ingame.tech_range_roads",
+    "ingame.garbage_stops_production"
    ],
-   "status": "unknown",
-   "detail": "out of range: centre 3.7 km, sewage 3.7 km, food 4.4 km, oil 4.5 km; how workplace garbage reaches a truck is not modelled (missing data)",
-   "district": "waste_transfer"
+   "status": "pass",
+   "detail": "all workplaces in range",
+   "district": "centre"
   },
   {
    "id": "waste.office_slots",
@@ -32167,7 +32360,7 @@
    ],
    "status": "pass",
    "detail": "one office is enough; 7 trucks at 7 main-town microdistricts",
-   "district": "waste_transfer"
+   "district": "centre"
   },
   {
    "id": "waste.stand_walk",

@@ -1002,18 +1002,22 @@ COAL = [("coal_mine", 2, "coal"), ("coal_processing", N_COAL_PROC, "coal")]
 md_staff = sum(b.get("staff", 0) for b in md["buildings"])
 MD_WORKERS = MD_RESIDENTS / POP_PER_1000_WORKERS
 CITY_E = 0                                      # set once the main town's size is known (origins below are offsets from it)
-CITY_E_DEP = {"waste_transfer": 250, "waste": 1530, "materials": 350, "light": 540, "airport": 540}
+CITY_E_DEP = {"waste": 1530, "materials": 350, "light": 540, "airport": 540}
 WASTE_X = CITY_E + 1530
 
 DIST.append(district("centre", "Town centre", "civic", [
     ("cwc/rail_station_passenger_big", 1, "transit"), ("cwc/BusStationLarge", 1, "transit"), ("bus_endstation_big", 1, "transit"),
     ("road_depo_big", 1, "transit"), ("university_technical", 1, "education"), ("university_medical", 1, "education"),
-    ("university_soviet_v2", 1, "party"), (SPOL, N_SPOL, "secret_police"), ("cardealer", 1, "car_shop (optional)")], 700, [12000, 15000],
+    ("university_soviet_v2", 1, "party"), (SPOL, N_SPOL, "secret_police"), ("cardealer", 1, "car_shop (optional)"), ("technical_services_big", 1, "technical")], 700, [12000, 15000],
     [{"in": "workers and students", "from": "microdistricts (footpaths, buses)"}, {"out": "highly educated workers", "to": "hospitals, universities"}],
     [{"text": "Main passenger station and bus depot; the city is built around it.", "facts": ["city.transit_first"]},
      {"text": "Universities for highly educated workers (only universities with simple education).", "facts": ["city.university", "ingame.education_simple_rule"]},
      {"text": f"Party headquarters (a Soviet-type university in the game files) and {N_SPOL} secret police buildings: 7 police per 1,000 workers, 30 per building.", "facts": ["pop.need.secret_police", "ingame.secret_police"]},
-     {"text": "Car dealer is optional: Population needs says car shops are not tested.", "facts": ["pop.need.shops"]}]))
+     {"text": "Car dealer is optional: Population needs says car shops are not tested.", "facts": ["pop.need.shops"]},
+     {"text": "The main town's technical services (decision 49): its working range follows the roads (in-game reading), and from the centre 3.5 km of road reach every main-town microdistrict, food processing, water, sewage, oil and logistics. Small garbage trucks for the stands, big container trucks for the industrial buildings, which stop when their waste is not collected.", "facts": ["tech.range", "ingame.tech_range_roads", "ingame.garbage_stops_production", "waste.big_truck"]}]))
+for _b in DIST[-1]["buildings"]:
+    if _b["ref"] == "technical_services_big":
+        _b["name"] = f"Technical services (largest, {BLD['technical_services_big']['size']['width_x']:g} × {BLD['technical_services_big']['size']['length_z']:g} m, {tag('technical_services_big', '$WORKING_VEHICLES_NEEDED')} trucks)"
 
 DIST.append(district("logistics", "Customs and logistics (Somhasca)", "logistics", [
     ("distribution_office_medium", 1, "distribution"),
@@ -1068,28 +1072,27 @@ DIST.append(district("sewage_outlet", "Sewage outlet", "utility", [("sewage_disc
 TECH, TECH2 = "technical_services_big", "technical_services"      # the largest office on every site; a second, mid-size one in the main town
 _tw, _th = (BLD[TECH]["size"]["width_x"], BLD[TECH]["size"]["length_z"])
 _tw2, _th2 = (BLD[TECH2]["size"]["width_x"], BLD[TECH2]["size"]["length_z"])
-DIST.append(district("waste_transfer", "Waste transfer", "waste", [
-    ("waste_storage_crane_small", 1, "collection"), (TECH, 1, "technical")], 200, [CITY_E + 250, 17030],
-    [{"in": "garbage", "from": "microdistrict stands"}, {"out": "garbage", "to": "waste processing"}],
-    [{"text": "East site only: a dump with claw machine (small, 180 t), where the east office's trucks unload the mixed waste and the trucks to waste processing, 9.4 km away, load quickly (decisions 46 and 47). The main town's dump with claw is in waste processing, next to the separation. A transfer station would not do: only big container trucks can use one, and the microdistricts need small trucks.", "facts": ["wiki.stand_default", "waste.dumps"]},
-     {"text": "At least 500 m from homes: the dump holds mixed waste with biowaste, which can decay in dumps 500 m from homes without issue. The main site has only the office, which must stay within 3.5 km of every main-town microdistrict.", "facts": ["poll.ash_bio_dumps", "tech.range"]},
-     {"text": f"Technical services, the largest model: {_tw:g} × {_th:g} m, {tag(TECH, '$WORKING_VEHICLES_NEEDED')} truck slots (game files; the small one is 41.5 × 42.6 m with 5). Its small garbage trucks empty the stands of every microdistrict within its working range, up to 3.5 km, into the dump with claw next to it, and take hazardous waste to the hazardous waste dump (decisions 43 and 46).", "facts": ["tech.range", "vehicle.technical_waste", "waste.big_truck"]},
-     {"text": "Two sites (decision 43): one for the main town, and one for the east town, between its homes and the coal field, so the east town, the coal mines and the heavy industry are all in range. The east site is built with the first east microdistrict.", "facts": ["tech.range", "waste.transfer_200m"]},
-     {"text": "With small trucks counted without an extra truck per stop (decision 46), one office per town is enough: the second office of decision 44 is no longer needed (check waste.office_slots).", "facts": ["reddit.small_trucks", "cargo.vehicles_formula"]}]))
-DIST[-1]["instances"].append({"id": "waste_transfer2", "origin": [16230, 8800], "town": "east"})
-for _b in DIST[-1]["buildings"]:
-    if _b["ref"] == "waste_storage_crane_small":
-        _b["sites"] = ["waste_transfer2"]          # decision 47: the main town's dump with claw is in waste processing
-for _b in DIST[-1]["buildings"]:          # the office's model is named like the others in the game: show which one, and its size
-    if _b["ref"] == TECH:
-        _b["name"] = f"Technical services (largest, {_tw:g} × {_th:g} m, {tag(TECH, '$WORKING_VEHICLES_NEEDED')} trucks)"
-    if _b["ref"] == TECH2:
-        _b["name"] = f"Technical services (second, {_tw2:g} × {_th2:g} m, {tag(TECH2, '$WORKING_VEHICLES_NEEDED')} trucks)"
+_tname = f"Technical services (largest, {_tw:g} × {_th:g} m, {tag(TECH, '$WORKING_VEHICLES_NEEDED')} trucks)"
+DIST.append(district("waste_transfer", "East waste transfer", "waste", [("waste_storage_crane_small", 1, "collection"), (TECH, 1, "technical")], 220, [16230, 8800],
+    [{"in": "garbage", "from": "the east office's trucks"}, {"out": "garbage", "to": "waste processing (trucks)"}],
+    [{"text": "East town only (decision 49): a dump with claw machine (small, 180 t), where the east office's trucks unload the mixed waste and the trucks to waste processing, 9.4 km away, load quickly. The main town's dump with claw is in waste processing, next to the separation. Built with the first east microdistrict.", "facts": ["wiki.stand_default", "waste.dumps"]},
+     {"text": "At least 500 m from homes: the dump holds mixed waste with biowaste, which can decay in dumps 500 m from homes without issue.", "facts": ["poll.ash_bio_dumps"]},
+     {"text": "A technical services here for the coal mines, which the east office south of the town cannot reach along the roads (decision 49): big container trucks for the mines.", "facts": ["tech.range", "ingame.tech_range_roads", "waste.big_truck"]}], nobus=True))
+DIST[-1]["instances"][0]["town"] = "east"
+DIST.append(district("east_services", "East technical services", "waste", [(TECH, 1, "technical")], 110, [16230, 10760],
+    [{"in": "garbage", "from": "east town stands, the heavy industry and the coal mines (trucks)"}, {"out": "garbage", "to": "east waste transfer"}],
+    [{"text": f"{_tname}: its working range follows the roads (in-game reading), and from here 3.5 km of road reach every east microdistrict, the heavy industry and the coal mines (decision 49). Built with the first east microdistrict.", "facts": ["tech.range", "ingame.tech_range_roads"]},
+     {"text": "Small garbage trucks for the microdistricts' stands, big container trucks for the industrial buildings: only big trucks empty those, and a factory with nowhere to put its waste stops (decision 49).", "facts": ["waste.big_truck", "waste.small_trucks", "ingame.garbage_stops_production"]}]))
+DIST[-1]["instances"][0]["town"] = "east"
+for _d in DIST:
+    for _b in _d["buildings"]:
+        if _b["ref"] == TECH:
+            _b["name"] = _tname
 
 DIST.append(district("waste", "Waste processing", "waste", [
     ("waste_storage_crane_small", 1, "collection"), ("waste_generalseparation", 2, "separation"), ("waste_storage_basic_big", 1, "residual dump"), ("incinerator_big", 1, "incinerator"),
     ("waste_storage_basic_big", 2, "ash dump"), ("waste_plasticrecycling", 1, "recycling"), ("waste_steelrecycling", 1, "recycling"), ("waste_gravelrecycling", 1, "recycling"),
-    ("waste_storage_basic_small", 1, "hazard dump")], 420, [WASTE_X, 15590],
+    ("waste_storage_basic_small", 1, "hazard dump"), ("technical_services_big", 1, "technical")], 420, [WASTE_X, 15590],
     [{"in": "mixed waste", "from": "main town: technical services' trucks, into the dump with claw here; east town: trucks from its dump with claw"}, {"in": "hazardous waste", "from": "technical services (trucks)"},
      {"out": "gravel, steel, plastics", "to": "industry"}, {"out": "ash", "to": "ash dumps"}, {"out": "aluminium scrap", "to": "Somhasca customs (export)"}],
     [{"text": "Separation and an incinerator: waste has to go somewhere, and they also count towards Nature Lover and Waste Incinerator.", "facts": ["ach.nature_lover", "ach.waste_incinerator"]},
@@ -1098,7 +1101,11 @@ DIST.append(district("waste", "Waste processing", "waste", [
      {"text": "Dump with claw machine (small, 180 t), built with the first microdistrict: the main town's office trucks unload the mixed waste here, and a factory connection takes it into the general separation once that is built (decision 47). Until then it holds about 210 days of one microdistrict's garbage (180 t ÷ 0.84 t a day).", "facts": ["waste.dumps", "pop.waste.all"]},
      {"text": "Factory connections (decisions 46 and 47): dump with claw → general separation → residual dump → incinerator → ash dumps; separation → gravel recycling (construction waste), steel recycling (metal scrap) and plastic recycling (plastic waste). Between separation and a dump the connection must be one-way.", "facts": ["wiki.stand_default"]},
      {"text": "Aluminium scrap has no use in the plan: a dumper truck takes it from separation to Somhasca, which takes aggregates, when its 20 t store fills. How much the city's waste holds is not in docs/.", "facts": ["gamefiles.customs_goods", "waste.separation_general_pct"]},
+     {"text": "A technical services for the workplaces east of the main town (waste processing, building materials, light industry, airport), which the centre's office cannot reach along the roads (decision 49): big container trucks for the industrial buildings.", "facts": ["tech.range", "ingame.tech_range_roads", "waste.big_truck"]},
      {"text": "Separating needs research: Waste Processing and Disposal, then Waste Separation, at the technical university. Until it is done, send the mixed waste to the incinerator instead (the line to the residual dump).", "facts": ["research.buildings"]}]))
+for _b in DIST[-1]["buildings"]:
+    if _b["ref"] == TECH:
+        _b["name"] = _tname
 DIST[-1]["links"] = []
 add_links(DIST[-1], [("waste_storage_crane_small", "waste_generalseparation", "direct"), ("waste_generalseparation", "waste_storage_basic_big|residual dump", "direct", {"cap": 2}), ("waste_storage_basic_big|residual dump", "incinerator_big", "direct"),
                      ("waste_storage_basic_big|ash dump", "incinerator_big", "direct", {"cap": 2}), ("waste_generalseparation", "waste_gravelrecycling", "direct", {"cap": 2}),
@@ -1351,7 +1358,7 @@ for d in DIST:
 
 
 # second sites for populations above the plan, up to 100,000: offset (dx, dy) from the first site
-SECOND = {"sewage_outlet": (20, -160), "centre": (0, 420), "water": (0, -400), "sewage": (0, -300), "waste": (0, 200), "food": (0, None), "farmland": (0, "above"),
+SECOND = {"sewage_outlet": (20, -160), "centre": (0, 420), "water": (0, -400), "sewage": (0, -300), "waste": (0, None), "food": (0, None), "farmland": (0, "above"),
           "materials": (0, 220), "oil": (0, 340), "oilfield": (0, None), "light": (0, 330), "heavy": (1080, 1250), "heavy_station": (1080, 1250), "mine_station": (1080, 1250), "coal": (0, -300)}
 for d in DIST:
     if d["id"] in SECOND:
@@ -2127,12 +2134,13 @@ gap = max(rect_gap(NODE[i["id"]]["rect"], town_rect["main"]) for i in E2["instan
 check("waste.local", "waste handled locally, within 2 km", ["waste.local_2km"], "pass" if gap <= 2000 else "fail",
       f"waste processing {gap:.0f} m from the main town (the incinerator must also be 1,800 m from homes)", "waste")
 
-# 10b. garbage collection: every site in the 50,000 plan where people live or work lies within the working range of a technical
-# services building (tech.range, at most 3.5 km), taken as a straight line to the site's farthest corner (my assumption: whether
-# the range is straight or along roads is not in docs/)
+# 10b. garbage collection: every site where people live or work lies within the working range of a technical services building
+# (tech.range, at most 3.5 km), measured along the roads (in-game reading ingame.tech_range_roads, decision 49): road from the office's
+# site to the site's entry, plus the farthest corner of the site from its entry (along the axes, a bound)
 TECH_RANGE = fv("tech.range", "max")
-_offices = [(NODE[i["id"]]["rect"]["x"] + b["x"] + b["w"] / 2, NODE[i["id"]]["rect"]["y"] + b["y"] + b["h"] / 2)
-            for d in DIST for i in d["instances"] if not i.get("reserve") for b in d["buildings"] if b["ref"] in ("technical_services_small", "technical_services", "technical_services_big")]
+_rgr = road_m(NET["road"])
+_osites = [i["id"] for d in DIST for i in d["instances"] if not i.get("reserve") for b in d["buildings"] if b["ref"] in ("technical_services_small", "technical_services", "technical_services_big")]
+_offices = _osites
 _out = {"home": [], "work": []}
 for d in DIST:
     if not any(b.get("staff") or b.get("residents") for b in d["buildings"]):
@@ -2140,16 +2148,17 @@ for d in DIST:
     for i in d["instances"]:
         if i.get("reserve") or i["id"] not in NODE:
             continue
-        r = NODE[i["id"]]["rect"]
-        far = min(max(math.dist(o, c) for c in [(r["x"], r["y"]), (r["x"] + r["w"], r["y"]), (r["x"], r["y"] + r["h"]), (r["x"] + r["w"], r["y"] + r["h"])]) for o in _offices) if _offices else math.inf
+        r, (px, py) = NODE[i["id"]]["rect"], NODE[i["id"]]["port"]
+        inner = max(abs(cx - px) + abs(cy - py) for cx in (r["x"], r["x"] + r["w"]) for cy in (r["y"], r["y"] + r["h"]))
+        far = min((0 if o == i["id"] else along(_rgr, o, i["id"])) for o in _osites) + inner if _osites else math.inf
         if far > TECH_RANGE:
             _out["home" if d["id"] == "microdistrict" else "work"].append(f"{i['id']} {far / 1000:.1f} km")
-check("waste.collection", f"every microdistrict is within {TECH_RANGE / 1000:g} km of a technical services building (its garbage trucks' working range)",
-      ["tech.range", "vehicle.technical_waste"], "pass" if not _out["home"] else "fail",
-      f"{len(_offices)} technical services; out of range: " + ", ".join(_out["home"]) if _out["home"] else f"{len(_offices)} technical services; all microdistricts in range", "waste_transfer")
-check("waste.collection_work", f"workplaces within {TECH_RANGE / 1000:g} km of a technical services building (their garbage is not counted yet)",
-      ["tech.range", "vehicle.technical_waste"], "pass" if not _out["work"] else "unknown",
-      ("out of range: " + ", ".join(_out["work"]) + "; how workplace garbage reaches a truck is not modelled (missing data)") if _out["work"] else "all workplaces in range", "waste_transfer")
+check("waste.collection", f"every microdistrict within {TECH_RANGE / 1000:g} km of road of a technical services building (its garbage trucks' working range)",
+      ["tech.range", "ingame.tech_range_roads"], "pass" if not _out["home"] else "fail",
+      f"{len(_osites)} technical services; out of range: " + ", ".join(_out["home"]) if _out["home"] else f"{len(_osites)} technical services ({', '.join(_osites)}); all microdistricts in range", "centre")
+check("waste.collection_work", f"every workplace within {TECH_RANGE / 1000:g} km of road of a technical services building (factories stop when their waste is not collected)",
+      ["tech.range", "ingame.tech_range_roads", "ingame.garbage_stops_production"], "pass" if not _out["work"] else "fail",
+      ("out of range: " + ", ".join(_out["work"])) if _out["work"] else "all workplaces in range", "centre")
 
 # 10c. a second technical services in the main town (decision 44) from the number of main-town microdistricts at which its garbage
 # trucks outgrow the first office's slots. Trucks as on the overview (lines.js): N = 60 x T x D / (S x C), rounded up
@@ -2174,7 +2183,7 @@ for k in range(1, len(_main) + 1):
         break
 check("waste.office_slots", f"the main town's garbage trucks fit its technical services ({_slots} slots, + {tag(TECH2, '$WORKING_VEHICLES_NEEDED')} with the second)",
       ["cargo.vehicles_formula", "reddit.small_trucks", "pop.waste.all"], "pass" if _n <= _slots + tag(TECH2, "$WORKING_VEHICLES_NEEDED") else "fail",
-      (f"second office from main-town microdistrict {_WT['office2_from']}; " if _WT["office2_from"] else "one office is enough; ") + f"{_n} trucks at {k} main-town microdistricts", "waste_transfer")
+      (f"second office from main-town microdistrict {_WT['office2_from']}; " if _WT["office2_from"] else "one office is enough; ") + f"{_n} trucks at {k} main-town microdistricts", "centre")
 
 # 10d. garbage stands within the workers' walk (wiki.stand_walk, about 125 m on a gravel footpath): every building in a
 # microdistrict where people live or work, along the footpaths and roads, from its nearest path point to a stand's

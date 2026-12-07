@@ -158,6 +158,8 @@ export function lineMaker({ D, F, V, B }) {
   const TRUCK = { gravel: best("RESOURCE_TRANSPORT_GRAVEL"), covered: best("RESOURCE_TRANSPORT_COVERED"), open: best("RESOURCE_TRANSPORT_OPEN"), cooler: best("RESOURCE_TRANSPORT_COOLER"), oil: best("RESOURCE_TRANSPORT_OIL") };
   // garbage: big garbage container trucks, the only ones that empty the big (industrial) stands and load quickly at a transfer station
   // (waste.big_truck, waste.stand_compare, evid.industry_stands_residential); the rouble model of the start year that moves the most
+  TRUCK.garbageBig = V.vehicles.filter(x => "$SKILL_WASTE_CONTAINER_BIG" in x.tags && x.tags["$COST_RUB"] && onSaleAtStart(YEAR, tag(x, "$AVAILABLE")[0], tag(x, "$AVAILABLE")[1]))
+    .sort((a, b) => tag(b, "$MOVEMENT_SPEED")[0] * tag(b, "$RESOURCE_CAPACITY")[0] - tag(a, "$MOVEMENT_SPEED")[0] * tag(a, "$RESOURCE_CAPACITY")[0])[0];
   TRUCK.garbage = V.vehicles.filter(x => "$SKILL_WASTE_CONTAINER_SMALL" in x.tags && x.tags["$COST_RUB"] && onSaleAtStart(YEAR, tag(x, "$AVAILABLE")[0], tag(x, "$AVAILABLE")[1]))
     .sort((a, b) => tag(b, "$MOVEMENT_SPEED")[0] * tag(b, "$RESOURCE_CAPACITY")[0] - tag(a, "$MOVEMENT_SPEED")[0] * tag(a, "$RESOURCE_CAPACITY")[0])[0];
   const dumper = TRUCK.gravel, covered = TRUCK.covered;
@@ -247,7 +249,7 @@ export function lineMaker({ D, F, V, B }) {
     // Tonnes a day: pop.waste.all per 1,000 workers. Office trucks: formula + 1 spare, no extra truck per stop (reddit.small_trucks).
     if (ctx.workers > 0 && ctx.mds?.length) {
       const sep = countOf("waste_generalseparation") + countOf("incinerator_big");
-      [["main", "waste_transfer", 1], ["east", "waste_transfer2", 2]].forEach(([town, site, k]) => {
+      [["main", "waste_transfer", 1], ["east", "waste_transfer", 2]].forEach(([town, site, k]) => {
         const mine = ctx.mds.filter(m => (nodes.get(m)?.town || "main") === town);
         if (!mine.length) return;
         const share = mine.length / ctx.mds.length;
@@ -258,6 +260,31 @@ export function lineMaker({ D, F, V, B }) {
         const m = legs.length ? legs.reduce((a, b) => a + b, 0) / legs.length : null;
         add(`TRUCK GARBAGE ${k}`, "garbage", "waste", "garbage", `${town} town microdistricts`, to, all, m, town === "main" ? { microdistrict: "containerstand_big_pede", waste: ["waste_storage_crane_small", null] } : { microdistrict: "containerstand_big_pede", waste_transfer: ["waste_storage_crane_small", "technical_services_big"] }, 1);
         if (sep && town === "east") add(`TRUCK WASTE ${k}`, "mixed waste", "waste", "garbage", site, "waste", all - hazard, road(site, "waste"), { waste_transfer: "waste_storage_crane_small", waste: ["waste_generalseparation"] }, 2);
+      });
+      // industrial buildings (decision 49): only big container trucks empty them, and a factory whose waste is not collected stops
+      // (ingame.garbage_stops_production). Waste a day at full staff: factories (input − output) × 5 % (waste.production_rule), mines
+      // 1.75 % of their output (waste.extraction_rule), not counting water and power; the workers' own garbage is not counted (how
+      // many shifts a day is not in docs/). Big trucks of the town's offices take it to the town's dump; formula + 1 spare.
+      const NOT_GOODS = new Set(["water", "eletric", "usagewater", "heat"]);
+      const sumOf = (ref, key) => (bld.get(ref)?.tags[key] || []).filter(x => !NOT_GOODS.has(x[0])).reduce((t, x) => t + x[1], 0) * (bld.get(ref)?.tags["$WORKERS_NEEDED"]?.[0]?.[0] || 0);
+      // the plants sized to the citizens' need run below full staff: scale them by what they make (as the goods trucks above)
+      const made_ = { food_factory: foodT, distillery: alcT, slaughterhouse: meatT, animal_farm: meatT * per("slaughterhouse", "livestock", "meat"),
+        clothing_factory: clothesT, fabric_factory: fabricT, eletronic_factory: elT, eletronic_components_factory: ecompT };
+      const share = ref => ref in made_ ? Math.min(1, made_[ref] / (prod(ref, (bld.get(ref).tags["$PRODUCTION"] || [[]])[0][0]) || Infinity)) : 1;
+      // mines are left out: the Waste Management guide gives them a transfer station of their own on a factory connection,
+      // because technical offices struggle with them (waste.mines_transfer)
+      const wasteOf = ref => { const b = bld.get(ref); if (!b || !b.types.includes("TYPE_FACTORY")) return 0;
+        return Math.max(0, sumOf(ref, "$CONSUMPTION") - sumOf(ref, "$PRODUCTION")) * fact("waste.production_rule") / 100; };
+      [["main", "waste", 1], ["east", "waste_transfer", 2]].forEach(([town, dump, k]) => {
+        const ds = D.districts.filter(d => d.id !== "microdistrict" && (EAST_DISTRICTS.has(d.id) ? "east" : "main") === town);
+        const refs = [...new Set(ds.flatMap(d => d.buildings.map(b => b.ref)).filter(r => r && wasteOf(r) > 0))];
+        const t = refs.reduce((a, r) => a + countOf(r) * wasteOf(r) * (countOf(r) ? share(r) * 1 : 0), 0);
+        const used = ds.filter(d => d.buildings.some(b => refs.includes(b.ref) && countOf(b.ref) > 0)).map(d => d.instances[0].id);
+        const legs = used.map(id => road(dump, id)).filter(x => x !== null && x > 0);
+        if (!(t > 0) || !legs.length) return;
+        const v = TRUCK.garbageBig, circuit = 2 * legs.reduce((a, b) => a + b, 0) / legs.length / 1000;
+        out.push({ kind: "truck", name: `TRUCK INDUSTRY ${k}`, from: `${town} town industry`, to: dump, goods: "industrial waste (big containers)", tonnes: t, circuit, stops: 1,
+          n: cargoVehicles(t, circuit, tag(v, "$MOVEMENT_SPEED")[0], tag(v, "$RESOURCE_CAPACITY")[0]) + 1, truck: v, at: {} });
       });
     }
     return out;
@@ -279,7 +306,7 @@ export function lineMaker({ D, F, V, B }) {
     if (!t) return "number unknown";
     return `${t.trains} × train: ${l.loco.name.trim()} + ${t.k} × ${l.wagon.name.replace(/"/g, "").trim()}, ${fmt1(l.length)} m (up to ${fmt1(l.maxLen)} m)`;
   };
-  const route = l => l.kind === "truck" ? (l.inside ? `inside ${l.from}: ${l.inside}` : / town microdistricts$/.test(l.from) ? `the garbage stands of the ${l.from} in use → ${l.to} (by road)` : l.to === "shops" ? `town supply hub → the shops${l.goods.includes("pubs") ? " and pubs" : ""} in the microdistricts in use (by road)` : `${l.from === "somhasca" ? "Somhasca" : l.from} → ${l.to} (by road)`) : l.kind === "ptrain" ? `${[...l.stations, ...l.to].join(" → ")}` : l.kind === "bus" ? `${l.mds.map(m => `${m} (${l.stopAt[m]} stop)`).join(" → ")} → ${l.works.join(" → ")}` : `${l.from} → ${l.to === "somhasca" ? "Somhasca" : l.to}`;
+  const route = l => l.kind === "truck" ? (l.inside ? `inside ${l.from}: ${l.inside}` : / town microdistricts$/.test(l.from) ? `the garbage stands of the ${l.from} in use → ${l.to} (by road)` : / town industry$/.test(l.from) ? `the industrial buildings of the ${l.from.replace(" industry", "")} → ${l.to} (by road)` : l.to === "shops" ? `town supply hub → the shops${l.goods.includes("pubs") ? " and pubs" : ""} in the microdistricts in use (by road)` : `${l.from === "somhasca" ? "Somhasca" : l.from} → ${l.to} (by road)`) : l.kind === "ptrain" ? `${[...l.stations, ...l.to].join(" → ")}` : l.kind === "bus" ? `${l.mds.map(m => `${m} (${l.stopAt[m]} stop)`).join(" → ")} → ${l.works.join(" → ")}` : `${l.from} → ${l.to === "somhasca" ? "Somhasca" : l.to}`;
   /** Lines that call at building b of site `inst` (district d). Microdistrict stops: "south" or "north". */
   function linesAt(d, inst, b, all) {
     if (b.ref === "busstop") {

@@ -85,7 +85,7 @@ export function daysToTarget(target, perDay) {
 //   yield-sized      = food chain, chemical plants, woodcutting posts, pumpjacks, fields: ceil((city need + plant use) / yield)
 //   one-off districts (centre, customs, export point, airport, transfer) = 1 copy
 
-const ONE_OFF = new Set(["centre", "logistics", "west_export", "airport", "waste_transfer", "supply"]);
+const ONE_OFF = new Set(["centre", "logistics", "west_export", "airport", "waste_transfer", "supply", "east_services"]);
 
 function sumResidents(d) { return d.buildings.reduce((s, b) => s + (b.residents || 0), 0); }
 
@@ -356,17 +356,12 @@ export function scalePlan(population, districts, p) {
   const heavy = list.find(d => d.id === "heavy"), heavySites = heavy ? sitesNeeded(districts.find(d => d.id === "heavy"), heavy) : 0;
   const md0 = districts.find(d => d.id === "microdistrict"), columns = new Set(md0.instances.slice(0, nMd).filter(i => i.town === "east").map(i => i.origin[0])).size;
   list = list.map(d => {
-    // waste transfer (decision 43): the main town's site, and the east town's once it has a microdistrict
+    // the east waste transfer and the east technical services (decision 49): with the first east microdistrict
     const n = d.id === "east_station" ? (heavySites ? 2 * columns : 0) : d.id === "heavy_station" || d.id === "mine_station" ? heavySites
-      : d.id === "waste_transfer" && d.copies ? 1 + (md0.instances.slice(0, nMd).some(i => i.town === "east") ? 1 : 0) : null;
+      : (d.id === "waste_transfer" || d.id === "east_services") && d.copies ? (md0.instances.slice(0, nMd).some(i => i.town === "east") ? 1 : 0) : null;
     if (n === null) return d;
     const src = districts.find(x => x.id === d.id), one = new Map(groupBuildings(src.buildings).map(g => [g.ref, g.count]));
-    // the main town's second technical services (decision 44): from the main-town microdistrict at which its garbage trucks
-    // outgrow the first office (computed in tools/design_districts.py, check waste.office_slots); first come, so on the main site
-    const mainMds = md0.instances.slice(0, nMd).filter(i => i.town === "main").length;
-    // the dump with claw is only on the east site (decision 47): one from the first east microdistrict
-    const count = g => d.id === "waste_transfer" && g.ref === "technical_services" ? (src.office2_from && mainMds >= src.office2_from ? 1 : 0)
-      : d.id === "waste_transfer" && g.ref === "waste_storage_crane_small" ? (n > 1 ? 1 : 0) : n * one.get(g.ref);
+    const count = g => n * one.get(g.ref);
     return { ...d, copies: n ? 1 : 0, groups: d.groups.map(g => ({ ...g, count: count(g) })) };
   });
   const sum = (d, k) => d.groups.reduce((t, g) => t + g.count * g[k], 0) * d.copies;

@@ -8286,6 +8286,40 @@
    "value_is_derived_from_quote": true
   },
   {
+   "id": "ingame.tech_range_roads",
+   "topic": "waste",
+   "subject": "technical services",
+   "property": "the working range follows the roads (the game highlights the roads in range)",
+   "value": null,
+   "unit": null,
+   "kind": "in-game reading",
+   "source": {
+    "file": "docs/ingame/tech-range-2026-12-07.md",
+    "section": "Readings",
+    "page": 1
+   },
+   "quote": [
+    "- The working range of a technical services building follows the roads."
+   ]
+  },
+  {
+   "id": "ingame.garbage_stops_production",
+   "topic": "waste",
+   "subject": "factories",
+   "property": "a factory whose garbage is not collected stops producing",
+   "value": null,
+   "unit": null,
+   "kind": "in-game reading",
+   "source": {
+    "file": "docs/ingame/tech-range-2026-12-07.md",
+    "section": "Readings",
+    "page": 1
+   },
+   "quote": [
+    "- A factory whose garbage is not collected stops producing."
+   ]
+  },
+  {
    "id": "vehicle.distribution",
    "topic": "vehicles",
    "subject": "distribution offices",

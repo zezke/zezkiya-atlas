@@ -65,11 +65,14 @@ const fitCell = x => !x ? "—" : `${esc(LM.trackFitText(x))}${x.over ? ` <span 
 /** Which trucks each technical services holds: the garbage trucks of its town (TRUCK GARBAGE 1: main, 2: east), decisions 43 and 46.
  *  Slots: $WORKING_VEHICLES_NEEDED (game files). */
 const officeText = trucks => {
-  const BIG = "technical_services_big", slots = bld.get(BIG).tags["$WORKING_VEHICLES_NEEDED"][0][0];
-  const rows = [[1, "main town"], [2, "east town"]].map(([k, where]) => [where, trucks.find(l => l.name === `TRUCK GARBAGE ${k}`)]).filter(r => r[1]);
+  const slots = bld.get("technical_services_big").tags["$WORKING_VEHICLES_NEEDED"][0][0];
+  const line = n => trucks.find(l => l.name === n), say = l => l ? `${l.n} × ${esc(l.truck.name.trim())}` : null;
+  const rows = [[1, "main town: the centre's office (and the one in waste processing for the workplaces east of the town)"], [2, "east town: the office south of the town (and the one at the east waste transfer for the coal mines)"]]
+    .map(([k, where]) => [where, [say(line(`TRUCK GARBAGE ${k}`)) && `${say(line(`TRUCK GARBAGE ${k}`))} for the stands`, say(line(`TRUCK INDUSTRY ${k}`)) && `${say(line(`TRUCK INDUSTRY ${k}`))} for the industrial buildings`].filter(Boolean)])
+    .filter(r => r[1].length);
   if (!rows.length) return "";
-  return `<p><strong>Technical services: what to put in them.</strong> ${rows.map(([where, l]) => `${where}: ${l.n} × ${esc(l.truck.name.trim())} (${l.truck.tags["$RESOURCE_CAPACITY"][0][0]} t, ${l.truck.tags["$MOVEMENT_SPEED"][0][0]} km/h)${l.n > slots ? ` <span class="chip warn">more than its ${slots} slots</span>` : ` <span class="sub">of ${slots} slots</span>`}`).join("; ")}.
-    Small garbage trucks: the stands in the microdistricts are small-container stands on the footpaths, which only small trucks empty, and small trucks drive rounds of several stops ${factLink("waste.small_trucks")} ${factLink("reddit.small_trucks")}. In ${LM.YEAR} the rouble small model that moves the most (speed × load) is used. Set the office's working range to 3.5 km ${factLink("tech.range")}, its mixed waste to the dump with claw (main town: in waste processing; east town: next to the office) and its hazardous waste to the hazardous waste dump in waste processing. No snowplows (seasons off) and no water or sewage trucks (piped) ${factLink("vehicle.snowplow")} ${factLink("vehicle.technical_water")}. The east town\u2019s trucks from its dump with claw to separation run on a line (TRUCK WASTE 2 below).</p>`;
+  return `<p><strong>Technical services: what to put in them</strong> (decision 49; each holds ${slots} trucks). ${rows.map(([w, l]) => `${w}: ${l.join(", ")}`).join("; ")}.
+    Their working range follows the roads ${factLink("ingame.tech_range_roads")}: set it to 3.5 km ${factLink("tech.range")}. Small garbage trucks empty the stands in the microdistricts; only big container trucks empty industrial buildings, and a factory whose waste is not collected stops ${factLink("waste.big_truck")} ${factLink("ingame.garbage_stops_production")}. Set mixed waste to the town\u2019s dump with claw (main town: in waste processing; east town: at the east waste transfer) and hazardous waste to the hazardous waste dump in waste processing. No snowplows (seasons off) and no water or sewage trucks (piped) ${factLink("vehicle.snowplow")} ${factLink("vehicle.technical_water")}.</p>`;
 };
 const stopCell = x => !x ? "—" : `holds ${x.holds}${x.alt ? ` <span class="sub">(wiki: ${x.alt})</span>` : ""}<br>${x.workers ? `${fmt(x.workers, 0)} workers a shift${x.how ? ` <span class="sub">(${esc(x.how)})</span>` : ""}` : "no workers in the plan"}${x.workers > x.holds ? ` <span class="chip warn">more than it holds</span>` : ""}`;
 let busCache = null;

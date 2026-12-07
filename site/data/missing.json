@@ -464,15 +464,6 @@
    ]
   },
   {
-   "rank": 49,
-   "id": "tech.range_measure",
-   "item": "How a technical services building's working range is measured",
-   "detail": "The Water Management guide gives the range (100 m to 3.5 km) but not whether it is a straight line from the building or a distance along the roads. The atlas checks a straight line to the farthest corner of each site.",
-   "blocks": [
-    "the garbage collection check (waste.collection)"
-   ]
-  },
-  {
    "rank": 50,
    "id": "waste.workplace_garbage",
    "item": "Garbage from workplaces and the mines' production waste",
