@@ -1063,12 +1063,15 @@ _tw2, _th2 = (BLD[TECH2]["size"]["width_x"], BLD[TECH2]["size"]["length_z"])
 DIST.append(district("waste_transfer", "Waste transfer", "waste", [
     ("waste_storage_crane_small", 1, "collection"), (TECH, 1, "technical")], 200, [CITY_E + 250, 17030],
     [{"in": "garbage", "from": "microdistrict stands"}, {"out": "garbage", "to": "waste processing"}],
-    [{"text": "Dump with claw machine (small, 180 t): the technical services' trucks unload the mixed waste here, and the trucks to waste processing load here quickly (decision 46). A transfer station would not do: only big container trucks can use one, and the microdistricts need small trucks.", "facts": ["wiki.stand_default", "waste.dumps"]},
-     {"text": "At least 500 m from homes: it holds mixed waste with biowaste, which can decay in dumps 500 m from homes without issue.", "facts": ["poll.ash_bio_dumps"]},
+    [{"text": "East site only: a dump with claw machine (small, 180 t), where the east office's trucks unload the mixed waste and the trucks to waste processing, 9.4 km away, load quickly (decisions 46 and 47). The main town's dump with claw is in waste processing, next to the separation. A transfer station would not do: only big container trucks can use one, and the microdistricts need small trucks.", "facts": ["wiki.stand_default", "waste.dumps"]},
+     {"text": "At least 500 m from homes: the dump holds mixed waste with biowaste, which can decay in dumps 500 m from homes without issue. The main site has only the office, which must stay within 3.5 km of every main-town microdistrict.", "facts": ["poll.ash_bio_dumps", "tech.range"]},
      {"text": f"Technical services, the largest model: {_tw:g} × {_th:g} m, {tag(TECH, '$WORKING_VEHICLES_NEEDED')} truck slots (game files; the small one is 41.5 × 42.6 m with 5). Its small garbage trucks empty the stands of every microdistrict within its working range, up to 3.5 km, into the dump with claw next to it, and take hazardous waste to the hazardous waste dump (decisions 43 and 46).", "facts": ["tech.range", "vehicle.technical_waste", "waste.big_truck"]},
      {"text": "Two sites (decision 43): one for the main town, and one for the east town, between its homes and the coal field, so the east town, the coal mines and the heavy industry are all in range. The east site is built with the first east microdistrict.", "facts": ["tech.range", "waste.transfer_200m"]},
      {"text": "With small trucks counted without an extra truck per stop (decision 46), one office per town is enough: the second office of decision 44 is no longer needed (check waste.office_slots).", "facts": ["reddit.small_trucks", "cargo.vehicles_formula"]}]))
 DIST[-1]["instances"].append({"id": "waste_transfer2", "origin": [16230, 8800], "town": "east"})
+for _b in DIST[-1]["buildings"]:
+    if _b["ref"] == "waste_storage_crane_small":
+        _b["sites"] = ["waste_transfer2"]          # decision 47: the main town's dump with claw is in waste processing
 for _b in DIST[-1]["buildings"]:          # the office's model is named like the others in the game: show which one, and its size
     if _b["ref"] == TECH:
         _b["name"] = f"Technical services (largest, {_tw:g} × {_th:g} m, {tag(TECH, '$WORKING_VEHICLES_NEEDED')} trucks)"
@@ -1076,19 +1079,20 @@ for _b in DIST[-1]["buildings"]:          # the office's model is named like the
         _b["name"] = f"Technical services (second, {_tw2:g} × {_th2:g} m, {tag(TECH2, '$WORKING_VEHICLES_NEEDED')} trucks)"
 
 DIST.append(district("waste", "Waste processing", "waste", [
-    ("waste_generalseparation", 2, "separation"), ("waste_storage_basic_big", 1, "residual dump"), ("incinerator_big", 1, "incinerator"),
+    ("waste_storage_crane_small", 1, "collection"), ("waste_generalseparation", 2, "separation"), ("waste_storage_basic_big", 1, "residual dump"), ("incinerator_big", 1, "incinerator"),
     ("waste_storage_basic_big", 2, "ash dump"), ("waste_plasticrecycling", 1, "recycling"), ("waste_steelrecycling", 1, "recycling"), ("waste_gravelrecycling", 1, "recycling"),
     ("waste_storage_basic_small", 1, "hazard dump")], 420, [WASTE_X, 15590],
-    [{"in": "mixed waste", "from": "the dumps with claw of the waste transfer sites (trucks)"}, {"in": "hazardous waste", "from": "technical services (trucks)"},
+    [{"in": "mixed waste", "from": "main town: technical services' trucks, into the dump with claw here; east town: trucks from its dump with claw"}, {"in": "hazardous waste", "from": "technical services (trucks)"},
      {"out": "gravel, steel, plastics", "to": "industry"}, {"out": "ash", "to": "ash dumps"}, {"out": "aluminium scrap", "to": "Somhasca customs (export)"}],
     [{"text": "Separation and an incinerator: waste has to go somewhere, and they also count towards Nature Lover and Waste Incinerator.", "facts": ["ach.nature_lover", "ach.waste_incinerator"]},
      {"text": "Incinerator 1,800 m and hazardous dump 1.5 km from homes (decisions 3 and 4).", "facts": ["poll.standoff.1800", "poll.hazard_incinerator"]},
      {"text": "Hazardous waste from the hospitals goes into a dump (small, 72 t), built with the first microdistrict; the technical services take it there directly (decision 46).", "facts": ["vehicle.technical_waste", "pop.waste.hazardous"]},
-     {"text": "Factory connections (decision 46): general separation → residual dump → incinerator → ash dumps; separation → gravel recycling (construction waste), steel recycling (metal scrap) and plastic recycling (plastic waste). Between separation and a dump the connection must be one-way.", "facts": ["wiki.stand_default"]},
+     {"text": "Dump with claw machine (small, 180 t), built with the first microdistrict: the main town's office trucks unload the mixed waste here, and a factory connection takes it into the general separation once that is built (decision 47). Until then it holds about 210 days of one microdistrict's garbage (180 t ÷ 0.84 t a day).", "facts": ["waste.dumps", "pop.waste.all"]},
+     {"text": "Factory connections (decisions 46 and 47): dump with claw → general separation → residual dump → incinerator → ash dumps; separation → gravel recycling (construction waste), steel recycling (metal scrap) and plastic recycling (plastic waste). Between separation and a dump the connection must be one-way.", "facts": ["wiki.stand_default"]},
      {"text": "Aluminium scrap has no use in the plan: a dumper truck takes it from separation to Somhasca, which takes aggregates, when its 20 t store fills. How much the city's waste holds is not in docs/.", "facts": ["gamefiles.customs_goods", "waste.separation_general_pct"]},
      {"text": "Separating needs research: Waste Processing and Disposal, then Waste Separation, at the technical university. Until it is done, send the mixed waste to the incinerator instead (the line to the residual dump).", "facts": ["research.buildings"]}]))
 DIST[-1]["links"] = []
-add_links(DIST[-1], [("waste_generalseparation", "waste_storage_basic_big|residual dump", "direct", {"cap": 2}), ("waste_storage_basic_big|residual dump", "incinerator_big", "direct"),
+add_links(DIST[-1], [("waste_storage_crane_small", "waste_generalseparation", "direct"), ("waste_generalseparation", "waste_storage_basic_big|residual dump", "direct", {"cap": 2}), ("waste_storage_basic_big|residual dump", "incinerator_big", "direct"),
                      ("waste_storage_basic_big|ash dump", "incinerator_big", "direct", {"cap": 2}), ("waste_generalseparation", "waste_gravelrecycling", "direct", {"cap": 2}),
                      ("waste_generalseparation", "waste_steelrecycling", "direct", {"cap": 2}), ("waste_generalseparation", "waste_plasticrecycling", "direct", {"cap": 2})])
 DIST[-1].pop("_l", None)
@@ -2155,7 +2159,7 @@ _slots = tag(TECH, "$WORKING_VEHICLES_NEEDED")
 _rg = road_m(NET["road"])
 _WT["office2_from"] = None
 for k in range(1, len(_main) + 1):
-    _dist = sum(along(_rg, "waste_transfer", m) for m in _main[:k]) / k
+    _dist = sum(along(_rg, "waste", m) for m in _main[:k]) / k         # the main trucks unload in waste processing (decision 47)
     _n = math.ceil(60 * k * MD_WORKERS / 1000 * fv("pop.waste.all") / 1000 * 2 * _dist / 1000 / (_gs * _gc) - 1e-9) + 1
     if _n > _slots:
         _WT["office2_from"] = k

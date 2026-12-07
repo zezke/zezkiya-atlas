@@ -248,10 +248,12 @@ export function lineMaker({ D, F, V, B }) {
         if (!mine.length) return;
         const share = mine.length / ctx.mds.length;
         const all = share * ctx.workers / 1000 * fact("pop.waste.all") / 1000, hazard = share * ctx.workers / 1000 * fact("pop.waste.hazardous") / 1000;
-        const legs = mine.map(m => road(site, m)).filter(x => x !== null);
+        // where the office trucks unload (decision 47): the main town's in waste processing, the east town's on its own site
+        const to = town === "main" ? "waste" : site;
+        const legs = mine.map(m => road(to, m)).filter(x => x !== null);
         const m = legs.length ? legs.reduce((a, b) => a + b, 0) / legs.length : null;
-        add(`TRUCK GARBAGE ${k}`, "garbage", "waste", "garbage", `${town} town microdistricts`, site, all, m, { microdistrict: "containerstand_big_pede", waste_transfer: ["waste_storage_crane_small", "technical_services_big"] }, 1);
-        if (sep) add(`TRUCK WASTE ${k}`, "mixed waste", "waste", "garbage", site, "waste", all - hazard, road(site, "waste"), { waste_transfer: "waste_storage_crane_small", waste: ["waste_generalseparation"] }, 2);
+        add(`TRUCK GARBAGE ${k}`, "garbage", "waste", "garbage", `${town} town microdistricts`, to, all, m, town === "main" ? { microdistrict: "containerstand_big_pede", waste: ["waste_storage_crane_small", null] } : { microdistrict: "containerstand_big_pede", waste_transfer: ["waste_storage_crane_small", "technical_services_big"] }, 1);
+        if (sep && town === "east") add(`TRUCK WASTE ${k}`, "mixed waste", "waste", "garbage", site, "waste", all - hazard, road(site, "waste"), { waste_transfer: "waste_storage_crane_small", waste: ["waste_generalseparation"] }, 2);
       });
     }
     return out;

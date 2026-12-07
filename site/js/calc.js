@@ -141,6 +141,7 @@ export function neededBuildings(d, scaled) {
   const left = new Map(scaled.groups.map(g => [g.ref || g.name, g.count]));
   return d.instances.map((_, i) => d.buildings.map(b => {
     if (i >= scaled.drawn) return false;
+    if (b.sites && !b.sites.includes(d.instances[i].id)) return false;      // a building only some sites have (e.g. the east town's dump with claw)
     if (perSite(d, b.ref)) return true;
     const k = b.ref || b.name, n = left.get(k) || 0;
     left.set(k, n - 1);
@@ -335,7 +336,7 @@ export function scalePlan(population, districts, p) {
   list = list.map(d => d.id === "west_export" && !carPlant ? { ...d, copies: 0, groups: d.groups.map(g => ({ ...g, count: 0 })) } : d);
   // the hospitals' hazardous waste needs its dump from the first microdistrict (decision 42): until separation and the incinerator
   // are needed, the waste processing site holds only the hazardous waste dump
-  list = list.map(d => d.id === "waste" && !d.copies && population > 0 ? { ...d, copies: 1, groups: d.groups.map(g => ({ ...g, count: g.role === "hazard dump" ? 1 : 0 })) } : d);
+  list = list.map(d => d.id === "waste" && !d.copies && population > 0 ? { ...d, copies: 1, groups: d.groups.map(g => ({ ...g, count: g.role === "hazard dump" || g.role === "collection" ? 1 : 0 })) } : d);
   // the dumps without workers follow the plants they serve (decision 46): the residual dump the separation, the ash dumps the incinerator
   list = list.map(d => {
     if (d.id !== "waste") return d;
@@ -356,7 +357,9 @@ export function scalePlan(population, districts, p) {
     // the main town's second technical services (decision 44): from the main-town microdistrict at which its garbage trucks
     // outgrow the first office (computed in tools/design_districts.py, check waste.office_slots); first come, so on the main site
     const mainMds = md0.instances.slice(0, nMd).filter(i => i.town === "main").length;
-    const count = g => d.id === "waste_transfer" && g.ref === "technical_services" ? (src.office2_from && mainMds >= src.office2_from ? 1 : 0) : n * one.get(g.ref);
+    // the dump with claw is only on the east site (decision 47): one from the first east microdistrict
+    const count = g => d.id === "waste_transfer" && g.ref === "technical_services" ? (src.office2_from && mainMds >= src.office2_from ? 1 : 0)
+      : d.id === "waste_transfer" && g.ref === "waste_storage_crane_small" ? (n > 1 ? 1 : 0) : n * one.get(g.ref);
     return { ...d, copies: n ? 1 : 0, groups: d.groups.map(g => ({ ...g, count: count(g) })) };
   });
   const sum = (d, k) => d.groups.reduce((t, g) => t + g.count * g[k], 0) * d.copies;
