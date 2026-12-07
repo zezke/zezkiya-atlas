@@ -144,7 +144,7 @@ function transit() {
   const first = d.instances[0].id, isMd = id === "microdistrict", mine = LINES.bus.filter(l => isMd || l.works.includes(first));
   const stops = d.buildings.filter(b => b.ref === "busstop").length;
   const rows = mine.map(l => `<tr><td><strong>${esc(l.name)}</strong></td><td>${esc(LM.route(l))}</td>
-      <td class="num">${fmt(l.jobs, 0)}</td><td class="num">${fmt(l.longest / 1000, 1)} km</td><td class="num">${fmt(l.sec, 0)} s</td><td class="num">${fmt(l.circuit, 1)} km</td><td>${esc(l.bus.name)}</td><td class="num">${l.n}</td></tr>`).join("");
+      <td class="num">${fmt(l.jobs, 0)}</td><td class="num">${fmt(l.longest / 1000, 1)} km</td><td class="num">${fmt(l.sec, 0)} s</td><td class="num">${fmt(l.circuit, 1)} km</td><td>${esc(l.bus.name)}${LM.busNext(l) ? `<br><span class="sub">${esc(LM.busNext(l))}</span>` : ""}</td><td class="num">${l.n}</td></tr>`).join("");
   const sites = isMd || id === "east_station" ? d.instances.filter(i => !i.reserve) : [d.instances[0]], seen = new Set(), st = [];
   for (const inst of sites) for (const b of d.buildings) {
     if (!isStation(b.ref) || (b.ref in RAIL_STATIONS && seen.has(inst.id + b.ref))) continue;

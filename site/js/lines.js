@@ -19,7 +19,9 @@ export function lineMaker({ D, F, V, B }) {
   const fact = id => F.facts.find(f => f.id === id).value;
   const YEAR = fact("my.setting.year"), INTERVAL = fact("transit.interval_start").start;
   const tag = (x, k) => x.tags[k]?.[0] || [];
-  const BUSES = V.vehicles.filter(x => x.id.startsWith("bus") && tag(x, "$RESOURCE_TRANSPORT_TYPE")[0] === "RESOURCE_TRANSPORT_PASSANGER")
+  // buses: motor buses only ("bus_"; "bust_" are trolleybuses, which need trolley wires the plan does not have) for roubles
+  // ($COST_RUB; dollar models come through the western border). Matches the game's Bus list (ingame.bus_list, 2026-12-07).
+  const BUSES = V.vehicles.filter(x => x.id.startsWith("bus_") && x.tags["$COST_RUB"] && tag(x, "$RESOURCE_TRANSPORT_TYPE")[0] === "RESOURCE_TRANSPORT_PASSANGER")
     .map(x => ({ id: x.id, name: x.name.replace(/"/g, ""), capacity: tag(x, "$RESOURCE_CAPACITY")[0], speed: tag(x, "$MOVEMENT_SPEED")[0], from: tag(x, "$AVAILABLE")[0], to: tag(x, "$AVAILABLE")[1] }));
   const maxJobs = Math.max(...fact("transit.capacity_fraction")) * Math.max(...BUSES.filter(b => availableIn(YEAR, b.from, b.to)).map(b => b.capacity));
   const roads = roadGraph(D.networks.road, D.nodes), nodes = new Map(D.nodes.map(n => [n.id, n]));
@@ -36,7 +38,13 @@ export function lineMaker({ D, F, V, B }) {
       const was = prev.find(p => p.name === l.name)?.bus;          // keep the line's buses while they still seat a quarter of its jobs
       const bus = was && was.capacity >= l.jobs / 4 ? was : pickBus(BUSES, YEAR, l.jobs), circuit = 2 * l.length / 1000;
       const nStops = l.mds.length + l.works.length;            // + 1 bus for each stop (cargo.extra_per_stop)
-      return { ...l, kind: "bus", bus, circuit, nStops, n: bus && lineVehicles(circuit, bus.speed, INTERVAL) + nStops, sec: bus && rideSeconds(l.longest, bus.speed, INTERVAL) };
+      // when the bus goes out of sale: the bus picked the same way in the year after
+      const next = [];
+      for (let b = bus; b && b.to < 3000 && next.length < 1;) {
+        b = pickBus(BUSES, b.to + 1, l.jobs);
+        if (b) next.push({ bus: b, from: next.length ? next[next.length - 1].bus.to + 1 : bus.to + 1, n: lineVehicles(circuit, b.speed, INTERVAL) + nStops });
+      }
+      return { ...l, kind: "bus", bus, next, circuit, nStops, n: bus && lineVehicles(circuit, bus.speed, INTERVAL) + nStops, sec: bus && rideSeconds(l.longest, bus.speed, INTERVAL) };
     });
   }
 
@@ -252,6 +260,9 @@ export function lineMaker({ D, F, V, B }) {
 
   const vehicles = l => l.kind === "truck" ? `${l.n} × ${l.truck.name.trim()}` : l.kind === "ptrain" ? `${l.t.trains} × train (${l.loco.name.trim()} + ${l.t.wagons} × ${l.wagon.name.trim()})` : l.kind === "bus" ? `${l.n} × ${l.bus.name}` :
     l.need ? `${l.need.trains} × train (${l.loco.name.trim()} + ${l.need.perTrain} × ${l.wagon.name.replace(/"/g, "").trim()})` : "number unknown";
+  /** A bus line's later buses: "on sale until 1972; from 1973: 7 × LZ677 bus (until 1994)". */
+  const busNext = l => l.kind !== "bus" || !l.bus || l.bus.to >= 3000 ? "" : `on sale until ${l.bus.to}` + (l.next.length
+    ? "; " + l.next.map(x => `from ${x.from}: ${x.n} × ${x.bus.name} (${x.bus.capacity} seats${x.bus.to < 3000 ? `, until ${x.bus.to}` : ""})`).join("; ") : "; no rouble bus on sale after it");
   const fmt1 = x => String(Math.round(x * 10) / 10);
   /** Where a train line stops, with each station's usable length, and whether the train fits. */
   const stationsText = l => (l.ends || []).map(e => `${e.name} ${fmt1(e.len)} m${l.outside?.includes(e) ? " (sticks out; loading factor 1, so no loss)" : ""}`).join(", ");
@@ -326,5 +337,5 @@ export function lineMaker({ D, F, V, B }) {
   }
   /** Name of a station in the tables: bus stops by stopName (with the site), the rest by their building name. */
   const stationName = (d, b, inst = d.instances[0].id) => b.ref === "busstop" ? `Bus stop ${stopName(d, inst, b)}` : b.name.trim();
-  return { trainSpeed, TRACK, capOf, busLines, busInputs, busSeries, spec, stationsText, ASSEMBLY, trainLines, truckLines, passengerLines, isTrainWork, linesAt, stopLoad, stopLoadText, trackFit, trackFitText, vehicles, route, stationName, stopName, maxJobs, YEAR, INTERVAL, loco, polylineLength };
+  return { trainSpeed, TRACK, capOf, busLines, busInputs, busSeries, spec, stationsText, ASSEMBLY, trainLines, truckLines, passengerLines, isTrainWork, linesAt, stopLoad, stopLoadText, trackFit, trackFitText, vehicles, busNext, route, stationName, stopName, maxJobs, YEAR, INTERVAL, loco, polylineLength };
 }

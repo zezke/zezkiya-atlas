@@ -1686,6 +1686,25 @@
    "quote": "Start by selecting a vehicle with a capacity equal to about 1/3 or 1/4 of the jobs you want the line to serve."
   },
   {
+   "id": "ingame.bus_list",
+   "topic": "transport",
+   "subject": "buses on sale",
+   "property": "the game's Bus list holds rouble motor buses only: no trolleybuses (ZiU-5) and no dollar models (MM-5201, Fi 2472, Mars)",
+   "value": null,
+   "unit": null,
+   "kind": "in-game reading",
+   "source": {
+    "file": "docs/ingame/bus-list-2026-12-07.md",
+    "section": "What it shows",
+    "page": 1
+   },
+   "quote": [
+    "- No trolleybuses (ZiU-5, Skd 9T) and no dollar-priced buses (MM-5201, Fi 2472, Mars 302/305/309, SG192, SL192) in the Bus list.",
+    "- The Zis-155 (1949 - 1961) is listed although its years end before 1970."
+   ],
+   "notes": "Trolleybuses are the game files' bust_* models (trolleybus sound); they need trolley wires. The Zis-155 being on sale after its end year means the game's availability rule is not simply the years in the files (not used by the atlas)."
+  },
+  {
    "id": "cargo.vehicles_formula",
    "topic": "logistics",
    "subject": "cargo lines",
