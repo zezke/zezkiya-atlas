@@ -44,6 +44,13 @@ export function availableIn(year, from, to) {
   return year >= from && (typeof to !== "number" || year <= to);
 }
 
+/** On sale when the game starts in `year`: a model whose first year is the start year is not yet on sale then (in-game reading
+ *  2026-12-07: the 060 DA diesel, 1970-1976, is not in the 1970 list; ingame.loco_list). Its last year is kept as in availableIn. */
+export function onSaleAtStart(year, from, to) {
+  const a = availableIn(year, from, to);
+  return a === null ? null : a && from < year;
+}
+
 /** Service capacity (visitors, patients, students, orphans) = $CITIZEN_ABLE_SERVE x $WORKERS_NEEDED.
  *  Evidence: fact check.capacity_rule (10 of 10 buildings read in game). */
 export function serviceCapacity(citizenAbleServe, workers) {
@@ -757,7 +764,7 @@ export function modelsOf(kind, vehicles, year) {
   const first = t => t?.[0]?.[0];
   return [...new Set(vehicles.filter(v => {
     const t = v.tags, av = t["$AVAILABLE"]?.[0];
-    if (!av || !availableIn(year, av[0], av[1])) return false;
+    if (!av || !onSaleAtStart(year, av[0], av[1])) return false;
     if (kind.skill) return kind.skill in t;
     if (first(t["$TYPE"]) !== kind.type || (first(t["$RESOURCE_TRANSPORT_TYPE"]) ?? null) !== kind.transport) return false;
     return !kind.prefix || v.id.startsWith(kind.prefix);

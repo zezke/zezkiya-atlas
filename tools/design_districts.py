@@ -2150,7 +2150,7 @@ check("waste.collection_work", f"workplaces within {TECH_RANGE / 1000:g} km of a
 _VEH = json.loads((DATA / "vehicles.json").read_text())["vehicles"]
 _YEAR = fv("my.setting.year")
 _vt = lambda x, k: (x["tags"].get(k) or [[None]])[0]
-_gt = max((x for x in _VEH if "$SKILL_WASTE_CONTAINER_SMALL" in x["tags"] and "$COST_RUB" in x["tags"] and _vt(x, "$AVAILABLE")[0] <= _YEAR <= _vt(x, "$AVAILABLE")[1]),
+_gt = max((x for x in _VEH if "$SKILL_WASTE_CONTAINER_SMALL" in x["tags"] and "$COST_RUB" in x["tags"] and _vt(x, "$AVAILABLE")[0] < _YEAR <= _vt(x, "$AVAILABLE")[1]),
           key=lambda x: _vt(x, "$MOVEMENT_SPEED")[0] * _vt(x, "$RESOURCE_CAPACITY")[0])
 _gs, _gc = _vt(_gt, "$MOVEMENT_SPEED")[0], _vt(_gt, "$RESOURCE_CAPACITY")[0]
 _WT = next(d for d in DIST if d["id"] == "waste_transfer")

@@ -1705,6 +1705,24 @@
    "notes": "Trolleybuses are the game files' bust_* models (trolleybus sound); they need trolley wires. The Zis-155 being on sale after its end year means the game's availability rule is not simply the years in the files (not used by the atlas)."
   },
   {
+   "id": "ingame.loco_list",
+   "topic": "transport",
+   "subject": "locomotives on sale",
+   "property": "at a 1970 start, a model whose first year is 1970 (060 DA diesel) is not on sale yet; models whose years ended earlier still are",
+   "value": null,
+   "unit": null,
+   "kind": "in-game reading",
+   "source": {
+    "file": "docs/ingame/loco-list-2026-12-07.md",
+    "section": "What it shows",
+    "page": 1
+   },
+   "quote": [
+    "- The 060 DA diesel (1970 - 1976 in the game files) is not in the list: a model whose first year is the start year is not on sale at the start.",
+    "- Models whose years ended before 1970 (TE7, CME2, T678, Class-700) are still on sale."
+   ]
+  },
+  {
    "id": "cargo.vehicles_formula",
    "topic": "logistics",
    "subject": "cargo lines",

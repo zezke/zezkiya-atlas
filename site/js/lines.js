@@ -1,5 +1,5 @@
 // Bus and train lines, and which of them call at each station (maths in calc.js).
-import { fieldYield, roadGraph, busPlan, nameLines, pickBus, lineVehicles, rideSeconds, polylineLength, trainNeeds, cargoVehicles, passengerTrain, trainRoute, chainLength, availableIn, neededBuildings, EAST_DISTRICTS } from "./calc.js";
+import { fieldYield, roadGraph, busPlan, nameLines, pickBus, lineVehicles, rideSeconds, polylineLength, trainNeeds, cargoVehicles, passengerTrain, trainRoute, chainLength, availableIn, onSaleAtStart, neededBuildings, EAST_DISTRICTS } from "./calc.js";
 
 export const RAIL_STATIONS = { rail_station_rumble_loading_v2: "loads", rail_station_rumble_unloading_v2: "unloads", steel_mill_v2: "loads", rail_pumping_station: "loads", spaceforvehicles_big: "loads", rail_station_cargo2: "", "cwc/rail_station_passenger_big": "", warehouse_covered_combined: "" };
 export const isStation = ref => ref === "busstop" || ref === "chemical_plant" || ref === "farm_large" || ref === "food_factory" || ref === "fabric_factory" || ref === "cwc/BusStationLarge" || ref === "bus_endstation_big" || ref in RAIL_STATIONS;
@@ -23,7 +23,7 @@ export function lineMaker({ D, F, V, B }) {
   // ($COST_RUB; dollar models come through the western border). Matches the game's Bus list (ingame.bus_list, 2026-12-07).
   const BUSES = V.vehicles.filter(x => x.id.startsWith("bus_") && x.tags["$COST_RUB"] && tag(x, "$RESOURCE_TRANSPORT_TYPE")[0] === "RESOURCE_TRANSPORT_PASSANGER")
     .map(x => ({ id: x.id, name: x.name.replace(/"/g, ""), capacity: tag(x, "$RESOURCE_CAPACITY")[0], speed: tag(x, "$MOVEMENT_SPEED")[0], from: tag(x, "$AVAILABLE")[0], to: tag(x, "$AVAILABLE")[1] }));
-  const maxJobs = Math.max(...fact("transit.capacity_fraction")) * Math.max(...BUSES.filter(b => availableIn(YEAR, b.from, b.to)).map(b => b.capacity));
+  const maxJobs = Math.max(...fact("transit.capacity_fraction")) * Math.max(...BUSES.filter(b => onSaleAtStart(YEAR, b.from, b.to)).map(b => b.capacity));
   const roads = roadGraph(D.networks.road, D.nodes), nodes = new Map(D.nodes.map(n => [n.id, n]));
   const md = D.districts.find(d => d.id === "microdistrict"), stops = md.buildings.filter(b => b.ref === "busstop").map(b => b.y);
   const north = Math.max(...stops) - Math.min(...stops);
@@ -36,7 +36,7 @@ export function lineMaker({ D, F, V, B }) {
     const keep = prev.map(l => ({ town: l.town, name: l.name, mds: l.mds, works: l.works, stopAt: l.stopAt, jobs: l.jobs, pairs: l.pairs }));
     return nameLines(busPlan(mds.map(m => ({ ...nodes.get(m.id), jobs: m.jobs })), works, roads, { maxJobs, within, prev: keep }), north, taken).map(l => {
       const was = prev.find(p => p.name === l.name)?.bus;          // keep the line's buses while they still seat a quarter of its jobs
-      const bus = was && was.capacity >= l.jobs / 4 ? was : pickBus(BUSES, YEAR, l.jobs), circuit = 2 * l.length / 1000;
+      const bus = was && was.capacity >= l.jobs / 4 ? was : pickBus(BUSES.filter(b => b.from < YEAR), YEAR, l.jobs), circuit = 2 * l.length / 1000;
       const nStops = l.mds.length + l.works.length;            // + 1 bus for each stop (cargo.extra_per_stop)
       // when the bus goes out of sale: the bus picked the same way in the year after
       const next = [];
@@ -75,8 +75,10 @@ export function lineMaker({ D, F, V, B }) {
   }
 
   // ---- freight trains. Soviet (rouble) models on sale that year; the fastest diesel and the biggest wagon of each kind.
-  const rail = V.vehicles.filter(x => x.length_m && x.tags["$COST_RUB"] && availableIn(YEAR, tag(x, "$AVAILABLE")[0], tag(x, "$AVAILABLE")[1]));
-  const loco = rail.filter(x => tag(x, "$TYPE")[0] === "VEHICLETYPE_RAIL_LOCOMOTIVE" && / diesel$/.test(x.name || "")).sort((a, b) => tag(b, "$MOVEMENT_SPEED")[0] - tag(a, "$MOVEMENT_SPEED")[0])[0];
+  const rail = V.vehicles.filter(x => x.length_m && x.tags["$COST_RUB"] && onSaleAtStart(YEAR, tag(x, "$AVAILABLE")[0], tag(x, "$AVAILABLE")[1]));
+  // the fastest diesel; of equally fast ones the most powerful (whether it can pull the train is not checked; my choice)
+  const loco = rail.filter(x => tag(x, "$TYPE")[0] === "VEHICLETYPE_RAIL_LOCOMOTIVE" && / diesel$/.test(x.name || ""))
+    .sort((a, b) => tag(b, "$MOVEMENT_SPEED")[0] - tag(a, "$MOVEMENT_SPEED")[0] || tag(b, "$MOVEMENT_POWER_KW")[0] - tag(a, "$MOVEMENT_POWER_KW")[0])[0];
   const wagon = type => rail.filter(x => tag(x, "$TYPE")[0] === "VEHICLETYPE_RAIL_VAGON" && tag(x, "$RESOURCE_TRANSPORT_TYPE")[0] === type).sort((a, b) => tag(b, "$RESOURCE_CAPACITY")[0] - tag(a, "$RESOURCE_CAPACITY")[0])[0];
   const bld = new Map(B.buildings.map(b => [b.id, b]));
   // speed on the line: the locomotive's top speed, no more than the track allows (concrete tied, decision 35; cargo.track_speed)
@@ -151,12 +153,12 @@ export function lineMaker({ D, F, V, B }) {
 
   // ---- trucks: every road transport in the plan (decision 36). Each line moves what its source makes or its users take at full
   // staff (the smaller); a good whose plant is not built yet is imported at Somhasca and comes from the logistics district.
-  const best = type => V.vehicles.filter(x => tag(x, "$TYPE")[0] === "VEHICLETYPE_ROAD" && tag(x, "$RESOURCE_TRANSPORT_TYPE")[0] === type && x.tags["$COST_RUB"] && availableIn(YEAR, tag(x, "$AVAILABLE")[0], tag(x, "$AVAILABLE")[1]))
+  const best = type => V.vehicles.filter(x => tag(x, "$TYPE")[0] === "VEHICLETYPE_ROAD" && tag(x, "$RESOURCE_TRANSPORT_TYPE")[0] === type && x.tags["$COST_RUB"] && onSaleAtStart(YEAR, tag(x, "$AVAILABLE")[0], tag(x, "$AVAILABLE")[1]))
     .sort((a, b) => tag(b, "$MOVEMENT_SPEED")[0] * tag(b, "$RESOURCE_CAPACITY")[0] - tag(a, "$MOVEMENT_SPEED")[0] * tag(a, "$RESOURCE_CAPACITY")[0])[0];
   const TRUCK = { gravel: best("RESOURCE_TRANSPORT_GRAVEL"), covered: best("RESOURCE_TRANSPORT_COVERED"), open: best("RESOURCE_TRANSPORT_OPEN"), cooler: best("RESOURCE_TRANSPORT_COOLER"), oil: best("RESOURCE_TRANSPORT_OIL") };
   // garbage: big garbage container trucks, the only ones that empty the big (industrial) stands and load quickly at a transfer station
   // (waste.big_truck, waste.stand_compare, evid.industry_stands_residential); the rouble model of the start year that moves the most
-  TRUCK.garbage = V.vehicles.filter(x => "$SKILL_WASTE_CONTAINER_SMALL" in x.tags && x.tags["$COST_RUB"] && availableIn(YEAR, tag(x, "$AVAILABLE")[0], tag(x, "$AVAILABLE")[1]))
+  TRUCK.garbage = V.vehicles.filter(x => "$SKILL_WASTE_CONTAINER_SMALL" in x.tags && x.tags["$COST_RUB"] && onSaleAtStart(YEAR, tag(x, "$AVAILABLE")[0], tag(x, "$AVAILABLE")[1]))
     .sort((a, b) => tag(b, "$MOVEMENT_SPEED")[0] * tag(b, "$RESOURCE_CAPACITY")[0] - tag(a, "$MOVEMENT_SPEED")[0] * tag(a, "$RESOURCE_CAPACITY")[0])[0];
   const dumper = TRUCK.gravel, covered = TRUCK.covered;
   const bOf = (did, refs) => (D.districts.find(x => x.id === did)?.buildings || []).filter(b => refs.includes(b.ref));

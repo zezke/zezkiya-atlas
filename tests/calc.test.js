@@ -369,3 +369,10 @@ test("neededEdges keeps the road through an empty plot to a site in use, and dro
   assert.deepEqual([...need].sort(), [0, 1, 2]);
   assert.deepEqual([...neededEdges(edges, new Set(["centre"]))], []);
 });
+
+test("onSaleAtStart: a model first sold in the start year is not on sale at the start (ingame.loco_list)", async () => {
+  const { onSaleAtStart } = await import("../site/js/calc.js");
+  assert.equal(onSaleAtStart(1970, 1970, 1976), false);
+  assert.equal(onSaleAtStart(1970, 1968, 1977), true);
+  assert.equal(onSaleAtStart(1970, undefined, undefined), null);
+});
