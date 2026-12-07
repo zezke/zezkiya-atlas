@@ -8,6 +8,9 @@ The save format is not documented anywhere; this is my reading of it (2026-12-07
   (cos, 0, sin) of its rotation (a 3 x 4 matrix, rows padded to 4 floats).
 - Atlas map: X = x + 10000, Y = 10000 - z (north up; the world is 20 x 20 km, gamefiles.world_size). Check: the large
   customs house nearest Somhasca is ~400 m from where I traced it from screenshots, the western crossing ~170 m.
+- namepoints.bin: the map's place names (UTF-16), each after three floats x, height, z. A building's name in the game is its
+  place's name and its type ("Prostělová Technical services"); its place is taken as the nearest name point (my inference:
+  that technical services is nearest to Prostělová).
 - heightmap.dds: 2048 x 2048 32-bit floats (DDS format 114 = R32F), row 0 = the south edge (checked against the river
   traced from my screenshots: its ends, its eastern branch and the sewage outlet match only this way round).
 Records are found by their name: only names that are building types in the game files count.
@@ -51,6 +54,25 @@ def buildings(blob, known):
     return out
 
 
+def places(blob):
+    """Place names with their positions (map coordinates before the Somhasca shift)."""
+    out = []
+    for i in range(12, len(blob) - 6, 2):
+        x, h, z = struct.unpack("<fff", blob[i - 12:i])
+        if not (abs(x) <= HALF and abs(z) <= HALF and -100 < h < 3000 and (abs(x) > 1 or abs(z) > 1)):
+            continue
+        j = blob.find(b"\x00\x00", i)
+        while j >= 0 and (j - i) % 2:
+            j = blob.find(b"\x00\x00", j + 1)
+        try:
+            name = blob[i:j].decode("utf-16-le")
+        except UnicodeDecodeError:
+            continue
+        if 3 <= len(name) <= 30 and name[0].isupper() and all(c.isalpha() or c in " -'" for c in name):
+            out.append({"name": name, "x": round(x + HALF, 1), "y": round(HALF - z, 1)})
+    return out
+
+
 def terrain_png(dds, path, step=4):
     h, w = struct.unpack("<II", dds[12:20])
     assert struct.unpack("<I", dds[84:88])[0] == 114, "heightmap is not R32F"
@@ -85,6 +107,7 @@ def main():
     known = {b["id"] for b in json.loads((DATA / "buildings.json").read_text())["buildings"]}
     with zipfile.ZipFile(save) as z:
         blob = z.read("buildings_game.bin")
+        names = places(z.read("namepoints.bin"))
         dds = z.read("heightmap.dds")
         info = z.getinfo("buildings_game.bin")
     bs = buildings(blob, known)
@@ -93,14 +116,19 @@ def main():
     M = json.loads((DATA / "districts.json").read_text())["map"]
     som = min((b for b in bs if b["ref"].startswith("zoll_")), key=lambda b: math.hypot(b["x"] - M["customs"]["x"], b["y"] - M["customs"]["y"]))
     dx, dy = round(M["customs"]["x"] - som["x"], 1), round(M["customs"]["y"] - som["y"], 1)
-    for b in bs:
+    for b in bs + names:
         b["x"], b["y"] = round(b["x"] + dx, 1), round(b["y"] + dy, 1)
+    typ = {b["id"]: (b["name"] or b["id"]).strip() for b in json.loads((DATA / "buildings.json").read_text())["buildings"]}
+    for b in bs:              # the game's name: the nearest place and the building type
+        p = min(names, key=lambda q: math.hypot(q["x"] - b["x"], q["y"] - b["y"]))
+        b["place"], b["name"] = p["name"], f'{p["name"]} {typ.get(b["ref"], b["ref"])}'
+
     W, H, lo, hi = terrain_png(dds, DATA / "terrain.png")
     out = {"meta": {"file": f"docs/game-save/{save.name}", "saved": "%04d-%02d-%02d" % info.date_time[:3],
                     "how": "tools/parse_save.py: my reading of the save format (not documented); positions on the atlas map",
                     "shift": {"x": dx, "y": dy, "why": "the save's Somhasca customs house moved onto the atlas's (sites are measured from it)"},
                     "terrain": {"file": "data/terrain.png", "px": [W, H], "m_per_px": 2 * HALF / W, "raw_min": lo, "raw_max": hi}},
-           "buildings": bs}
+           "places": names, "buildings": bs}
     (DATA / "save.json").write_text(json.dumps(out, indent=1) + "\n")
     own = [b for b in bs if not b.get("preplaced")]
     print(f"{len(bs)} buildings ({len(own)} built by me), terrain {W}x{H} -> site/data/terrain.png")

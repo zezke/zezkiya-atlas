@@ -384,6 +384,7 @@ test("compareBuilt: counts built buildings per site, lists what differs and what
   assert.deepEqual(r.rows, [{ site: "food", district: "food", name: "Food", ref: "distillery", planned: 1, built: 0 }]);
   assert.equal(r.outside.length, 1);
   assert.equal(r.outside[0].ref, "pub");
+  assert.equal(r.outside[0].name, undefined);
   const f = footprint({ x: 10, y: 20, rot: 0 }, { min_x: -1, max_x: 1, min_z: -2, max_z: 2 });
   assert.deepEqual(f, [[9, 22], [11, 22], [11, 18], [9, 18]]);
 });

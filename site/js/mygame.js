@@ -45,5 +45,5 @@ $("#mygame").innerHTML = `
     r => `<tr><td>${link(r)}</td><td>${esc(nameOf(r.ref))}</td><td class="num">${r.planned}</td><td class="num">${r.built}</td></tr>`)}
   <h2>Away from the plan's sites</h2>
   ${table(outside, "<th>Building</th><th>On the map (m from the north-west corner)</th><th>Nearest site in use</th>",
-    o => `<tr><td>${esc(nameOf(o.ref))}</td><td>${fmt(o.x, 0)} east, ${fmt(o.y, 0)} south</td><td>${o.near ? `${esc(o.near)} <span class="sub">${fmt(o.m, 0)} m away</span>` : "—"}</td></tr>`)}
+    o => `<tr><td>${esc(o.name || nameOf(o.ref))}</td><td>${fmt(o.x, 0)} east, ${fmt(o.y, 0)} south</td><td>${o.near ? `${esc(o.near)} <span class="sub">${fmt(o.m, 0)} m away</span>` : "—"}</td></tr>`)}
   <p class="sub">How it is read: the save's format is not documented; <code>tools/parse_save.py</code> reads each building's type, position and rotation (my reading, checked against the customs houses, the river and the sewage outlet). A building counts for a site when it stands within ${MARGIN} m of the site's outline on the map; the sites themselves were placed from my screenshots (about ±300 m), so a building just outside may still be the planned one. Customs houses and the foreign power connections are on the map from the start and are not counted. Roads, tracks, paths and lines are not read yet.</p>`;

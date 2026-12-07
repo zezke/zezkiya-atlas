@@ -19,6 +19,233 @@
    "raw_max": 0.5296630859375
   }
  },
+ "places": [
+  {
+   "name": "Zvenyman",
+   "x": 17612.3,
+   "y": 11990.0
+  },
+  {
+   "name": "E\u0142nicza",
+   "x": 17648.6,
+   "y": 7078.5
+  },
+  {
+   "name": "T\u0159i\u0159ov",
+   "x": 16602.7,
+   "y": 1958.6
+  },
+  {
+   "name": "Jawole",
+   "x": 10515.4,
+   "y": 2022.0
+  },
+  {
+   "name": "Drayory",
+   "x": 8410.0,
+   "y": 1961.7
+  },
+  {
+   "name": "S\u00eengriopol",
+   "x": 4998.6,
+   "y": 2032.0
+  },
+  {
+   "name": "Dnega",
+   "x": 1920.1,
+   "y": 2001.1
+  },
+  {
+   "name": "P\u0159emo",
+   "x": 1668.2,
+   "y": 6602.9
+  },
+  {
+   "name": "Zhlopolatsk",
+   "x": 1620.6,
+   "y": 10244.8
+  },
+  {
+   "name": "Svidava",
+   "x": 8470.3,
+   "y": 18063.9
+  },
+  {
+   "name": "\u0218omhasca",
+   "x": 11530.3,
+   "y": 17974.1
+  },
+  {
+   "name": "B\u0103lru",
+   "x": 13612.3,
+   "y": 18046.8
+  },
+  {
+   "name": "Litopa",
+   "x": 16856.2,
+   "y": 17958.9
+  },
+  {
+   "name": "Brapova",
+   "x": 17663.5,
+   "y": 14882.9
+  },
+  {
+   "name": "Lajodr\u0151d",
+   "x": 18530.0,
+   "y": 15476.6
+  },
+  {
+   "name": "Carabadag",
+   "x": 18391.7,
+   "y": 12746.6
+  },
+  {
+   "name": "Baraslaw",
+   "x": 18917.5,
+   "y": 13631.6
+  },
+  {
+   "name": "Pezirica",
+   "x": 18938.1,
+   "y": 7500.7
+  },
+  {
+   "name": "Priet\u00edn",
+   "x": 16341.4,
+   "y": 783.8
+  },
+  {
+   "name": "Celld\u00e1ny",
+   "x": 8101.5,
+   "y": 684.7
+  },
+  {
+   "name": "\u015awi\u0119d\u017a",
+   "x": 1566.4,
+   "y": 983.3
+  },
+  {
+   "name": "Padon\u00edn",
+   "x": 728.0,
+   "y": 9517.8
+  },
+  {
+   "name": "Balasros",
+   "x": 9644.1,
+   "y": 19221.7
+  },
+  {
+   "name": "Lyuslaw",
+   "x": 11797.2,
+   "y": 19464.5
+  },
+  {
+   "name": "Staralenia",
+   "x": 12882.4,
+   "y": 19208.5
+  },
+  {
+   "name": "Kr\u00e1sjec",
+   "x": 16884.6,
+   "y": 18948.0
+  },
+  {
+   "name": "Sargr\u00e1d",
+   "x": 17646.7,
+   "y": 8909.5
+  },
+  {
+   "name": "Modred",
+   "x": 17612.8,
+   "y": 5970.3
+  },
+  {
+   "name": "Pieda\u0144sk",
+   "x": 17669.2,
+   "y": 2448.2
+  },
+  {
+   "name": "Sova\u0219i",
+   "x": 1590.6,
+   "y": 4929.1
+  },
+  {
+   "name": "S\u00e2coi",
+   "x": 624.8,
+   "y": 6372.9
+  },
+  {
+   "name": "Smalyazawka",
+   "x": 6755.2,
+   "y": 18010.8
+  },
+  {
+   "name": "Pardubice",
+   "x": 5275.4,
+   "y": 662.8
+  },
+  {
+   "name": "Brospyne",
+   "x": 11590.6,
+   "y": 16711.4
+  },
+  {
+   "name": "Helas",
+   "x": 11948.2,
+   "y": 15582.0
+  },
+  {
+   "name": "Kol\u00e1ta",
+   "x": 12739.1,
+   "y": 14907.5
+  },
+  {
+   "name": "Warstok",
+   "x": 12616.9,
+   "y": 17846.6
+  },
+  {
+   "name": "Cornoe",
+   "x": 14155.3,
+   "y": 15187.0
+  },
+  {
+   "name": "Prost\u011blov\u00e1",
+   "x": 15202.3,
+   "y": 15005.7
+  },
+  {
+   "name": "Sejov",
+   "x": 16333.0,
+   "y": 14823.0
+  },
+  {
+   "name": "Hantsazino",
+   "x": 9977.6,
+   "y": 16074.3
+  },
+  {
+   "name": "Chomusek",
+   "x": 12646.9,
+   "y": 12334.5
+  },
+  {
+   "name": "Nemyman",
+   "x": 12686.2,
+   "y": 10446.7
+  },
+  {
+   "name": "Mezin\u00e1",
+   "x": 12631.5,
+   "y": 13736.2
+  },
+  {
+   "name": "Inkershta",
+   "x": 16698.5,
+   "y": 16421.3
+  }
+ ],
  "buildings": [
   {
    "ref": "zoll_milhost",
@@ -26,7 +253,9 @@
    "y": 12020.8,
    "rot": 180.0,
    "height": 29.2,
-   "preplaced": true
+   "preplaced": true,
+   "place": "Zvenyman",
+   "name": "Zvenyman Large customs house"
   },
   {
    "ref": "zoll_sahy",
@@ -34,7 +263,9 @@
    "y": 7048.7,
    "rot": 267.2,
    "height": 31.0,
-   "preplaced": true
+   "preplaced": true,
+   "place": "E\u0142nicza",
+   "name": "E\u0142nicza Small customs house"
   },
   {
    "ref": "zoll_siatre",
@@ -42,7 +273,9 @@
    "y": 1998.0,
    "rot": 177.2,
    "height": 89.4,
-   "preplaced": true
+   "preplaced": true,
+   "place": "T\u0159i\u0159ov",
+   "name": "T\u0159i\u0159ov Medium customs house"
   },
   {
    "ref": "zoll_milhost",
@@ -50,7 +283,9 @@
    "y": 1992.1,
    "rot": 87.2,
    "height": 8.8,
-   "preplaced": true
+   "preplaced": true,
+   "place": "Jawole",
+   "name": "Jawole Large customs house"
   },
   {
    "ref": "zoll_milhost",
@@ -58,7 +293,9 @@
    "y": 1988.1,
    "rot": 87.2,
    "height": 3.7,
-   "preplaced": true
+   "preplaced": true,
+   "place": "Drayory",
+   "name": "Drayory Large customs house"
   },
   {
    "ref": "zoll_siatre",
@@ -66,7 +303,9 @@
    "y": 2011.7,
    "rot": 177.2,
    "height": 3.8,
-   "preplaced": true
+   "preplaced": true,
+   "place": "S\u00eengriopol",
+   "name": "S\u00eengriopol Medium customs house"
   },
   {
    "ref": "zoll_sahy",
@@ -74,7 +313,9 @@
    "y": 6569.3,
    "rot": 87.2,
    "height": 42.2,
-   "preplaced": true
+   "preplaced": true,
+   "place": "P\u0159emo",
+   "name": "P\u0159emo Small customs house"
   },
   {
    "ref": "zoll_milhost",
@@ -82,7 +323,9 @@
    "y": 18026.7,
    "rot": 270.0,
    "height": 30.0,
-   "preplaced": true
+   "preplaced": true,
+   "place": "Svidava",
+   "name": "Svidava Large customs house"
   },
   {
    "ref": "zoll_milhost",
@@ -90,7 +333,9 @@
    "y": 18000.0,
    "rot": 267.2,
    "height": 8.8,
-   "preplaced": true
+   "preplaced": true,
+   "place": "\u0218omhasca",
+   "name": "\u0218omhasca Large customs house"
   },
   {
    "ref": "zoll_siatre",
@@ -98,7 +343,9 @@
    "y": 18014.8,
    "rot": 348.8,
    "height": 31.3,
-   "preplaced": true
+   "preplaced": true,
+   "place": "B\u0103lru",
+   "name": "B\u0103lru Medium customs house"
   },
   {
    "ref": "zoll_milhost",
@@ -106,7 +353,9 @@
    "y": 17997.5,
    "rot": 267.2,
    "height": 69.7,
-   "preplaced": true
+   "preplaced": true,
+   "place": "Litopa",
+   "name": "Litopa Large customs house"
   },
   {
    "ref": "zoll_sahy",
@@ -114,7 +363,9 @@
    "y": 14902.9,
    "rot": 275.6,
    "height": 54.5,
-   "preplaced": true
+   "preplaced": true,
+   "place": "Brapova",
+   "name": "Brapova Small customs house"
   },
   {
    "ref": "eletric_transformator_customin",
@@ -122,7 +373,9 @@
    "y": 15761.7,
    "rot": 87.2,
    "height": 40.5,
-   "preplaced": true
+   "preplaced": true,
+   "place": "Brapova",
+   "name": "Brapova Foreign power connection"
   },
   {
    "ref": "eletric_transformator_customin",
@@ -130,7 +383,9 @@
    "y": 17993.1,
    "rot": 182.8,
    "height": 70.2,
-   "preplaced": true
+   "preplaced": true,
+   "place": "Litopa",
+   "name": "Litopa Foreign power connection"
   },
   {
    "ref": "eletric_transformator_customin",
@@ -138,7 +393,9 @@
    "y": 8932.4,
    "rot": 87.2,
    "height": 64.7,
-   "preplaced": true
+   "preplaced": true,
+   "place": "Sargr\u00e1d",
+   "name": "Sargr\u00e1d Foreign power connection"
   },
   {
    "ref": "eletric_transformator_customin",
@@ -146,7 +403,9 @@
    "y": 2018.4,
    "rot": 357.2,
    "height": 8.8,
-   "preplaced": true
+   "preplaced": true,
+   "place": "Jawole",
+   "name": "Jawole Foreign power connection"
   },
   {
    "ref": "eletric_transformator_customin",
@@ -154,7 +413,9 @@
    "y": 2008.5,
    "rot": 357.2,
    "height": 3.7,
-   "preplaced": true
+   "preplaced": true,
+   "place": "Drayory",
+   "name": "Drayory Foreign power connection"
   },
   {
    "ref": "eletric_transformator_customin",
@@ -162,7 +423,9 @@
    "y": 2022.7,
    "rot": 357.2,
    "height": 3.8,
-   "preplaced": true
+   "preplaced": true,
+   "place": "S\u00eengriopol",
+   "name": "S\u00eengriopol Foreign power connection"
   },
   {
    "ref": "eletric_transformator_customin",
@@ -170,7 +433,9 @@
    "y": 1992.4,
    "rot": 357.2,
    "height": 27.2,
-   "preplaced": true
+   "preplaced": true,
+   "place": "Dnega",
+   "name": "Dnega Foreign power connection"
   },
   {
    "ref": "eletric_transformator_customin",
@@ -178,7 +443,9 @@
    "y": 6658.2,
    "rot": 264.4,
    "height": 42.1,
-   "preplaced": true
+   "preplaced": true,
+   "place": "P\u0159emo",
+   "name": "P\u0159emo Foreign power connection"
   },
   {
    "ref": "eletric_transformator_customin",
@@ -186,7 +453,9 @@
    "y": 10360.7,
    "rot": 264.4,
    "height": 76.6,
-   "preplaced": true
+   "preplaced": true,
+   "place": "Zhlopolatsk",
+   "name": "Zhlopolatsk Foreign power connection"
   },
   {
    "ref": "eletric_transformator_customin",
@@ -194,7 +463,9 @@
    "y": 17990.3,
    "rot": 174.4,
    "height": 95.9,
-   "preplaced": true
+   "preplaced": true,
+   "place": "Smalyazawka",
+   "name": "Smalyazawka Foreign power connection"
   },
   {
    "ref": "eletric_transformator_customin",
@@ -202,7 +473,9 @@
    "y": 18002.3,
    "rot": 174.4,
    "height": 38.6,
-   "preplaced": true
+   "preplaced": true,
+   "place": "Svidava",
+   "name": "Svidava Foreign power connection"
   },
   {
    "ref": "eletric_transformator_customin",
@@ -210,7 +483,9 @@
    "y": 17989.3,
    "rot": 174.4,
    "height": 3.8,
-   "preplaced": true
+   "preplaced": true,
+   "place": "\u0218omhasca",
+   "name": "\u0218omhasca Foreign power connection"
   },
   {
    "ref": "eletric_transformator_customin",
@@ -218,7 +493,9 @@
    "y": 17999.7,
    "rot": 174.4,
    "height": 33.0,
-   "preplaced": true
+   "preplaced": true,
+   "place": "B\u0103lru",
+   "name": "B\u0103lru Foreign power connection"
   },
   {
    "ref": "zoll_siatre",
@@ -226,7 +503,9 @@
    "y": 10223.5,
    "rot": 109.7,
    "height": 65.6,
-   "preplaced": true
+   "preplaced": true,
+   "place": "Zhlopolatsk",
+   "name": "Zhlopolatsk Medium customs house"
   },
   {
    "ref": "eletric_transformator_customin",
@@ -234,7 +513,9 @@
    "y": 4902.2,
    "rot": 267.2,
    "height": 54.8,
-   "preplaced": true
+   "preplaced": true,
+   "place": "Sova\u0219i",
+   "name": "Sova\u0219i Foreign power connection"
   },
   {
    "ref": "zoll_sahy",
@@ -242,7 +523,9 @@
    "y": 2013.2,
    "rot": 177.2,
    "height": 25.4,
-   "preplaced": true
+   "preplaced": true,
+   "place": "Dnega",
+   "name": "Dnega Small customs house"
   },
   {
    "ref": "eletric_transformator_customin",
@@ -250,7 +533,9 @@
    "y": 2009.6,
    "rot": 2.8,
    "height": 8.8,
-   "preplaced": true
+   "preplaced": true,
+   "place": "Jawole",
+   "name": "Jawole Foreign power connection"
   },
   {
    "ref": "eletric_transformator_customin",
@@ -258,7 +543,9 @@
    "y": 2004.2,
    "rot": 351.6,
    "height": 44.8,
-   "preplaced": true
+   "preplaced": true,
+   "place": "T\u0159i\u0159ov",
+   "name": "T\u0159i\u0159ov Foreign power connection"
   },
   {
    "ref": "eletric_transformator_customin",
@@ -266,7 +553,9 @@
    "y": 2469.9,
    "rot": 87.2,
    "height": 42.5,
-   "preplaced": true
+   "preplaced": true,
+   "place": "Pieda\u0144sk",
+   "name": "Pieda\u0144sk Foreign power connection"
   },
   {
    "ref": "eletric_transformator_customin",
@@ -274,7 +563,9 @@
    "y": 5930.5,
    "rot": 87.2,
    "height": 27.6,
-   "preplaced": true
+   "preplaced": true,
+   "place": "Modred",
+   "name": "Modred Foreign power connection"
   },
   {
    "ref": "eletric_transformator_customin",
@@ -282,1176 +573,1512 @@
    "y": 12207.8,
    "rot": 92.8,
    "height": 42.1,
-   "preplaced": true
+   "preplaced": true,
+   "place": "Zvenyman",
+   "name": "Zvenyman Foreign power connection"
   },
   {
    "ref": "residental_brick_5",
    "x": 12791.0,
    "y": 14965.1,
    "rot": 354.4,
-   "height": 20.4
+   "height": 20.4,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Flats - brick"
   },
   {
    "ref": "residental_brick_5",
    "x": 12834.6,
    "y": 14912.7,
    "rot": 261.6,
-   "height": 20.2
+   "height": 20.2,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Flats - brick"
   },
   {
    "ref": "residental_brick_5",
    "x": 12891.6,
    "y": 14919.4,
    "rot": 171.6,
-   "height": 20.3
+   "height": 20.3,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Flats - brick"
   },
   {
    "ref": "residental_brick_5",
    "x": 12922.0,
    "y": 14914.4,
    "rot": 171.6,
-   "height": 20.3
+   "height": 20.3,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Flats - brick"
   },
   {
    "ref": "residental_brick_5",
    "x": 12951.1,
    "y": 14910.8,
    "rot": 171.6,
-   "height": 20.8
+   "height": 20.8,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Flats - brick"
   },
   {
    "ref": "residental_brick_5",
    "x": 12917.4,
    "y": 14966.3,
    "rot": 81.6,
-   "height": 21.5
+   "height": 21.5,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Flats - brick"
   },
   {
    "ref": "residental_brick_5",
    "x": 12861.8,
    "y": 15030.4,
    "rot": 171.6,
-   "height": 23.0
+   "height": 23.0,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Flats - brick"
   },
   {
    "ref": "residental_brick_5",
    "x": 12826.1,
    "y": 15037.3,
    "rot": 174.4,
-   "height": 22.2
+   "height": 22.2,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Flats - brick"
   },
   {
    "ref": "residental_brick_5",
    "x": 12944.8,
    "y": 15005.7,
    "rot": 261.6,
-   "height": 22.9
+   "height": 22.9,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Flats - brick"
   },
   {
    "ref": "orphanage",
    "x": 13017.5,
    "y": 15016.1,
    "rot": 171.6,
-   "height": 23.9
+   "height": 23.9,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Orphanage"
   },
   {
    "ref": "firestation",
    "x": 13058.4,
    "y": 15036.6,
    "rot": 171.6,
-   "height": 24.1
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Fire station"
   },
   {
    "ref": "hospital_v2",
    "x": 13056.2,
    "y": 14996.8,
    "rot": 81.6,
-   "height": 24.0
+   "height": 24.0,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Hospital"
   },
   {
    "ref": "residental_brick_5",
    "x": 13002.1,
    "y": 14901.4,
    "rot": 351.6,
-   "height": 21.8
+   "height": 21.8,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Flats - brick"
   },
   {
    "ref": "residental_brick_5",
    "x": 13034.0,
    "y": 14898.1,
    "rot": 351.6,
-   "height": 22.5
+   "height": 22.5,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Flats - brick"
   },
   {
    "ref": "residental_brick_5",
    "x": 13023.3,
    "y": 14947.1,
    "rot": 261.6,
-   "height": 23.3
+   "height": 23.3,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Flats - brick"
   },
   {
    "ref": "cwc/BusStation1",
    "x": 13105.5,
    "y": 14847.0,
    "rot": 81.6,
-   "height": 22.2
+   "height": 22.2,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Bus platform"
   },
   {
    "ref": "residental_brick_5",
    "x": 13081.2,
    "y": 14907.4,
    "rot": 351.6,
-   "height": 23.4
+   "height": 23.4,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Flats - brick"
   },
   {
    "ref": "residental_brick_5",
    "x": 13109.3,
    "y": 14904.4,
    "rot": 168.7,
-   "height": 23.7
+   "height": 23.7,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Flats - brick"
   },
   {
    "ref": "residental_brick_5",
    "x": 13138.5,
    "y": 14900.3,
    "rot": 168.7,
-   "height": 23.9
+   "height": 23.9,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Flats - brick"
   },
   {
    "ref": "residental_brick_5",
    "x": 12917.4,
    "y": 15072.7,
    "rot": 354.4,
-   "height": 23.9
+   "height": 23.9,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Flats - brick"
   },
   {
    "ref": "residental_brick_5",
    "x": 12854.1,
    "y": 15086.6,
    "rot": 264.4,
-   "height": 23.5
+   "height": 23.5,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Flats - brick"
   },
   {
    "ref": "pub",
    "x": 13024.1,
    "y": 15111.8,
    "rot": 348.8,
-   "height": 24.1
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Pub"
   },
   {
    "ref": "cwc/amphitheatre",
    "x": 13059.1,
    "y": 15118.1,
    "rot": 78.8,
-   "height": 24.1
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Amphitheatre"
   },
   {
    "ref": "cwc/amphitheatre",
    "x": 13063.6,
    "y": 15143.7,
    "rot": 261.6,
-   "height": 24.1
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Amphitheatre"
   },
   {
    "ref": "pub",
    "x": 13027.9,
    "y": 15141.1,
    "rot": 351.6,
-   "height": 24.1
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Pub"
   },
   {
    "ref": "cwc/Playground1",
    "x": 13032.2,
    "y": 15174.7,
    "rot": 81.6,
-   "height": 24.1
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Basketball and volleyball court"
   },
   {
    "ref": "cwc/Playground1",
    "x": 13061.3,
    "y": 15183.1,
    "rot": 171.6,
-   "height": 24.1
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Basketball and volleyball court"
   },
   {
    "ref": "residental_brick_5",
    "x": 12926.1,
    "y": 15148.3,
    "rot": 171.6,
-   "height": 24.1
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Flats - brick"
   },
   {
    "ref": "shop_prior",
    "x": 12970.9,
    "y": 15155.4,
    "rot": 171.6,
-   "height": 24.1
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Shopping center"
   },
   {
    "ref": "cwc/Playground2",
    "x": 12799.8,
    "y": 15091.1,
    "rot": 174.4,
-   "height": 21.6
+   "height": 21.6,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Basketball and volleyball court"
   },
   {
    "ref": "cwc/Playground2",
    "x": 12803.4,
    "y": 15150.4,
    "rot": 174.4,
-   "height": 22.6
+   "height": 22.6,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Basketball and volleyball court"
   },
   {
    "ref": "residental_brick_5",
    "x": 12838.1,
    "y": 15159.6,
    "rot": 174.4,
-   "height": 23.6
+   "height": 23.6,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Flats - brick"
   },
   {
    "ref": "residental_brick_5",
    "x": 12882.6,
    "y": 15155.9,
    "rot": 174.4,
-   "height": 24.0
+   "height": 24.0,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Flats - brick"
   },
   {
    "ref": "residental_brick_5",
    "x": 13101.7,
    "y": 14998.0,
    "rot": 171.6,
-   "height": 24.1
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Flats - brick"
   },
   {
    "ref": "residental_brick_5",
    "x": 13157.2,
    "y": 15035.9,
    "rot": 171.6,
-   "height": 24.1
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Flats - brick"
   },
   {
    "ref": "residental_brick_5",
    "x": 13188.3,
    "y": 14976.1,
    "rot": 171.6,
-   "height": 24.1
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Flats - brick"
   },
   {
    "ref": "residental_brick_5",
    "x": 13218.1,
    "y": 14971.3,
    "rot": 171.6,
-   "height": 24.1
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Flats - brick"
   },
   {
    "ref": "residental_brick_5",
    "x": 13245.2,
    "y": 14966.2,
    "rot": 171.6,
-   "height": 24.1
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Flats - brick"
   },
   {
    "ref": "residental_brick_5",
    "x": 13216.0,
    "y": 15032.9,
    "rot": 81.6,
-   "height": 24.1
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Flats - brick"
   },
   {
    "ref": "residental_brick_5",
    "x": 13178.0,
    "y": 14891.9,
    "rot": 351.6,
-   "height": 24.1
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Flats - brick"
   },
   {
    "ref": "residental_brick_5",
    "x": 13227.7,
    "y": 14893.5,
    "rot": 171.6,
-   "height": 24.1
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Flats - brick"
   },
   {
    "ref": "shop_prior",
    "x": 13115.7,
    "y": 15138.6,
    "rot": 351.6,
-   "height": 24.1
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Shopping center"
   },
   {
    "ref": "residental_brick_5",
    "x": 13150.1,
    "y": 15118.1,
    "rot": 171.6,
-   "height": 24.1
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Flats - brick"
   },
   {
    "ref": "residental_brick_5",
    "x": 13183.4,
    "y": 15115.0,
    "rot": 171.6,
-   "height": 24.1
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Flats - brick"
   },
   {
    "ref": "cwc/Playground2",
    "x": 13219.3,
    "y": 15094.9,
    "rot": 171.6,
-   "height": 24.1
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Basketball and volleyball court"
   },
   {
    "ref": "cwc/Playground2",
    "x": 13260.3,
    "y": 15087.5,
    "rot": 171.6,
-   "height": 24.1
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Basketball and volleyball court"
   },
   {
    "ref": "residental_brick_5",
    "x": 13172.9,
    "y": 15163.1,
    "rot": 261.6,
-   "height": 24.1
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Flats - brick"
   },
   {
    "ref": "residental_brick_5",
    "x": 13223.9,
    "y": 15144.9,
    "rot": 351.6,
-   "height": 24.1
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Flats - brick"
   },
   {
    "ref": "residental_brick_5",
    "x": 13263.7,
    "y": 15140.4,
    "rot": 171.6,
-   "height": 24.1
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Flats - brick"
   },
   {
    "ref": "orphanage",
    "x": 13045.6,
    "y": 15252.1,
    "rot": 171.6,
-   "height": 24.1
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Orphanage"
   },
   {
    "ref": "hospital_v2",
    "x": 13079.9,
    "y": 15235.9,
    "rot": 81.6,
-   "height": 24.1
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Hospital"
   },
   {
    "ref": "firestation",
    "x": 13143.9,
    "y": 15207.9,
    "rot": 284.1,
-   "height": 24.1
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Fire station"
   },
   {
    "ref": "residental_brick_5",
    "x": 13282.2,
    "y": 15214.8,
    "rot": 171.6,
-   "height": 24.3
+   "height": 24.3,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Flats - brick"
   },
   {
    "ref": "residental_brick_5",
    "x": 13248.3,
    "y": 15221.5,
    "rot": 171.6,
-   "height": 24.1
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Flats - brick"
   },
   {
    "ref": "residental_brick_5",
    "x": 13214.2,
    "y": 15226.3,
    "rot": 171.6,
-   "height": 24.1
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Flats - brick"
   },
   {
    "ref": "residental_brick_5",
    "x": 13182.1,
    "y": 15228.3,
    "rot": 171.6,
-   "height": 24.1
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Flats - brick"
   },
   {
    "ref": "residental_brick_5",
    "x": 12991.6,
    "y": 15239.4,
    "rot": 171.6,
-   "height": 24.1
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Flats - brick"
   },
   {
    "ref": "residental_brick_5",
    "x": 12961.7,
    "y": 15246.5,
    "rot": 171.6,
-   "height": 24.1
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Flats - brick"
   },
   {
    "ref": "residental_brick_5",
    "x": 12932.3,
    "y": 15250.5,
    "rot": 171.6,
-   "height": 24.1
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Flats - brick"
   },
   {
    "ref": "residental_brick_5",
    "x": 12887.9,
    "y": 15228.7,
    "rot": 171.6,
-   "height": 24.1
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Flats - brick"
   },
   {
    "ref": "residental_brick_5",
    "x": 12853.8,
    "y": 15233.6,
    "rot": 171.6,
-   "height": 24.1
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Flats - brick"
   },
   {
    "ref": "residental_brick_5",
    "x": 12817.1,
    "y": 15235.2,
    "rot": 171.6,
-   "height": 24.1
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Flats - brick"
   },
   {
    "ref": "eletric_switch_high",
    "x": 11662.0,
    "y": 17309.6,
    "rot": 87.2,
-   "height": 13.8
+   "height": 13.8,
+   "place": "Brospyne",
+   "name": "Brospyne High-voltage switch"
   },
   {
    "ref": "eletric_switch_high",
    "x": 11787.2,
    "y": 16225.6,
    "rot": 84.4,
-   "height": 19.0
+   "height": 19.0,
+   "place": "Brospyne",
+   "name": "Brospyne High-voltage switch"
   },
   {
    "ref": "eletric_transformator",
    "x": 11785.7,
    "y": 16174.5,
    "rot": 174.4,
-   "height": 19.0
+   "height": 19.0,
+   "place": "Brospyne",
+   "name": "Brospyne Power transformer"
   },
   {
    "ref": "eletric_transformator",
    "x": 12081.9,
    "y": 15214.3,
    "rot": 354.4,
-   "height": 19.6
+   "height": 19.6,
+   "place": "Helas",
+   "name": "Helas Power transformer"
   },
   {
    "ref": "eletric_switch_high_big",
    "x": 12080.1,
    "y": 15306.6,
    "rot": 0.0,
-   "height": 23.4
+   "height": 23.4,
+   "place": "Helas",
+   "name": "Helas High-voltage switch 6x"
   },
   {
    "ref": "eletric_switch_high_big",
    "x": 12791.4,
    "y": 15309.7,
    "rot": 177.2,
-   "height": 24.1
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta High-voltage switch 6x"
   },
   {
    "ref": "eletric_transformator",
    "x": 12828.5,
    "y": 15311.0,
    "rot": 264.4,
-   "height": 24.1
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Power transformer"
   },
   {
    "ref": "cwc/ElectricSubstationFootpath",
    "x": 11747.1,
    "y": 16192.0,
    "rot": 354.4,
-   "height": 19.0
+   "height": 19.0,
+   "place": "Brospyne",
+   "name": "Brospyne Electric substation"
   },
   {
    "ref": "eletric_switch_high_big",
    "x": 12769.0,
    "y": 14586.9,
    "rot": 267.2,
-   "height": 19.0
+   "height": 19.0,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta High-voltage switch 6x"
   },
   {
    "ref": "eletric_transformator",
    "x": 12818.5,
    "y": 14608.5,
    "rot": 267.2,
-   "height": 19.0
+   "height": 19.0,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Power transformer"
   },
   {
    "ref": "water_pumping_station_big",
    "x": 12974.7,
    "y": 14612.3,
    "rot": 87.2,
-   "height": 19.1
+   "height": 19.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Big water-pumping station"
   },
   {
    "ref": "eletric_substation",
    "x": 13213.0,
    "y": 14588.6,
    "rot": 84.4,
-   "height": 24.1
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Electric substation"
   },
   {
    "ref": "eletric_substation",
    "x": 13009.7,
    "y": 14601.2,
    "rot": 84.4,
-   "height": 19.8
+   "height": 19.8,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Electric substation"
   },
   {
    "ref": "sewage_treatment_small",
    "x": 11712.7,
    "y": 16115.5,
    "rot": 210.9,
-   "height": 19.0
+   "height": 19.0,
+   "place": "Helas",
+   "name": "Helas Sewage treatment (small)"
   },
   {
    "ref": "sewage_substation",
    "x": 12976.8,
    "y": 15029.1,
    "rot": 351.6,
-   "height": 23.5
+   "height": 23.5,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Sewage tank"
   },
   {
    "ref": "sewage_substation",
    "x": 13123.8,
    "y": 14959.0,
    "rot": 261.6,
-   "height": 24.1
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Sewage tank"
   },
   {
    "ref": "sewage_substation",
    "x": 13167.6,
    "y": 15285.7,
    "rot": 90.0,
-   "height": 24.1
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Sewage tank"
   },
   {
    "ref": "sewage_substation",
    "x": 12916.6,
    "y": 15270.2,
    "rot": 261.6,
-   "height": 24.1
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Sewage tank"
   },
   {
    "ref": "water_substation",
    "x": 12907.9,
    "y": 15272.3,
    "rot": 261.6,
-   "height": 24.1
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Water substation"
   },
   {
    "ref": "water_substation",
    "x": 13177.5,
    "y": 15280.2,
    "rot": 168.7,
-   "height": 24.1
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Water substation"
   },
   {
    "ref": "water_substation",
    "x": 13137.3,
    "y": 14975.0,
    "rot": 168.7,
-   "height": 24.1
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Water substation"
   },
   {
    "ref": "water_substation",
    "x": 12909.4,
    "y": 15003.1,
    "rot": 202.5,
-   "height": 22.6
+   "height": 22.6,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Water substation"
   },
   {
    "ref": "cwc/ElectricSubstationFootpath",
    "x": 12905.6,
    "y": 15025.4,
    "rot": 312.2,
-   "height": 23.2
+   "height": 23.2,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Electric substation"
   },
   {
    "ref": "cwc/ElectricSubstationFootpath",
    "x": 13131.0,
    "y": 14988.8,
    "rot": 33.8,
-   "height": 24.1
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Electric substation"
   },
   {
    "ref": "cwc/ElectricSubstationFootpath",
    "x": 12896.2,
    "y": 15276.2,
    "rot": 264.4,
-   "height": 24.1
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Electric substation"
   },
   {
    "ref": "water_switch",
    "x": 13162.3,
    "y": 14984.6,
    "rot": 50.6,
-   "height": 24.1
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Water switch"
   },
   {
    "ref": "water_switch",
    "x": 13075.4,
    "y": 15296.4,
    "rot": 84.4,
-   "height": 24.1
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Water switch"
   },
   {
    "ref": "sewage_switch",
    "x": 12851.6,
    "y": 14873.2,
    "rot": 264.4,
-   "height": 19.5
+   "height": 19.5,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Sewage switch"
   },
   {
    "ref": "sewage_switch",
    "x": 13197.8,
    "y": 14862.6,
    "rot": 264.4,
-   "height": 23.9
+   "height": 23.9,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Sewage switch"
   },
   {
    "ref": "sewage_switch",
    "x": 13142.1,
    "y": 15283.2,
    "rot": 264.4,
-   "height": 24.1
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Sewage switch"
   },
   {
    "ref": "sewage_switch",
    "x": 12850.6,
    "y": 15275.0,
    "rot": 264.4,
-   "height": 24.1
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Sewage switch"
   },
   {
    "ref": "sewage_switch",
    "x": 12060.1,
    "y": 15248.6,
    "rot": 264.4,
-   "height": 20.7
+   "height": 20.7,
+   "place": "Helas",
+   "name": "Helas Sewage switch"
   },
   {
    "ref": "sewage_switch",
    "x": 11909.6,
    "y": 15881.3,
    "rot": 182.8,
-   "height": 19.0
+   "height": 19.0,
+   "place": "Helas",
+   "name": "Helas Sewage switch"
   },
   {
    "ref": "water_reservoir_big",
    "x": 12879.3,
    "y": 14614.6,
    "rot": 225.0,
-   "height": 19.0
+   "height": 19.0,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Big water tower"
   },
   {
    "ref": "water_well_big",
    "x": 13031.2,
    "y": 14601.9,
    "rot": 174.4,
-   "height": 20.2
+   "height": 20.2,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Big water well"
   },
   {
    "ref": "busstop",
    "x": 16349.0,
    "y": 14830.6,
    "rot": 357.2,
-   "height": 30.0
+   "height": 30.0,
+   "place": "Sejov",
+   "name": "Sejov Bus stop"
   },
   {
    "ref": "eletric_switch_high_big",
    "x": 16348.9,
    "y": 14873.3,
    "rot": 267.2,
-   "height": 34.0
+   "height": 34.0,
+   "place": "Sejov",
+   "name": "Sejov High-voltage switch 6x"
   },
   {
    "ref": "eletric_transformator",
    "x": 16356.7,
    "y": 14919.4,
    "rot": 357.2,
-   "height": 35.7
+   "height": 35.7,
+   "place": "Sejov",
+   "name": "Sejov Power transformer"
   },
   {
    "ref": "water_substation",
    "x": 16524.7,
    "y": 14937.0,
    "rot": 177.2,
-   "height": 31.9
+   "height": 31.9,
+   "place": "Sejov",
+   "name": "Sejov Water substation"
   },
   {
    "ref": "sewage_substation",
    "x": 16490.6,
    "y": 14946.2,
    "rot": 87.2,
-   "height": 35.0
+   "height": 35.0,
+   "place": "Sejov",
+   "name": "Sejov Sewage tank"
   },
   {
    "ref": "eletric_substation",
    "x": 16506.9,
    "y": 14940.4,
    "rot": 87.2,
-   "height": 33.3
+   "height": 33.3,
+   "place": "Sejov",
+   "name": "Sejov Electric substation"
   },
   {
    "ref": "water_switch",
    "x": 16327.8,
    "y": 14811.7,
    "rot": 177.2,
-   "height": 29.3
+   "height": 29.3,
+   "place": "Sejov",
+   "name": "Sejov Water switch"
   },
   {
    "ref": "water_switch",
    "x": 13094.9,
    "y": 15296.4,
    "rot": 171.6,
-   "height": 24.1
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Water switch"
   },
   {
    "ref": "water_reservoir_big",
    "x": 15105.1,
    "y": 15009.8,
    "rot": 210.9,
-   "height": 41.5
+   "height": 41.5,
+   "place": "Prost\u011blov\u00e1",
+   "name": "Prost\u011blov\u00e1 Big water tower"
   },
   {
    "ref": "sewage_switch",
    "x": 13334.6,
    "y": 15250.5,
    "rot": 213.7,
-   "height": 25.3
+   "height": 25.3,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Sewage switch"
   },
   {
    "ref": "sewage_switch",
    "x": 13715.5,
    "y": 15203.0,
    "rot": 227.8,
-   "height": 29.1
+   "height": 29.1,
+   "place": "Cornoe",
+   "name": "Cornoe Sewage switch"
   },
   {
    "ref": "sewage_switch",
    "x": 14287.5,
    "y": 15124.7,
    "rot": 227.8,
-   "height": 29.8
+   "height": 29.8,
+   "place": "Cornoe",
+   "name": "Cornoe Sewage switch"
   },
   {
    "ref": "sewage_switch",
    "x": 15089.2,
    "y": 14966.0,
    "rot": 227.8,
-   "height": 41.6
+   "height": 41.6,
+   "place": "Prost\u011blov\u00e1",
+   "name": "Prost\u011blov\u00e1 Sewage switch"
   },
   {
    "ref": "sewage_switch",
    "x": 15761.3,
    "y": 14841.5,
    "rot": 227.8,
-   "height": 29.7
+   "height": 29.7,
+   "place": "Sejov",
+   "name": "Sejov Sewage switch"
   },
   {
    "ref": "sewage_switch",
    "x": 16333.3,
    "y": 14953.0,
    "rot": 267.2,
-   "height": 37.2
+   "height": 37.2,
+   "place": "Sejov",
+   "name": "Sejov Sewage switch"
   },
   {
    "ref": "sewage_switch",
    "x": 16292.1,
    "y": 14908.0,
    "rot": 267.2,
-   "height": 34.5
+   "height": 34.5,
+   "place": "Sejov",
+   "name": "Sejov Sewage switch"
   },
   {
    "ref": "sewage_discharge",
    "x": 9950.5,
    "y": 16042.8,
    "rot": 188.4,
-   "height": 0.9
+   "height": 0.9,
+   "place": "Hantsazino",
+   "name": "Hantsazino Sewage discharge"
   },
   {
    "ref": "cwc/BusStation1",
    "x": 13133.8,
    "y": 15269.6,
    "rot": 261.6,
-   "height": 24.1
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Bus platform"
   },
   {
    "ref": "cwc/ElectricSubstationFootpath",
    "x": 13120.6,
    "y": 15237.6,
    "rot": 264.4,
-   "height": 24.1
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Electric substation"
   },
   {
    "ref": "busstop",
    "x": 12703.7,
    "y": 14920.3,
    "rot": 264.4,
-   "height": 19.8
+   "height": 19.8,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Bus stop"
   },
   {
    "ref": "road_depo_big2",
    "x": 12656.7,
    "y": 14940.7,
    "rot": 84.4,
-   "height": 19.6
+   "height": 19.6,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Road vehicles depot"
   },
   {
    "ref": "busstop",
    "x": 12929.4,
    "y": 14618.7,
    "rot": 354.4,
-   "height": 19.0
+   "height": 19.0,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Bus stop"
   },
   {
    "ref": "busstop",
    "x": 11846.6,
    "y": 16117.5,
    "rot": 354.4,
-   "height": 19.0
+   "height": 19.0,
+   "place": "Helas",
+   "name": "Helas Bus stop"
   },
   {
    "ref": "cwc/BusStation2",
    "x": 11902.5,
    "y": 14970.2,
    "rot": 216.6,
-   "height": 19.0
+   "height": 19.0,
+   "place": "Helas",
+   "name": "Helas Bus platform"
   },
   {
    "ref": "food_factory",
    "x": 11827.2,
    "y": 14966.6,
    "rot": 354.4,
-   "height": 19.0
+   "height": 19.0,
+   "place": "Helas",
+   "name": "Helas Food factory"
   },
   {
    "ref": "animal_farm",
    "x": 11737.6,
    "y": 14979.2,
    "rot": 87.2,
-   "height": 19.0
+   "height": 19.0,
+   "place": "Helas",
+   "name": "Helas Livestock farm"
   },
   {
    "ref": "slaughterhouse",
    "x": 11651.6,
    "y": 14993.7,
    "rot": 180.0,
-   "height": 19.0
+   "height": 19.0,
+   "place": "Helas",
+   "name": "Helas Slaughterhouse"
   },
   {
    "ref": "distillery",
    "x": 11601.0,
    "y": 14991.2,
    "rot": 180.0,
-   "height": 19.0
+   "height": 19.0,
+   "place": "Helas",
+   "name": "Helas Distillery"
   },
   {
    "ref": "bigcontainerstand_big",
    "x": 15161.5,
    "y": 15622.7,
    "rot": 261.6,
-   "height": 44.3
+   "height": 44.3,
+   "place": "Prost\u011blov\u00e1",
+   "name": "Prost\u011blov\u00e1 Stand for big garbage containers (large)"
   },
   {
    "ref": "bigcontainerstand_big",
    "x": 15190.4,
    "y": 15617.1,
    "rot": 261.6,
-   "height": 43.4
+   "height": 43.4,
+   "place": "Prost\u011blov\u00e1",
+   "name": "Prost\u011blov\u00e1 Stand for big garbage containers (large)"
   },
   {
    "ref": "technical_services_big",
    "x": 15266.0,
    "y": 15579.5,
    "rot": 168.7,
-   "height": 40.3
+   "height": 40.3,
+   "place": "Prost\u011blov\u00e1",
+   "name": "Prost\u011blov\u00e1 Technical services"
   },
   {
    "ref": "cwc/silos_6",
    "x": 12703.0,
    "y": 10394.8,
    "rot": 177.2,
-   "height": 18.3
+   "height": 18.3,
+   "place": "Nemyman",
+   "name": "Nemyman Grain storage"
   },
   {
    "ref": "field_big",
    "x": 12907.8,
    "y": 10332.7,
    "rot": 357.2,
-   "height": 19.0
+   "height": 19.0,
+   "place": "Nemyman",
+   "name": "Nemyman Big field"
   },
   {
    "ref": "field_big",
    "x": 12677.0,
    "y": 10174.8,
    "rot": 177.2,
-   "height": 17.3
+   "height": 17.3,
+   "place": "Nemyman",
+   "name": "Nemyman Big field"
   },
   {
    "ref": "field_big",
    "x": 12962.7,
    "y": 10148.3,
    "rot": 357.2,
-   "height": 21.1
+   "height": 21.1,
+   "place": "Nemyman",
+   "name": "Nemyman Big field"
   },
   {
    "ref": "farm_large",
    "x": 12675.7,
    "y": 10314.2,
    "rot": 357.2,
-   "height": 16.6
+   "height": 16.6,
+   "place": "Nemyman",
+   "name": "Nemyman Large farm"
   },
   {
    "ref": "cwc/magazyn7",
    "x": 11761.2,
    "y": 14893.2,
    "rot": 177.2,
-   "height": 19.0
+   "height": 19.0,
+   "place": "Helas",
+   "name": "Helas Warehouse"
   },
   {
    "ref": "eletric_switch_high",
    "x": 12554.1,
    "y": 10415.8,
    "rot": 267.2,
-   "height": 16.3
+   "height": 16.3,
+   "place": "Nemyman",
+   "name": "Nemyman High-voltage switch"
   },
   {
    "ref": "eletric_transformator",
    "x": 12597.2,
    "y": 10414.2,
    "rot": 267.2,
-   "height": 16.5
+   "height": 16.5,
+   "place": "Nemyman",
+   "name": "Nemyman Power transformer"
   },
   {
    "ref": "cwc/ElectricSubstationFootpath",
    "x": 12639.1,
    "y": 10425.0,
    "rot": 87.2,
-   "height": 18.3
+   "height": 18.3,
+   "place": "Nemyman",
+   "name": "Nemyman Electric substation"
   },
   {
    "ref": "field_big",
    "x": 13218.1,
    "y": 10325.9,
    "rot": 177.2,
-   "height": 20.9
+   "height": 20.9,
+   "place": "Nemyman",
+   "name": "Nemyman Big field"
   },
   {
    "ref": "field_big",
    "x": 13279.3,
    "y": 10137.2,
    "rot": 177.2,
-   "height": 15.5
+   "height": 15.5,
+   "place": "Nemyman",
+   "name": "Nemyman Big field"
   },
   {
    "ref": "water_switch",
    "x": 12755.7,
    "y": 14889.0,
    "rot": 264.4,
-   "height": 19.7
+   "height": 19.7,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Water switch"
   },
   {
    "ref": "water_switch",
    "x": 11954.1,
    "y": 14999.7,
    "rot": 357.2,
-   "height": 19.0
+   "height": 19.0,
+   "place": "Helas",
+   "name": "Helas Water switch"
   },
   {
    "ref": "water_substation",
    "x": 11784.9,
    "y": 15010.7,
    "rot": 174.4,
-   "height": 19.0
+   "height": 19.0,
+   "place": "Helas",
+   "name": "Helas Water substation"
   },
   {
    "ref": "sewage_substation",
    "x": 11686.2,
    "y": 15017.7,
    "rot": 87.2,
-   "height": 19.0
+   "height": 19.0,
+   "place": "Helas",
+   "name": "Helas Sewage tank"
   },
   {
    "ref": "cwc/ElectricSubstationFootpath",
    "x": 11770.3,
    "y": 15013.1,
    "rot": 87.2,
-   "height": 19.0
+   "height": 19.0,
+   "place": "Helas",
+   "name": "Helas Electric substation"
   },
   {
    "ref": "eletric_switch_high",
    "x": 15357.9,
    "y": 15582.9,
    "rot": 267.2,
-   "height": 41.9
+   "height": 41.9,
+   "place": "Prost\u011blov\u00e1",
+   "name": "Prost\u011blov\u00e1 High-voltage switch"
   },
   {
    "ref": "eletric_transformator",
    "x": 15378.4,
    "y": 15625.4,
    "rot": 0.0,
-   "height": 44.0
+   "height": 44.0,
+   "place": "Prost\u011blov\u00e1",
+   "name": "Prost\u011blov\u00e1 Power transformer"
   },
   {
    "ref": "cwc/ElectricSubstationFootpath",
    "x": 15314.0,
    "y": 15604.7,
    "rot": 0.0,
-   "height": 40.6
+   "height": 40.6,
+   "place": "Prost\u011blov\u00e1",
+   "name": "Prost\u011blov\u00e1 Electric substation"
   },
   {
    "ref": "water_treatment_big",
    "x": 12943.6,
    "y": 14555.3,
    "rot": 174.4,
-   "height": 19.1
+   "height": 19.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Water treatment (big)"
   },
   {
    "ref": "containerstand_big_pede",
    "x": 12866.9,
    "y": 14963.9,
    "rot": 261.6,
-   "height": 21.5
+   "height": 21.5,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Stand for small garbage containers (large)"
   },
   {
    "ref": "containerstand_big_pede",
    "x": 12965.2,
    "y": 14962.1,
    "rot": 261.6,
-   "height": 22.3
+   "height": 22.3,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Stand for small garbage containers (large)"
   },
   {
    "ref": "containerstand_big_pede",
    "x": 13140.6,
    "y": 14962.9,
    "rot": 39.4,
-   "height": 24.1
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Stand for small garbage containers (large)"
   },
   {
    "ref": "containerstand_big_pede",
    "x": 13259.7,
    "y": 15035.6,
    "rot": 261.6,
-   "height": 24.1
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Stand for small garbage containers (large)"
   },
   {
    "ref": "containerstand_big_pede",
    "x": 13123.1,
    "y": 15056.0,
    "rot": 261.6,
-   "height": 24.1
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Stand for small garbage containers (large)"
   },
   {
    "ref": "containerstand_big_pede",
    "x": 13253.2,
    "y": 15263.5,
    "rot": 261.6,
-   "height": 24.1
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Stand for small garbage containers (large)"
   },
   {
    "ref": "containerstand_big_pede",
    "x": 13005.4,
    "y": 15283.7,
    "rot": 171.6,
-   "height": 24.1
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Stand for small garbage containers (large)"
   },
   {
    "ref": "containerstand_big_pede",
    "x": 12919.6,
    "y": 15191.1,
    "rot": 261.6,
-   "height": 24.1
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Stand for small garbage containers (large)"
   },
   {
    "ref": "containerstand_big_pede",
    "x": 12943.2,
    "y": 15088.8,
    "rot": 261.6,
-   "height": 24.1
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Stand for small garbage containers (large)"
   },
   {
    "ref": "containerstand_big_pede",
    "x": 12859.2,
    "y": 15131.8,
    "rot": 84.4,
-   "height": 23.8
+   "height": 23.8,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Stand for small garbage containers (large)"
   },
   {
    "ref": "waste_storage_basic_big",
    "x": 16555.4,
    "y": 14916.9,
    "rot": 264.4,
-   "height": 29.5
+   "height": 29.5,
+   "place": "Sejov",
+   "name": "Sejov Dump (medium)"
   },
   {
    "ref": "water_pumping_station_big",
    "x": 12978.0,
    "y": 14504.9,
    "rot": 84.4,
-   "height": 20.8
+   "height": 20.8,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Big water-pumping station"
   },
   {
    "ref": "water_substation",
    "x": 12899.2,
    "y": 14604.2,
    "rot": 180.0,
-   "height": 19.0
+   "height": 19.0,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Water substation"
   },
   {
    "ref": "waste_storage_basic_big",
    "x": 16401.2,
    "y": 14863.4,
    "rot": 87.2,
-   "height": 29.4
+   "height": 29.4,
+   "place": "Sejov",
+   "name": "Sejov Dump (medium)"
   },
   {
    "ref": "raildepobig",
    "x": 11839.8,
    "y": 17522.1,
    "rot": 180.0,
-   "height": 16.7
+   "height": 16.7,
+   "place": "\u0218omhasca",
+   "name": "\u0218omhasca Long train depot"
   },
   {
    "ref": "water_switch",
    "x": 11933.5,
    "y": 16100.1,
    "rot": 270.0,
-   "height": 19.0
+   "height": 19.0,
+   "place": "Helas",
+   "name": "Helas Water switch"
   },
   {
    "ref": "water_substation",
    "x": 11796.9,
    "y": 16135.6,
    "rot": 112.5,
-   "height": 19.0
+   "height": 19.0,
+   "place": "Helas",
+   "name": "Helas Water substation"
   },
   {
    "ref": "containerstand_big_pede",
    "x": 13061.4,
    "y": 14853.8,
    "rot": 255.9,
-   "height": 20.6
+   "height": 20.6,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Stand for small garbage containers (large)"
   },
   {
    "ref": "storage_meat",
    "x": 11678.1,
    "y": 14951.1,
    "rot": 270.0,
-   "height": 19.0
+   "height": 19.0,
+   "place": "Helas",
+   "name": "Helas Meat storage"
   }
  ]
 }

@@ -241,6 +241,15 @@ function drawMap(view, upp) {
       else if (i === (VIEW.hide ? d.instances.findIndex((_, k) => k < copies) : 0)) badges += `<circle cx="${x + w / 2}" cy="${y + h / 2}" r="${9 * upp}" fill="#fff" stroke="#1f1d1a" stroke-width="${upp}"/><text x="${x + w / 2}" y="${y + h / 2 + 4 * upp}" font-size="${11 * upp}" text-anchor="middle">${n + 1}</text>`;
     });
   });
+  // my save: zoomed in, each built building gets its name in the game (place + type) as a label, like the plan's buildings
+  if (VIEW.built && SAVE && upp <= DETAIL_UPP) for (const b of SAVE.buildings) {
+    if (b.preplaced || !bld.get(b.ref)) continue;
+    const f = footprint(b, bld.get(b.ref).size), xs = f.map(p => p[0]), ys = f.map(p => p[1]);
+    const r = { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) };
+    if (inView(r)) items.push({ ...r, text: b.name, code: bld.get(b.ref).name.trim() });
+  }
+  const placeNames = VIEW.built && SAVE && upp <= 3 * NAME_UPP ? SAVE.places.filter(p => inView({ x: p.x - 1, y: p.y - 1, w: 2, h: 2 }))
+    .map(p => `<text class="lab place" x="${p.x}" y="${p.y}" font-size="${13 * upp}" stroke-width="${3 * upp}" text-anchor="middle" font-style="italic">${esc(p.name)}</text>`).join("") : "";
   const c = M.customs, wc = M.western_crossing, t = 14 * upp;
   const marks = `<g font-size="${12 * upp}"><path d="M${c.x} ${c.y - t} l${-t * 0.62} ${t} h${t * 1.24}z" fill="#b3261e"><title>${esc(c.name)} customs (Soviet)</title></path>
     <text class="lab" stroke-width="${3 * upp}" x="${c.x + t * 0.85}" y="${c.y + t}">${esc(c.name)}</text>
@@ -257,9 +266,9 @@ function drawMap(view, upp) {
   const nameText = shownNames.map(n => `<text class="lab dname" x="${n.x}" y="${n.y}" font-size="${12 * upp}" stroke-width="${3 * upp}">${n.text}</text>`).join("");
   // my save: its terrain (shaded relief) under everything, its buildings over the plan as dark outlines
   const terrain = VIEW.terrain && SAVE ? `<image href="data/terrain.png" x="${SAVE.meta.shift.x}" y="${SAVE.meta.shift.y}" width="${M.size[0]}" height="${M.size[1]}" preserveAspectRatio="none" opacity="0.55"/>` : "";
-  const built = VIEW.built && SAVE ? `<g class="built">${SAVE.buildings.filter(b => !b.preplaced && bld.get(b.ref)).map(b => `<polygon points="${footprint(b, bld.get(b.ref).size).map(p => p.map(v => Math.round(v * 10) / 10).join(",")).join(" ")}" fill="#1f1d1a" fill-opacity="0.35" stroke="#1f1d1a" stroke-width="${upp}"><title>built in my game: ${esc(bld.get(b.ref).name.trim())}</title></polygon>`).join("")}</g>` : "";
+  const built = VIEW.built && SAVE ? `<g class="built">${SAVE.buildings.filter(b => !b.preplaced && bld.get(b.ref)).map(b => `<polygon points="${footprint(b, bld.get(b.ref).size).map(p => p.map(v => Math.round(v * 10) / 10).join(",")).join(" ")}" fill="#1f1d1a" fill-opacity="0.35" stroke="#1f1d1a" stroke-width="${upp}"><title>built in my game: ${esc(b.name || bld.get(b.ref).name.trim())}</title></polygon>`).join("")}</g>` : "";
   $("#mapsvg").innerHTML = `<rect width="${M.size[0]}" height="${M.size[1]}" fill="#eef0e4"/>${terrain}${deps}${line(M.river, 4, "#6f9fd0")}${line(M.tributary, 4, "#6f9fd0")}${border}
-    ${areas}${networks(s, upp, id => id === "bus")}${closeAreas}${networks(s, upp, id => id !== "bus")}${junctionMarks(s, upp)}${upp <= NAME_UPP ? switchMarks(s, upp) : ""}${netSignals(s, upp, view)}${details}${built}${overs}${items.length ? labels(items.filter(inView), view, upp, [...hudTaken, ...shownNames.map(n => n.box)]) : ""}${nameText}${badges}${marks}${hud(view, upp)}`;
+    ${areas}${networks(s, upp, id => id === "bus")}${closeAreas}${networks(s, upp, id => id !== "bus")}${junctionMarks(s, upp)}${upp <= NAME_UPP ? switchMarks(s, upp) : ""}${netSignals(s, upp, view)}${details}${built}${overs}${items.length ? labels(items.filter(inView), view, upp, [...hudTaken, ...shownNames.map(n => n.box)]) : ""}${nameText}${placeNames}${badges}${marks}${hud(view, upp)}`;
 }
 $("#map").innerHTML = `<div class="viewtoggle"><button type="button" data-zoom="in" aria-label="Zoom in">+</button><button type="button" data-zoom="out" aria-label="Zoom out">−</button></div>
   <svg id="mapsvg" viewBox="0 0 ${M.size.join(" ")}" role="img" aria-label="Map of the republic"></svg>
@@ -271,7 +280,7 @@ $("#map").innerHTML = `<div class="viewtoggle"><button type="button" data-zoom="
   <fieldset class="layers"><legend>View</legend><label><input type="checkbox" data-view="hide"> hide what is not needed at this population</label>
     <label><input type="checkbox" data-view="fresh" checked> <i style="background:${NEW_COLOUR}"></i>outline what this microdistrict adds</label>
     <label><input type="checkbox" data-view="dims" checked> district borders and sizes (west–east × north–south, m)</label>
-    ${SAVE ? `<label><input type="checkbox" data-view="built" checked> <i style="background:#1f1d1a;opacity:.5;height:10px"></i>my game: what is built (save of ${esc(SAVE.meta.saved)}, <a href="mygame.html">compared</a>)</label>
+    ${SAVE ? `<label><input type="checkbox" data-view="built" checked> <i style="background:#1f1d1a;opacity:.5;height:10px"></i>my game: what is built, with the game\u2019s names and place names (save of ${esc(SAVE.meta.saved)}, <a href="mygame.html">compared</a>)</label>
     <label><input type="checkbox" data-view="terrain" checked> terrain from my save (shaded hills; the river line is still my tracing)</label>` : ""}</fieldset>
   <fieldset class="layers"><legend>Show</legend>${LAYERS.map(l => `<label><input type="checkbox" data-layer="${l.id}" ${shown.has(l.id) ? "checked" : ""}>
     <i style="${l.double ? `background:#eef0e4;border-top:2px solid ${l.colour};border-bottom:2px solid ${l.colour};height:2px` : l.id === "signal" ? "background:none;width:auto;height:auto" : `background:${l.colour}`}">${l.id === "signal" ? "▶▷" : ""}</i>${l.label}</label>`).join("")}</fieldset>

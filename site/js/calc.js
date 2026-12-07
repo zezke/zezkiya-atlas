@@ -893,7 +893,7 @@ export function compareBuilt(sites, built, margin = 100) {
     const near = sites.map(s => ({ s, m: dist(b, s.rect) })).sort((p, q) => (p.s.planned.has(b.ref) ? 0 : 1) - (q.s.planned.has(b.ref) ? 0 : 1) || p.m - q.m);
     const hit = near.find(n => n.m <= margin && n.s.planned.has(b.ref)) || near.find(n => n.m <= margin);
     if (hit) { const c = at.get(hit.s.id); c.set(b.ref, (c.get(b.ref) || 0) + 1); }
-    else { const n = [...near].sort((p, q) => p.m - q.m)[0]; outside.push({ ref: b.ref, x: b.x, y: b.y, near: n?.s.id ?? null, m: n ? Math.round(n.m) : null }); }
+    else { const n = [...near].sort((p, q) => p.m - q.m)[0]; outside.push({ ref: b.ref, name: b.name, x: b.x, y: b.y, near: n?.s.id ?? null, m: n ? Math.round(n.m) : null }); }
   }
   const rows = [];
   for (const s of sites) {
