@@ -229,8 +229,10 @@ rlines = (MS / "research" / "research.ini").read_text(encoding="utf-8", errors="
 by_id = {b["id"]: b for b in buildings}
 
 
-def produces(b):
-    return {str(a[0]) for a in b["tags"].get("$PRODUCTION", []) if a}
+def produces(b, extraction=False):
+    """What a building makes: $PRODUCTION; with extraction=True also the waste kinds a separation plant pulls out
+    ($WASTE_EXTRACTION), used for $UNLOCK_BUILDING_PRODUCTION_3, the three kinds the general separation separates."""
+    return {str(a[0]) for a in b["tags"].get("$PRODUCTION", []) + (b["tags"].get("$WASTE_EXTRACTION", []) if extraction else []) if a}
 
 
 def consumes(b):
@@ -252,7 +254,7 @@ for r in research:
                 m = [b["id"] for b in buildings if a[0] in produces(b) and a[1] in consumes(b)]
                 how = f"buildings with $PRODUCTION {a[0]} and $CONSUMPTION {a[1]}"
             elif t == "$UNLOCK_BUILDING_PRODUCTION_3" and a:
-                m = [b["id"] for b in buildings if set(a) <= produces(b)]
+                m = [b["id"] for b in buildings if set(a) <= produces(b, extraction=True)]
                 how = "buildings whose $PRODUCTION includes " + ", ".join(a)
             elif t == "$UNLOCK_BUILDING_STYLE_FLAG" and a:
                 m = [b["id"] for b in buildings if any(str(x[0]) == a[0] for x in b["tags"].get("$STYLE_FLAG", []) if x)]

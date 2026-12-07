@@ -156,7 +156,7 @@ export function neededBuildings(d, scaled) {
 const JOB_ORDER = [["food", "food_factory"], ["food", "animal_farm"], ["food", "slaughterhouse"], ["food", "distillery"],
   ["centre", "university_soviet_v2"], ["centre", "university_technical"], ["centre", "university_medical"], ["centre", "secretpolice"],
   ["waste", "waste_generalseparation"], ["waste", "incinerator_big"], ["light", "fabric_factory"], ["light", "clothing_factory"], ["materials", "woodcutting_post"], ["oil", "chemical_plant"],
-  ["waste", "waste_plasticrecycling"], ["waste", "waste_steelrecycling"],
+  ["waste", "waste_plasticrecycling"], ["waste", "waste_steelrecycling"], ["waste", "waste_gravelrecycling"],
   ["oil", "oil_rafinery_v2"], ["oil", "plastics_factory"], ["light", "eletronic_components_factory"], ["light", "eletronic_factory"], ["light", "production_vehicle"],
   ["airport", "control_tower"], ["centre", "cardealer"],
   // building materials last: not needed with realistic mode off (woodcutting above feeds the chemical plants)
@@ -336,6 +336,14 @@ export function scalePlan(population, districts, p) {
   // the hospitals' hazardous waste needs its dump from the first microdistrict (decision 42): until separation and the incinerator
   // are needed, the waste processing site holds only the hazardous waste dump
   list = list.map(d => d.id === "waste" && !d.copies && population > 0 ? { ...d, copies: 1, groups: d.groups.map(g => ({ ...g, count: g.role === "hazard dump" ? 1 : 0 })) } : d);
+  // the dumps without workers follow the plants they serve (decision 46): the residual dump the separation, the ash dumps the incinerator
+  list = list.map(d => {
+    if (d.id !== "waste") return d;
+    const n = ref => d.groups.filter(g => g.ref === ref).reduce((t, g) => t + g.count, 0), src = districts.find(x => x.id === "waste").buildings;
+    const one = role => src.filter(b => b.role === role).length;
+    // both are medium dumps (one group): the residual dump first in the layout, then the ash dumps
+    return { ...d, groups: d.groups.map(g => g.ref === "waste_storage_basic_big" ? { ...g, count: (n("waste_generalseparation") ? one("residual dump") : 0) + (n("incinerator_big") ? one("ash dump") : 0) } : g) };
+  });
   // passenger stations follow the east town and the heavy industry: two corridors per column of microdistricts, platforms per heavy site
   const heavy = list.find(d => d.id === "heavy"), heavySites = heavy ? sitesNeeded(districts.find(d => d.id === "heavy"), heavy) : 0;
   const md0 = districts.find(d => d.id === "microdistrict"), columns = new Set(md0.instances.slice(0, nMd).filter(i => i.town === "east").map(i => i.origin[0])).size;

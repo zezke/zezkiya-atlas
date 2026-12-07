@@ -98,7 +98,7 @@ test("production: every chain of the 50,000 plan makes what is used (full staff;
   const need = new Map([["food", w * fv("pop.use.food")], ["meat", w * fv("pop.use.meat")], ["alcohol", w * fv("pop.use.alcohol")], ["clothes", w * fv("pop.use.clothes")], ["eletronics", w * fv("pop.use.electronics")]]);
   const SIZED = ["clothing_factory", "fabric_factory", "slaughterhouse", "animal_farm", "food_factory", "distillery"];     // sized to the citizens' need, in chain order
   const SKIP = new Set(["production_vehicle"]);                         // what its amounts mean is missing data (industry.recipes)
-  const FROM_OUTSIDE = new Set(["usagewater", "waste", "waste_mixed", "waste_plastic", "waste_steel"]);    // pipes and garbage collection
+  const FROM_OUTSIDE = new Set(["usagewater", "waste", "waste_mixed", "waste_plastic", "waste_steel", "waste_gravel"]);    // pipes, garbage collection and what separation pulls out of it
   const BUILDING_MATERIALS = new Set(["gravel_processing", "cement_plant_v3", "concrete_plant_v2", "brick_factory_v2", "panels_factory_v3", "asphalt_plant"]);   // realistic mode off; no quarry yet
   const IMPORTED = new Set(["gravel"]);                                 // decision 23
   const demand = new Map(need), add = (r, v) => demand.set(r, (demand.get(r) || 0) + v);

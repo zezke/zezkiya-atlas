@@ -2975,6 +2975,59 @@
    "quote": "The only downside is that you can't build them on pedestrian paths."
   },
   {
+   "id": "wiki.stand_walk",
+   "topic": "waste",
+   "subject": "garbage stands",
+   "property": "workers carry their waste to a stand at most about 125 m along a gravel footpath",
+   "value": 125,
+   "unit": "m",
+   "kind": "wiki",
+   "source": {
+    "file": "docs/Wiki - Waste management.pdf",
+    "section": "Waste collection; Notes",
+    "page": 6
+   },
+   "quote": [
+    "Walking distance for workers to container stands is limited to 125m over a gravel footpath."
+   ]
+  },
+  {
+   "id": "wiki.stand_default",
+   "topic": "waste",
+   "subject": "garbage stands",
+   "property": "a stand near a building becomes its default waste storage; the building's own bin is then unused, and trucks need not call at each building",
+   "value": null,
+   "unit": null,
+   "kind": "wiki",
+   "source": {
+    "file": "docs/Wiki - Waste management.pdf",
+    "section": "Waste collection; Notes",
+    "page": 6
+   },
+   "quote": [
+    "When a container stand is nearby a building, this container stand will be the default place where waste is"
+   ]
+  },
+  {
+   "id": "reddit.small_trucks",
+   "topic": "waste",
+   "subject": "garbage trucks",
+   "property": "small garbage trucks empty building bins and make multi-stop rounds; big ones take one container per trip",
+   "value": null,
+   "unit": null,
+   "kind": "player comments (screenshot I pasted)",
+   "source": {
+    "file": "docs/ingame/reddit-garbage-trucks-2026-12-07.md",
+    "section": "Comments",
+    "page": 1
+   },
+   "quote": [
+    "- Profitablius: \"Big ones only service containers, small ones serve bins.\"",
+    "- [deleted]: \"Keep in mind, big ones go to ONE location at a time, only one trip.\"",
+    "- [deleted]: \"Small ones will go to multiple stops to fill up, like running a real route on it's own.\""
+   ]
+  },
+  {
    "id": "waste.small_trucks",
    "topic": "waste",
    "subject": "small garbage trucks",

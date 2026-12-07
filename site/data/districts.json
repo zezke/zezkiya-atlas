@@ -369,9 +369,9 @@
  "summary": {
   "residents": 52030,
   "workers": 34687,
-  "jobs_per_shift": 10551,
-  "workers_needed": 31653,
-  "unemployment_pct": 8.7,
+  "jobs_per_shift": 10566,
+  "workers_needed": 31698,
+  "unemployment_pct": 8.6,
   "microdistricts": 11,
   "towns": {
    "main": 7,
@@ -1710,26 +1710,6 @@
      "role": "transit"
     },
     {
-     "ref": "bigcontainerstand_big",
-     "name": "Stand for big garbage containers (large)",
-     "x": 305,
-     "y": 551.0,
-     "w": 23.9,
-     "h": 24.3,
-     "rot": 0,
-     "role": "garbage"
-    },
-    {
-     "ref": "bigcontainerstand_big",
-     "name": "Stand for big garbage containers (large)",
-     "x": 305,
-     "y": 15.0,
-     "w": 23.9,
-     "h": 24.3,
-     "rot": 0,
-     "role": "garbage"
-    },
-    {
      "ref": "busstop",
      "name": "Bus stop",
      "x": 271.0,
@@ -1738,6 +1718,116 @@
      "h": 20.4,
      "rot": 0,
      "role": "transit"
+    },
+    {
+     "ref": "containerstand_big_pede",
+     "name": "Stand for small garbage containers (large)",
+     "x": 197.0,
+     "y": 270.0,
+     "w": 12.2,
+     "h": 12.4,
+     "rot": 0,
+     "role": "garbage"
+    },
+    {
+     "ref": "containerstand_big_pede",
+     "name": "Stand for small garbage containers (large)",
+     "x": 285.0,
+     "y": 450.0,
+     "w": 12.2,
+     "h": 12.4,
+     "rot": 0,
+     "role": "garbage"
+    },
+    {
+     "ref": "containerstand_big_pede",
+     "name": "Stand for small garbage containers (large)",
+     "x": 397.0,
+     "y": 254.0,
+     "w": 12.2,
+     "h": 12.4,
+     "rot": 0,
+     "role": "garbage"
+    },
+    {
+     "ref": "containerstand_big_pede",
+     "name": "Stand for small garbage containers (large)",
+     "x": 185.0,
+     "y": 26.0,
+     "w": 12.2,
+     "h": 12.4,
+     "rot": 0,
+     "role": "garbage"
+    },
+    {
+     "ref": "containerstand_big_pede",
+     "name": "Stand for small garbage containers (large)",
+     "x": 397.0,
+     "y": 110.0,
+     "w": 12.2,
+     "h": 12.4,
+     "rot": 0,
+     "role": "garbage"
+    },
+    {
+     "ref": "containerstand_big_pede",
+     "name": "Stand for small garbage containers (large)",
+     "x": 297.0,
+     "y": 102.0,
+     "w": 12.2,
+     "h": 12.4,
+     "rot": 0,
+     "role": "garbage"
+    },
+    {
+     "ref": "containerstand_big_pede",
+     "name": "Stand for small garbage containers (large)",
+     "x": 97.0,
+     "y": 106.0,
+     "w": 12.2,
+     "h": 12.4,
+     "rot": 0,
+     "role": "garbage"
+    },
+    {
+     "ref": "containerstand_big_pede",
+     "name": "Stand for small garbage containers (large)",
+     "x": 77.0,
+     "y": 426.0,
+     "w": 12.2,
+     "h": 12.4,
+     "rot": 0,
+     "role": "garbage"
+    },
+    {
+     "ref": "containerstand_big_pede",
+     "name": "Stand for small garbage containers (large)",
+     "x": 45.0,
+     "y": 226.0,
+     "w": 12.2,
+     "h": 12.4,
+     "rot": 0,
+     "role": "garbage"
+    },
+    {
+     "ref": "containerstand_big_pede",
+     "name": "Stand for small garbage containers (large)",
+     "x": 377.0,
+     "y": 326.0,
+     "w": 12.2,
+     "h": 12.4,
+     "rot": 0,
+     "role": "garbage"
+    },
+    {
+     "ref": "containerstand_big_pede",
+     "name": "Stand for small garbage containers (large)",
+     "x": 45.0,
+     "y": 526.0,
+     "w": 12.2,
+     "h": 12.4,
+     "rot": 0,
+     "role": "garbage"
     },
     {
      "ref": "sewage_substation",
@@ -1929,10 +2019,11 @@
      ]
     },
     {
-     "text": "One big garbage stand beside each bus stop, on the road: big stands cannot be built on footpaths.",
+     "text": "Small garbage stands (2.16 t) beside the footpaths, so every home, shop and service is within the workers' 125 m walk of one: workers carry their waste there, and the stand becomes the building's bin (decision 46). Only small garbage trucks empty them.",
      "facts": [
-      "evid.industry_stands_residential",
-      "waste.stand_on_paths"
+      "wiki.stand_walk",
+      "wiki.stand_default",
+      "waste.small_trucks"
      ]
     },
     {
@@ -2101,6 +2192,16 @@
        ],
        [
         215.0,
+        276.2
+       ]
+      ],
+      [
+       [
+        215.0,
+        276.2
+       ],
+       [
+        215.0,
         345.0
        ]
       ],
@@ -2128,36 +2229,6 @@
        [
         215.0,
         545.0
-       ],
-       [
-        223.0,
-        545.0
-       ]
-      ],
-      [
-       [
-        223.0,
-        445.0
-       ],
-       [
-        223.0,
-        478.5
-       ]
-      ],
-      [
-       [
-        223.0,
-        445.0
-       ],
-       [
-        269.85,
-        445.0
-       ]
-      ],
-      [
-       [
-        223.0,
-        478.5
        ],
        [
         223.0,
@@ -2176,22 +2247,32 @@
       ],
       [
        [
-        269.85,
-        445.0
+        223.0,
+        545.0
        ],
        [
-        280.8,
-        445.0
+        265.0,
+        545.0
        ]
       ],
       [
        [
-        280.8,
-        445.0
+        265.0,
+        545.0
+       ],
+       [
+        287.0,
+        545.0
+       ]
+      ],
+      [
+       [
+        287.0,
+        545.0
        ],
        [
         315.0,
-        445.0
+        545.0
        ]
       ],
       [
@@ -2242,6 +2323,36 @@
        [
         331.62,
         361.62
+       ]
+      ],
+      [
+       [
+        315.0,
+        445.0
+       ],
+       [
+        315.0,
+        478.5
+       ]
+      ],
+      [
+       [
+        315.0,
+        478.5
+       ],
+       [
+        315.0,
+        521.95
+       ]
+      ],
+      [
+       [
+        315.0,
+        521.95
+       ],
+       [
+        315.0,
+        545.0
        ]
       ],
       [
@@ -2389,6 +2500,16 @@
        ],
        [
         215.0,
+        276.2
+       ]
+      ],
+      [
+       [
+        215.0,
+        276.2
+       ],
+       [
+        215.0,
         345.0
        ]
       ],
@@ -2416,36 +2537,6 @@
        [
         215.0,
         545.0
-       ],
-       [
-        223.0,
-        545.0
-       ]
-      ],
-      [
-       [
-        223.0,
-        445.0
-       ],
-       [
-        223.0,
-        478.5
-       ]
-      ],
-      [
-       [
-        223.0,
-        445.0
-       ],
-       [
-        269.85,
-        445.0
-       ]
-      ],
-      [
-       [
-        223.0,
-        478.5
        ],
        [
         223.0,
@@ -2464,22 +2555,32 @@
       ],
       [
        [
-        269.85,
-        445.0
+        223.0,
+        545.0
        ],
        [
-        280.8,
-        445.0
+        265.0,
+        545.0
        ]
       ],
       [
        [
-        280.8,
-        445.0
+        265.0,
+        545.0
+       ],
+       [
+        287.0,
+        545.0
+       ]
+      ],
+      [
+       [
+        287.0,
+        545.0
        ],
        [
         315.0,
-        445.0
+        545.0
        ]
       ],
       [
@@ -2530,6 +2631,36 @@
        [
         349.35,
         345.0
+       ]
+      ],
+      [
+       [
+        315.0,
+        445.0
+       ],
+       [
+        315.0,
+        478.5
+       ]
+      ],
+      [
+       [
+        315.0,
+        478.5
+       ],
+       [
+        315.0,
+        521.95
+       ]
+      ],
+      [
+       [
+        315.0,
+        521.95
+       ],
+       [
+        315.0,
+        545.0
        ]
       ],
       [
@@ -2647,6 +2778,16 @@
        ],
        [
         215.0,
+        276.2
+       ]
+      ],
+      [
+       [
+        215.0,
+        276.2
+       ],
+       [
+        215.0,
         345.0
        ]
       ],
@@ -2674,36 +2815,6 @@
        [
         215.0,
         545.0
-       ],
-       [
-        223.0,
-        545.0
-       ]
-      ],
-      [
-       [
-        223.0,
-        445.0
-       ],
-       [
-        223.0,
-        478.5
-       ]
-      ],
-      [
-       [
-        223.0,
-        445.0
-       ],
-       [
-        269.85,
-        445.0
-       ]
-      ],
-      [
-       [
-        223.0,
-        478.5
        ],
        [
         223.0,
@@ -2722,22 +2833,32 @@
       ],
       [
        [
-        269.85,
-        445.0
+        223.0,
+        545.0
        ],
        [
-        280.8,
-        445.0
+        265.0,
+        545.0
        ]
       ],
       [
        [
-        280.8,
-        445.0
+        265.0,
+        545.0
+       ],
+       [
+        287.0,
+        545.0
+       ]
+      ],
+      [
+       [
+        287.0,
+        545.0
        ],
        [
         315.0,
-        445.0
+        545.0
        ]
       ],
       [
@@ -2778,6 +2899,36 @@
        [
         315.0,
         445.0
+       ]
+      ],
+      [
+       [
+        315.0,
+        445.0
+       ],
+       [
+        315.0,
+        478.5
+       ]
+      ],
+      [
+       [
+        315.0,
+        478.5
+       ],
+       [
+        315.0,
+        521.95
+       ]
+      ],
+      [
+       [
+        315.0,
+        521.95
+       ],
+       [
+        315.0,
+        545.0
        ]
       ],
       [
@@ -2816,8 +2967,9 @@
      "through": []
     }
    ],
+   "garbage_far": 0,
    "totals": {
-    "buildings": 78,
+    "buildings": 87,
     "staff_per_shift": 420,
     "staff_now": 420,
     "residents": 4730,
@@ -6457,14 +6609,14 @@
    "kind": "waste",
    "size": [
     200,
-    151.8
+    82.9
    ],
    "instances": [
     {
      "id": "waste_transfer",
      "origin": [
       15010,
-      16450
+      17030
      ]
     },
     {
@@ -6478,41 +6630,21 @@
    ],
    "buildings": [
     {
-     "ref": "containerstorage_big",
-     "name": "Transfer for big garbage containers (large)",
+     "ref": "waste_storage_crane_small",
+     "name": "Dump with claw machine (small)",
      "x": 10.0,
      "y": 10.0,
-     "w": 33.4,
-     "h": 27.7,
+     "w": 40.0,
+     "h": 31.8,
      "rot": 0,
-     "role": "transfer"
-    },
-    {
-     "ref": "containerstorage_big",
-     "name": "Transfer for big garbage containers (large)",
-     "x": 55.4,
-     "y": 10.0,
-     "w": 33.4,
-     "h": 27.7,
-     "rot": 0,
-     "role": "transfer"
+     "role": "collection"
     },
     {
      "ref": "technical_services_big",
      "name": "Technical services (largest, 79.7 × 56.9 m, 15 trucks)",
-     "x": 100.8,
+     "x": 62.0,
      "y": 10.0,
      "w": 79.7,
-     "h": 56.9,
-     "rot": 0,
-     "role": "technical"
-    },
-    {
-     "ref": "technical_services",
-     "name": "Technical services (second, 59.7 × 56.9 m, 8 trucks)",
-     "x": 10.0,
-     "y": 78.9,
-     "w": 59.7,
      "h": 56.9,
      "rot": 0,
      "role": "technical"
@@ -6550,24 +6682,11 @@
      "pts": [
       [
        0,
-       141.8
-      ],
-      [
-       200,
-       141.8
-      ]
-     ]
-    },
-    {
-     "surface": "asphalt road",
-     "pts": [
-      [
-       0,
        4.0
       ],
       [
        0,
-       141.8
+       72.9
       ]
      ]
     }
@@ -6585,13 +6704,20 @@
    ],
    "notes": [
     {
-     "text": "Transfer station at least 200 m from homes.",
+     "text": "Dump with claw machine (small, 180 t): the technical services' trucks unload the mixed waste here, and the trucks to waste processing load here quickly (decision 46). A transfer station would not do: only big container trucks can use one, and the microdistricts need small trucks.",
      "facts": [
-      "waste.transfer_200m"
+      "wiki.stand_default",
+      "waste.dumps"
      ]
     },
     {
-     "text": "Technical services, the largest model: 79.7 × 56.9 m, 15 truck slots (game files; the small one is 41.5 × 42.6 m with 5). Its big garbage trucks empty the stands of every microdistrict within its working range, up to 3.5 km, into the transfer station (decision 43).",
+     "text": "At least 500 m from homes: it holds mixed waste with biowaste, which can decay in dumps 500 m from homes without issue.",
+     "facts": [
+      "poll.ash_bio_dumps"
+     ]
+    },
+    {
+     "text": "Technical services, the largest model: 79.7 × 56.9 m, 15 truck slots (game files; the small one is 41.5 × 42.6 m with 5). Its small garbage trucks empty the stands of every microdistrict within its working range, up to 3.5 km, into the dump with claw next to it, and take hazardous waste to the hazardous waste dump (decisions 43 and 46).",
      "facts": [
       "tech.range",
       "vehicle.technical_waste",
@@ -6606,10 +6732,10 @@
      ]
     },
     {
-     "text": "A second, mid-size technical services (59.7 × 56.9 m, 8 truck slots) on the main site, once the main town's garbage trucks outgrow the first office (decision 44; check waste.office_slots). The east site does not need one.",
+     "text": "With small trucks counted without an extra truck per stop (decision 46), one office per town is enough: the second office of decision 44 is no longer needed (check waste.office_slots).",
      "facts": [
-      "cargo.vehicles_formula",
-      "cargo.extra_per_stop"
+      "reddit.small_trucks",
+      "cargo.vehicles_formula"
      ]
     }
    ],
@@ -6633,9 +6759,9 @@
      "through": []
     }
    ],
-   "office2_from": 5,
+   "office2_from": null,
    "totals": {
-    "buildings": 4,
+    "buildings": 2,
     "staff_per_shift": 0,
     "staff_now": 0,
     "residents": 0
@@ -6646,21 +6772,21 @@
    "name": "Waste processing",
    "kind": "waste",
    "size": [
-    600,
+    420,
     163.6
    ],
    "instances": [
     {
      "id": "waste",
      "origin": [
-      16250,
+      16290,
       15590
      ]
     },
     {
      "id": "waste2",
      "origin": [
-      16250,
+      16290,
       15790
      ],
      "reserve": true
@@ -6700,31 +6826,19 @@
      "staff": 50
     },
     {
-     "ref": "waste_plasticrecycling",
-     "name": "Plastic recycling plant",
+     "ref": "waste_storage_basic_big",
+     "name": "Dump (medium)",
      "x": 222.6,
      "y": 10.0,
-     "w": 56.9,
-     "h": 35.0,
+     "w": 34.6,
+     "h": 34.9,
      "rot": 0,
-     "role": "recycling",
-     "staff": 20
-    },
-    {
-     "ref": "waste_steelrecycling",
-     "name": "Steel recycling plant",
-     "x": 291.5,
-     "y": 10.0,
-     "w": 43.2,
-     "h": 60.0,
-     "rot": 0,
-     "role": "recycling",
-     "staff": 30
+     "role": "residual dump"
     },
     {
      "ref": "incinerator_big",
      "name": "Incinerator (large)",
-     "x": 346.7,
+     "x": 269.2,
      "y": 10.0,
      "w": 81.5,
      "h": 65.6,
@@ -6735,7 +6849,7 @@
     {
      "ref": "waste_storage_basic_big",
      "name": "Dump (medium)",
-     "x": 440.2,
+     "x": 362.7,
      "y": 10.0,
      "w": 34.6,
      "h": 34.9,
@@ -6745,29 +6859,60 @@
     {
      "ref": "waste_storage_basic_big",
      "name": "Dump (medium)",
-     "x": 486.8,
-     "y": 10.0,
+     "x": 10.0,
+     "y": 87.6,
      "w": 34.6,
      "h": 34.9,
      "rot": 0,
      "role": "ash dump"
     },
     {
-     "ref": null,
-     "name": "Hazardous waste dump",
-     "x": 10.0,
+     "ref": "waste_plasticrecycling",
+     "name": "Plastic recycling plant",
+     "x": 56.6,
      "y": 87.6,
-     "w": 60.0,
+     "w": 56.9,
+     "h": 35.0,
+     "rot": 0,
+     "role": "recycling",
+     "staff": 20
+    },
+    {
+     "ref": "waste_steelrecycling",
+     "name": "Steel recycling plant",
+     "x": 125.5,
+     "y": 87.6,
+     "w": 43.2,
      "h": 60.0,
      "rot": 0,
-     "unknown_size": true,
-     "why": "no building for hazardous waste storage identified in the files",
+     "role": "recycling",
+     "staff": 30
+    },
+    {
+     "ref": "waste_gravelrecycling",
+     "name": "Gravel recycling plant",
+     "x": 180.7,
+     "y": 87.6,
+     "w": 99.2,
+     "h": 31.6,
+     "rot": 0,
+     "role": "recycling",
+     "staff": 15
+    },
+    {
+     "ref": "waste_storage_basic_small",
+     "name": "Dump (small)",
+     "x": 291.9,
+     "y": 87.6,
+     "w": 19.8,
+     "h": 19.9,
+     "rot": 0,
      "role": "hazard dump"
     },
     {
      "ref": "eletric_substation",
      "name": "Electric substation",
-     "x": 136,
+     "x": 84,
      "y": 56,
      "w": 8.6,
      "h": 5.9,
@@ -6777,8 +6922,8 @@
     {
      "ref": "water_substation",
      "name": "Water substation",
-     "x": 140,
-     "y": 64,
+     "x": 96,
+     "y": 56,
      "w": 4.7,
      "h": 5.1,
      "rot": 0,
@@ -6787,7 +6932,7 @@
     {
      "ref": "sewage_substation",
      "name": "Sewage tank",
-     "x": 148,
+     "x": 76,
      "y": 56,
      "w": 5.5,
      "h": 4.8,
@@ -6807,8 +6952,8 @@
     {
      "ref": "eletric_transformator",
      "name": "Power transformer",
-     "x": 72,
-     "y": 87,
+     "x": 172,
+     "y": 123,
      "w": 53.5,
      "h": 23.3,
      "rot": 90,
@@ -6824,7 +6969,7 @@
        4.0
       ],
       [
-       600,
+       420,
        4.0
       ]
      ]
@@ -6837,7 +6982,7 @@
        81.6
       ],
       [
-       600,
+       420,
        81.6
       ]
      ]
@@ -6850,7 +6995,7 @@
        153.6
       ],
       [
-       600,
+       420,
        153.6
       ]
      ]
@@ -6872,16 +7017,24 @@
    "paths": [],
    "flows": [
     {
-     "in": "garbage",
-     "from": "waste transfer"
+     "in": "mixed waste",
+     "from": "the dumps with claw of the waste transfer sites (trucks)"
     },
     {
-     "out": "plastics, steel",
+     "in": "hazardous waste",
+     "from": "technical services (trucks)"
+    },
+    {
+     "out": "gravel, steel, plastics",
      "to": "industry"
     },
     {
      "out": "ash",
-     "to": "ash dump"
+     "to": "ash dumps"
+    },
+    {
+     "out": "aluminium scrap",
+     "to": "Somhasca customs (export)"
     }
    ],
    "notes": [
@@ -6898,11 +7051,367 @@
       "poll.standoff.1800",
       "poll.hazard_incinerator"
      ]
+    },
+    {
+     "text": "Hazardous waste from the hospitals goes into a dump (small, 72 t), built with the first microdistrict; the technical services take it there directly (decision 46).",
+     "facts": [
+      "vehicle.technical_waste",
+      "pop.waste.hazardous"
+     ]
+    },
+    {
+     "text": "Factory connections (decision 46): general separation → residual dump → incinerator → ash dumps; separation → gravel recycling (construction waste), steel recycling (metal scrap) and plastic recycling (plastic waste). Between separation and a dump the connection must be one-way.",
+     "facts": [
+      "wiki.stand_default"
+     ]
+    },
+    {
+     "text": "Aluminium scrap has no use in the plan: a dumper truck takes it from separation to Somhasca, which takes aggregates, when its 20 t store fills. How much the city's waste holds is not in docs/.",
+     "facts": [
+      "gamefiles.customs_goods",
+      "waste.separation_general_pct"
+     ]
+    },
+    {
+     "text": "Separating needs research: Waste Processing and Disposal, then Waste Separation, at the technical university. Until it is done, send the mixed waste to the incinerator instead (the line to the residual dump).",
+     "facts": [
+      "research.buildings"
+     ]
     }
    ],
    "entry": [
     0,
     4.0
+   ],
+   "links": [
+    {
+     "kind": "direct",
+     "pts": [
+      [
+       210.6,
+       27.4
+      ],
+      [
+       222.6,
+       27.4
+      ]
+     ],
+     "from": "General separation",
+     "to": "Dump (medium)",
+     "ends": [
+      "waste_generalseparation",
+      "waste_storage_basic_big"
+     ],
+     "roles": [
+      "separation",
+      "residual dump"
+     ],
+     "m": 12.0
+    },
+    {
+     "kind": "direct",
+     "pts": [
+      [
+       122.3,
+       10.0
+      ],
+      [
+       122.3,
+       6.0
+      ],
+      [
+       226.6,
+       6.0
+      ],
+      [
+       226.6,
+       10.0
+      ]
+     ],
+     "from": "General separation",
+     "to": "Dump (medium)",
+     "ends": [
+      "waste_generalseparation",
+      "waste_storage_basic_big"
+     ],
+     "roles": [
+      "separation",
+      "residual dump"
+     ],
+     "m": 112.3
+    },
+    {
+     "kind": "direct",
+     "pts": [
+      [
+       257.2,
+       27.4
+      ],
+      [
+       269.2,
+       27.4
+      ]
+     ],
+     "from": "Dump (medium)",
+     "to": "Incinerator (large)",
+     "ends": [
+      "waste_storage_basic_big",
+      "incinerator_big"
+     ],
+     "roles": [
+      "residual dump",
+      "incinerator"
+     ],
+     "m": 12.0
+    },
+    {
+     "kind": "direct",
+     "pts": [
+      [
+       362.7,
+       27.4
+      ],
+      [
+       350.7,
+       27.4
+      ]
+     ],
+     "from": "Dump (medium)",
+     "to": "Incinerator (large)",
+     "ends": [
+      "waste_storage_basic_big",
+      "incinerator_big"
+     ],
+     "roles": [
+      "ash dump",
+      "incinerator"
+     ],
+     "m": 12.0
+    },
+    {
+     "kind": "direct",
+     "pts": [
+      [
+       40.6,
+       87.6
+      ],
+      [
+       40.6,
+       79.6
+      ],
+      [
+       273.2,
+       79.6
+      ],
+      [
+       273.2,
+       75.6
+      ]
+     ],
+     "from": "Dump (medium)",
+     "to": "Incinerator (large)",
+     "ends": [
+      "waste_storage_basic_big",
+      "incinerator_big"
+     ],
+     "roles": [
+      "ash dump",
+      "incinerator"
+     ],
+     "m": 244.6
+    },
+    {
+     "kind": "direct",
+     "pts": [
+      [
+       174.5,
+       53.2
+      ],
+      [
+       174.5,
+       70.4
+      ],
+      [
+       184.7,
+       70.4
+      ],
+      [
+       184.7,
+       87.6
+      ]
+     ],
+     "from": "General separation",
+     "to": "Gravel recycling plant",
+     "ends": [
+      "waste_generalseparation",
+      "waste_gravelrecycling"
+     ],
+     "roles": [
+      "separation",
+      "recycling"
+     ],
+     "m": 44.6
+    },
+    {
+     "kind": "direct",
+     "pts": [
+      [
+       122.3,
+       53.2
+      ],
+      [
+       122.3,
+       70.4
+      ],
+      [
+       184.7,
+       70.4
+      ],
+      [
+       184.7,
+       87.6
+      ]
+     ],
+     "from": "General separation",
+     "to": "Gravel recycling plant",
+     "ends": [
+      "waste_generalseparation",
+      "waste_gravelrecycling"
+     ],
+     "roles": [
+      "separation",
+      "recycling"
+     ],
+     "m": 96.8
+    },
+    {
+     "kind": "direct",
+     "pts": [
+      [
+       142.3,
+       53.2
+      ],
+      [
+       142.3,
+       70.4
+      ],
+      [
+       147.1,
+       70.4
+      ],
+      [
+       147.1,
+       87.6
+      ]
+     ],
+     "from": "General separation",
+     "to": "Steel recycling plant",
+     "ends": [
+      "waste_generalseparation",
+      "waste_steelrecycling"
+     ],
+     "roles": [
+      "separation",
+      "recycling"
+     ],
+     "m": 39.2
+    },
+    {
+     "kind": "direct",
+     "pts": [
+      [
+       122.3,
+       53.2
+      ],
+      [
+       122.3,
+       70.4
+      ],
+      [
+       129.5,
+       70.4
+      ],
+      [
+       129.5,
+       87.6
+      ]
+     ],
+     "from": "General separation",
+     "to": "Steel recycling plant",
+     "ends": [
+      "waste_generalseparation",
+      "waste_steelrecycling"
+     ],
+     "roles": [
+      "separation",
+      "recycling"
+     ],
+     "m": 41.6
+    },
+    {
+     "kind": "direct",
+     "pts": [
+      [
+       58.0,
+       53.2
+      ],
+      [
+       58.0,
+       70.4
+      ],
+      [
+       60.6,
+       70.4
+      ],
+      [
+       60.6,
+       87.6
+      ]
+     ],
+     "from": "General separation",
+     "to": "Plastic recycling plant",
+     "ends": [
+      "waste_generalseparation",
+      "waste_plasticrecycling"
+     ],
+     "roles": [
+      "separation",
+      "recycling"
+     ],
+     "m": 37.0
+    },
+    {
+     "kind": "direct",
+     "pts": [
+      [
+       142.3,
+       53.2
+      ],
+      [
+       142.3,
+       70.4
+      ],
+      [
+       109.5,
+       70.4
+      ],
+      [
+       109.5,
+       87.6
+      ]
+     ],
+     "from": "General separation",
+     "to": "Plastic recycling plant",
+     "ends": [
+      "waste_generalseparation",
+      "waste_plasticrecycling"
+     ],
+     "roles": [
+      "separation",
+      "recycling"
+     ],
+     "m": 67.2
+    }
    ],
    "bus_m": 26.0,
    "supply": [
@@ -6926,7 +7435,7 @@
        ],
        [
         0.0,
-        58.95
+        81.6
        ]
       ],
       [
@@ -6942,41 +7451,31 @@
       [
        [
         0.0,
-        58.95
+        81.6
        ],
        [
         0.0,
-        81.6
+        153.6
        ]
       ],
       [
        [
         0.0,
-        81.6
+        153.6
        ],
        [
-        40.0,
-        81.6
+        198.75,
+        153.6
        ]
       ],
       [
        [
-        40.0,
-        81.6
+        198.75,
+        153.6
        ],
        [
-        98.75,
-        81.6
-       ]
-      ],
-      [
-       [
-        98.75,
-        81.6
-       ],
-       [
-        98.8,
-        98.7
+        198.8,
+        134.7
        ]
       ]
      ],
@@ -6990,51 +7489,81 @@
       [
        [
         0.0,
-        58.95
+        81.6
        ],
        [
         0.0,
+        153.6
+       ]
+      ],
+      [
+       [
+        0.0,
+        81.6
+       ],
+       [
+        27.3,
         81.6
        ]
       ],
       [
        [
         0.0,
-        58.95
+        153.6
        ],
        [
-        140.3,
+        198.75,
+        153.6
+       ]
+      ],
+      [
+       [
+        27.3,
+        81.6
+       ],
+       [
+        78.75,
+        81.6
+       ]
+      ],
+      [
+       [
+        78.75,
+        81.6
+       ],
+       [
+        85.05,
+        81.6
+       ]
+      ],
+      [
+       [
+        85.05,
+        81.6
+       ],
+       [
+        88.3,
+        81.6
+       ]
+      ],
+      [
+       [
+        88.3,
+        81.6
+       ],
+       [
+        88.3,
         59.0
        ]
       ],
       [
        [
-        0.0,
-        81.6
+        198.75,
+        153.6
        ],
        [
-        40.0,
-        81.6
-       ]
-      ],
-      [
-       [
-        40.0,
-        81.6
-       ],
-       [
-        98.75,
-        81.6
-       ]
-      ],
-      [
-       [
-        98.75,
-        81.6
-       ],
-       [
-        98.8,
-        98.7
+        198.8,
+        134.7
        ]
       ]
      ],
@@ -7062,16 +7591,6 @@
        ],
        [
         0.0,
-        58.95
-       ]
-      ],
-      [
-       [
-        0.0,
-        58.95
-       ],
-       [
-        0.0,
         81.6
        ]
       ],
@@ -7081,38 +7600,58 @@
         81.6
        ],
        [
-        40.0,
+        27.3,
         81.6
        ]
       ],
       [
        [
-        40.0,
+        27.3,
         81.6
        ],
        [
-        98.75,
+        78.75,
         81.6
        ]
       ],
       [
        [
-        98.75,
+        78.75,
         81.6
        ],
        [
-        142.35,
+        85.05,
         81.6
        ]
       ],
       [
        [
-        142.35,
+        85.05,
         81.6
        ],
        [
-        142.3,
-        66.5
+        88.3,
+        81.6
+       ]
+      ],
+      [
+       [
+        88.3,
+        81.6
+       ],
+       [
+        98.35,
+        81.6
+       ]
+      ],
+      [
+       [
+        98.35,
+        81.6
+       ],
+       [
+        98.3,
+        58.5
        ]
       ]
      ],
@@ -7140,16 +7679,6 @@
        ],
        [
         0.0,
-        58.95
-       ]
-      ],
-      [
-       [
-        0.0,
-        58.95
-       ],
-       [
-        0.0,
         81.6
        ]
       ],
@@ -7159,47 +7688,27 @@
         81.6
        ],
        [
-        40.0,
+        27.3,
         81.6
        ]
       ],
       [
        [
-        40.0,
+        27.3,
         81.6
        ],
        [
-        98.75,
+        78.75,
         81.6
        ]
       ],
       [
        [
-        98.75,
+        78.75,
         81.6
        ],
        [
-        142.35,
-        81.6
-       ]
-      ],
-      [
-       [
-        142.35,
-        81.6
-       ],
-       [
-        150.75,
-        81.6
-       ]
-      ],
-      [
-       [
-        150.75,
-        81.6
-       ],
-       [
-        150.8,
+        78.8,
         58.4
        ]
       ]
@@ -7210,9 +7719,9 @@
     }
    ],
    "totals": {
-    "buildings": 14,
-    "staff_per_shift": 175,
-    "staff_now": 175,
+    "buildings": 16,
+    "staff_per_shift": 190,
+    "staff_now": 190,
     "residents": 0
    }
   },
@@ -16716,11 +17225,11 @@
       15560
      ],
      [
-      16250,
+      16290,
       15560
      ],
      [
-      16250,
+      16290,
       15594.0
      ]
     ]
@@ -16753,7 +17262,7 @@
      ],
      [
       15010,
-      16454.0
+      17034.0
      ]
     ]
    },
@@ -17019,11 +17528,11 @@
      ],
      [
       16330,
-      8951.8
+      8882.9
      ],
      [
       16230,
-      8951.8
+      8882.9
      ],
      [
       16230,
@@ -17162,11 +17671,11 @@
     "to": "waste2",
     "pts": [
      [
-      16250,
+      16290,
       15594.0
      ],
      [
-      16250,
+      16290,
       15794.0
      ]
     ]
@@ -18139,11 +18648,11 @@
       15560
      ],
      [
-      16250,
+      16290,
       15560
      ],
      [
-      16250,
+      16290,
       15594.0
      ]
     ]
@@ -18207,11 +18716,11 @@
     "to": "heavy",
     "pts": [
      [
-      16250,
+      16290,
       15594.0
      ],
      [
-      16250,
+      16290,
       12027
      ],
      [
@@ -18359,11 +18868,11 @@
     "to": "waste2",
     "pts": [
      [
-      16250,
+      16290,
       15594.0
      ],
      [
-      16250,
+      16290,
       15794.0
      ]
     ]
@@ -18741,11 +19250,11 @@
     "to": "heavy2~2",
     "pts": [
      [
-      16250,
+      16290,
       15794.0
      ],
      [
-      16250,
+      16290,
       13219.1
      ],
      [
@@ -19001,11 +19510,11 @@
       15560
      ],
      [
-      16250,
+      16290,
       15560
      ],
      [
-      16250,
+      16290,
       15594.0
      ]
     ]
@@ -19047,11 +19556,11 @@
     "to": "heavy",
     "pts": [
      [
-      16250,
+      16290,
       15594.0
      ],
      [
-      16250,
+      16290,
       12027
      ],
      [
@@ -19199,11 +19708,11 @@
     "to": "waste2",
     "pts": [
      [
-      16250,
+      16290,
       15594.0
      ],
      [
-      16250,
+      16290,
       15794.0
      ]
     ]
@@ -19765,11 +20274,11 @@
       15560
      ],
      [
-      16250,
+      16290,
       15560
      ],
      [
-      16250,
+      16290,
       15594.0
      ]
     ]
@@ -19811,11 +20320,11 @@
     "to": "heavy",
     "pts": [
      [
-      16250,
+      16290,
       15594.0
      ],
      [
-      16250,
+      16290,
       12027
      ],
      [
@@ -19963,11 +20472,11 @@
     "to": "waste2",
     "pts": [
      [
-      16250,
+      16290,
       15594.0
      ],
      [
-      16250,
+      16290,
       15794.0
      ]
     ]
@@ -27500,18 +28009,18 @@
    "district": "waste_transfer",
    "pt": [
     15010,
-    16454.0
+    17034.0
    ],
    "rect": {
     "x": 15010,
-    "y": 16450,
+    "y": 17030,
     "w": 200,
-    "h": 151.8
+    "h": 82.9
    },
    "town": null,
    "port": [
     15010,
-    16454.0
+    17034.0
    ]
   },
   {
@@ -27525,7 +28034,7 @@
     "x": 16230,
     "y": 8800,
     "w": 200,
-    "h": 151.8
+    "h": 82.9
    },
    "town": "east",
    "port": [
@@ -27537,18 +28046,18 @@
    "id": "waste",
    "district": "waste",
    "pt": [
-    16250,
+    16290,
     15594.0
    ],
    "rect": {
-    "x": 16250,
+    "x": 16290,
     "y": 15590,
-    "w": 600,
+    "w": 420,
     "h": 163.6
    },
    "town": null,
    "port": [
-    16250,
+    16290,
     15594.0
    ]
   },
@@ -27556,19 +28065,19 @@
    "id": "waste2",
    "district": "waste",
    "pt": [
-    16250,
+    16290,
     15794.0
    ],
    "rect": {
-    "x": 16250,
+    "x": 16290,
     "y": 15790,
-    "w": 600,
+    "w": 420,
     "h": 163.6
    },
    "town": null,
    "reserve": true,
    "port": [
-    16250,
+    16290,
     15794.0
    ]
   },
@@ -28178,10 +28687,6 @@
    "mw": 0.25,
    "from": "Factory Guide (fg.asphalt_plant) ÷ 60"
   },
-  "bigcontainerstand_big": {
-   "mw": null,
-   "from": "no value in docs/"
-  },
   "brick_factory_v2": {
    "mw": 0.05,
    "from": "Factory Guide (fg.brick_factory) ÷ 60"
@@ -28226,7 +28731,7 @@
    "mw": null,
    "from": "no value in docs/"
   },
-  "containerstorage_big": {
+  "containerstand_big_pede": {
    "mw": null,
    "from": "no value in docs/"
   },
@@ -28446,10 +28951,6 @@
    "mw": null,
    "from": "no value in docs/"
   },
-  "technical_services": {
-   "mw": null,
-   "from": "no value in docs/"
-  },
   "technical_services_big": {
    "mw": null,
    "from": "no value in docs/"
@@ -28478,6 +28979,10 @@
    "mw": 0.03,
    "from": "game file $CONSUMPTION_PER_SECOND"
   },
+  "waste_gravelrecycling": {
+   "mw": 0.3,
+   "from": "game file $CONSUMPTION_PER_SECOND"
+  },
   "waste_plasticrecycling": {
    "mw": 0.07,
    "from": "game file $CONSUMPTION_PER_SECOND"
@@ -28487,6 +28992,14 @@
    "from": "no value in docs/"
   },
   "waste_storage_basic_big": {
+   "mw": null,
+   "from": "no value in docs/"
+  },
+  "waste_storage_basic_small": {
+   "mw": null,
+   "from": "no value in docs/"
+  },
+  "waste_storage_crane_small": {
    "mw": null,
    "from": "no value in docs/"
   },
@@ -28982,7 +29495,7 @@
     "walk.distance"
    ],
    "status": "pass",
-   "detail": "5 workplaces, 1 stops, worst 373 m",
+   "detail": "6 workplaces, 1 stops, worst 346 m",
    "district": "waste"
   },
   {
@@ -29204,7 +29717,7 @@
     "gamefiles.direct_connections"
    ],
    "status": "pass",
-   "detail": "5 buildings, 1 substation, 0 direct (F1-grid alignment not modelled)",
+   "detail": "6 buildings, 1 substation, 0 direct (F1-grid alignment not modelled)",
    "district": "waste"
   },
   {
@@ -29215,7 +29728,7 @@
     "gamefiles.direct_connections"
    ],
    "status": "pass",
-   "detail": "5 buildings, 1 substation, 0 direct (F1-grid alignment not modelled)",
+   "detail": "6 buildings, 1 substation, 0 direct (F1-grid alignment not modelled)",
    "district": "waste"
   },
   {
@@ -29226,7 +29739,7 @@
     "gamefiles.direct_connections"
    ],
    "status": "pass",
-   "detail": "5 buildings, 1 substation, 0 direct (F1-grid alignment not modelled)",
+   "detail": "6 buildings, 1 substation, 0 direct (F1-grid alignment not modelled)",
    "district": "waste"
   },
   {
@@ -30113,7 +30626,7 @@
     "check.eletric_mw"
    ],
    "status": "pass",
-   "detail": "highest 0.13 MW",
+   "detail": "highest 0.43 MW",
    "district": "waste"
   },
   {
@@ -30309,7 +30822,7 @@
     "check.eletric_mw"
    ],
    "status": "pass",
-   "detail": "known load 24.5 MW; 2 coal plants 46.7 MW, abroad 18 MW",
+   "detail": "known load 24.8 MW; 2 coal plants 46.7 MW, abroad 18 MW",
    "district": null
   },
   {
@@ -30319,7 +30832,7 @@
     "elec.node_limits"
    ],
    "status": "pass",
-   "detail": "rest needs 20.4 MW (known); 2 switches pass 38 MW, abroad 18 MW",
+   "detail": "rest needs 20.7 MW (known); 2 switches pass 38 MW, abroad 18 MW",
    "district": null
   },
   {
@@ -30810,34 +31323,24 @@
    "district": "sewage_outlet"
   },
   {
-   "id": "standoff.waste_transfer.containerstorage_big",
-   "rule": "Transfer for big garbage containers (large) at least 200 m from homes",
+   "id": "standoff.waste_transfer.waste_storage_crane_small",
+   "rule": "Dump with claw machine (small) at least 500 m from homes",
    "facts": [
-    "waste.transfer_200m"
+    "poll.ash_bio_dumps"
    ],
    "status": "pass",
-   "detail": "2 on site waste_transfer, the closest 280 m from a home",
+   "detail": "1 on site waste_transfer, the closest 507 m from a home",
    "district": "waste_transfer"
   },
   {
-   "id": "standoff.waste_transfer2.containerstorage_big",
-   "rule": "Transfer for big garbage containers (large) at least 200 m from homes",
+   "id": "standoff.waste_transfer2.waste_storage_crane_small",
+   "rule": "Dump with claw machine (small) at least 500 m from homes",
    "facts": [
-    "waste.transfer_200m"
+    "poll.ash_bio_dumps"
    ],
    "status": "pass",
-   "detail": "2 on site waste_transfer2, the closest 613 m from a home",
+   "detail": "1 on site waste_transfer2, the closest 609 m from a home",
    "district": "waste_transfer"
-  },
-  {
-   "id": "standoff.waste.incinerator_big",
-   "rule": "Incinerator (large) at least 1800 m from homes",
-   "facts": [
-    "poll.standoff.1800"
-   ],
-   "status": "pass",
-   "detail": "1 on site waste, the closest 1843 m from a home",
-   "district": "waste"
   },
   {
    "id": "standoff.waste.waste_storage_basic_big",
@@ -30846,27 +31349,27 @@
     "poll.ash_bio_dumps"
    ],
    "status": "pass",
-   "detail": "2 on site waste, the closest 1937 m from a home",
+   "detail": "3 on site waste, the closest 1546 m from a home",
    "district": "waste"
   },
   {
-   "id": "standoff.waste.HAZARD_DUMP",
-   "rule": "Hazardous waste dump at least 1500 m from homes",
-   "facts": [
-    "poll.hazard_incinerator"
-   ],
-   "status": "pass",
-   "detail": "1 on site waste, the closest 1506 m from a home",
-   "district": "waste"
-  },
-  {
-   "id": "standoff.waste2.incinerator_big",
+   "id": "standoff.waste.incinerator_big",
    "rule": "Incinerator (large) at least 1800 m from homes",
    "facts": [
     "poll.standoff.1800"
    ],
    "status": "pass",
-   "detail": "1 on site waste2, the closest 1844 m from a home",
+   "detail": "1 on site waste, the closest 1805 m from a home",
+   "district": "waste"
+  },
+  {
+   "id": "standoff.waste.HAZARD_DUMP",
+   "rule": "Dump (small) at least 1500 m from homes",
+   "facts": [
+    "poll.hazard_incinerator"
+   ],
+   "status": "pass",
+   "detail": "1 on site waste, the closest 1828 m from a home",
    "district": "waste"
   },
   {
@@ -30876,17 +31379,27 @@
     "poll.ash_bio_dumps"
    ],
    "status": "pass",
-   "detail": "2 on site waste2, the closest 1937 m from a home",
+   "detail": "3 on site waste2, the closest 1553 m from a home",
+   "district": "waste"
+  },
+  {
+   "id": "standoff.waste2.incinerator_big",
+   "rule": "Incinerator (large) at least 1800 m from homes",
+   "facts": [
+    "poll.standoff.1800"
+   ],
+   "status": "pass",
+   "detail": "1 on site waste2, the closest 1806 m from a home",
    "district": "waste"
   },
   {
    "id": "standoff.waste2.HAZARD_DUMP",
-   "rule": "Hazardous waste dump at least 1500 m from homes",
+   "rule": "Dump (small) at least 1500 m from homes",
    "facts": [
     "poll.hazard_incinerator"
    ],
    "status": "pass",
-   "detail": "1 on site waste2, the closest 1513 m from a home",
+   "detail": "1 on site waste2, the closest 1834 m from a home",
    "district": "waste"
   },
   {
@@ -31255,7 +31768,7 @@
     "waste.local_2km"
    ],
    "status": "pass",
-   "detail": "waste processing 1490 m from the main town (the incinerator must also be 1,800 m from homes)",
+   "detail": "waste processing 1530 m from the main town (the incinerator must also be 1,800 m from homes)",
    "district": "waste"
   },
   {
@@ -31266,7 +31779,7 @@
     "vehicle.technical_waste"
    ],
    "status": "pass",
-   "detail": "4 technical services; all microdistricts in range",
+   "detail": "2 technical services; all microdistricts in range",
    "district": "waste_transfer"
   },
   {
@@ -31277,7 +31790,7 @@
     "vehicle.technical_waste"
    ],
    "status": "unknown",
-   "detail": "out of range: sewage 3.6 km, food 4.1 km, oil 4.3 km; how workplace garbage reaches a truck is not modelled (missing data)",
+   "detail": "out of range: centre 3.7 km, sewage 3.7 km, food 4.4 km, oil 4.5 km; how workplace garbage reaches a truck is not modelled (missing data)",
    "district": "waste_transfer"
   },
   {
@@ -31285,12 +31798,23 @@
    "rule": "the main town's garbage trucks fit its technical services (15 slots, + 8 with the second)",
    "facts": [
     "cargo.vehicles_formula",
-    "cargo.extra_per_stop",
+    "reddit.small_trucks",
     "pop.waste.all"
    ],
    "status": "pass",
-   "detail": "second office from main-town microdistrict 5; 16 trucks at 5 main-town microdistricts",
+   "detail": "one office is enough; 8 trucks at 7 main-town microdistricts",
    "district": "waste_transfer"
+  },
+  {
+   "id": "waste.stand_walk",
+   "rule": "every home and workplace in a microdistrict within 125 m walk of a garbage stand (along footpaths and roads)",
+   "facts": [
+    "wiki.stand_walk",
+    "wiki.stand_default"
+   ],
+   "status": "pass",
+   "detail": "11 stands; 61 of 61 buildings in reach",
+   "district": "microdistrict"
   },
   {
    "id": "food.crops",
@@ -31389,7 +31913,7 @@
     "pop.ratio"
    ],
    "status": "pass",
-   "detail": "10551 jobs × 3 = 31653 workers needed; 34687 workers; unemployment 8.7%",
+   "detail": "10566 jobs × 3 = 31698 workers needed; 34687 workers; unemployment 8.6%",
    "district": null
   },
   {

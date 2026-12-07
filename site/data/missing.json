@@ -489,6 +489,16 @@
    "blocks": [
     "the technical services' truck list"
    ]
+  },
+  {
+   "rank": 52,
+   "id": "waste.composition",
+   "item": "How much construction waste and aluminium scrap the city's garbage holds",
+   "detail": "Population needs gives metal, plastic, biological and mixed waste per 1,000 workers, and the general separation's extraction rates are known, but not how much construction waste and aluminium the mixed waste holds. So the gravel recycling plant's output and how often aluminium scrap must go to Somhasca are not counted.",
+   "blocks": [
+    "gravel from recycling",
+    "aluminium scrap exports"
+   ]
   }
  ]
 }

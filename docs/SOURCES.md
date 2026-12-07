@@ -25,6 +25,7 @@ printed to PDF on 2026-12-01. Search the game's Steam Community guide section fo
 | FactoryGuide_v2.0.xlsx | Factory Guide v2.0 (spreadsheet for the guide above) | DocMartn & PhilippErbauer | | |
 | Farm calculator for dummies.pdf | Farm calculator for dummies | MTandi | 2020-06-14 | 2020-07-11 |
 | Farm setup calculator.xlsx | Farm setup calculator (spreadsheet for the guide above) | MTandi | | |
+| Wiki - Waste management.pdf | Waste management (Workers & Resources: Soviet Republic Wiki, Fandom; page "Game Mechanics", patch 0.8.9), printed 2026-12-07 | wiki contributors | | |
 
 Committed sources written by me: `docs/my-game.md` (settings, goals, decisions) and
 `achievements.md` (Steam achievement list).

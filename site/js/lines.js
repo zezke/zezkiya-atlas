@@ -156,7 +156,7 @@ export function lineMaker({ D, F, V, B }) {
   const TRUCK = { gravel: best("RESOURCE_TRANSPORT_GRAVEL"), covered: best("RESOURCE_TRANSPORT_COVERED"), open: best("RESOURCE_TRANSPORT_OPEN"), cooler: best("RESOURCE_TRANSPORT_COOLER"), oil: best("RESOURCE_TRANSPORT_OIL") };
   // garbage: big garbage container trucks, the only ones that empty the big (industrial) stands and load quickly at a transfer station
   // (waste.big_truck, waste.stand_compare, evid.industry_stands_residential); the rouble model of the start year that moves the most
-  TRUCK.garbage = V.vehicles.filter(x => "$SKILL_WASTE_CONTAINER_BIG" in x.tags && x.tags["$COST_RUB"] && availableIn(YEAR, tag(x, "$AVAILABLE")[0], tag(x, "$AVAILABLE")[1]))
+  TRUCK.garbage = V.vehicles.filter(x => "$SKILL_WASTE_CONTAINER_SMALL" in x.tags && x.tags["$COST_RUB"] && availableIn(YEAR, tag(x, "$AVAILABLE")[0], tag(x, "$AVAILABLE")[1]))
     .sort((a, b) => tag(b, "$MOVEMENT_SPEED")[0] * tag(b, "$RESOURCE_CAPACITY")[0] - tag(a, "$MOVEMENT_SPEED")[0] * tag(a, "$RESOURCE_CAPACITY")[0])[0];
   const dumper = TRUCK.gravel, covered = TRUCK.covered;
   const bOf = (did, refs) => (D.districts.find(x => x.id === did)?.buildings || []).filter(b => refs.includes(b.ref));
@@ -237,11 +237,11 @@ export function lineMaker({ D, F, V, B }) {
       shop("TRUCK SHOPS 2", "electronics", ["electronics"], "electronics", "covered", { logistics: "warehouse_covered_combined" });
       shop("TRUCK SHOPS 3", "meat", ["meat"], "meat", "cooler", { logistics: "storage_meat" });
     }
-    // garbage (decision 42): the technical services' big garbage trucks empty the stands beside the microdistricts' bus stops into
-    // the transfer station; from there trucks take it on to separation and the incinerator, and the hospitals' hazardous waste to
-    // the hazardous waste dump (waste: "Early game setup", "Mid game setup"). Tonnes a day: pop.waste.* per 1,000 workers.
+    // garbage (decisions 42, 43, 46): workers carry their waste to the small stands on the footpaths (wiki.stand_walk); the technical
+    // services' small garbage trucks empty them on rounds and unload at the dump with claw of their town's waste transfer site, and
+    // take the hospitals' hazardous waste to the hazardous waste dump. Trucks from the dump take the mixed waste on to separation.
+    // Tonnes a day: pop.waste.all per 1,000 workers. Office trucks: formula + 1 spare, no extra truck per stop (reddit.small_trucks).
     if (ctx.workers > 0 && ctx.mds?.length) {
-      // one transfer site per town (decision 43); each town's share of the garbage follows its microdistricts in use
       const sep = countOf("waste_generalseparation") + countOf("incinerator_big");
       [["main", "waste_transfer", 1], ["east", "waste_transfer2", 2]].forEach(([town, site, k]) => {
         const mine = ctx.mds.filter(m => (nodes.get(m)?.town || "main") === town);
@@ -250,9 +250,8 @@ export function lineMaker({ D, F, V, B }) {
         const all = share * ctx.workers / 1000 * fact("pop.waste.all") / 1000, hazard = share * ctx.workers / 1000 * fact("pop.waste.hazardous") / 1000;
         const legs = mine.map(m => road(site, m)).filter(x => x !== null);
         const m = legs.length ? legs.reduce((a, b) => a + b, 0) / legs.length : null;
-        add(`TRUCK GARBAGE ${k}`, "garbage", "waste", "garbage", `${town} town microdistricts`, site, all, m, { microdistrict: "bigcontainerstand_big", waste_transfer: ["containerstorage_big", "technical_services_big"] }, 1 + 2 * mine.length);
-        if (sep) add(`TRUCK WASTE ${k}`, "mixed waste", "waste", "garbage", site, "waste", all - hazard, road(site, "waste"), { waste_transfer: "containerstorage_big", waste: ["waste_generalseparation", "incinerator_big"] }, 1 + sep);
-        add(`TRUCK HAZARD ${k}`, "hazardous waste", "waste", "garbage", site, "waste", hazard, road(site, "waste"), { waste_transfer: "containerstorage_big", waste: [null] }, 2);
+        add(`TRUCK GARBAGE ${k}`, "garbage", "waste", "garbage", `${town} town microdistricts`, site, all, m, { microdistrict: "containerstand_big_pede", waste_transfer: ["waste_storage_crane_small", "technical_services_big"] }, 1);
+        if (sep) add(`TRUCK WASTE ${k}`, "mixed waste", "waste", "garbage", site, "waste", all - hazard, road(site, "waste"), { waste_transfer: "waste_storage_crane_small", waste: ["waste_generalseparation"] }, 2);
       });
     }
     return out;

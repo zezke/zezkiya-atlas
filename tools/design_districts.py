@@ -44,6 +44,7 @@ STANDOFF = {  # building id -> (metres, fact or decision)
     "incinerator_small": (1800, "poll.standoff.1800 (decision 3: all incinerators)"),
     "HAZARD_DUMP": (1500, "poll.hazard_incinerator (decision 4)"),
     "containerstorage_big": (200, "waste.transfer_200m"),
+    "waste_storage_crane_small": (500, "poll.ash_bio_dumps (mixed waste with biowaste, decision 46)"),
     "oil_mine": (500, "poll.standoff.500a"),
     "sawmill": (300, "poll.standoff.300"), "gravel_processing": (300, "poll.standoff.300"),
     "eletronic_factory": (700, "poll.standoff.700"), "eletronic_components_factory": (700, "poll.standoff.700"),
@@ -562,7 +563,7 @@ CINEMA, SPORT, PUB = "cwc/amphitheatre", "cwc/Playground2", "pub"
 SPORT_SMALL = "cwc/Playground1"
 ORPH, HOSP, FIRE = "orphanage", "hospital_v2", "firestation"
 SPOL, BUS = "secretpolice", "busstop"
-GARB = "bigcontainerstand_big"
+GARB = "containerstand_big_pede"     # stand for small garbage containers (large), footpath access, 2.16 t
 
 MD_W, MD_RES, MD_H0 = 500, 500, 550
 MD_OX, MD_OY = 15, 45                 # room for the west and north roads
@@ -572,6 +573,49 @@ CELL = 100
 
 
 SPUR = 208
+
+
+def garbage_stands(placed, paths, roads):
+    """Small garbage stands beside the footpaths, in the gaps the homes leave, until every building where people live or work is
+    within the workers' walk of one (wiki.stand_walk, along footpaths and roads): greedy, the spot that reaches the most
+    buildings not yet in reach first. Workers carry their waste there; a stand near a building becomes its bin (wiki.stand_default)."""
+    reach = fv("wiki.stand_walk")
+    segs = segs_of(paths) + segs_of(roads)
+    w, h = size(GARB, 0)
+    x0, y0 = min(p[0] for l in paths + roads for p in l["pts"]), min(p[1] for l in paths + roads for p in l["pts"])
+    x1, y1 = max(p[0] for l in paths + roads for p in l["pts"]), max(p[1] for l in paths + roads for p in l["pts"])
+    box = (x0, y0, x1, y1)
+    near = lambda r: min(seg_rect_dist(a, b, r) for a, b in segs_of(paths)) <= CLEAR + 3        # beside a footpath (footpath access)
+    cands = []
+    y = y0
+    while y + h <= y1:
+        x = x0
+        while x + w <= x1:
+            r = {"x": x, "y": y, "w": w, "h": h}
+            if free(r, placed, segs, box) and near(r):
+                cands.append(r)
+            x += 4.0
+        y += 4.0
+    people = [k for k, b in enumerate(placed) if b.get("residents") or b.get("staff")]
+    adj, att = path_graph(paths + roads, placed + cands)
+    n = len(placed)
+    cover = []
+    for c in range(len(cands)):
+        q = att[n + c]
+        dd = dijkstra(adj, q[:2])
+        cover.append({k for k in people if q[2] + dd.get(att[k][:2], 1e9) + att[k][2] <= reach})
+    left, chosen = set(people), []
+    while left:
+        ok = [c for c in range(len(cands)) if free(cands[c], [cands[o] for o in chosen], [], box)]
+        best = max(ok, key=lambda c: len(cover[c] & left), default=None)
+        if best is None or not cover[best] & left:
+            break
+        chosen.append(best)
+        left -= cover[best]
+    for c in chosen:
+        placed.append(place(GARB, cands[c]["x"], cands[c]["y"], 0, "garbage"))
+    if left:
+        print("garbage stands: buildings out of reach:", len(left))
 
 
 def microdistrict():
@@ -615,11 +659,6 @@ def microdistrict():
             pack(HOME, (x0, y0, x0 + CELL, y0 + CELL), placed, segs, 4, rots=(0,), role="home")
             pack(HOME, (x0, y0, x0 + CELL, y0 + CELL), placed, segs, 2, rots=(90,), role="home")
     placed.append(place(BUS, 250 + CLEAR + 1, MD_RES + 6, 0, "transit"))
-    # a garbage stand beside each bus stop, on the road
-    south, north = (290, MD_RES + 4, MD_W, road_y - 2), (290, 10 - MD_OY + CLEAR, MD_W, -CLEAR)
-    for ref, box, role in [(GARB, south, "garbage"), (GARB, north, "garbage")]:
-        if not pack(ref, box, placed, segs, 1, role=role):
-            print("did not fit:", ref)
     # shift east/south to make room for a north road with a second bus stop and a west road joining both
     for b in placed:
         b["x"], b["y"] = round(b["x"] + MD_OX, 1), round(b["y"] + MD_OY, 1)
@@ -645,6 +684,7 @@ def microdistrict():
             worst[h] = max(worst[h], best[h])
     dropped = [placed[h] for h in homes if worst[h] > WALK]
     placed = [b for b in placed if not any(b is d for d in dropped)]
+    garbage_stands(placed, paths, roads)
     return {"paths": paths, "roads": roads, "buildings": placed, "entry": [wx, sy],
             "dropped": [{"ref": d["ref"], "x": d["x"], "y": d["y"], "why": f"farther than {WALK} m walk from a service or a bus stop"} for d in dropped]}
 
@@ -962,8 +1002,8 @@ COAL = [("coal_mine", 2, "coal"), ("coal_processing", N_COAL_PROC, "coal")]
 md_staff = sum(b.get("staff", 0) for b in md["buildings"])
 MD_WORKERS = MD_RESIDENTS / POP_PER_1000_WORKERS
 CITY_E = 0                                      # set once the main town's size is known (origins below are offsets from it)
-CITY_E_DEP = {"waste_transfer": 250, "waste": 1490, "materials": 350, "light": 540, "airport": 540}
-WASTE_X = CITY_E + 1490
+CITY_E_DEP = {"waste_transfer": 250, "waste": 1530, "materials": 350, "light": 540, "airport": 540}
+WASTE_X = CITY_E + 1530
 
 DIST.append(district("centre", "Town centre", "civic", [
     ("cwc/rail_station_passenger_big", 1, "transit"), ("cwc/BusStationLarge", 1, "transit"), ("bus_endstation_big", 1, "transit"),
@@ -1021,12 +1061,13 @@ TECH, TECH2 = "technical_services_big", "technical_services"      # the largest 
 _tw, _th = (BLD[TECH]["size"]["width_x"], BLD[TECH]["size"]["length_z"])
 _tw2, _th2 = (BLD[TECH2]["size"]["width_x"], BLD[TECH2]["size"]["length_z"])
 DIST.append(district("waste_transfer", "Waste transfer", "waste", [
-    ("containerstorage_big", 2, "transfer"), (TECH, 1, "technical"), (TECH2, 1, "technical")], 200, [CITY_E + 250, 16450],
+    ("waste_storage_crane_small", 1, "collection"), (TECH, 1, "technical")], 200, [CITY_E + 250, 17030],
     [{"in": "garbage", "from": "microdistrict stands"}, {"out": "garbage", "to": "waste processing"}],
-    [{"text": "Transfer station at least 200 m from homes.", "facts": ["waste.transfer_200m"]},
-     {"text": f"Technical services, the largest model: {_tw:g} × {_th:g} m, {tag(TECH, '$WORKING_VEHICLES_NEEDED')} truck slots (game files; the small one is 41.5 × 42.6 m with 5). Its big garbage trucks empty the stands of every microdistrict within its working range, up to 3.5 km, into the transfer station (decision 43).", "facts": ["tech.range", "vehicle.technical_waste", "waste.big_truck"]},
+    [{"text": "Dump with claw machine (small, 180 t): the technical services' trucks unload the mixed waste here, and the trucks to waste processing load here quickly (decision 46). A transfer station would not do: only big container trucks can use one, and the microdistricts need small trucks.", "facts": ["wiki.stand_default", "waste.dumps"]},
+     {"text": "At least 500 m from homes: it holds mixed waste with biowaste, which can decay in dumps 500 m from homes without issue.", "facts": ["poll.ash_bio_dumps"]},
+     {"text": f"Technical services, the largest model: {_tw:g} × {_th:g} m, {tag(TECH, '$WORKING_VEHICLES_NEEDED')} truck slots (game files; the small one is 41.5 × 42.6 m with 5). Its small garbage trucks empty the stands of every microdistrict within its working range, up to 3.5 km, into the dump with claw next to it, and take hazardous waste to the hazardous waste dump (decisions 43 and 46).", "facts": ["tech.range", "vehicle.technical_waste", "waste.big_truck"]},
      {"text": "Two sites (decision 43): one for the main town, and one for the east town, between its homes and the coal field, so the east town, the coal mines and the heavy industry are all in range. The east site is built with the first east microdistrict.", "facts": ["tech.range", "waste.transfer_200m"]},
-     {"text": f"A second, mid-size technical services ({_tw2:g} × {_th2:g} m, {tag(TECH2, '$WORKING_VEHICLES_NEEDED')} truck slots) on the main site, once the main town's garbage trucks outgrow the first office (decision 44; check waste.office_slots). The east site does not need one.", "facts": ["cargo.vehicles_formula", "cargo.extra_per_stop"]}]))
+     {"text": "With small trucks counted without an extra truck per stop (decision 46), one office per town is enough: the second office of decision 44 is no longer needed (check waste.office_slots).", "facts": ["reddit.small_trucks", "cargo.vehicles_formula"]}]))
 DIST[-1]["instances"].append({"id": "waste_transfer2", "origin": [16230, 8800], "town": "east"})
 for _b in DIST[-1]["buildings"]:          # the office's model is named like the others in the game: show which one, and its size
     if _b["ref"] == TECH:
@@ -1035,12 +1076,22 @@ for _b in DIST[-1]["buildings"]:          # the office's model is named like the
         _b["name"] = f"Technical services (second, {_tw2:g} × {_th2:g} m, {tag(TECH2, '$WORKING_VEHICLES_NEEDED')} trucks)"
 
 DIST.append(district("waste", "Waste processing", "waste", [
-    ("waste_generalseparation", 2, "separation"), ("waste_plasticrecycling", 1, "recycling"), ("waste_steelrecycling", 1, "recycling"),
-    ("incinerator_big", 1, "incinerator"), ("waste_storage_basic_big", 2, "ash dump"),
-    ("UNKNOWN:Hazardous waste dump|no building for hazardous waste storage identified in the files", 1, "hazard dump")], 600, [WASTE_X, 15590],
-    [{"in": "garbage", "from": "waste transfer"}, {"out": "plastics, steel", "to": "industry"}, {"out": "ash", "to": "ash dump"}],
+    ("waste_generalseparation", 2, "separation"), ("waste_storage_basic_big", 1, "residual dump"), ("incinerator_big", 1, "incinerator"),
+    ("waste_storage_basic_big", 2, "ash dump"), ("waste_plasticrecycling", 1, "recycling"), ("waste_steelrecycling", 1, "recycling"), ("waste_gravelrecycling", 1, "recycling"),
+    ("waste_storage_basic_small", 1, "hazard dump")], 420, [WASTE_X, 15590],
+    [{"in": "mixed waste", "from": "the dumps with claw of the waste transfer sites (trucks)"}, {"in": "hazardous waste", "from": "technical services (trucks)"},
+     {"out": "gravel, steel, plastics", "to": "industry"}, {"out": "ash", "to": "ash dumps"}, {"out": "aluminium scrap", "to": "Somhasca customs (export)"}],
     [{"text": "Separation and an incinerator: waste has to go somewhere, and they also count towards Nature Lover and Waste Incinerator.", "facts": ["ach.nature_lover", "ach.waste_incinerator"]},
-     {"text": "Incinerator 1,800 m and hazardous dump 1.5 km from homes (decisions 3 and 4).", "facts": ["poll.standoff.1800", "poll.hazard_incinerator"]}]))
+     {"text": "Incinerator 1,800 m and hazardous dump 1.5 km from homes (decisions 3 and 4).", "facts": ["poll.standoff.1800", "poll.hazard_incinerator"]},
+     {"text": "Hazardous waste from the hospitals goes into a dump (small, 72 t), built with the first microdistrict; the technical services take it there directly (decision 46).", "facts": ["vehicle.technical_waste", "pop.waste.hazardous"]},
+     {"text": "Factory connections (decision 46): general separation → residual dump → incinerator → ash dumps; separation → gravel recycling (construction waste), steel recycling (metal scrap) and plastic recycling (plastic waste). Between separation and a dump the connection must be one-way.", "facts": ["wiki.stand_default"]},
+     {"text": "Aluminium scrap has no use in the plan: a dumper truck takes it from separation to Somhasca, which takes aggregates, when its 20 t store fills. How much the city's waste holds is not in docs/.", "facts": ["gamefiles.customs_goods", "waste.separation_general_pct"]},
+     {"text": "Separating needs research: Waste Processing and Disposal, then Waste Separation, at the technical university. Until it is done, send the mixed waste to the incinerator instead (the line to the residual dump).", "facts": ["research.buildings"]}]))
+DIST[-1]["links"] = []
+add_links(DIST[-1], [("waste_generalseparation", "waste_storage_basic_big|residual dump", "direct", {"cap": 2}), ("waste_storage_basic_big|residual dump", "incinerator_big", "direct"),
+                     ("waste_storage_basic_big|ash dump", "incinerator_big", "direct", {"cap": 2}), ("waste_generalseparation", "waste_gravelrecycling", "direct", {"cap": 2}),
+                     ("waste_generalseparation", "waste_steelrecycling", "direct", {"cap": 2}), ("waste_generalseparation", "waste_plasticrecycling", "direct", {"cap": 2})])
+DIST[-1].pop("_l", None)
 
 DIST.append(district("food", "Food processing", "industry", [
     ("food_factory", FC["food_factory"], "food"), ("animal_farm", FC["animal_farm"], "livestock"), ("slaughterhouse", FC["slaughterhouse"], "meat"),
@@ -1210,7 +1261,7 @@ DIST.insert(0, {"id": "microdistrict", "name": "Microdistrict", "kind": "residen
                        {"text": "Homes on footpaths only; roads run around the edge, with two short service roads to the hospital cells.", "facts": ["road.residential_no_road", "road.footpath_only_services"]},
                        {"text": "Homes and services have no wire or pipe of their own: they draw power, water and sewage from substations whose range box covers them.", "facts": ["gamefiles.direct_connections", "elec.substation_range", "water.substation_range"]},
                        {"text": "Never a single substation per area.", "facts": ["evid.no_single_substation"]},
-                       {"text": "One big garbage stand beside each bus stop, on the road: big stands cannot be built on footpaths.", "facts": ["evid.industry_stands_residential", "waste.stand_on_paths"]},
+                       {"text": "Small garbage stands (2.16 t) beside the footpaths, so every home, shop and service is within the workers' 125 m walk of one: workers carry their waste there, and the stand becomes the building's bin (decision 46). Only small garbage trucks empty them.", "facts": ["wiki.stand_walk", "wiki.stand_default", "waste.small_trucks"]},
                        {"text": "No school or kindergarten: education is simple.", "facts": ["ingame.education_simple_rule"]}]})
 
 ON_RAIL = {"steel_mill_v2", "rail_station_rumble_loading_v2", "iron_mine", "iron_processing"}     # mines and processing: the row under the track
@@ -1996,7 +2047,7 @@ home_rects = [r for _, b, r in abs_rects(M) if b.get("role") in ("home", "orphan
 for d in DIST[1:]:
     worst = {}                     # one check per building type and site: the closest one
     for inst, b, r in abs_rects(d):
-        key = b["ref"] or ("HAZARD_DUMP" if "Hazardous" in b["name"] else None)
+        key = "HAZARD_DUMP" if b.get("role") == "hazard dump" else b["ref"]
         if key in STANDOFF:
             gap = min(rect_gap(r, h) for h in home_rects)
             n, g, _ = worst.get((inst, key), (0, 1e9, None))
@@ -2090,12 +2141,12 @@ check("waste.collection_work", f"workplaces within {TECH_RANGE / 1000:g} km of a
 
 # 10c. a second technical services in the main town (decision 44) from the number of main-town microdistricts at which its garbage
 # trucks outgrow the first office's slots. Trucks as on the overview (lines.js): N = 60 x T x D / (S x C), rounded up
-# (cargo.vehicles_formula), + 1 per stop (cargo.extra_per_stop): two stands per microdistrict and the transfer station.
+# (cargo.vehicles_formula), + 1 spare (decision 46: office trucks drive rounds, so no extra truck per stop; reddit.small_trucks).
 # T = pop.waste.all per 1,000 workers; D = twice the average road distance from the transfer site to the microdistricts in use.
 _VEH = json.loads((DATA / "vehicles.json").read_text())["vehicles"]
 _YEAR = fv("my.setting.year")
 _vt = lambda x, k: (x["tags"].get(k) or [[None]])[0]
-_gt = max((x for x in _VEH if "$SKILL_WASTE_CONTAINER_BIG" in x["tags"] and "$COST_RUB" in x["tags"] and _vt(x, "$AVAILABLE")[0] <= _YEAR <= _vt(x, "$AVAILABLE")[1]),
+_gt = max((x for x in _VEH if "$SKILL_WASTE_CONTAINER_SMALL" in x["tags"] and "$COST_RUB" in x["tags"] and _vt(x, "$AVAILABLE")[0] <= _YEAR <= _vt(x, "$AVAILABLE")[1]),
           key=lambda x: _vt(x, "$MOVEMENT_SPEED")[0] * _vt(x, "$RESOURCE_CAPACITY")[0])
 _gs, _gc = _vt(_gt, "$MOVEMENT_SPEED")[0], _vt(_gt, "$RESOURCE_CAPACITY")[0]
 _WT = next(d for d in DIST if d["id"] == "waste_transfer")
@@ -2105,13 +2156,31 @@ _rg = road_m(NET["road"])
 _WT["office2_from"] = None
 for k in range(1, len(_main) + 1):
     _dist = sum(along(_rg, "waste_transfer", m) for m in _main[:k]) / k
-    _n = math.ceil(60 * k * MD_WORKERS / 1000 * fv("pop.waste.all") / 1000 * 2 * _dist / 1000 / (_gs * _gc) - 1e-9) + 1 + 2 * k
+    _n = math.ceil(60 * k * MD_WORKERS / 1000 * fv("pop.waste.all") / 1000 * 2 * _dist / 1000 / (_gs * _gc) - 1e-9) + 1
     if _n > _slots:
         _WT["office2_from"] = k
         break
 check("waste.office_slots", f"the main town's garbage trucks fit its technical services ({_slots} slots, + {tag(TECH2, '$WORKING_VEHICLES_NEEDED')} with the second)",
-      ["cargo.vehicles_formula", "cargo.extra_per_stop", "pop.waste.all"], "pass" if _n <= _slots + tag(TECH2, "$WORKING_VEHICLES_NEEDED") else "fail",
+      ["cargo.vehicles_formula", "reddit.small_trucks", "pop.waste.all"], "pass" if _n <= _slots + tag(TECH2, "$WORKING_VEHICLES_NEEDED") else "fail",
       (f"second office from main-town microdistrict {_WT['office2_from']}; " if _WT["office2_from"] else "one office is enough; ") + f"{_n} trucks at {k} main-town microdistricts", "waste_transfer")
+
+# 10d. garbage stands within the workers' walk (wiki.stand_walk, about 125 m on a gravel footpath): every building in a
+# microdistrict where people live or work, along the footpaths and roads, from its nearest path point to a stand's
+_SW = fv("wiki.stand_walk")
+_gadj, _gatt = path_graph(_M["paths"] + _M["roads"], _M["buildings"])        # footpaths first, as the stands were placed
+_stands = [k for k, b in enumerate(_M["buildings"]) if b.get("role") == "garbage"]
+_gd = [dijkstra(_gadj, _gatt[k][:2]) for k in _stands]
+_far = []
+for k, b in enumerate(_M["buildings"]):
+    if not (b.get("residents") or b.get("staff")):
+        continue
+    m = min(_gatt[k][2] + dd.get(_gatt[k][:2], 1e9) + _gatt[s_][2] for s_, dd in zip(_stands, _gd))
+    if m > _SW:
+        _far.append(m)
+_n = sum(1 for b in _M["buildings"] if b.get("residents") or b.get("staff"))
+_M["garbage_far"] = len(_far)
+check("waste.stand_walk", f"every home and workplace in a microdistrict within {_SW:g} m walk of a garbage stand (along footpaths and roads)", ["wiki.stand_walk", "wiki.stand_default"],
+      "pass" if not _far else "fail", f"{len(_stands)} stands; {_n - len(_far)} of {_n} buildings in reach" + (f"; {len(_far)} farther (up to {max(_far):.0f} m): their own 0.12 t bins fill and overflow" if _far else ""), "microdistrict")
 
 # 11. food
 crops_grown = N_FIELDS * FIELD_T
