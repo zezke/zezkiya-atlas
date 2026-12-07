@@ -27,6 +27,10 @@ printed to PDF on 2026-12-01. Search the game's Steam Community guide section fo
 | Farm setup calculator.xlsx | Farm setup calculator (spreadsheet for the guide above) | MTandi | | |
 | Wiki - Waste management.pdf | Waste management (Workers & Resources: Soviet Republic Wiki, Fandom; page "Game Mechanics", patch 0.8.9), printed 2026-12-07 | wiki contributors | | |
 
+My save game (not committed, large): `docs/game-save/26066 - Zezkiya.zip`, saved 2026-12-07. `tools/parse_save.py` reads
+the buildings (type, position, rotation) and the terrain heightmap from it into `site/data/save.json` and `site/data/terrain.png`.
+The save format is not documented: the reading is mine and is described in the script.
+
 Committed sources written by me: `docs/my-game.md` (settings, goals, decisions) and
 `achievements.md` (Steam achievement list).
 

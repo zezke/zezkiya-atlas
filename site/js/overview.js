@@ -4,9 +4,10 @@ import { zoomable, detail, labels, labelText, hud, hudBoxes, NEW_COLOUR, signalM
 import { lineMaker, isStation, RAIL_STATIONS } from "./lines.js";
 import { planModel } from "./plan.js";
 import { researchModel } from "./research.js";
-import { scalePlan, neededBuildings, powerLoad, mwhPerDay, textBox, dropOverlaps, boxesHit, perWorkersPerDay, stepDiff, neededEdges, findSite, findText, foodChain, buildingYield, fieldYield, pickYield, polylineLength } from "./calc.js";
+import { scalePlan, neededBuildings, powerLoad, mwhPerDay, textBox, dropOverlaps, boxesHit, perWorkersPerDay, stepDiff, neededEdges, pipeSwitches, footprint, findSite, findText, foodChain, buildingYield, fieldYield, pickYield, polylineLength } from "./calc.js";
 
 const [D, F, B, V, RS] = await Promise.all([load("data/districts.json"), load("data/facts.json"), load("data/buildings.json"), load("data/vehicles.json"), load("data/research.json")]);
+const SAVE = await load("data/save.json").catch(() => null);                 // my save game (tools/parse_save.py), if there is one
 const fact = new Map(F.facts.map(f => [f.id, f]));
 const v = (id, k) => (k ? fact.get(id).value[k] : fact.get(id).value);
 const bld = new Map(B.buildings.map(b => [b.id, b]));
@@ -44,7 +45,7 @@ const LAYERS = [   // w and off in screen pixels
   { id: "signal", label: "train signals (zoom in)", colour: "#1f1d1a", inside: true },
 ];
 const shown = new Set(["road", "droad", "power", "water", "sewage", "bus", "rail", "passenger", "path", "signal"]);
-const VIEW = { hide: false, fresh: true, dims: true }; // hide what is not needed; outline what this microdistrict adds; district borders and sizes
+const VIEW = { hide: false, fresh: true, dims: true, terrain: !!SAVE, built: !!SAVE }; // hide what is not needed; outline what this microdistrict adds; district borders and sizes
 const nodeDistrict = new Map(D.nodes.map(n => [n.id, n]));
 function activeIds(s) {
   const act = new Set(["somhasca", "west_crossing"]);
@@ -97,6 +98,29 @@ function junctionsOn(s) {
     const rails = j.tracks.filter(t => !t.startsWith("road ")), used = rails.filter(t => trackOn(t, act)).length;
     return { ...j, on: j.kind === "junction" ? used >= 2 : used === rails.length };      // a junction matters once two of its tracks are used
   });
+}
+/** Water and sewage switches per site in use (pipeSwitches): mains on to the sites beyond + the site's own substations. */
+function switchesOf(s) {
+  const act = activeIds(s), L = linesOf(s), base = x => x.split("~")[0];
+  const ends = new Set(act); if (!act.has("west_export")) ends.delete("west_crossing");
+  const out = {};
+  for (const [k, sub, root] of [["water", "water_substation", "water"], ["sewage", "sewage_substation", "sewage"]]) {
+    const local = new Map();
+    for (const d of D.districts) d.instances.forEach(inst => { const row = L.needAt.get(inst.id); if (!row) return;
+      const n = d.buildings.filter((b, i) => row[i] && b.ref === sub).length; if (n) local.set(inst.id, n); });
+    out[k] = pipeSwitches(D.networks[k], neededEdges(D.networks[k], ends, base), root, local, base);
+  }
+  return out;
+}
+/** Map marks for them at each site's entry: a square for water, a diamond for sewage (shapes, not only colours), with the count. */
+function switchMarks(s, upp) {
+  const sw = switchesOf(s), r = 7 * upp, nodes = new Map(D.nodes.map(n => [n.id, n]));
+  return [["water", "#2b6cb0", (x, y) => `<rect x="${x - r}" y="${y - r}" width="${2 * r}" height="${2 * r}"`], ["sewage", "#7a4a2a", (x, y) => `<path d="M${x} ${y - r * 1.3} l${r * 1.3} ${r * 1.3} l${-r * 1.3} ${r * 1.3} l${-r * 1.3} ${-r * 1.3}z"`]]
+    .filter(([k]) => shown.has(k)).map(([k, c, shape], j) => [...sw[k]].map(([site, n]) => {
+      const p = nodes.get(site)?.port; if (!p) return "";
+      const x = p[0] + (j ? 3 : -3) * r, y = p[1] - 3 * r;
+      return `<g>${shape(x, y)} fill="#fff" stroke="${c}" stroke-width="${2 * upp}"/><text x="${x}" y="${y + 4 * upp}" font-size="${10 * upp}" text-anchor="middle">${n}</text><title>${site}: ${n} ${k} switch${n > 1 ? "es" : ""}</title></g>`;
+    }).join("")).join("");
 }
 function junctionMarks(s, upp) {
   if (!shown.has("rail") && !shown.has("passenger")) return "";
@@ -231,19 +255,24 @@ function drawMap(view, upp) {
   });
   const hudTaken = hudBoxes(view, upp), shownNames = dropOverlaps(placed, hudTaken);
   const nameText = shownNames.map(n => `<text class="lab dname" x="${n.x}" y="${n.y}" font-size="${12 * upp}" stroke-width="${3 * upp}">${n.text}</text>`).join("");
-  $("#mapsvg").innerHTML = `<rect width="${M.size[0]}" height="${M.size[1]}" fill="#eef0e4"/>${deps}${line(M.river, 4, "#6f9fd0")}${line(M.tributary, 4, "#6f9fd0")}${border}
-    ${areas}${networks(s, upp, id => id === "bus")}${closeAreas}${networks(s, upp, id => id !== "bus")}${junctionMarks(s, upp)}${netSignals(s, upp, view)}${details}${overs}${items.length ? labels(items.filter(inView), view, upp, [...hudTaken, ...shownNames.map(n => n.box)]) : ""}${nameText}${badges}${marks}${hud(view, upp)}`;
+  // my save: its terrain (shaded relief) under everything, its buildings over the plan as dark outlines
+  const terrain = VIEW.terrain && SAVE ? `<image href="data/terrain.png" x="${SAVE.meta.shift.x}" y="${SAVE.meta.shift.y}" width="${M.size[0]}" height="${M.size[1]}" preserveAspectRatio="none" opacity="0.55"/>` : "";
+  const built = VIEW.built && SAVE ? `<g class="built">${SAVE.buildings.filter(b => !b.preplaced && bld.get(b.ref)).map(b => `<polygon points="${footprint(b, bld.get(b.ref).size).map(p => p.map(v => Math.round(v * 10) / 10).join(",")).join(" ")}" fill="#1f1d1a" fill-opacity="0.35" stroke="#1f1d1a" stroke-width="${upp}"><title>built in my game: ${esc(bld.get(b.ref).name.trim())}</title></polygon>`).join("")}</g>` : "";
+  $("#mapsvg").innerHTML = `<rect width="${M.size[0]}" height="${M.size[1]}" fill="#eef0e4"/>${terrain}${deps}${line(M.river, 4, "#6f9fd0")}${line(M.tributary, 4, "#6f9fd0")}${border}
+    ${areas}${networks(s, upp, id => id === "bus")}${closeAreas}${networks(s, upp, id => id !== "bus")}${junctionMarks(s, upp)}${upp <= NAME_UPP ? switchMarks(s, upp) : ""}${netSignals(s, upp, view)}${details}${built}${overs}${items.length ? labels(items.filter(inView), view, upp, [...hudTaken, ...shownNames.map(n => n.box)]) : ""}${nameText}${badges}${marks}${hud(view, upp)}`;
 }
 $("#map").innerHTML = `<div class="viewtoggle"><button type="button" data-zoom="in" aria-label="Zoom in">+</button><button type="button" data-zoom="out" aria-label="Zoom out">−</button></div>
   <svg id="mapsvg" viewBox="0 0 ${M.size.join(" ")}" role="img" aria-label="Map of the republic"></svg>
   <div class="legend">${Object.entries(DEP).map(([k, c]) => `<span><i style="background:${c};opacity:.5;height:10px"></i>${k}</span>`).join("")}
     <span><i style="background:#b3261e"></i>Soviet border</span><span><i style="background:#2457c5"></i>western border</span><span><i style="background:#6f9fd0"></i>river</span>
     <span><i style="background:${NEW_COLOUR}"></i>new with this microdistrict</span><span>dashed district: not needed at this population</span><span>dashed building: unknown size</span><span>pale building: not needed at this population</span>
-    <span>bus stops by name (MD1 North, Water 1: my naming), and stops and platforms with workers a shift / how many they hold, e.g. "MD1 South 387/200"; rail stations, e.g. "99/100 m": longest train / station length (zoom in; hover for more)</span><span><b class="over">!</b>stop used by more workers a shift than it holds, or a train too long for its station</span>
+    <span>bus stops by name (MD1 North, Water 1: my naming), and stops and platforms with workers a shift / how many they hold, e.g. "MD1 South 387/200"; rail stations, e.g. "99/100 m": longest train / station length (zoom in; hover for more)</span><span><b class="over">!</b>stop used by more workers a shift than it holds, or a train too long for its station</span><span><b class="sig">□</b>water switches ${factLink("water.switch_split")}</span><span><b class="sig">◇</b>sewage switches ${factLink("water.sewage_switch")}</span><span>at a site's entry, with their number: one splits a pipe into three (zoom in)</span>
     <span><b class="sig">▶</b>normal signal</span><span><b class="sig">▷</b>chain signal (into a junction, crossing or yard)</span><span>signals stand beside the track they control and point the way trains may pass; ${fmt(v("my.signal_spacing"), 0)} m apart (zoom in)</span></div>
   <fieldset class="layers"><legend>View</legend><label><input type="checkbox" data-view="hide"> hide what is not needed at this population</label>
     <label><input type="checkbox" data-view="fresh" checked> <i style="background:${NEW_COLOUR}"></i>outline what this microdistrict adds</label>
-    <label><input type="checkbox" data-view="dims" checked> district borders and sizes (west–east × north–south, m)</label></fieldset>
+    <label><input type="checkbox" data-view="dims" checked> district borders and sizes (west–east × north–south, m)</label>
+    ${SAVE ? `<label><input type="checkbox" data-view="built" checked> <i style="background:#1f1d1a;opacity:.5;height:10px"></i>my game: what is built (save of ${esc(SAVE.meta.saved)}, <a href="mygame.html">compared</a>)</label>
+    <label><input type="checkbox" data-view="terrain" checked> terrain from my save (shaded hills; the river line is still my tracing)</label>` : ""}</fieldset>
   <fieldset class="layers"><legend>Show</legend>${LAYERS.map(l => `<label><input type="checkbox" data-layer="${l.id}" ${shown.has(l.id) ? "checked" : ""}>
     <i style="${l.double ? `background:#eef0e4;border-top:2px solid ${l.colour};border-bottom:2px solid ${l.colour};height:2px` : l.id === "signal" ? "background:none;width:auto;height:auto" : `background:${l.colour}`}">${l.id === "signal" ? "▶▷" : ""}</i>${l.label}</label>`).join("")}</fieldset>
   <figcaption>Scroll, pinch or drag to zoom in on a district: first its name, then its buildings, then their labels. 1 unit = 1 m, north up, 20 × 20 km ${factLink("gamefiles.world_size", "(map size)")}. River, deposits and borders traced from my screenshots (about ±300 m).

@@ -65,7 +65,7 @@ tr.detail > td > * { position: sticky; left: 12px; max-width: calc(100vw - 48px)
 .plan svg { display: block; width: 100%; height: auto; max-height: 560px; }
 .plan figcaption { font-size: 0.8rem; color: var(--muted); padding: 6px 8px; border-top: 1px solid var(--line); }
 .legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 0.78rem; padding: 6px 8px; border-top: 1px solid var(--line); }
-.legend span { display: inline-flex; align-items: center; gap: 4px; }
+.legend span { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; }
 .legend i { display: inline-block; width: 16px; height: 4px; }
 table.tags { border-collapse: collapse; width: 100%; font-size: 0.8rem; }
 table.tags td { border-bottom: 1px solid #eee5d6; padding: 2px 6px; vertical-align: top; overflow-wrap: anywhere; }

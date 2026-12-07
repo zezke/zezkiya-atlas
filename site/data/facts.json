@@ -4501,6 +4501,41 @@
    "quote": "Build a Sewage Discharge on the water's edge"
   },
   {
+   "id": "water.switch_split",
+   "topic": "water",
+   "subject": "water switch",
+   "property": "splits one pipe into three; passes on its input pressure",
+   "value": 3,
+   "unit": "pipes",
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Ultimate Water Management Guide.pdf",
+    "section": "Water Switches",
+    "page": 33
+   },
+   "quote": [
+    "Water switches are a building that splits one pipe into three and are useful for distributing water"
+   ],
+   "value_is_derived_from_quote": true
+  },
+  {
+   "id": "water.sewage_switch",
+   "topic": "water",
+   "subject": "sewage switch",
+   "property": "sewage tanks are joined into the sewer main with sewage switches",
+   "value": null,
+   "unit": null,
+   "kind": "measurement",
+   "source": {
+    "file": "docs/Ultimate Water Management Guide.pdf",
+    "section": "Water and Sewage Networks 101",
+    "page": 5
+   },
+   "quote": [
+    "sewage into sewer tanks which are joined into a sewer main with \"sewage switches.\""
+   ]
+  },
+  {
    "id": "ach.count",
    "topic": "achievements",
    "subject": "achievements",

@@ -8,3 +8,5 @@ docs/*.xlsx
 docs/game-files/
 # In-game screenshots: not committed
 docs/ingame/*.png
+# My save game: not committed (large; read by tools/parse_save.py)
+docs/game-save/
