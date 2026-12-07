@@ -1016,7 +1016,7 @@ DIST.append(district("centre", "Town centre", "civic", [
      {"text": "Car dealer is optional: Population needs says car shops are not tested.", "facts": ["pop.need.shops"]}]))
 
 DIST.append(district("logistics", "Customs and logistics (Somhasca)", "logistics", [
-    ("distribution_office_medium", 2, "distribution"),
+    ("distribution_office_medium", 1, "distribution"),
     ("construction_office3", 2, "construction")], 500, [11620, 17600],
     [{"in": "imports (rubles)", "from": "Somhasca customs"}, {"out": "consumer goods", "to": "microdistrict shops (trucks)"},
      {"in": "food, meat, clothes, electronics, alcohol", "from": "food processing and light industry"},
@@ -1036,6 +1036,14 @@ DIST.append(district("logistics", "Customs and logistics (Somhasca)", "logistics
     rail=[("rail_station_cargo2", 1, "rail", 0), ("warehouse_covered_combined", 4, "storage", 90), ("warehouse_open_combined_big", 2, "storage", 0), ("distribution_office_rail", 1, "distribution", 0), ("raildepobig", 1, "depot", 0)],
     below=[("storage_meat", 1, "storage")], links=[("storage_meat", "rail_station_cargo2", "direct")], ladder=True))
 DIST[-1]["instances"][0]["origin"][1] = round(17980 - DIST[-1]["size"][1])          # on the border, beside the customs house
+
+DIST.append(district("supply", "Town supply hub", "logistics", [
+    ("warehouse_covered_combined", 1, "storage"), ("storage_meat", 1, "storage"), ("distribution_office_medium", 1, "distribution")], 220, [12020, 14800],
+    [{"in": "food, alcohol, meat", "from": "food processing (trucks, 0.6 km)"}, {"in": "clothes, electronics", "from": "light industry, or Somhasca customs until it is built"},
+     {"out": "food, alcohol, meat, clothes, electronics", "to": "the shops and pubs of the microdistricts (trucks)"}],
+    [{"text": "The town's own storage, between food processing and the town (decision 48): food processing next door fills it, and the shop trucks start here, not at Somhasca, 4 km south. A warehouse on the edge of town, then trucks to the shops.", "facts": ["evid.warehouse_periphery", "evid.trucks_last_mile", "dist.storage_to_storage"]},
+     {"text": "Warehouse (650 t covered goods): limit each of food, alcohol, clothes and electronics to 25%, so one good cannot fill it. Meat storage (150 t, refrigerated) for the meat.", "facts": ["dist.shop_warehouse_split", "dist.food_factory_storage"]},
+     {"text": "The distribution office runs the trucks from food processing to here and from here to the shops and pubs, once researched (Logistics Optimization, Distribution Office, at the Party headquarters). Until then the same trucks run on lines that wait until loaded / unloaded.", "facts": ["gamefiles.do_research", "my.no_distribution_at_start", "dist.wait_until_loaded"]}]))
 
 DIST.append(district("water", "Water supply", "utility", [
     ("water_well_big", 3, "well"), ("water_pumping_station_big", 1, "pump"), ("water_treatment_big", 2, "treatment"),

@@ -208,8 +208,8 @@ export function lineMaker({ D, F, V, B }) {
     add("TRUCK CROPS 4", "crops", "crops", "covered", "food", "oil", crops("chemical_plant"), road("food", "oil"), { oil: "chemical_plant" }, 1 + chem);
     // food processing
     go("food", "food", Math.min(prod("animal_farm", "livestock"), meatT * per("slaughterhouse", "livestock", "meat")), "TRUCK LIVESTOCK 1", "livestock", "livestock_covered", "covered", { food: ["animal_farm", "slaughterhouse"] }, 1 + n(["animal_farm", "slaughterhouse"]), ["animal_farm"], ["slaughterhouse"]);
-    go("food", "logistics", meatT, "TRUCK MEAT 1", "meat", "meat", "cooler", { food: "slaughterhouse", logistics: "storage_meat" }, 1 + countOf("slaughterhouse"));
-    go("food", "logistics", foodT + alcT, "TRUCK FOOD 1", "food and alcohol", "food", "covered", { food: ["food_factory", "distillery"], logistics: "warehouse_covered_combined" }, 1 + n(["food_factory", "distillery"]));
+    go("food", "supply", meatT, "TRUCK MEAT 1", "meat", "meat", "cooler", { food: "slaughterhouse", supply: "storage_meat" }, 1 + countOf("slaughterhouse"));
+    go("food", "supply", foodT + alcT, "TRUCK FOOD 1", "food and alcohol", "food", "covered", { food: ["food_factory", "distillery"], supply: "warehouse_covered_combined" }, 1 + n(["food_factory", "distillery"]));
     // oil and chemicals
     go("oil", "oil", use("chemical_plant", "oil") + use("plastics_factory", "oil"), "TRUCK CRUDE 1", "crude oil", "oil", "oil", { oil: "oil_storage" }, 1 + chem + countOf("plastics_factory"), ["oil_storage"], ["chemical_plant", "plastics_factory"]);
     go(src(["chemical_plant"], "oil"), "oil", use("plastics_factory", "chemicals"), "TRUCK CHEMICALS 1", "chemicals", "chemicals", "covered", { oil: "plastics_factory" }, 1 + chem + countOf("plastics_factory"), ["chemical_plant"], ["plastics_factory"]);
@@ -222,24 +222,24 @@ export function lineMaker({ D, F, V, B }) {
     go(src(["steel_mill_v2"], "heavy"), "light", ecompT * per("eletronic_components_factory", "steel", "ecomponents"), "TRUCK STEEL 1", "steel", "steel", "open", { light: "eletronic_components_factory" }, 1 + countOf("eletronic_components_factory"));
     go(src(["mechanical_components_factory"], "heavy"), "light", elT * per("eletronic_factory", "mcomponents", "eletronics"), "TRUCK MCOMP 1", "mechanical components", "mcomponents", "covered", { light: "eletronic_factory", heavy: "mechanical_components_factory" }, 1 + countOf("eletronic_factory"));
     go("light", "light", Math.min(prod("eletronic_components_factory", "ecomponents"), ecompT), "TRUCK PARTS 1", "electrical components", "ecomponents", "covered", { light: "eletronic_factory" }, 1 + n(["eletronic_components_factory", "eletronic_factory"]), ["eletronic_components_factory"], ["eletronic_factory"]);
-    go("light", "logistics", clothesT, "TRUCK CLOTHES 1", "clothes", "clothes", "covered", { light: "clothing_factory" }, 1 + countOf("clothing_factory"));
-    go("light", "logistics", elT, "TRUCK ELECTRONICS 1", "electronics", "electronics", "covered", { light: "eletronic_factory" }, 1 + countOf("eletronic_factory"));
-    // the shops: what the citizens use (pop.use.*), from the logistics warehouses, one line round the microdistricts in use
+    go("light", "supply", clothesT, "TRUCK CLOTHES 1", "clothes", "clothes", "covered", { light: "clothing_factory", supply: "warehouse_covered_combined" }, 1 + countOf("clothing_factory"));
+    go("light", "supply", elT, "TRUCK ELECTRONICS 1", "electronics", "electronics", "covered", { light: "eletronic_factory", supply: "warehouse_covered_combined" }, 1 + countOf("eletronic_factory"));
+    // the shops: what the citizens use (pop.use.*), from the town supply hub (decision 48), one line round the microdistricts in use
     if (ctx.workers > 0 && ctx.mds?.length) {
-      const legs = ctx.mds.map(m => road("logistics", m)).filter(x => x !== null);
+      const legs = ctx.mds.map(m => road("supply", m)).filter(x => x !== null);
       const m = legs.length ? legs.reduce((a, b) => a + b, 0) / legs.length : null, stops = 1 + ctx.mds.length;
-      // goods whose plant is not built yet: the same trucks first stop at the customs house to buy them (one stop more)
       const PLANT = { food: "food_factory", alcohol: "distillery", clothes: "clothing_factory", electronics: "eletronic_factory", meat: "slaughterhouse" };
+      // goods whose plant is not built yet: bought at the Somhasca customs house, which keeps no stock (decision 38), and taken to the hub
+      const bought = { covered: ["food", "alcohol", "clothes", "electronics"].filter(g => !countOf(PLANT[g])), cooler: ["meat"].filter(g => !countOf(PLANT[g])) };
+      if (bought.covered.length) go("somhasca", "supply", bought.covered.reduce((a, g) => a + kg(g), 0), "TRUCK IMPORTS 1", bought.covered.join(", "), "food", "covered", { supply: "warehouse_covered_combined" }, 2);
+      if (bought.cooler.length) go("somhasca", "supply", kg("meat"), "TRUCK IMPORTS 2", "meat", "meat", "cooler", { supply: "storage_meat" }, 2);
       // the pubs store alcohol too (game files: $STORAGE_SPECIAL covered alcohol), so the alcohol line also calls at each pub
       const pubs = md.buildings.filter(b => b.ref === "pub").length * ctx.mds.length;
-      const shop = (name, goods, list, key, kind, at, extra = 0) => {
-        const bought = list.filter(g => !countOf(PLANT[g])), own = list.filter(g => countOf(PLANT[g]));
-        const text = `${goods} to the shops${extra ? " and pubs" : ""}${bought.length ? `; ${bought.join(", ")} bought at the customs house` : ""}`;
-        add(name, text, key, kind, "logistics", "shops", list.reduce((a, g) => a + kg(g), 0), m, own.length ? at : {}, stops + extra + (bought.length ? 1 : 0) - (own.length ? 0 : 1));
-      };
-      shop("TRUCK SHOPS 1", "food, alcohol and clothes", ["food", "alcohol", "clothes"], "food", "covered", { logistics: "warehouse_covered_combined" }, pubs);
-      shop("TRUCK SHOPS 2", "electronics", ["electronics"], "electronics", "covered", { logistics: "warehouse_covered_combined" });
-      shop("TRUCK SHOPS 3", "meat", ["meat"], "meat", "cooler", { logistics: "storage_meat" });
+      const shop = (name, goods, list, key, kind, at, extra = 0) =>
+        add(name, `${goods} to the shops${extra ? " and pubs" : ""}`, key, kind, "supply", "shops", list.reduce((a, g) => a + kg(g), 0), m, at, stops + extra);
+      shop("TRUCK SHOPS 1", "food, alcohol and clothes", ["food", "alcohol", "clothes"], "food", "covered", { supply: "warehouse_covered_combined" }, pubs);
+      shop("TRUCK SHOPS 2", "electronics", ["electronics"], "electronics", "covered", { supply: "warehouse_covered_combined" });
+      shop("TRUCK SHOPS 3", "meat", ["meat"], "meat", "cooler", { supply: "storage_meat" });
     }
     // garbage (decisions 42, 43, 46): workers carry their waste to the small stands on the footpaths (wiki.stand_walk); the technical
     // services' small garbage trucks empty them on rounds and unload at the dump with claw of their town's waste transfer site, and
@@ -279,7 +279,7 @@ export function lineMaker({ D, F, V, B }) {
     if (!t) return "number unknown";
     return `${t.trains} × train: ${l.loco.name.trim()} + ${t.k} × ${l.wagon.name.replace(/"/g, "").trim()}, ${fmt1(l.length)} m (up to ${fmt1(l.maxLen)} m)`;
   };
-  const route = l => l.kind === "truck" ? (l.inside ? `inside ${l.from}: ${l.inside}` : / town microdistricts$/.test(l.from) ? `the garbage stands of the ${l.from} in use → ${l.to} (by road)` : l.to === "shops" ? `${l.goods.includes("customs house") ? "Somhasca customs + " : ""}logistics → the shops${l.goods.includes("pubs") ? " and pubs" : ""} in the microdistricts in use (by road)` : `${l.from === "somhasca" ? "Somhasca" : l.from} → ${l.to} (by road)`) : l.kind === "ptrain" ? `${[...l.stations, ...l.to].join(" → ")}` : l.kind === "bus" ? `${l.mds.map(m => `${m} (${l.stopAt[m]} stop)`).join(" → ")} → ${l.works.join(" → ")}` : `${l.from} → ${l.to === "somhasca" ? "Somhasca" : l.to}`;
+  const route = l => l.kind === "truck" ? (l.inside ? `inside ${l.from}: ${l.inside}` : / town microdistricts$/.test(l.from) ? `the garbage stands of the ${l.from} in use → ${l.to} (by road)` : l.to === "shops" ? `town supply hub → the shops${l.goods.includes("pubs") ? " and pubs" : ""} in the microdistricts in use (by road)` : `${l.from === "somhasca" ? "Somhasca" : l.from} → ${l.to} (by road)`) : l.kind === "ptrain" ? `${[...l.stations, ...l.to].join(" → ")}` : l.kind === "bus" ? `${l.mds.map(m => `${m} (${l.stopAt[m]} stop)`).join(" → ")} → ${l.works.join(" → ")}` : `${l.from} → ${l.to === "somhasca" ? "Somhasca" : l.to}`;
   /** Lines that call at building b of site `inst` (district d). Microdistrict stops: "south" or "north". */
   function linesAt(d, inst, b, all) {
     if (b.ref === "busstop") {

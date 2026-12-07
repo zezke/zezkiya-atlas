@@ -85,7 +85,7 @@ export function daysToTarget(target, perDay) {
 //   yield-sized      = food chain, chemical plants, woodcutting posts, pumpjacks, fields: ceil((city need + plant use) / yield)
 //   one-off districts (centre, customs, export point, airport, transfer) = 1 copy
 
-const ONE_OFF = new Set(["centre", "logistics", "west_export", "airport", "waste_transfer"]);
+const ONE_OFF = new Set(["centre", "logistics", "west_export", "airport", "waste_transfer", "supply"]);
 
 function sumResidents(d) { return d.buildings.reduce((s, b) => s + (b.residents || 0), 0); }
 

@@ -4081,19 +4081,9 @@
      "role": "distribution"
     },
     {
-     "ref": "distribution_office_medium",
-     "name": "Medium distribution office ",
-     "x": 85.2,
-     "y": 10.0,
-     "w": 63.2,
-     "h": 81.3,
-     "rot": 0,
-     "role": "distribution"
-    },
-    {
      "ref": "construction_office3",
      "name": "Construction office",
-     "x": 160.4,
+     "x": 85.2,
      "y": 10.0,
      "w": 53.3,
      "h": 60.8,
@@ -4103,7 +4093,7 @@
     {
      "ref": "construction_office3",
      "name": "Construction office",
-     "x": 225.7,
+     "x": 150.5,
      "y": 10.0,
      "w": 53.3,
      "h": 60.8,
@@ -4932,7 +4922,164 @@
     }
    ],
    "totals": {
-    "buildings": 15,
+    "buildings": 14,
+    "staff_per_shift": 0,
+    "staff_now": 0,
+    "residents": 0
+   }
+  },
+  {
+   "id": "supply",
+   "name": "Town supply hub",
+   "kind": "logistics",
+   "size": [
+    220,
+    107.3
+   ],
+   "instances": [
+    {
+     "id": "supply",
+     "origin": [
+      12020,
+      14800
+     ]
+    }
+   ],
+   "buildings": [
+    {
+     "ref": "warehouse_covered_combined",
+     "name": "Warehouse",
+     "x": 10.0,
+     "y": 10.0,
+     "w": 30.9,
+     "h": 75.5,
+     "rot": 0,
+     "role": "storage"
+    },
+    {
+     "ref": "storage_meat",
+     "name": "Meat storage",
+     "x": 52.9,
+     "y": 10.0,
+     "w": 14.2,
+     "h": 15.0,
+     "rot": 0,
+     "role": "storage"
+    },
+    {
+     "ref": "distribution_office_medium",
+     "name": "Medium distribution office ",
+     "x": 79.1,
+     "y": 10.0,
+     "w": 63.2,
+     "h": 81.3,
+     "rot": 0,
+     "role": "distribution"
+    }
+   ],
+   "roads": [
+    {
+     "surface": "asphalt road",
+     "pts": [
+      [
+       0,
+       4.0
+      ],
+      [
+       220,
+       4.0
+      ]
+     ]
+    },
+    {
+     "surface": "asphalt road",
+     "pts": [
+      [
+       0,
+       97.3
+      ],
+      [
+       220,
+       97.3
+      ]
+     ]
+    },
+    {
+     "surface": "asphalt road",
+     "pts": [
+      [
+       0,
+       4.0
+      ],
+      [
+       0,
+       97.3
+      ]
+     ]
+    }
+   ],
+   "paths": [],
+   "flows": [
+    {
+     "in": "food, alcohol, meat",
+     "from": "food processing (trucks, 0.6 km)"
+    },
+    {
+     "in": "clothes, electronics",
+     "from": "light industry, or Somhasca customs until it is built"
+    },
+    {
+     "out": "food, alcohol, meat, clothes, electronics",
+     "to": "the shops and pubs of the microdistricts (trucks)"
+    }
+   ],
+   "notes": [
+    {
+     "text": "The town's own storage, between food processing and the town (decision 48): food processing next door fills it, and the shop trucks start here, not at Somhasca, 4 km south. A warehouse on the edge of town, then trucks to the shops.",
+     "facts": [
+      "evid.warehouse_periphery",
+      "evid.trucks_last_mile",
+      "dist.storage_to_storage"
+     ]
+    },
+    {
+     "text": "Warehouse (650 t covered goods): limit each of food, alcohol, clothes and electronics to 25%, so one good cannot fill it. Meat storage (150 t, refrigerated) for the meat.",
+     "facts": [
+      "dist.shop_warehouse_split",
+      "dist.food_factory_storage"
+     ]
+    },
+    {
+     "text": "The distribution office runs the trucks from food processing to here and from here to the shops and pubs, once researched (Logistics Optimization, Distribution Office, at the Party headquarters). Until then the same trucks run on lines that wait until loaded / unloaded.",
+     "facts": [
+      "gamefiles.do_research",
+      "my.no_distribution_at_start",
+      "dist.wait_until_loaded"
+     ]
+    }
+   ],
+   "entry": [
+    0,
+    4.0
+   ],
+   "supply": [
+    {
+     "kind": "water",
+     "segments": [],
+     "targets": 0,
+     "reached": 0,
+     "through": []
+    },
+    {
+     "kind": "sewage",
+     "segments": [],
+     "targets": 0,
+     "reached": 0,
+     "through": []
+    }
+   ],
+   "totals": {
+    "buildings": 3,
     "staff_per_shift": 0,
     "staff_now": 0,
     "residents": 0
@@ -17238,15 +17385,33 @@
     ]
    },
    {
-    "from": "centre",
-    "to": "food",
+    "from": "water",
+    "to": "supply",
     "pts": [
      [
       12700,
-      15004.0
+      14770.8
      ],
      [
-      12700,
+      12020,
+      14770.8
+     ],
+     [
+      12020,
+      14804.0
+     ]
+    ]
+   },
+   {
+    "from": "supply",
+    "to": "food",
+    "pts": [
+     [
+      12020,
+      14804.0
+     ],
+     [
+      12020,
       14921.0
      ],
      [
@@ -17390,15 +17555,15 @@
     ]
    },
    {
-    "from": "food",
+    "from": "supply",
     "to": "oilfield",
     "pts": [
      [
-      11950,
-      14921.0
+      12020,
+      14804.0
      ],
      [
-      11950,
+      12020,
       13604.7
      ],
      [
@@ -18222,6 +18387,25 @@
      [
       12700,
       16180
+     ]
+    ],
+    "direct": true
+   },
+   {
+    "from": "md1",
+    "to": "food",
+    "pts": [
+     [
+      11950,
+      14921.0
+     ],
+     [
+      12700,
+      14921.0
+     ],
+     [
+      12700,
+      15585
      ]
     ],
     "direct": true
@@ -21457,7 +21641,7 @@
      "logistics–heavy"
     ],
     "ways": 4,
-    "near": "food",
+    "near": "supply",
     "id": "X4"
    },
    {
@@ -21604,15 +21788,57 @@
     "kind": "road",
     "pt": [
      12000.0,
+     13604.7
+    ],
+    "tracks": [
+     "logistics–heavy",
+     "road supply–oilfield"
+    ],
+    "ways": 4,
+    "near": "oilfield",
+    "id": "R10"
+   },
+   {
+    "kind": "road",
+    "pt": [
+     12300.0,
+     14770.8
+    ],
+    "tracks": [
+     "farmland–food",
+     "road water–supply"
+    ],
+    "ways": 4,
+    "near": "supply",
+    "id": "R11"
+   },
+   {
+    "kind": "road",
+    "pt": [
+     12020.0,
+     14792.6
+    ],
+    "tracks": [
+     "farmland–food",
+     "road water–supply"
+    ],
+    "ways": 4,
+    "near": "supply",
+    "id": "R12"
+   },
+   {
+    "kind": "road",
+    "pt": [
+     12000.0,
      14921.0
     ],
     "tracks": [
      "logistics–heavy",
-     "road centre–food"
+     "road supply–food"
     ],
     "ways": 4,
-    "near": "food",
-    "id": "R10"
+    "near": "supply",
+    "id": "R13"
    },
    {
     "kind": "road",
@@ -21626,7 +21852,7 @@
     ],
     "ways": 4,
     "near": "md1",
-    "id": "R11"
+    "id": "R14"
    },
    {
     "kind": "road",
@@ -21640,7 +21866,7 @@
     ],
     "ways": 4,
     "near": "centre2",
-    "id": "R12"
+    "id": "R15"
    },
    {
     "kind": "road",
@@ -21654,7 +21880,7 @@
     ],
     "ways": 4,
     "near": "materials2",
-    "id": "R13"
+    "id": "R16"
    },
    {
     "kind": "road",
@@ -21668,7 +21894,7 @@
     ],
     "ways": 4,
     "near": "centre2",
-    "id": "R14"
+    "id": "R17"
    },
    {
     "kind": "road",
@@ -21682,7 +21908,7 @@
     ],
     "ways": 4,
     "near": "sewage2",
-    "id": "R15"
+    "id": "R18"
    },
    {
     "kind": "road",
@@ -21696,7 +21922,7 @@
     ],
     "ways": 4,
     "near": "sewage2",
-    "id": "R16"
+    "id": "R19"
    },
    {
     "kind": "road",
@@ -21710,7 +21936,7 @@
     ],
     "ways": 4,
     "near": "sewage",
-    "id": "R17"
+    "id": "R20"
    },
    {
     "kind": "road",
@@ -21724,7 +21950,7 @@
     ],
     "ways": 4,
     "near": "sewage",
-    "id": "R18"
+    "id": "R21"
    }
   ],
   "signals": [
@@ -27971,6 +28197,25 @@
    ]
   },
   {
+   "id": "supply",
+   "district": "supply",
+   "pt": [
+    12020,
+    14804.0
+   ],
+   "rect": {
+    "x": 12020,
+    "y": 14800,
+    "w": 220,
+    "h": 107.3
+   },
+   "town": null,
+   "port": [
+    12020,
+    14804.0
+   ]
+  },
+  {
    "id": "water",
    "district": "water",
    "pt": [
@@ -29165,6 +29410,22 @@
    "district": "logistics"
   },
   {
+   "id": "overlap.supply",
+   "rule": "no overlapping footprints; every building inside its district",
+   "facts": [],
+   "status": "pass",
+   "detail": "0 overlaps, 0 outside",
+   "district": "supply"
+  },
+  {
+   "id": "crossing.supply",
+   "rule": "no road or footpath through a building",
+   "facts": [],
+   "status": "pass",
+   "detail": "0 buildings crossed",
+   "district": "supply"
+  },
+  {
    "id": "overlap.water",
    "rule": "no overlapping footprints; every building inside its district",
    "facts": [],
@@ -29530,7 +29791,7 @@
     "rail.crossing_chain"
    ],
    "status": "pass",
-   "detail": "8 junctions, 5 crossings of two railways, 18 crossings with a road",
+   "detail": "8 junctions, 5 crossings of two railways, 21 crossings with a road",
    "district": null
   },
   {
@@ -29538,7 +29799,7 @@
    "rule": "how a road crosses a railway (level crossing or bridge)",
    "facts": [],
    "status": "unknown",
-   "detail": "18 places; not in docs/",
+   "detail": "21 places; not in docs/",
    "district": null
   },
   {
