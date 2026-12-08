@@ -500,6 +500,16 @@
     "the east iron mine of the first heavy industry site",
     "where the second heavy industry site goes"
    ]
+  },
+  {
+   "rank": 54,
+   "id": "dist.trucks_per_office",
+   "item": "How many trucks a distribution office needs, compared with the same goods on lines",
+   "detail": "The town supply hub's medium distribution office holds 12 vehicles (game files). The trucks it is to run (TRUCK FOOD 1, TRUCK MEAT 1, TRUCK SHOPS 1–3) add up to 28 at 2 microdistricts, counted for lines that wait until loaded / unloaded. docs/ does not say whether an office needs fewer trucks for the same work, so it is not known whether one medium office is enough or the hub needs a second office.",
+   "blocks": [
+    "the number of distribution offices in the town supply hub",
+    "the trucks per office"
+   ]
   }
  ]
 }
