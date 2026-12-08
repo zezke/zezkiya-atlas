@@ -1959,7 +1959,7 @@
    "flows": [
     {
      "in": "food, meat, clothes, electronics, alcohol",
-     "from": "logistics by truck to the shops"
+     "from": "the town supply hub, by truck to the shops and pubs"
     },
     {
      "in": "water",
@@ -4334,12 +4334,8 @@
      "from": "Somhasca customs"
     },
     {
-     "out": "consumer goods",
-     "to": "microdistrict shops (trucks)"
-    },
-    {
-     "in": "food, meat, clothes, electronics, alcohol",
-     "from": "food processing and light industry"
+     "out": "clothes, electronics",
+     "to": "the town supply hub (trucks), until light industry is built"
     },
     {
      "out": "steel, iron ore, fuel, bitumen",
@@ -8368,7 +8364,7 @@
     },
     {
      "out": "food, meat, alcohol",
-     "to": "logistics"
+     "to": "the town supply hub (trucks, 0.6 km)"
     }
    ],
    "notes": [
@@ -12501,7 +12497,11 @@
      "from": "heavy industry, oil and chemicals"
     },
     {
-     "out": "clothes, electronics, Trabi cars",
+     "out": "clothes, electronics",
+     "to": "the town supply hub (trucks)"
+    },
+    {
+     "out": "Trabi cars",
      "to": "logistics, export"
     }
    ],

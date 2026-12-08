@@ -1022,8 +1022,7 @@ for _b in DIST[-1]["buildings"]:
 DIST.append(district("logistics", "Customs and logistics (Somhasca)", "logistics", [
     ("distribution_office_medium", 1, "distribution"),
     ("construction_office3", 2, "construction")], 500, [11620, 17600],
-    [{"in": "imports (rubles)", "from": "Somhasca customs"}, {"out": "consumer goods", "to": "microdistrict shops (trucks)"},
-     {"in": "food, meat, clothes, electronics, alcohol", "from": "food processing and light industry"},
+    [{"in": "imports (rubles)", "from": "Somhasca customs"}, {"out": "clothes, electronics", "to": "the town supply hub (trucks), until light industry is built"},
      {"out": "steel, iron ore, fuel, bitumen", "to": "Somhasca customs, by train straight from the heavy industry and the refinery"}],
     [{"text": "Somhasca, the existing customs house on the south border, is just west of this district: do not build it. Distribution offices go next to customs.", "facts": ["ingame.customs_somhasca", "evid.do_at_customs"]},
      {"text": "No technical services here (decision 37): with maintenance and seasons switched off there are no roads to repair and no snow to plough. The waste transfer district keeps its small technical services for the garbage trucks.", "facts": ["my.setting.maintenance", "my.setting.seasons", "vehicle.snowplow"]},
@@ -1115,7 +1114,7 @@ DIST[-1].pop("_l", None)
 DIST.append(district("food", "Food processing", "industry", [
     ("food_factory", FC["food_factory"], "food"), ("animal_farm", FC["animal_farm"], "livestock"), ("slaughterhouse", FC["slaughterhouse"], "meat"),
     ("distillery", FC["distillery"], "alcohol")], 600, [11350, 14760],
-    [{"in": "crops", "from": "farmland (train)"}, {"in": "water", "from": "water supply"}, {"out": "food, meat, alcohol", "to": "logistics"}],
+    [{"in": "crops", "from": "farmland (train)"}, {"in": "water", "from": "water supply"}, {"out": "food, meat, alcohol", "to": "the town supply hub (trucks, 0.6 km)"}],
     [{"text": f"Sized to the city's need: {FOOD['food']:.1f} t food, {FOOD['meat']:.1f} t meat, {FOOD['alcohol']:.1f} t alcohol a day.", "facts": ["pop.use.food", "pop.use.meat", "pop.use.alcohol", "fg.food_factory", "fg.slaughterhouse", "fg.distillery", "fg.livestock_farm"]},
      {"text": "Crops arrive by train (decision 34) at a warehouse with a track of its own; covered trucks take them the last stretch to the food factory, livestock farm and distillery, which have road connections only (game files). Crops for the fabric factory and the chemical plants go on from here by covered truck.", "facts": ["gamefiles.food_factory_road_only", "gamefiles.warehouse_rail", "evid.trucks_last_mile"]}],
     rail=[("warehouse_covered_combined", 1, "storage", 90), ("raildepobig", 1, "depot", 0)]))
@@ -1187,7 +1186,7 @@ crude_pipe(DIST[-1])
 DIST.append(district("light", "Light industry and vehicle production", "industry", [
     ("fabric_factory", FC["fabric_factory"], "fabric"), ("clothing_factory", FC["clothing_factory"], "clothes"),
     ("eletronic_components_factory", 1, "components"), ("eletronic_factory", 1, "electronics")], 700, [CITY_E + 540, 15560],
-    [{"in": "steel, plastics, mechanical components", "from": "heavy industry, oil and chemicals"}, {"out": "clothes, electronics, Trabi cars", "to": "logistics, export"}],
+    [{"in": "steel, plastics, mechanical components", "from": "heavy industry, oil and chemicals"}, {"out": "clothes, electronics", "to": "the town supply hub (trucks)"}, {"out": "Trabi cars", "to": "logistics, export"}],
     [{"text": "Electronics 700 m from homes.", "facts": ["poll.standoff.700"]},
      {"text": "Fabric and clothing sized to the city's need.", "facts": ["pop.use.clothes", "fg.fabric_factory", "fg.clothig_factory"]},
      {"text": "Vehicle production line for Trabi Maker (needs Road Vehicle Production Line and Modern industry research).", "facts": ["ach.trabi"]},
@@ -1270,7 +1269,7 @@ DIST.insert(0, {"id": "microdistrict", "name": "Microdistrict", "kind": "residen
                    {"id": f"md{i + 1}" if t == "main" else f"east{i - N_MAIN + 1}", "origin": [x, y], "town": t}) for i, (x, y, t) in enumerate(MDS)], key=lambda q: q[0])] +
                           [{"id": f"reserve{i + 1}", "origin": [x, y], "town": t, "reserve": True} for i, (x, y, t) in enumerate(RESERVE)],
              **md,
-             "flows": [{"in": "food, meat, clothes, electronics, alcohol", "from": "logistics by truck to the shops"},
+             "flows": [{"in": "food, meat, clothes, electronics, alcohol", "from": "the town supply hub, by truck to the shops and pubs"},
                        {"in": "water", "from": "water supply (pipe to the water substations)"},
                        {"in": "electricity", "from": "Somhasca transformer and the coal power plant (lines to the electric substations)"},
                        {"out": "sewage", "to": "sewage treatment (pipe from the sewage substations)"}, {"out": "garbage", "to": "waste transfer"},
