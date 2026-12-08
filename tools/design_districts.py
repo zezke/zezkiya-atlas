@@ -1079,9 +1079,9 @@ DIST.append(district("waste_transfer", "East waste transfer", "waste", [("waste_
      {"text": "At least 500 m from homes: the dump holds mixed waste with biowaste, which can decay in dumps 500 m from homes without issue.", "facts": ["poll.ash_bio_dumps"]},
      {"text": "A technical services here for the coal mines, which the east office south of the town cannot reach along the roads (decision 49): big container trucks for the mines.", "facts": ["tech.range", "ingame.tech_range_roads", "waste.big_truck"]}], nobus=True))
 DIST[-1]["instances"][0]["town"] = "east"
-DIST.append(district("east_services", "East technical services", "waste", [(TECH, 1, "technical")], 110, [16230, 10760],
+DIST.append(district("east_services", "East technical services", "waste", [(TECH, 1, "technical")], 110, [16840, 11800],
     [{"in": "garbage", "from": "east town stands, the heavy industry and the coal mines (trucks)"}, {"out": "garbage", "to": "east waste transfer"}],
-    [{"text": f"{_tname}: its working range follows the roads (in-game reading), and from here 3.5 km of road reach every east microdistrict, the heavy industry and the coal mines (decision 49). Built with the first east microdistrict.", "facts": ["tech.range", "ingame.tech_range_roads"]},
+    [{"text": f"{_tname}: its working range follows the roads (in-game reading), and from here 3.5 km of road reach every east microdistrict and the heavy industry (decision 49). It stands south of the town, on the road to the heavy industry, since that site moved south to where the game gives its iron mines 90% (decision 50). Built with the first east microdistrict.", "facts": ["tech.range", "ingame.tech_range_roads", "ingame.iron_mine_90"]},
      {"text": "Small garbage trucks for the microdistricts' stands, big container trucks for the industrial buildings: only big trucks empty those, and a factory with nowhere to put its waste stops (decision 49).", "facts": ["waste.big_truck", "waste.small_trucks", "ingame.garbage_stops_production"]}]))
 DIST[-1]["instances"][0]["town"] = "east"
 for _d in DIST:
@@ -1300,7 +1300,7 @@ DIST[-1]["instances"][0]["origin"][1] = round(EAST_Y - CLUSTER - 5 - _c)
 DIST.append(district("heavy", "Heavy industry (east hills)", "industry", [h for h in HEAVY if h[0] not in ON_RAIL], 900, [15850, 11600],
     [{"in": "coal", "from": "coal mining (by rail)"}, {"out": "steel and iron for export, electricity", "to": "Somhasca by rail; power lines"}, {"out": "mechanical components", "to": "light industry"}],
     [{"text": "On the iron deposit; iron mines 1,250 m from homes (two are a tight cluster). Coal comes by rail from the coal mining district.", "facts": ["poll.standoff.1000", "poll.standoff.1250"]},
-     {"text": "Workers live in the east town just north (decision 15).", "facts": []},
+     {"text": "Workers live in the east town to the north (decision 15) and come by passenger train.", "facts": []},
      {"text": "Coal arrives at the train aggregate unloading station, whose tracks are raised 4.7 m (game file); it has 4 conveyor outputs, one each to the two steel mills and the two power plants. A steel mill's conveyor can carry iron and coal together.", "facts": ["gamefiles.conveyor_slots", "ind.mixed_conveyor"]},
      {"text": "Iron ore: each mine is connected directly to an aggregate storage beside it (decision 36): a mine makes up to 1,000 t of ore a day and one conveyor engine moves 600 t, so a high-quality mine needs a direct connection to a storage. From the two ore storages (6 conveyor outputs each) a conveyor runs to every processing plant. Each steel mill takes iron from its 2 nearest processing plants (210 t for its 200 t); the other plants send theirs to two iron storages beside the track, which feed the loading station (3 conveyor inputs). Conveyors longer than about 240 m are built in segments.", "facts": ["ind.storage_setup", "ind.direct_storage", "ind.conveyor_600", "ind.conveyor_segment", "gamefiles.conveyor_slots"]},
      {"text": "Steel mills take a high-voltage line of their own (game file); the rest draw from substations.", "facts": ["gamefiles.direct_connections"]},
@@ -1318,6 +1318,12 @@ DIST.append(district("heavy", "Heavy industry (east hills)", "industry", [h for 
 
 _m = min(b["y"] for b in DIST[-1]["buildings"] if b["ref"] == "iron_mine")
 DIST[-1]["instances"][0]["origin"][1] = round(EAST_BOTTOM + CLUSTER + 5 - _m)
+# decision 50: in my game an iron mine on the spot above gives 60% (ingame.iron_mine_60); I built it where it gives 90%
+# (ingame.iron_mine_90). The first site moves so its east iron mine (storage to its east, as I built it) has its centre there;
+# the second site takes the old spot (SECOND below).
+HEAVY_60 = list(DIST[-1]["instances"][0]["origin"])         # moved once the layout faces its way (below)
+DIST[-1]["notes"].append({"text": "Where the game gives 90% (decision 50): my first iron mine stands here, the west mine of the pair (I built its ore storage on its east side; the plan has it on the west side). On the spot the plan had first, north-west of here, the game gives 60%; the second site goes there. The east mine's efficiency is not read yet.",
+                          "facts": ["ingame.iron_mine_90", "ingame.iron_mine_60"]})
 PLATFORM = "cwc/rail_station_passenger_big"       # two tracks of its own, footpaths on both sides
 
 
@@ -1355,11 +1361,18 @@ DIST.append(station("mine_station", "Iron mine and processing station", 980, [15
 for d in DIST:
     if d["id"] in FACE and d["id"] != "coal":
         face(d, *FACE[d["id"]])
+_hv = next(d for d in DIST if d["id"] == "heavy")
+_im = min((b for b in _hv["buildings"] if b["ref"] == "iron_mine"), key=lambda b: b["x"])     # the west mine: the east one then lies further onto the deposit
+_hd = (round(HEAVY_60[0] + _im["x"] + _im["w"] / 2 - fv("ingame.iron_mine_90", "x")), round(HEAVY_60[1] + _im["y"] + _im["h"] / 2 - fv("ingame.iron_mine_90", "y")))
+for d in DIST:              # the site and its two passenger stations move together (decision 50)
+    if d["id"] in ("heavy", "heavy_station", "mine_station"):
+        o = d["instances"][0]["origin"]
+        d["instances"][0]["origin"] = [o[0] - _hd[0], o[1] - _hd[1]]
 
 
 # second sites for populations above the plan, up to 100,000: offset (dx, dy) from the first site
 SECOND = {"sewage_outlet": (20, -160), "centre": (0, 420), "water": (0, -400), "sewage": (0, -300), "waste": (0, None), "food": (0, None), "farmland": (0, "above"),
-          "materials": (0, 220), "oil": (0, 340), "oilfield": (0, None), "light": (0, 330), "heavy": (1080, 1250), "heavy_station": (1080, 1250), "mine_station": (1080, 1250), "coal": (0, -300)}
+          "materials": (0, 220), "oil": (0, 340), "oilfield": (0, None), "light": (0, 330), "heavy": _hd, "heavy_station": _hd, "mine_station": _hd, "coal": (0, -300)}
 for d in DIST:
     if d["id"] in SECOND:
         (x, y), (dx, dy) = d["instances"][0]["origin"], SECOND[d["id"]]
@@ -1677,7 +1690,7 @@ def train_route(site, columns):
 
 # coal to the heavy industry: round the east side of the east town, clear of its passenger railway
 _hp, _cp = rail_node("heavy")["port"], rail_node("coal")["port"]
-_xr = max(n["rect"]["x"] + n["rect"]["w"] for n in NODES if n["town"] == "east") + 60
+_xr = max(n["rect"]["x"] + n["rect"]["w"] for n in NODES if n["town"] == "east" or n["id"] in ("heavy", "heavy_station", "mine_station")) + 60
 _cy = NODE["coal"]["rect"]["y"] + NODE["coal"]["rect"]["h"] + 40
 for q in (_hp, _cp, [_xr, _hp[1]], [_xr, _cy]):
     add_grid_line(q)
@@ -2080,14 +2093,27 @@ check("standoff.unknown", "pollution distance known for every industrial buildin
       "no distance in docs/ for: " + ", ".join(unknown_poll), None)
 
 # 6b. mines and pumpjacks on their deposits
+covers = lambda r, pt: r["x"] <= pt[0] <= r["x"] + r["w"] and r["y"] <= pt[1] <= r["y"] + r["h"]
+RICH_IRON = (fv("ingame.iron_mine_90", "x"), fv("ingame.iron_mine_90", "y"))
+_pm = next(b for b in DISTRICT["heavy"]["buildings"] if b["ref"] == "iron_mine")         # the plan's first spot (ingame.iron_mine_60)
+POOR_IRON = (HEAVY_60[0] + _pm["x"] + _pm["w"] / 2, HEAVY_60[1] + _pm["y"] + _pm["h"] / 2)
 for d in DIST:
     for ref, kind in (("coal_mine", "coal"), ("iron_mine", "iron"), ("oil_mine", "oil")):
         for inst in d["instances"]:
-            off = [max(0.0, min(math.hypot(r["x"] + r["w"] / 2 - x, r["y"] + r["h"] / 2 - y) - rad for x, y, rad in DEPOSITS[kind]))
-                   for i, b, r in abs_rects(d) if i == inst["id"] and b["ref"] == ref]
-            if off:
-                check(f"deposit.{inst['id']}.{ref}", f"every {BLD[ref]['name']} stands on a {kind} deposit (traced, ±300 m)", [], "fail" if max(off) > 0 else "pass",
-                      f"{sum(o == 0 for o in off)} of {len(off)} on a deposit" + (f", the farthest {max(off):.0f} m off" if max(off) else ""), d["id"])
+            rs = [r for i, b, r in abs_rects(d) if i == inst["id"] and b["ref"] == ref]
+            # a mine over a spot where the game showed ore (in-game reading) is on the deposit too
+            off = [0.0 if ref == "iron_mine" and covers(r, RICH_IRON) else max(0.0, min(math.hypot(r["x"] + r["w"] / 2 - x, r["y"] + r["h"] / 2 - y) - rad for x, y, rad in DEPOSITS[kind]))
+                   for r in rs]
+            if off:      # traced to +-300 m: a little outside the traced circle is not known to be off the deposit
+                check(f"deposit.{inst['id']}.{ref}", f"every {BLD[ref]['name']} stands on a {kind} deposit (traced, ±300 m)", [], "pass" if max(off) == 0 else "unknown" if max(off) <= 300 else "fail",
+                      f"{sum(o == 0 for o in off)} of {len(off)} on a deposit" + (f", the farthest {max(off):.0f} m outside the traced edge" + (": read its efficiency in the game" if max(off) <= 300 else "") if max(off) else ""), d["id"])
+            if ref == "iron_mine" and rs:      # efficiency read in the game (decision 50)
+                hit = [r for r in rs if covers(r, RICH_IRON)]
+                poor = [r for r in rs if covers(r, POOR_IRON)]
+                check(f"yield.{inst['id']}.{ref}", "iron mines where the game gives 90% (in-game reading)", ["ingame.iron_mine_90", "ingame.iron_mine_60"],
+                      "fail" if poor else "pass" if len(hit) == len(rs) else "unknown",
+                      f"{len(poor)} of {len(rs)} on the spot where the game gives {fv('ingame.iron_mine_60'):g}%" if poor else
+                      f"{len(hit)} of {len(rs)} on the spot where the game gives {fv('ingame.iron_mine_90', 'efficiency_pct'):g}%" + ("" if len(hit) == len(rs) else "; the others not read yet"), d["id"])
 
 # 7. wells 200 m from other buildings
 W = next(d for d in DIST if d["id"] == "water")

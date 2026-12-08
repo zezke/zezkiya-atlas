@@ -6955,8 +6955,8 @@
     {
      "id": "east_services",
      "origin": [
-      16230,
-      10760
+      16840,
+      11800
      ],
      "town": "east"
     }
@@ -7027,10 +7027,11 @@
    ],
    "notes": [
     {
-     "text": "Technical services (largest, 79.7 × 56.9 m, 15 trucks): its working range follows the roads (in-game reading), and from here 3.5 km of road reach every east microdistrict, the heavy industry and the coal mines (decision 49). Built with the first east microdistrict.",
+     "text": "Technical services (largest, 79.7 × 56.9 m, 15 trucks): its working range follows the roads (in-game reading), and from here 3.5 km of road reach every east microdistrict and the heavy industry (decision 49). It stands south of the town, on the road to the heavy industry, since that site moved south to where the game gives its iron mines 90% (decision 50). Built with the first east microdistrict.",
      "facts": [
       "tech.range",
-      "ingame.tech_range_roads"
+      "ingame.tech_range_roads",
+      "ingame.iron_mine_90"
      ]
     },
     {
@@ -14717,15 +14718,15 @@
     {
      "id": "heavy",
      "origin": [
-      15850,
-      11575
+      16679,
+      12789
      ]
     },
     {
      "id": "heavy2",
      "origin": [
-      16930,
-      12825
+      15850,
+      11575
      ],
      "reserve": true
     }
@@ -15203,7 +15204,7 @@
      ]
     },
     {
-     "text": "Workers live in the east town just north (decision 15).",
+     "text": "Workers live in the east town to the north (decision 15) and come by passenger train.",
      "facts": []
     },
     {
@@ -15250,6 +15251,13 @@
       "density.iron",
       "ind.conveyor_segment",
       "ind.conveyor_600"
+     ]
+    },
+    {
+     "text": "Where the game gives 90% (decision 50): my first iron mine stands here, the west mine of the pair (I built its ore storage on its east side; the plan has it on the west side). On the spot the plan had first, north-west of here, the game gives 60%; the second site goes there. The east mine's efficiency is not read yet.",
+     "facts": [
+      "ingame.iron_mine_90",
+      "ingame.iron_mine_60"
      ]
     }
    ],
@@ -16987,15 +16995,15 @@
     {
      "id": "heavy_station",
      "origin": [
-      15850,
-      11519
+      16679,
+      12733
      ]
     },
     {
      "id": "heavy_station2",
      "origin": [
-      16930,
-      12769
+      15850,
+      11519
      ],
      "reserve": true
     }
@@ -17167,15 +17175,15 @@
     {
      "id": "mine_station",
      "origin": [
-      15850,
-      11971
+      16679,
+      13185
      ]
     },
     {
      "id": "mine_station2",
      "origin": [
-      16930,
-      13221
+      15850,
+      11971
      ],
      "reserve": true
     }
@@ -17741,20 +17749,20 @@
     ]
    },
    {
-    "from": "materials",
+    "from": "waste",
     "to": "mine_station",
     "pts": [
      [
-      15110,
-      15104.0
+      16290,
+      15594.0
      ],
      [
-      15110,
-      11971
+      16290,
+      13185
      ],
      [
-      15850,
-      11971
+      16679,
+      13185
      ]
     ]
    },
@@ -17763,43 +17771,97 @@
     "to": "heavy_station",
     "pts": [
      [
-      15850,
-      11971
+      16679,
+      13185
      ],
      [
-      15850,
-      11519
+      16679,
+      12733
      ]
     ]
    },
    {
     "from": "heavy_station",
-    "to": "east1",
+    "to": "heavy",
     "pts": [
      [
-      15850,
-      11519
+      16679,
+      12733
      ],
      [
-      15815,
-      11519
+      17579,
+      12733
      ],
      [
-      15815,
+      17579,
+      12793.0
+     ]
+    ]
+   },
+   {
+    "from": "heavy_station",
+    "to": "east_services",
+    "pts": [
+     [
+      16679,
+      12733
+     ],
+     [
+      16840,
+      12733
+     ],
+     [
+      16840,
+      11804.0
+     ]
+    ]
+   },
+   {
+    "from": "east_services",
+    "to": "east_south2",
+    "pts": [
+     [
+      16840,
+      11804.0
+     ],
+     [
+      16840,
+      10652
+     ],
+     [
+      16497,
+      10652
+     ]
+    ]
+   },
+   {
+    "from": "east_south2",
+    "to": "east2",
+    "pts": [
+     [
+      16497,
+      10652
+     ],
+     [
+      16330,
+      10652
+     ],
+     [
+      16330,
       10640
      ]
     ]
    },
    {
-    "from": "east1",
+    "from": "east2",
     "to": "east_south1",
     "pts": [
      [
-      15815,
+      16330,
       10640
      ],
      [
-      15815,
+      16330,
       10652
      ],
      [
@@ -17810,59 +17872,19 @@
    },
    {
     "from": "east_south1",
-    "to": "east2",
+    "to": "east1",
     "pts": [
      [
       15982,
       10652
      ],
      [
-      16330,
+      15815,
       10652
      ],
      [
-      16330,
+      15815,
       10640
-     ]
-    ]
-   },
-   {
-    "from": "east2",
-    "to": "east_south2",
-    "pts": [
-     [
-      16330,
-      10640
-     ],
-     [
-      16330,
-      10652
-     ],
-     [
-      16497,
-      10652
-     ]
-    ]
-   },
-   {
-    "from": "east2",
-    "to": "east_services",
-    "pts": [
-     [
-      16330,
-      10640
-     ],
-     [
-      16330,
-      10760
-     ],
-     [
-      16230,
-      10760
-     ],
-     [
-      16230,
-      10764.0
      ]
     ]
    },
@@ -17931,24 +17953,6 @@
      [
       16497,
       9997
-     ]
-    ]
-   },
-   {
-    "from": "heavy_station",
-    "to": "heavy",
-    "pts": [
-     [
-      15850,
-      11519
-     ],
-     [
-      16750,
-      11519
-     ],
-     [
-      16750,
-      11579.0
      ]
     ]
    },
@@ -18167,6 +18171,24 @@
      [
       15900,
       7851.0
+     ]
+    ]
+   },
+   {
+    "from": "east_services",
+    "to": "heavy2",
+    "pts": [
+     [
+      16840,
+      11804.0
+     ],
+     [
+      16840,
+      11579.0
+     ],
+     [
+      16750,
+      11579.0
      ]
     ]
    },
@@ -18495,6 +18517,38 @@
     ]
    },
    {
+    "from": "east1",
+    "to": "heavy_station2",
+    "pts": [
+     [
+      15815,
+      10640
+     ],
+     [
+      15815,
+      11519
+     ],
+     [
+      15850,
+      11519
+     ]
+    ]
+   },
+   {
+    "from": "heavy_station2",
+    "to": "mine_station2",
+    "pts": [
+     [
+      15850,
+      11519
+     ],
+     [
+      15850,
+      11971
+     ]
+    ]
+   },
+   {
     "from": "farmland",
     "to": "farmland2",
     "pts": [
@@ -18505,56 +18559,6 @@
      [
       12300,
       8627.1
-     ]
-    ]
-   },
-   {
-    "from": "heavy",
-    "to": "heavy_station2",
-    "pts": [
-     [
-      16750,
-      11579.0
-     ],
-     [
-      16930,
-      11579.0
-     ],
-     [
-      16930,
-      12769
-     ]
-    ]
-   },
-   {
-    "from": "heavy_station2",
-    "to": "mine_station2",
-    "pts": [
-     [
-      16930,
-      12769
-     ],
-     [
-      16930,
-      13221
-     ]
-    ]
-   },
-   {
-    "from": "heavy_station2",
-    "to": "heavy2",
-    "pts": [
-     [
-      16930,
-      12769
-     ],
-     [
-      17830,
-      12769
-     ],
-     [
-      17830,
-      12829.0
      ]
     ]
    },
@@ -18773,43 +18777,16 @@
     "direct": true
    },
    {
-    "from": "east2",
-    "to": "heavy",
+    "from": "reserve5",
+    "to": "heavy2",
     "pts": [
      [
       16750,
       11579.0
      ],
      [
-      16750,
-      10650
-     ],
-     [
-      16330,
-      10650
-     ],
-     [
-      16330,
-      10640
-     ]
-    ],
-    "direct": true
-   },
-   {
-    "from": "reserve5",
-    "to": "heavy2",
-    "pts": [
-     [
-      17830,
-      12829.0
-     ],
-     [
-      17830,
-      10650
-     ],
-     [
       16845,
-      10650
+      11579.0
      ],
      [
       16845,
@@ -19174,19 +19151,15 @@
      ],
      [
       16290,
-      12027
+      13183.1
      ],
      [
-      16830,
-      12027
+      17579,
+      13183.1
      ],
      [
-      16830,
-      11579.0
-     ],
-     [
-      16750,
-      11579.0
+      17579,
+      12793.0
      ]
     ]
    },
@@ -19195,11 +19168,11 @@
     "to": "east2",
     "pts": [
      [
-      16750,
-      11579.0
+      17579,
+      12793.0
      ],
      [
-      16750,
+      17579,
       10650
      ],
      [
@@ -19664,21 +19637,39 @@
      ],
      [
       16845,
-      12825
+      11579.0
      ],
      [
-      17830,
-      12825
-     ],
-     [
-      17830,
-      12829.0
+      16750,
+      11579.0
      ]
     ]
    },
    {
     "from": "materials",
     "to": "heavy~2",
+    "pts": [
+     [
+      15110,
+      15104.0
+     ],
+     [
+      15110,
+      13183.1
+     ],
+     [
+      17579,
+      13183.1
+     ],
+     [
+      17579,
+      12793.0
+     ]
+    ]
+   },
+   {
+    "from": "materials",
+    "to": "heavy2~2",
     "pts": [
      [
       15110,
@@ -19695,28 +19686,6 @@
      [
       16750,
       11579.0
-     ]
-    ]
-   },
-   {
-    "from": "waste2",
-    "to": "heavy2~2",
-    "pts": [
-     [
-      16290,
-      15846.5
-     ],
-     [
-      16290,
-      13219.1
-     ],
-     [
-      17830,
-      13219.1
-     ],
-     [
-      17830,
-      12829.0
      ]
     ]
    }
@@ -20014,19 +19983,15 @@
      ],
      [
       16290,
-      12027
+      13183.1
      ],
      [
-      16830,
-      12027
+      17579,
+      13183.1
      ],
      [
-      16830,
-      11579.0
-     ],
-     [
-      16750,
-      11579.0
+      17579,
+      12793.0
      ]
     ]
    },
@@ -20035,11 +20000,11 @@
     "to": "east2",
     "pts": [
      [
-      16750,
-      11579.0
+      17579,
+      12793.0
      ],
      [
-      16750,
+      17579,
       10650
      ],
      [
@@ -20467,20 +20432,20 @@
     ]
    },
    {
-    "from": "heavy",
+    "from": "reserve5",
     "to": "heavy2",
     "pts": [
      [
+      16845,
+      10640
+     ],
+     [
+      16845,
+      11579.0
+     ],
+     [
       16750,
       11579.0
-     ],
-     [
-      17830,
-      11579.0
-     ],
-     [
-      17830,
-      12829.0
      ]
     ]
    }
@@ -20778,19 +20743,15 @@
      ],
      [
       16290,
-      12027
+      13183.1
      ],
      [
-      16830,
-      12027
+      17579,
+      13183.1
      ],
      [
-      16830,
-      11579.0
-     ],
-     [
-      16750,
-      11579.0
+      17579,
+      12793.0
      ]
     ]
    },
@@ -20799,11 +20760,11 @@
     "to": "east2",
     "pts": [
      [
-      16750,
-      11579.0
+      17579,
+      12793.0
      ],
      [
-      16750,
+      17579,
       10650
      ],
      [
@@ -21231,20 +21192,20 @@
     ]
    },
    {
-    "from": "heavy",
+    "from": "reserve5",
     "to": "heavy2",
     "pts": [
      [
+      16845,
+      10640
+     ],
+     [
+      16845,
+      11579.0
+     ],
+     [
       16750,
       11579.0
-     ],
-     [
-      17830,
-      11579.0
-     ],
-     [
-      17830,
-      12829.0
      ]
     ]
    },
@@ -21350,15 +21311,15 @@
      ],
      [
       12000,
-      11969.1
+      13183.1
      ],
      [
-      16750,
-      11969.1
+      17579,
+      13183.1
      ],
      [
-      16750,
-      11775.8
+      17579,
+      12989.8
      ]
     ]
    },
@@ -21469,16 +21430,16 @@
     "to": "heavy2",
     "pts": [
      [
+      17579,
+      12989.8
+     ],
+     [
+      17579,
+      11775.8
+     ],
+     [
       16750,
       11775.8
-     ],
-     [
-      17830,
-      11775.8
-     ],
-     [
-      17830,
-      13025.8
      ]
     ]
    },
@@ -21569,15 +21530,15 @@
     "to": "coal",
     "pts": [
      [
-      16750,
-      11775.8
+      17579,
+      12989.8
      ],
      [
-      17420,
-      11775.8
+      17719,
+      12989.8
      ],
      [
-      17420,
+      17719,
       8195.0
      ],
      [
@@ -21599,6 +21560,32 @@
       "heavy_station",
       "mine_station"
      ],
+     "x_min": 17599,
+     "tail": [
+      [
+       17579,
+       12761
+      ],
+      [
+       16659,
+       12761
+      ],
+      [
+       16659,
+       13213
+      ],
+      [
+       16829,
+       13213
+      ]
+     ]
+    },
+    {
+     "site": "heavy2",
+     "stations": [
+      "heavy_station2",
+      "mine_station2"
+     ],
      "x_min": 16770,
      "tail": [
       [
@@ -21618,32 +21605,6 @@
        11999
       ]
      ]
-    },
-    {
-     "site": "heavy2",
-     "stations": [
-      "heavy_station2",
-      "mine_station2"
-     ],
-     "x_min": 17850,
-     "tail": [
-      [
-       17830,
-       12797
-      ],
-      [
-       16910,
-       12797
-      ],
-      [
-       16910,
-       13249
-      ],
-      [
-       17080,
-       13249
-      ]
-     ]
     }
    ],
    "y_mid": 10025,
@@ -21660,7 +21621,7 @@
     "kind": "junction",
     "pt": [
      17379.5,
-     10680
+     10680.0
     ],
     "tracks": [
      "passenger heavy",
@@ -21673,29 +21634,30 @@
    {
     "kind": "junction",
     "pt": [
-     17420.0,
-     11775.8
+     17579.0,
+     12761.0
     ],
     "tracks": [
-     "heavy–coal",
-     "heavy–heavy2"
+     "heavy–heavy2",
+     "passenger heavy"
     ],
-    "ways": 3,
-    "near": "mine_station",
+    "ways": 4,
+    "near": "heavy_station",
     "id": "J2"
    },
    {
     "kind": "junction",
     "pt": [
-     17830.0,
-     12797.0
+     17579,
+     12989.8
     ],
     "tracks": [
+     "heavy–coal",
      "heavy–heavy2",
-     "passenger heavy2"
+     "logistics–heavy"
     ],
-    "ways": 4,
-    "near": "heavy_station2",
+    "ways": 3,
+    "near": "heavy",
     "id": "J3"
    },
    {
@@ -21777,36 +21739,22 @@
    {
     "kind": "crossing",
     "pt": [
-     17420.0,
-     10680.0
-    ],
-    "tracks": [
-     "heavy–coal",
-     "passenger heavy2"
-    ],
-    "ways": 4,
-    "near": "reserve5",
-    "id": "X1"
-   },
-   {
-    "kind": "crossing",
-    "pt": [
      12300.0,
-     11969.1
+     13183.1
     ],
     "tracks": [
      "farmland–food",
      "logistics–heavy"
     ],
     "ways": 4,
-    "near": "farmland",
-    "id": "X2"
+    "near": "oilfield",
+    "id": "X1"
    },
    {
     "kind": "crossing",
     "pt": [
-     15830.0,
-     11969.1
+     16659.0,
+     13183.1
     ],
     "tracks": [
      "logistics–heavy",
@@ -21814,7 +21762,7 @@
     ],
     "ways": 4,
     "near": "heavy",
-    "id": "X3"
+    "id": "X2"
    },
    {
     "kind": "crossing",
@@ -21828,7 +21776,7 @@
     ],
     "ways": 4,
     "near": "supply",
-    "id": "X4"
+    "id": "X3"
    },
    {
     "kind": "crossing",
@@ -21842,7 +21790,7 @@
     ],
     "ways": 4,
     "near": "oil",
-    "id": "X5"
+    "id": "X4"
    },
    {
     "kind": "road",
@@ -21861,78 +21809,78 @@
    {
     "kind": "road",
     "pt": [
-     17420.0,
-     10650.0
-    ],
-    "tracks": [
-     "heavy–coal",
-     "road reserve5–heavy2"
-    ],
-    "ways": 4,
-    "near": "reserve5",
-    "id": "R2"
-   },
-   {
-    "kind": "road",
-    "pt": [
      15815.0,
      10680.0
     ],
     "tracks": [
      "passenger heavy",
-     "road heavy_station–east1"
+     "road east1–heavy_station2"
     ],
     "ways": 4,
     "near": "east1",
-    "id": "R3"
+    "id": "R2"
    },
    {
     "kind": "road",
     "pt": [
-     16330.0,
+     16840.0,
      10680.0
     ],
     "tracks": [
      "passenger heavy",
-     "road east2–east_services"
-    ],
-    "ways": 4,
-    "near": "east1",
-    "id": "R4"
-   },
-   {
-    "kind": "road",
-    "pt": [
-     16750.0,
-     10680.0
-    ],
-    "tracks": [
-     "passenger heavy",
-     "road east2–heavy"
+     "road east_services–east_south2"
     ],
     "ways": 4,
     "near": "east2",
-    "id": "R5"
-   },
-   {
-    "kind": "road",
-    "pt": [
-     17830.0,
-     10680.0
-    ],
-    "tracks": [
-     "passenger heavy2",
-     "road reserve5–heavy2"
-    ],
-    "ways": 4,
-    "near": "reserve5",
-    "id": "R6"
+    "id": "R3"
    },
    {
     "kind": "road",
     "pt": [
      15850.0,
      11547.0
+    ],
+    "tracks": [
+     "passenger heavy2",
+     "road heavy_station2–mine_station2"
+    ],
+    "ways": 4,
+    "near": "heavy_station2",
+    "id": "R4"
+   },
+   {
+    "kind": "road",
+    "pt": [
+     16840.0,
+     11547.0
+    ],
+    "tracks": [
+     "passenger heavy2",
+     "road east_services–east_south2"
+    ],
+    "ways": 4,
+    "near": "heavy_station2",
+    "id": "R5"
+   },
+   {
+    "kind": "road",
+    "pt": [
+     16840.0,
+     11775.8
+    ],
+    "tracks": [
+     "heavy–heavy2",
+     "road east_services–east_south2"
+    ],
+    "ways": 4,
+    "near": "east_services",
+    "id": "R6"
+   },
+   {
+    "kind": "road",
+    "pt": [
+     16679.0,
+     12761.0
     ],
     "tracks": [
      "passenger heavy",
@@ -21945,22 +21893,8 @@
    {
     "kind": "road",
     "pt": [
-     16930.0,
-     11775.8
-    ],
-    "tracks": [
-     "heavy–heavy2",
-     "road heavy–heavy_station2"
-    ],
-    "ways": 4,
-    "near": "heavy",
-    "id": "R8"
-   },
-   {
-    "kind": "road",
-    "pt": [
-     15850.0,
-     11969.1
+     16679.0,
+     13183.1
     ],
     "tracks": [
      "logistics–heavy",
@@ -21968,21 +21902,7 @@
     ],
     "ways": 4,
     "near": "heavy",
-    "id": "R9"
-   },
-   {
-    "kind": "road",
-    "pt": [
-     16930.0,
-     12797.0
-    ],
-    "tracks": [
-     "passenger heavy2",
-     "road heavy_station2–mine_station2"
-    ],
-    "ways": 4,
-    "near": "heavy_station2",
-    "id": "R10"
+    "id": "R8"
    },
    {
     "kind": "road",
@@ -21996,7 +21916,7 @@
     ],
     "ways": 4,
     "near": "oilfield",
-    "id": "R11"
+    "id": "R9"
    },
    {
     "kind": "road",
@@ -22010,7 +21930,7 @@
     ],
     "ways": 4,
     "near": "supply",
-    "id": "R12"
+    "id": "R10"
    },
    {
     "kind": "road",
@@ -22024,7 +21944,7 @@
     ],
     "ways": 4,
     "near": "supply",
-    "id": "R13"
+    "id": "R11"
    },
    {
     "kind": "road",
@@ -22038,7 +21958,7 @@
     ],
     "ways": 4,
     "near": "supply",
-    "id": "R14"
+    "id": "R12"
    },
    {
     "kind": "road",
@@ -22052,7 +21972,7 @@
     ],
     "ways": 4,
     "near": "md1",
-    "id": "R15"
+    "id": "R13"
    },
    {
     "kind": "road",
@@ -22066,7 +21986,7 @@
     ],
     "ways": 4,
     "near": "centre2",
-    "id": "R16"
+    "id": "R14"
    },
    {
     "kind": "road",
@@ -22080,7 +22000,7 @@
     ],
     "ways": 4,
     "near": "materials2",
-    "id": "R17"
+    "id": "R15"
    },
    {
     "kind": "road",
@@ -22094,7 +22014,7 @@
     ],
     "ways": 4,
     "near": "sewage2",
-    "id": "R18"
+    "id": "R16"
    },
    {
     "kind": "road",
@@ -22108,7 +22028,7 @@
     ],
     "ways": 4,
     "near": "sewage2",
-    "id": "R19"
+    "id": "R17"
    },
    {
     "kind": "road",
@@ -22122,7 +22042,7 @@
     ],
     "ways": 4,
     "near": "sewage",
-    "id": "R20"
+    "id": "R18"
    },
    {
     "kind": "road",
@@ -22136,7 +22056,7 @@
     ],
     "ways": 4,
     "near": "sewage",
-    "id": "R21"
+    "id": "R19"
    }
   ],
   "signals": [
@@ -24280,7 +24200,7 @@
    {
     "pt": [
      12000.0,
-     14567.0
+     14564.9
     ],
     "dir": [
      0.0,
@@ -24298,7 +24218,7 @@
    {
     "pt": [
      12000.0,
-     14361.5
+     14357.2
     ],
     "dir": [
      0.0,
@@ -24316,7 +24236,7 @@
    {
     "pt": [
      12000.0,
-     14155.9
+     14149.4
     ],
     "dir": [
      0.0,
@@ -24334,7 +24254,7 @@
    {
     "pt": [
      12000.0,
-     13950.3
+     13941.7
     ],
     "dir": [
      0.0,
@@ -24352,7 +24272,7 @@
    {
     "pt": [
      12000.0,
-     13744.8
+     13734.0
     ],
     "dir": [
      0.0,
@@ -24370,7 +24290,7 @@
    {
     "pt": [
      12000.0,
-     13539.2
+     13526.3
     ],
     "dir": [
      0.0,
@@ -24388,7 +24308,7 @@
    {
     "pt": [
      12000.0,
-     13333.6
+     13318.5
     ],
     "dir": [
      0.0,
@@ -24405,116 +24325,8 @@
    },
    {
     "pt": [
-     12000.0,
-     13128.1
-    ],
-    "dir": [
-     0.0,
-     -1.0
-    ],
-    "kinds": [
-     "normal",
-     "normal"
-    ],
-    "tracks": [
-     "logistics–heavy"
-    ],
-    "double": true
-   },
-   {
-    "pt": [
-     12000.0,
-     12922.5
-    ],
-    "dir": [
-     0.0,
-     -1.0
-    ],
-    "kinds": [
-     "normal",
-     "normal"
-    ],
-    "tracks": [
-     "logistics–heavy"
-    ],
-    "double": true
-   },
-   {
-    "pt": [
-     12000.0,
-     12716.9
-    ],
-    "dir": [
-     0.0,
-     -1.0
-    ],
-    "kinds": [
-     "normal",
-     "normal"
-    ],
-    "tracks": [
-     "logistics–heavy"
-    ],
-    "double": true
-   },
-   {
-    "pt": [
-     12000.0,
-     12511.4
-    ],
-    "dir": [
-     0.0,
-     -1.0
-    ],
-    "kinds": [
-     "normal",
-     "normal"
-    ],
-    "tracks": [
-     "logistics–heavy"
-    ],
-    "double": true
-   },
-   {
-    "pt": [
-     12000.0,
-     12305.8
-    ],
-    "dir": [
-     0.0,
-     -1.0
-    ],
-    "kinds": [
-     "normal",
-     "normal"
-    ],
-    "tracks": [
-     "logistics–heavy"
-    ],
-    "double": true
-   },
-   {
-    "pt": [
-     12000.0,
-     12100.2
-    ],
-    "dir": [
-     0.0,
-     -1.0
-    ],
-    "kinds": [
-     "normal",
-     "normal"
-    ],
-    "tracks": [
-     "logistics–heavy"
-    ],
-    "double": true
-   },
-   {
-    "pt": [
-     12074.4,
-     11969.1
+     12072.3,
+     13183.1
     ],
     "dir": [
      1.0,
@@ -24532,7 +24344,7 @@
    {
     "pt": [
      12280.0,
-     11969.1
+     13183.1
     ],
     "dir": [
      1.0,
@@ -24603,7 +24415,7 @@
    },
    {
     "pt": [
-     12225.6,
+     12227.7,
      14792.6
     ],
     "dir": [
@@ -24622,7 +24434,7 @@
    {
     "pt": [
      12300.0,
-     14661.5
+     14657.2
     ],
     "dir": [
      0.0,
@@ -24640,7 +24452,7 @@
    {
     "pt": [
      12300.0,
-     14455.9
+     14449.4
     ],
     "dir": [
      0.0,
@@ -24658,7 +24470,7 @@
    {
     "pt": [
      12300.0,
-     14250.3
+     14241.7
     ],
     "dir": [
      0.0,
@@ -24676,7 +24488,7 @@
    {
     "pt": [
      12300.0,
-     14044.8
+     14034.0
     ],
     "dir": [
      0.0,
@@ -24694,7 +24506,7 @@
    {
     "pt": [
      12300.0,
-     13839.2
+     13826.3
     ],
     "dir": [
      0.0,
@@ -24712,7 +24524,7 @@
    {
     "pt": [
      12300.0,
-     13633.6
+     13618.5
     ],
     "dir": [
      0.0,
@@ -24730,7 +24542,7 @@
    {
     "pt": [
      12300.0,
-     13428.1
+     13410.8
     ],
     "dir": [
      0.0,
@@ -24748,115 +24560,7 @@
    {
     "pt": [
      12300.0,
-     13222.5
-    ],
-    "dir": [
-     0.0,
-     -1.0
-    ],
-    "kinds": [
-     "normal",
-     "normal"
-    ],
-    "tracks": [
-     "farmland–food"
-    ],
-    "double": true
-   },
-   {
-    "pt": [
-     12300.0,
-     13016.9
-    ],
-    "dir": [
-     0.0,
-     -1.0
-    ],
-    "kinds": [
-     "normal",
-     "normal"
-    ],
-    "tracks": [
-     "farmland–food"
-    ],
-    "double": true
-   },
-   {
-    "pt": [
-     12300.0,
-     12811.4
-    ],
-    "dir": [
-     0.0,
-     -1.0
-    ],
-    "kinds": [
-     "normal",
-     "normal"
-    ],
-    "tracks": [
-     "farmland–food"
-    ],
-    "double": true
-   },
-   {
-    "pt": [
-     12300.0,
-     12605.8
-    ],
-    "dir": [
-     0.0,
-     -1.0
-    ],
-    "kinds": [
-     "normal",
-     "normal"
-    ],
-    "tracks": [
-     "farmland–food"
-    ],
-    "double": true
-   },
-   {
-    "pt": [
-     12300.0,
-     12400.2
-    ],
-    "dir": [
-     0.0,
-     -1.0
-    ],
-    "kinds": [
-     "normal",
-     "normal"
-    ],
-    "tracks": [
-     "farmland–food"
-    ],
-    "double": true
-   },
-   {
-    "pt": [
-     12300.0,
-     12194.7
-    ],
-    "dir": [
-     0.0,
-     -1.0
-    ],
-    "kinds": [
-     "normal",
-     "normal"
-    ],
-    "tracks": [
-     "farmland–food"
-    ],
-    "double": true
-   },
-   {
-    "pt": [
-     12300.0,
-     11989.1
+     13203.1
     ],
     "dir": [
      0.0,
@@ -25391,7 +25095,7 @@
    {
     "pt": [
      12300.0,
-     9795.5
+     9790.9
     ],
     "dir": [
      0.0,
@@ -25410,7 +25114,7 @@
    {
     "pt": [
      12300.0,
-     10010.8
+     10001.6
     ],
     "dir": [
      0.0,
@@ -25429,7 +25133,7 @@
    {
     "pt": [
      12300.0,
-     10226.2
+     10212.4
     ],
     "dir": [
      0.0,
@@ -25448,7 +25152,7 @@
    {
     "pt": [
      12300.0,
-     10441.6
+     10423.2
     ],
     "dir": [
      0.0,
@@ -25467,7 +25171,7 @@
    {
     "pt": [
      12300.0,
-     10656.9
+     10633.9
     ],
     "dir": [
      0.0,
@@ -25486,7 +25190,7 @@
    {
     "pt": [
      12300.0,
-     10872.3
+     10844.7
     ],
     "dir": [
      0.0,
@@ -25505,7 +25209,7 @@
    {
     "pt": [
      12300.0,
-     11087.6
+     11055.5
     ],
     "dir": [
      0.0,
@@ -25524,7 +25228,7 @@
    {
     "pt": [
      12300.0,
-     11303.0
+     11266.2
     ],
     "dir": [
      0.0,
@@ -25543,7 +25247,7 @@
    {
     "pt": [
      12300.0,
-     11518.4
+     11477.0
     ],
     "dir": [
      0.0,
@@ -25562,7 +25266,7 @@
    {
     "pt": [
      12300.0,
-     11733.7
+     11687.7
     ],
     "dir": [
      0.0,
@@ -25581,7 +25285,121 @@
    {
     "pt": [
      12300.0,
-     11949.1
+     11898.5
+    ],
+    "dir": [
+     0.0,
+     1.0
+    ],
+    "kinds": [
+     "normal",
+     "normal"
+    ],
+    "tracks": [
+     "farmland2–farmland",
+     "farmland–food"
+    ],
+    "double": true
+   },
+   {
+    "pt": [
+     12300.0,
+     12109.3
+    ],
+    "dir": [
+     0.0,
+     1.0
+    ],
+    "kinds": [
+     "normal",
+     "normal"
+    ],
+    "tracks": [
+     "farmland2–farmland",
+     "farmland–food"
+    ],
+    "double": true
+   },
+   {
+    "pt": [
+     12300.0,
+     12320.0
+    ],
+    "dir": [
+     0.0,
+     1.0
+    ],
+    "kinds": [
+     "normal",
+     "normal"
+    ],
+    "tracks": [
+     "farmland2–farmland",
+     "farmland–food"
+    ],
+    "double": true
+   },
+   {
+    "pt": [
+     12300.0,
+     12530.8
+    ],
+    "dir": [
+     0.0,
+     1.0
+    ],
+    "kinds": [
+     "normal",
+     "normal"
+    ],
+    "tracks": [
+     "farmland2–farmland",
+     "farmland–food"
+    ],
+    "double": true
+   },
+   {
+    "pt": [
+     12300.0,
+     12741.6
+    ],
+    "dir": [
+     0.0,
+     1.0
+    ],
+    "kinds": [
+     "normal",
+     "normal"
+    ],
+    "tracks": [
+     "farmland2–farmland",
+     "farmland–food"
+    ],
+    "double": true
+   },
+   {
+    "pt": [
+     12300.0,
+     12952.3
+    ],
+    "dir": [
+     0.0,
+     1.0
+    ],
+    "kinds": [
+     "normal",
+     "normal"
+    ],
+    "tracks": [
+     "farmland2–farmland",
+     "farmland–food"
+    ],
+    "double": true
+   },
+   {
+    "pt": [
+     12300.0,
+     13163.1
     ],
     "dir": [
      0.0,
@@ -25600,7 +25418,7 @@
    {
     "pt": [
      12320.0,
-     11969.1
+     13183.1
     ],
     "dir": [
      1.0,
@@ -25617,8 +25435,8 @@
    },
    {
     "pt": [
-     12525.3,
-     11969.1
+     12525.7,
+     13183.1
     ],
     "dir": [
      1.0,
@@ -25635,8 +25453,8 @@
    },
    {
     "pt": [
-     12730.6,
-     11969.1
+     12731.3,
+     13183.1
     ],
     "dir": [
      1.0,
@@ -25653,8 +25471,8 @@
    },
    {
     "pt": [
-     12935.9,
-     11969.1
+     12937.0,
+     13183.1
     ],
     "dir": [
      1.0,
@@ -25671,8 +25489,8 @@
    },
    {
     "pt": [
-     13141.2,
-     11969.1
+     13142.7,
+     13183.1
     ],
     "dir": [
      1.0,
@@ -25689,8 +25507,8 @@
    },
    {
     "pt": [
-     13346.5,
-     11969.1
+     13348.3,
+     13183.1
     ],
     "dir": [
      1.0,
@@ -25707,8 +25525,8 @@
    },
    {
     "pt": [
-     13551.8,
-     11969.1
+     13554.0,
+     13183.1
     ],
     "dir": [
      1.0,
@@ -25725,8 +25543,8 @@
    },
    {
     "pt": [
-     13757.1,
-     11969.1
+     13759.7,
+     13183.1
     ],
     "dir": [
      1.0,
@@ -25743,8 +25561,8 @@
    },
    {
     "pt": [
-     13962.4,
-     11969.1
+     13965.3,
+     13183.1
     ],
     "dir": [
      1.0,
@@ -25761,8 +25579,8 @@
    },
    {
     "pt": [
-     14167.6,
-     11969.1
+     14171.0,
+     13183.1
     ],
     "dir": [
      1.0,
@@ -25779,8 +25597,8 @@
    },
    {
     "pt": [
-     14372.9,
-     11969.1
+     14376.7,
+     13183.1
     ],
     "dir": [
      1.0,
@@ -25797,8 +25615,8 @@
    },
    {
     "pt": [
-     14578.2,
-     11969.1
+     14582.3,
+     13183.1
     ],
     "dir": [
      1.0,
@@ -25815,8 +25633,8 @@
    },
    {
     "pt": [
-     14783.5,
-     11969.1
+     14788.0,
+     13183.1
     ],
     "dir": [
      1.0,
@@ -25833,8 +25651,8 @@
    },
    {
     "pt": [
-     14988.8,
-     11969.1
+     14993.7,
+     13183.1
     ],
     "dir": [
      1.0,
@@ -25851,8 +25669,8 @@
    },
    {
     "pt": [
-     15194.1,
-     11969.1
+     15199.3,
+     13183.1
     ],
     "dir": [
      1.0,
@@ -25869,8 +25687,8 @@
    },
    {
     "pt": [
-     15399.4,
-     11969.1
+     15405.0,
+     13183.1
     ],
     "dir": [
      1.0,
@@ -25887,8 +25705,8 @@
    },
    {
     "pt": [
-     15604.7,
-     11969.1
+     15610.7,
+     13183.1
     ],
     "dir": [
      1.0,
@@ -25905,8 +25723,80 @@
    },
    {
     "pt": [
-     15810.0,
-     11969.1
+     15816.3,
+     13183.1
+    ],
+    "dir": [
+     1.0,
+     0.0
+    ],
+    "kinds": [
+     "normal",
+     "normal"
+    ],
+    "tracks": [
+     "logistics–heavy"
+    ],
+    "double": true
+   },
+   {
+    "pt": [
+     16022.0,
+     13183.1
+    ],
+    "dir": [
+     1.0,
+     0.0
+    ],
+    "kinds": [
+     "normal",
+     "normal"
+    ],
+    "tracks": [
+     "logistics–heavy"
+    ],
+    "double": true
+   },
+   {
+    "pt": [
+     16227.7,
+     13183.1
+    ],
+    "dir": [
+     1.0,
+     0.0
+    ],
+    "kinds": [
+     "normal",
+     "normal"
+    ],
+    "tracks": [
+     "logistics–heavy"
+    ],
+    "double": true
+   },
+   {
+    "pt": [
+     16433.3,
+     13183.1
+    ],
+    "dir": [
+     1.0,
+     0.0
+    ],
+    "kinds": [
+     "normal",
+     "normal"
+    ],
+    "tracks": [
+     "logistics–heavy"
+    ],
+    "double": true
+   },
+   {
+    "pt": [
+     16639.0,
+     13183.1
     ],
     "dir": [
      1.0,
@@ -25917,474 +25807,6 @@
      "normal"
     ],
     "tracks": [
-     "logistics–heavy"
-    ],
-    "double": true
-   },
-   {
-    "pt": [
-     15830.0,
-     11949.1
-    ],
-    "dir": [
-     0.0,
-     -1.0
-    ],
-    "kinds": [
-     "normal",
-     "chain"
-    ],
-    "tracks": [
-     "passenger heavy"
-    ],
-    "double": true
-   },
-   {
-    "pt": [
-     15830.0,
-     11733.8
-    ],
-    "dir": [
-     0.0,
-     -1.0
-    ],
-    "kinds": [
-     "normal",
-     "normal"
-    ],
-    "tracks": [
-     "passenger heavy"
-    ],
-    "double": true
-   },
-   {
-    "pt": [
-     15858.5,
-     11547.0
-    ],
-    "dir": [
-     1.0,
-     0.0
-    ],
-    "kinds": [
-     "normal",
-     "normal"
-    ],
-    "tracks": [
-     "passenger heavy"
-    ],
-    "double": true
-   },
-   {
-    "pt": [
-     16073.7,
-     11547.0
-    ],
-    "dir": [
-     1.0,
-     0.0
-    ],
-    "kinds": [
-     "normal",
-     "normal"
-    ],
-    "tracks": [
-     "passenger heavy"
-    ],
-    "double": true
-   },
-   {
-    "pt": [
-     16289.0,
-     11547.0
-    ],
-    "dir": [
-     1.0,
-     0.0
-    ],
-    "kinds": [
-     "normal",
-     "normal"
-    ],
-    "tracks": [
-     "passenger heavy"
-    ],
-    "double": true
-   },
-   {
-    "pt": [
-     16504.3,
-     11547.0
-    ],
-    "dir": [
-     1.0,
-     0.0
-    ],
-    "kinds": [
-     "normal",
-     "normal"
-    ],
-    "tracks": [
-     "passenger heavy"
-    ],
-    "double": true
-   },
-   {
-    "pt": [
-     16719.6,
-     11547.0
-    ],
-    "dir": [
-     1.0,
-     0.0
-    ],
-    "kinds": [
-     "normal",
-     "normal"
-    ],
-    "tracks": [
-     "passenger heavy"
-    ],
-    "double": true
-   },
-   {
-    "pt": [
-     16934.8,
-     11547.0
-    ],
-    "dir": [
-     1.0,
-     0.0
-    ],
-    "kinds": [
-     "normal",
-     "normal"
-    ],
-    "tracks": [
-     "passenger heavy"
-    ],
-    "double": true
-   },
-   {
-    "pt": [
-     17150.1,
-     11547.0
-    ],
-    "dir": [
-     1.0,
-     0.0
-    ],
-    "kinds": [
-     "normal",
-     "normal"
-    ],
-    "tracks": [
-     "passenger heavy"
-    ],
-    "double": true
-   },
-   {
-    "pt": [
-     17365.4,
-     11547.0
-    ],
-    "dir": [
-     1.0,
-     0.0
-    ],
-    "kinds": [
-     "normal",
-     "normal"
-    ],
-    "tracks": [
-     "passenger heavy"
-    ],
-    "double": true
-   },
-   {
-    "pt": [
-     17379.5,
-     11345.8
-    ],
-    "dir": [
-     0.0,
-     -1.0
-    ],
-    "kinds": [
-     "normal",
-     "normal"
-    ],
-    "tracks": [
-     "passenger heavy"
-    ],
-    "double": true
-   },
-   {
-    "pt": [
-     17379.5,
-     11130.6
-    ],
-    "dir": [
-     0.0,
-     -1.0
-    ],
-    "kinds": [
-     "normal",
-     "normal"
-    ],
-    "tracks": [
-     "passenger heavy"
-    ],
-    "double": true
-   },
-   {
-    "pt": [
-     17379.5,
-     10915.3
-    ],
-    "dir": [
-     0.0,
-     -1.0
-    ],
-    "kinds": [
-     "normal",
-     "normal"
-    ],
-    "tracks": [
-     "passenger heavy"
-    ],
-    "double": true
-   },
-   {
-    "pt": [
-     17379.5,
-     10700.0
-    ],
-    "dir": [
-     0.0,
-     -1.0
-    ],
-    "kinds": [
-     "chain",
-     "normal"
-    ],
-    "tracks": [
-     "passenger heavy"
-    ],
-    "double": true
-   },
-   {
-    "pt": [
-     15830.0,
-     11989.1
-    ],
-    "dir": [
-     0.0,
-     1.0
-    ],
-    "kinds": [
-     "normal",
-     "chain"
-    ],
-    "tracks": [
-     "passenger heavy"
-    ],
-    "double": true
-   },
-   {
-    "pt": [
-     15980.0,
-     11999.0
-    ],
-    "dir": [
-     1.0,
-     0.0
-    ],
-    "kinds": [
-     "chain",
-     "normal"
-    ],
-    "tracks": [
-     "passenger heavy"
-    ],
-    "double": true
-   },
-   {
-    "pt": [
-     15850.0,
-     11969.1
-    ],
-    "dir": [
-     1.0,
-     0.0
-    ],
-    "kinds": [
-     "normal",
-     "chain"
-    ],
-    "tracks": [
-     "heavy–coal",
-     "heavy–heavy2",
-     "logistics–heavy"
-    ],
-    "double": true
-   },
-   {
-    "pt": [
-     16067.9,
-     11969.1
-    ],
-    "dir": [
-     1.0,
-     0.0
-    ],
-    "kinds": [
-     "normal",
-     "normal"
-    ],
-    "tracks": [
-     "heavy–coal",
-     "heavy–heavy2",
-     "logistics–heavy"
-    ],
-    "double": true
-   },
-   {
-    "pt": [
-     16285.8,
-     11969.1
-    ],
-    "dir": [
-     1.0,
-     0.0
-    ],
-    "kinds": [
-     "normal",
-     "normal"
-    ],
-    "tracks": [
-     "heavy–coal",
-     "heavy–heavy2",
-     "logistics–heavy"
-    ],
-    "double": true
-   },
-   {
-    "pt": [
-     16503.7,
-     11969.1
-    ],
-    "dir": [
-     1.0,
-     0.0
-    ],
-    "kinds": [
-     "normal",
-     "normal"
-    ],
-    "tracks": [
-     "heavy–coal",
-     "heavy–heavy2",
-     "logistics–heavy"
-    ],
-    "double": true
-   },
-   {
-    "pt": [
-     16721.7,
-     11969.1
-    ],
-    "dir": [
-     1.0,
-     0.0
-    ],
-    "kinds": [
-     "normal",
-     "normal"
-    ],
-    "tracks": [
-     "heavy–coal",
-     "heavy–heavy2",
-     "logistics–heavy"
-    ],
-    "double": true
-   },
-   {
-    "pt": [
-     16750.0,
-     11779.5
-    ],
-    "dir": [
-     0.0,
-     -1.0
-    ],
-    "kinds": [
-     "normal",
-     "normal"
-    ],
-    "tracks": [
-     "heavy–coal",
-     "heavy–heavy2",
-     "logistics–heavy"
-    ],
-    "double": true
-   },
-   {
-    "pt": [
-     16964.2,
-     11775.8
-    ],
-    "dir": [
-     1.0,
-     0.0
-    ],
-    "kinds": [
-     "normal",
-     "normal"
-    ],
-    "tracks": [
-     "heavy–coal",
-     "heavy–heavy2",
-     "logistics–heavy"
-    ],
-    "double": true
-   },
-   {
-    "pt": [
-     17182.1,
-     11775.8
-    ],
-    "dir": [
-     1.0,
-     0.0
-    ],
-    "kinds": [
-     "normal",
-     "normal"
-    ],
-    "tracks": [
-     "heavy–coal",
-     "heavy–heavy2",
-     "logistics–heavy"
-    ],
-    "double": true
-   },
-   {
-    "pt": [
-     17400.0,
-     11775.8
-    ],
-    "dir": [
-     1.0,
-     0.0
-    ],
-    "kinds": [
-     "chain",
-     "normal"
-    ],
-    "tracks": [
-     "heavy–coal",
-     "heavy–heavy2",
      "logistics–heavy"
     ],
     "double": true
@@ -26411,7 +25833,7 @@
    {
     "pt": [
      15900.0,
-     7995.5
+     7990.4
     ],
     "dir": [
      0.0,
@@ -26429,7 +25851,26 @@
    },
    {
     "pt": [
-     15909.7,
+     15900.0,
+     8194.4
+    ],
+    "dir": [
+     0.0,
+     1.0
+    ],
+    "kinds": [
+     "normal",
+     "normal"
+    ],
+    "tracks": [
+     "coal–coal2",
+     "heavy–coal"
+    ],
+    "double": true
+   },
+   {
+    "pt": [
+     16103.5,
      8195.0
     ],
     "dir": [
@@ -26448,7 +25889,7 @@
    },
    {
     "pt": [
-     16119.0,
+     16307.6,
      8195.0
     ],
     "dir": [
@@ -26467,7 +25908,7 @@
    },
    {
     "pt": [
-     16328.2,
+     16511.7,
      8195.0
     ],
     "dir": [
@@ -26486,7 +25927,7 @@
    },
    {
     "pt": [
-     16537.4,
+     16715.7,
      8195.0
     ],
     "dir": [
@@ -26505,7 +25946,7 @@
    },
    {
     "pt": [
-     16746.6,
+     16919.8,
      8195.0
     ],
     "dir": [
@@ -26524,7 +25965,7 @@
    },
    {
     "pt": [
-     16955.9,
+     17123.9,
      8195.0
     ],
     "dir": [
@@ -26543,7 +25984,7 @@
    },
    {
     "pt": [
-     17165.1,
+     17327.9,
      8195.0
     ],
     "dir": [
@@ -26562,7 +26003,7 @@
    },
    {
     "pt": [
-     17374.3,
+     17532.0,
      8195.0
     ],
     "dir": [
@@ -26581,8 +26022,8 @@
    },
    {
     "pt": [
-     17420.0,
-     8358.5
+     17719.0,
+     8212.1
     ],
     "dir": [
      0.0,
@@ -26600,8 +26041,8 @@
    },
    {
     "pt": [
-     17420.0,
-     8567.8
+     17719.0,
+     8416.2
     ],
     "dir": [
      0.0,
@@ -26619,8 +26060,8 @@
    },
    {
     "pt": [
-     17420.0,
-     8777.0
+     17719.0,
+     8620.2
     ],
     "dir": [
      0.0,
@@ -26638,8 +26079,8 @@
    },
    {
     "pt": [
-     17420.0,
-     8986.2
+     17719.0,
+     8824.3
     ],
     "dir": [
      0.0,
@@ -26657,8 +26098,8 @@
    },
    {
     "pt": [
-     17420.0,
-     9195.4
+     17719.0,
+     9028.4
     ],
     "dir": [
      0.0,
@@ -26676,8 +26117,8 @@
    },
    {
     "pt": [
-     17420.0,
-     9404.7
+     17719.0,
+     9232.4
     ],
     "dir": [
      0.0,
@@ -26695,8 +26136,8 @@
    },
    {
     "pt": [
-     17420.0,
-     9613.9
+     17719.0,
+     9436.5
     ],
     "dir": [
      0.0,
@@ -26714,8 +26155,8 @@
    },
    {
     "pt": [
-     17420.0,
-     9823.1
+     17719.0,
+     9640.6
     ],
     "dir": [
      0.0,
@@ -26733,8 +26174,8 @@
    },
    {
     "pt": [
-     17420.0,
-     10032.3
+     17719.0,
+     9844.7
     ],
     "dir": [
      0.0,
@@ -26752,8 +26193,8 @@
    },
    {
     "pt": [
-     17420.0,
-     10241.6
+     17719.0,
+     10048.7
     ],
     "dir": [
      0.0,
@@ -26771,8 +26212,8 @@
    },
    {
     "pt": [
-     17420.0,
-     10450.8
+     17719.0,
+     10252.8
     ],
     "dir": [
      0.0,
@@ -26790,12 +26231,259 @@
    },
    {
     "pt": [
-     17420.0,
-     10660.0
+     17719.0,
+     10456.9
     ],
     "dir": [
      0.0,
      1.0
+    ],
+    "kinds": [
+     "normal",
+     "normal"
+    ],
+    "tracks": [
+     "coal–coal2",
+     "heavy–coal"
+    ],
+    "double": true
+   },
+   {
+    "pt": [
+     17719.0,
+     10660.9
+    ],
+    "dir": [
+     0.0,
+     1.0
+    ],
+    "kinds": [
+     "normal",
+     "normal"
+    ],
+    "tracks": [
+     "coal–coal2",
+     "heavy–coal"
+    ],
+    "double": true
+   },
+   {
+    "pt": [
+     17719.0,
+     10865.0
+    ],
+    "dir": [
+     0.0,
+     1.0
+    ],
+    "kinds": [
+     "normal",
+     "normal"
+    ],
+    "tracks": [
+     "coal–coal2",
+     "heavy–coal"
+    ],
+    "double": true
+   },
+   {
+    "pt": [
+     17719.0,
+     11069.1
+    ],
+    "dir": [
+     0.0,
+     1.0
+    ],
+    "kinds": [
+     "normal",
+     "normal"
+    ],
+    "tracks": [
+     "coal–coal2",
+     "heavy–coal"
+    ],
+    "double": true
+   },
+   {
+    "pt": [
+     17719.0,
+     11273.2
+    ],
+    "dir": [
+     0.0,
+     1.0
+    ],
+    "kinds": [
+     "normal",
+     "normal"
+    ],
+    "tracks": [
+     "coal–coal2",
+     "heavy–coal"
+    ],
+    "double": true
+   },
+   {
+    "pt": [
+     17719.0,
+     11477.2
+    ],
+    "dir": [
+     0.0,
+     1.0
+    ],
+    "kinds": [
+     "normal",
+     "normal"
+    ],
+    "tracks": [
+     "coal–coal2",
+     "heavy–coal"
+    ],
+    "double": true
+   },
+   {
+    "pt": [
+     17719.0,
+     11681.3
+    ],
+    "dir": [
+     0.0,
+     1.0
+    ],
+    "kinds": [
+     "normal",
+     "normal"
+    ],
+    "tracks": [
+     "coal–coal2",
+     "heavy–coal"
+    ],
+    "double": true
+   },
+   {
+    "pt": [
+     17719.0,
+     11885.4
+    ],
+    "dir": [
+     0.0,
+     1.0
+    ],
+    "kinds": [
+     "normal",
+     "normal"
+    ],
+    "tracks": [
+     "coal–coal2",
+     "heavy–coal"
+    ],
+    "double": true
+   },
+   {
+    "pt": [
+     17719.0,
+     12089.4
+    ],
+    "dir": [
+     0.0,
+     1.0
+    ],
+    "kinds": [
+     "normal",
+     "normal"
+    ],
+    "tracks": [
+     "coal–coal2",
+     "heavy–coal"
+    ],
+    "double": true
+   },
+   {
+    "pt": [
+     17719.0,
+     12293.5
+    ],
+    "dir": [
+     0.0,
+     1.0
+    ],
+    "kinds": [
+     "normal",
+     "normal"
+    ],
+    "tracks": [
+     "coal–coal2",
+     "heavy–coal"
+    ],
+    "double": true
+   },
+   {
+    "pt": [
+     17719.0,
+     12497.6
+    ],
+    "dir": [
+     0.0,
+     1.0
+    ],
+    "kinds": [
+     "normal",
+     "normal"
+    ],
+    "tracks": [
+     "coal–coal2",
+     "heavy–coal"
+    ],
+    "double": true
+   },
+   {
+    "pt": [
+     17719.0,
+     12701.7
+    ],
+    "dir": [
+     0.0,
+     1.0
+    ],
+    "kinds": [
+     "normal",
+     "normal"
+    ],
+    "tracks": [
+     "coal–coal2",
+     "heavy–coal"
+    ],
+    "double": true
+   },
+   {
+    "pt": [
+     17719.0,
+     12905.7
+    ],
+    "dir": [
+     0.0,
+     1.0
+    ],
+    "kinds": [
+     "normal",
+     "normal"
+    ],
+    "tracks": [
+     "coal–coal2",
+     "heavy–coal"
+    ],
+    "double": true
+   },
+   {
+    "pt": [
+     17599.0,
+     12989.8
+    ],
+    "dir": [
+     -1.0,
+     0.0
     ],
     "kinds": [
      "chain",
@@ -26809,8 +26497,8 @@
    },
    {
     "pt": [
-     17060.0,
-     13249.0
+     15980.0,
+     11999.0
     ],
     "dir": [
      -1.0,
@@ -26827,8 +26515,8 @@
    },
    {
     "pt": [
-     16910.0,
-     13184.4
+     15830.0,
+     11934.8
     ],
     "dir": [
      0.0,
@@ -26845,8 +26533,8 @@
    },
    {
     "pt": [
-     16910.0,
-     12969.9
+     15830.0,
+     11720.6
     ],
     "dir": [
      0.0,
@@ -26863,8 +26551,8 @@
    },
    {
     "pt": [
-     16951.7,
-     12797.0
+     15870.5,
+     11547.0
     ],
     "dir": [
      1.0,
@@ -26881,8 +26569,8 @@
    },
    {
     "pt": [
-     17166.3,
-     12797.0
+     16084.7,
+     11547.0
     ],
     "dir": [
      1.0,
@@ -26899,8 +26587,8 @@
    },
    {
     "pt": [
-     17380.9,
-     12797.0
+     16298.9,
+     11547.0
     ],
     "dir": [
      1.0,
@@ -26917,8 +26605,8 @@
    },
    {
     "pt": [
-     17595.4,
-     12797.0
+     16513.1,
+     11547.0
     ],
     "dir": [
      1.0,
@@ -26935,8 +26623,260 @@
    },
    {
     "pt": [
-     17810.0,
-     12797.0
+     16727.2,
+     11547.0
+    ],
+    "dir": [
+     1.0,
+     0.0
+    ],
+    "kinds": [
+     "normal",
+     "normal"
+    ],
+    "tracks": [
+     "passenger heavy2"
+    ],
+    "double": true
+   },
+   {
+    "pt": [
+     16941.4,
+     11547.0
+    ],
+    "dir": [
+     1.0,
+     0.0
+    ],
+    "kinds": [
+     "normal",
+     "normal"
+    ],
+    "tracks": [
+     "passenger heavy2"
+    ],
+    "double": true
+   },
+   {
+    "pt": [
+     17155.6,
+     11547.0
+    ],
+    "dir": [
+     1.0,
+     0.0
+    ],
+    "kinds": [
+     "normal",
+     "normal"
+    ],
+    "tracks": [
+     "passenger heavy2"
+    ],
+    "double": true
+   },
+   {
+    "pt": [
+     17369.8,
+     11547.0
+    ],
+    "dir": [
+     1.0,
+     0.0
+    ],
+    "kinds": [
+     "normal",
+     "normal"
+    ],
+    "tracks": [
+     "passenger heavy2"
+    ],
+    "double": true
+   },
+   {
+    "pt": [
+     17379.5,
+     11342.5
+    ],
+    "dir": [
+     0.0,
+     -1.0
+    ],
+    "kinds": [
+     "normal",
+     "normal"
+    ],
+    "tracks": [
+     "passenger heavy2"
+    ],
+    "double": true
+   },
+   {
+    "pt": [
+     17379.5,
+     11128.4
+    ],
+    "dir": [
+     0.0,
+     -1.0
+    ],
+    "kinds": [
+     "normal",
+     "normal"
+    ],
+    "tracks": [
+     "passenger heavy2"
+    ],
+    "double": true
+   },
+   {
+    "pt": [
+     17379.5,
+     10914.2
+    ],
+    "dir": [
+     0.0,
+     -1.0
+    ],
+    "kinds": [
+     "normal",
+     "normal"
+    ],
+    "tracks": [
+     "passenger heavy2"
+    ],
+    "double": true
+   },
+   {
+    "pt": [
+     17379.5,
+     10700.0
+    ],
+    "dir": [
+     0.0,
+     -1.0
+    ],
+    "kinds": [
+     "chain",
+     "normal"
+    ],
+    "tracks": [
+     "passenger heavy2"
+    ],
+    "double": true
+   },
+   {
+    "pt": [
+     16659.0,
+     13163.1
+    ],
+    "dir": [
+     0.0,
+     -1.0
+    ],
+    "kinds": [
+     "normal",
+     "chain"
+    ],
+    "tracks": [
+     "passenger heavy"
+    ],
+    "double": true
+   },
+   {
+    "pt": [
+     16659.0,
+     12946.1
+    ],
+    "dir": [
+     0.0,
+     -1.0
+    ],
+    "kinds": [
+     "normal",
+     "normal"
+    ],
+    "tracks": [
+     "passenger heavy"
+    ],
+    "double": true
+   },
+   {
+    "pt": [
+     16690.9,
+     12761.0
+    ],
+    "dir": [
+     1.0,
+     0.0
+    ],
+    "kinds": [
+     "normal",
+     "normal"
+    ],
+    "tracks": [
+     "passenger heavy"
+    ],
+    "double": true
+   },
+   {
+    "pt": [
+     16908.0,
+     12761.0
+    ],
+    "dir": [
+     1.0,
+     0.0
+    ],
+    "kinds": [
+     "normal",
+     "normal"
+    ],
+    "tracks": [
+     "passenger heavy"
+    ],
+    "double": true
+   },
+   {
+    "pt": [
+     17125.0,
+     12761.0
+    ],
+    "dir": [
+     1.0,
+     0.0
+    ],
+    "kinds": [
+     "normal",
+     "normal"
+    ],
+    "tracks": [
+     "passenger heavy"
+    ],
+    "double": true
+   },
+   {
+    "pt": [
+     17342.0,
+     12761.0
+    ],
+    "dir": [
+     1.0,
+     0.0
+    ],
+    "kinds": [
+     "normal",
+     "normal"
+    ],
+    "tracks": [
+     "passenger heavy"
+    ],
+    "double": true
+   },
+   {
+    "pt": [
+     17559.0,
+     12761.0
     ],
     "dir": [
      1.0,
@@ -26947,7 +26887,313 @@
      "normal"
     ],
     "tracks": [
-     "passenger heavy2"
+     "passenger heavy"
+    ],
+    "double": true
+   },
+   {
+    "pt": [
+     16659.0,
+     13203.1
+    ],
+    "dir": [
+     0.0,
+     1.0
+    ],
+    "kinds": [
+     "normal",
+     "chain"
+    ],
+    "tracks": [
+     "passenger heavy"
+    ],
+    "double": true
+   },
+   {
+    "pt": [
+     16809.0,
+     13213.0
+    ],
+    "dir": [
+     1.0,
+     0.0
+    ],
+    "kinds": [
+     "chain",
+     "normal"
+    ],
+    "tracks": [
+     "passenger heavy"
+    ],
+    "double": true
+   },
+   {
+    "pt": [
+     16679.0,
+     13183.1
+    ],
+    "dir": [
+     1.0,
+     0.0
+    ],
+    "kinds": [
+     "normal",
+     "chain"
+    ],
+    "tracks": [
+     "logistics–heavy"
+    ],
+    "double": true
+   },
+   {
+    "pt": [
+     16893.7,
+     13183.1
+    ],
+    "dir": [
+     1.0,
+     0.0
+    ],
+    "kinds": [
+     "normal",
+     "normal"
+    ],
+    "tracks": [
+     "logistics–heavy"
+    ],
+    "double": true
+   },
+   {
+    "pt": [
+     17108.3,
+     13183.1
+    ],
+    "dir": [
+     1.0,
+     0.0
+    ],
+    "kinds": [
+     "normal",
+     "normal"
+    ],
+    "tracks": [
+     "logistics–heavy"
+    ],
+    "double": true
+   },
+   {
+    "pt": [
+     17323.0,
+     13183.1
+    ],
+    "dir": [
+     1.0,
+     0.0
+    ],
+    "kinds": [
+     "normal",
+     "normal"
+    ],
+    "tracks": [
+     "logistics–heavy"
+    ],
+    "double": true
+   },
+   {
+    "pt": [
+     17537.6,
+     13183.1
+    ],
+    "dir": [
+     1.0,
+     0.0
+    ],
+    "kinds": [
+     "normal",
+     "normal"
+    ],
+    "tracks": [
+     "logistics–heavy"
+    ],
+    "double": true
+   },
+   {
+    "pt": [
+     17579.0,
+     13009.8
+    ],
+    "dir": [
+     0.0,
+     -1.0
+    ],
+    "kinds": [
+     "chain",
+     "normal"
+    ],
+    "tracks": [
+     "logistics–heavy"
+    ],
+    "double": true
+   },
+   {
+    "pt": [
+     16770.0,
+     11775.8
+    ],
+    "dir": [
+     1.0,
+     0.0
+    ],
+    "kinds": [
+     "normal",
+     "chain"
+    ],
+    "tracks": [
+     "heavy–heavy2"
+    ],
+    "double": true
+   },
+   {
+    "pt": [
+     16991.8,
+     11775.8
+    ],
+    "dir": [
+     1.0,
+     0.0
+    ],
+    "kinds": [
+     "normal",
+     "normal"
+    ],
+    "tracks": [
+     "heavy–heavy2"
+    ],
+    "double": true
+   },
+   {
+    "pt": [
+     17213.5,
+     11775.8
+    ],
+    "dir": [
+     1.0,
+     0.0
+    ],
+    "kinds": [
+     "normal",
+     "normal"
+    ],
+    "tracks": [
+     "heavy–heavy2"
+    ],
+    "double": true
+   },
+   {
+    "pt": [
+     17435.3,
+     11775.8
+    ],
+    "dir": [
+     1.0,
+     0.0
+    ],
+    "kinds": [
+     "normal",
+     "normal"
+    ],
+    "tracks": [
+     "heavy–heavy2"
+    ],
+    "double": true
+   },
+   {
+    "pt": [
+     17579.0,
+     11853.9
+    ],
+    "dir": [
+     0.0,
+     1.0
+    ],
+    "kinds": [
+     "normal",
+     "normal"
+    ],
+    "tracks": [
+     "heavy–heavy2"
+    ],
+    "double": true
+   },
+   {
+    "pt": [
+     17579.0,
+     12075.7
+    ],
+    "dir": [
+     0.0,
+     1.0
+    ],
+    "kinds": [
+     "normal",
+     "normal"
+    ],
+    "tracks": [
+     "heavy–heavy2"
+    ],
+    "double": true
+   },
+   {
+    "pt": [
+     17579.0,
+     12297.5
+    ],
+    "dir": [
+     0.0,
+     1.0
+    ],
+    "kinds": [
+     "normal",
+     "normal"
+    ],
+    "tracks": [
+     "heavy–heavy2"
+    ],
+    "double": true
+   },
+   {
+    "pt": [
+     17579.0,
+     12519.2
+    ],
+    "dir": [
+     0.0,
+     1.0
+    ],
+    "kinds": [
+     "normal",
+     "normal"
+    ],
+    "tracks": [
+     "heavy–heavy2"
+    ],
+    "double": true
+   },
+   {
+    "pt": [
+     17579.0,
+     12741.0
+    ],
+    "dir": [
+     0.0,
+     1.0
+    ],
+    "kinds": [
+     "chain",
+     "normal"
+    ],
+    "tracks": [
+     "heavy–heavy2"
     ],
     "double": true
    },
@@ -27390,115 +27636,7 @@
    },
    {
     "pt": [
-     17420.0,
-     10700.0
-    ],
-    "dir": [
-     0.0,
-     1.0
-    ],
-    "kinds": [
-     "normal",
-     "chain"
-    ],
-    "tracks": [
-     "heavy–coal"
-    ],
-    "double": true
-   },
-   {
-    "pt": [
-     17420.0,
-     10911.2
-    ],
-    "dir": [
-     0.0,
-     1.0
-    ],
-    "kinds": [
-     "normal",
-     "normal"
-    ],
-    "tracks": [
-     "heavy–coal"
-    ],
-    "double": true
-   },
-   {
-    "pt": [
-     17420.0,
-     11122.3
-    ],
-    "dir": [
-     0.0,
-     1.0
-    ],
-    "kinds": [
-     "normal",
-     "normal"
-    ],
-    "tracks": [
-     "heavy–coal"
-    ],
-    "double": true
-   },
-   {
-    "pt": [
-     17420.0,
-     11333.5
-    ],
-    "dir": [
-     0.0,
-     1.0
-    ],
-    "kinds": [
-     "normal",
-     "normal"
-    ],
-    "tracks": [
-     "heavy–coal"
-    ],
-    "double": true
-   },
-   {
-    "pt": [
-     17420.0,
-     11544.6
-    ],
-    "dir": [
-     0.0,
-     1.0
-    ],
-    "kinds": [
-     "normal",
-     "normal"
-    ],
-    "tracks": [
-     "heavy–coal"
-    ],
-    "double": true
-   },
-   {
-    "pt": [
-     17420.0,
-     11755.8
-    ],
-    "dir": [
-     0.0,
-     1.0
-    ],
-    "kinds": [
-     "chain",
-     "normal"
-    ],
-    "tracks": [
-     "heavy–coal"
-    ],
-    "double": true
-   },
-   {
-    "pt": [
-     17440.0,
+     17399.5,
      10680.0
     ],
     "dir": [
@@ -27510,32 +27648,14 @@
      "chain"
     ],
     "tracks": [
-     "passenger heavy2"
+     "passenger heavy"
     ],
     "double": true
    },
    {
     "pt": [
-     17650.6,
-     10680.0
-    ],
-    "dir": [
-     1.0,
-     0.0
-    ],
-    "kinds": [
-     "normal",
-     "normal"
-    ],
-    "tracks": [
-     "passenger heavy2"
-    ],
-    "double": true
-   },
-   {
-    "pt": [
-     17850.0,
-     10691.2
+     17599.0,
+     10687.8
     ],
     "dir": [
      0.0,
@@ -27546,14 +27666,14 @@
      "normal"
     ],
     "tracks": [
-     "passenger heavy2"
+     "passenger heavy"
     ],
     "double": true
    },
    {
     "pt": [
-     17850.0,
-     10901.8
+     17599.0,
+     10895.1
     ],
     "dir": [
      0.0,
@@ -27564,14 +27684,14 @@
      "normal"
     ],
     "tracks": [
-     "passenger heavy2"
+     "passenger heavy"
     ],
     "double": true
    },
    {
     "pt": [
-     17850.0,
-     11112.3
+     17599.0,
+     11102.5
     ],
     "dir": [
      0.0,
@@ -27582,14 +27702,14 @@
      "normal"
     ],
     "tracks": [
-     "passenger heavy2"
+     "passenger heavy"
     ],
     "double": true
    },
    {
     "pt": [
-     17850.0,
-     11322.9
+     17599.0,
+     11309.8
     ],
     "dir": [
      0.0,
@@ -27600,14 +27720,14 @@
      "normal"
     ],
     "tracks": [
-     "passenger heavy2"
+     "passenger heavy"
     ],
     "double": true
    },
    {
     "pt": [
-     17850.0,
-     11533.5
+     17599.0,
+     11517.1
     ],
     "dir": [
      0.0,
@@ -27618,14 +27738,14 @@
      "normal"
     ],
     "tracks": [
-     "passenger heavy2"
+     "passenger heavy"
     ],
     "double": true
    },
    {
     "pt": [
-     17850.0,
-     11744.1
+     17599.0,
+     11724.4
     ],
     "dir": [
      0.0,
@@ -27636,14 +27756,14 @@
      "normal"
     ],
     "tracks": [
-     "passenger heavy2"
+     "passenger heavy"
     ],
     "double": true
    },
    {
     "pt": [
-     17850.0,
-     11954.7
+     17599.0,
+     11931.7
     ],
     "dir": [
      0.0,
@@ -27654,14 +27774,14 @@
      "normal"
     ],
     "tracks": [
-     "passenger heavy2"
+     "passenger heavy"
     ],
     "double": true
    },
    {
     "pt": [
-     17850.0,
-     12165.2
+     17599.0,
+     12139.0
     ],
     "dir": [
      0.0,
@@ -27672,14 +27792,14 @@
      "normal"
     ],
     "tracks": [
-     "passenger heavy2"
+     "passenger heavy"
     ],
     "double": true
    },
    {
     "pt": [
-     17850.0,
-     12375.8
+     17599.0,
+     12346.4
     ],
     "dir": [
      0.0,
@@ -27690,14 +27810,14 @@
      "normal"
     ],
     "tracks": [
-     "passenger heavy2"
+     "passenger heavy"
     ],
     "double": true
    },
    {
     "pt": [
-     17850.0,
-     12586.4
+     17599.0,
+     12553.7
     ],
     "dir": [
      0.0,
@@ -27708,14 +27828,14 @@
      "normal"
     ],
     "tracks": [
-     "passenger heavy2"
+     "passenger heavy"
     ],
     "double": true
    },
    {
     "pt": [
-     17850.0,
-     12797.0
+     17599.0,
+     12761.0
     ],
     "dir": [
      0.0,
@@ -27726,140 +27846,14 @@
      "normal"
     ],
     "tracks": [
-     "passenger heavy2"
+     "passenger heavy"
     ],
     "double": true
    },
    {
     "pt": [
-     17440.0,
-     11775.8
-    ],
-    "dir": [
-     1.0,
-     0.0
-    ],
-    "kinds": [
-     "normal",
-     "chain"
-    ],
-    "tracks": [
-     "heavy–heavy2"
-    ],
-    "double": true
-   },
-   {
-    "pt": [
-     17671.9,
-     11775.8
-    ],
-    "dir": [
-     1.0,
-     0.0
-    ],
-    "kinds": [
-     "normal",
-     "normal"
-    ],
-    "tracks": [
-     "heavy–heavy2"
-    ],
-    "double": true
-   },
-   {
-    "pt": [
-     17830.0,
-     11849.5
-    ],
-    "dir": [
-     0.0,
-     1.0
-    ],
-    "kinds": [
-     "normal",
-     "normal"
-    ],
-    "tracks": [
-     "heavy–heavy2"
-    ],
-    "double": true
-   },
-   {
-    "pt": [
-     17830.0,
-     12081.4
-    ],
-    "dir": [
-     0.0,
-     1.0
-    ],
-    "kinds": [
-     "normal",
-     "normal"
-    ],
-    "tracks": [
-     "heavy–heavy2"
-    ],
-    "double": true
-   },
-   {
-    "pt": [
-     17830.0,
-     12313.3
-    ],
-    "dir": [
-     0.0,
-     1.0
-    ],
-    "kinds": [
-     "normal",
-     "normal"
-    ],
-    "tracks": [
-     "heavy–heavy2"
-    ],
-    "double": true
-   },
-   {
-    "pt": [
-     17830.0,
-     12545.1
-    ],
-    "dir": [
-     0.0,
-     1.0
-    ],
-    "kinds": [
-     "normal",
-     "normal"
-    ],
-    "tracks": [
-     "heavy–heavy2"
-    ],
-    "double": true
-   },
-   {
-    "pt": [
-     17830.0,
-     12777.0
-    ],
-    "dir": [
-     0.0,
-     1.0
-    ],
-    "kinds": [
-     "chain",
-     "normal"
-    ],
-    "tracks": [
-     "heavy–heavy2"
-    ],
-    "double": true
-   },
-   {
-    "pt": [
-     17830.0,
-     12817.0
+     17579.0,
+     12781.0
     ],
     "dir": [
      0.0,
@@ -27876,8 +27870,8 @@
    },
    {
     "pt": [
-     17830.0,
-     13005.8
+     17579.0,
+     12969.8
     ],
     "dir": [
      0.0,
@@ -28541,19 +28535,19 @@
    "id": "east_services",
    "district": "east_services",
    "pt": [
-    16230,
-    10764.0
+    16840,
+    11804.0
    ],
    "rect": {
-    "x": 16230,
-    "y": 10760,
+    "x": 16840,
+    "y": 11800,
     "w": 110,
     "h": 82.9
    },
    "town": "east",
    "port": [
-    16230,
-    10764.0
+    16840,
+    11804.0
    ]
   },
   {
@@ -28910,6 +28904,25 @@
    "id": "heavy",
    "district": "heavy",
    "pt": [
+    17579,
+    12793.0
+   ],
+   "rect": {
+    "x": 16679,
+    "y": 12789,
+    "w": 900,
+    "h": 394.1
+   },
+   "town": null,
+   "port": [
+    17579,
+    12793.0
+   ]
+  },
+  {
+   "id": "heavy2",
+   "district": "heavy",
+   "pt": [
     16750,
     11579.0
    ],
@@ -28920,29 +28933,10 @@
     "h": 394.1
    },
    "town": null,
+   "reserve": true,
    "port": [
     16750,
     11579.0
-   ]
-  },
-  {
-   "id": "heavy2",
-   "district": "heavy",
-   "pt": [
-    17830,
-    12829.0
-   ],
-   "rect": {
-    "x": 16930,
-    "y": 12825,
-    "w": 900,
-    "h": 394.1
-   },
-   "town": null,
-   "reserve": true,
-   "port": [
-    17830,
-    12829.0
    ]
   },
   {
@@ -29105,6 +29099,25 @@
    "id": "heavy_station",
    "district": "heavy_station",
    "pt": [
+    16679,
+    12733
+   ],
+   "rect": {
+    "x": 16679,
+    "y": 12733,
+    "w": 900,
+    "h": 56
+   },
+   "town": null,
+   "port": [
+    16679,
+    12733
+   ]
+  },
+  {
+   "id": "heavy_station2",
+   "district": "heavy_station",
+   "pt": [
     15850,
     11519
    ],
@@ -29115,33 +29128,33 @@
     "h": 56
    },
    "town": null,
+   "reserve": true,
    "port": [
     15850,
     11519
    ]
   },
   {
-   "id": "heavy_station2",
-   "district": "heavy_station",
+   "id": "mine_station",
+   "district": "mine_station",
    "pt": [
-    16930,
-    12769
+    16679,
+    13185
    ],
    "rect": {
-    "x": 16930,
-    "y": 12769,
-    "w": 900,
+    "x": 16679,
+    "y": 13185,
+    "w": 980,
     "h": 56
    },
    "town": null,
-   "reserve": true,
    "port": [
-    16930,
-    12769
+    16679,
+    13185
    ]
   },
   {
-   "id": "mine_station",
+   "id": "mine_station2",
    "district": "mine_station",
    "pt": [
     15850,
@@ -29154,29 +29167,10 @@
     "h": 56
    },
    "town": null,
+   "reserve": true,
    "port": [
     15850,
     11971
-   ]
-  },
-  {
-   "id": "mine_station2",
-   "district": "mine_station",
-   "pt": [
-    16930,
-    13221
-   ],
-   "rect": {
-    "x": 16930,
-    "y": 13221,
-    "w": 980,
-    "h": 56
-   },
-   "town": null,
-   "reserve": true,
-   "port": [
-    16930,
-    13221
    ]
   }
  ],
@@ -29993,7 +29987,7 @@
     "rail.crossing_chain"
    ],
    "status": "pass",
-   "detail": "8 junctions, 5 crossings of two railways, 21 crossings with a road",
+   "detail": "8 junctions, 4 crossings of two railways, 19 crossings with a road",
    "district": null
   },
   {
@@ -30001,7 +29995,7 @@
    "rule": "how a road crosses a railway (level crossing or bridge)",
    "facts": [],
    "status": "unknown",
-   "detail": "21 places; not in docs/",
+   "detail": "19 places; not in docs/",
    "district": null
   },
   {
@@ -32125,7 +32119,7 @@
     "poll.standoff.1250"
    ],
    "status": "pass",
-   "detail": "2 on site heavy, the closest 1314 m from a home",
+   "detail": "2 on site heavy, the closest 2534 m from a home",
    "district": "heavy"
   },
   {
@@ -32135,7 +32129,7 @@
     "poll.standoff.1250"
    ],
    "status": "pass",
-   "detail": "2 on site heavy2, the closest 2597 m from a home",
+   "detail": "2 on site heavy2, the closest 1314 m from a home",
    "district": "heavy"
   },
   {
@@ -32189,11 +32183,33 @@
    "district": "heavy"
   },
   {
+   "id": "yield.heavy.iron_mine",
+   "rule": "iron mines where the game gives 90% (in-game reading)",
+   "facts": [
+    "ingame.iron_mine_90",
+    "ingame.iron_mine_60"
+   ],
+   "status": "unknown",
+   "detail": "1 of 2 on the spot where the game gives 90%; the others not read yet",
+   "district": "heavy"
+  },
+  {
    "id": "deposit.heavy2.iron_mine",
    "rule": "every Iron mine stands on a iron deposit (traced, ±300 m)",
    "facts": [],
    "status": "pass",
    "detail": "2 of 2 on a deposit",
+   "district": "heavy"
+  },
+  {
+   "id": "yield.heavy2.iron_mine",
+   "rule": "iron mines where the game gives 90% (in-game reading)",
+   "facts": [
+    "ingame.iron_mine_90",
+    "ingame.iron_mine_60"
+   ],
+   "status": "fail",
+   "detail": "1 of 2 on the spot where the game gives 60%",
    "district": "heavy"
   },
   {

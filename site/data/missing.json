@@ -490,6 +490,16 @@
     "gravel from recycling",
     "aluminium scrap exports"
    ]
+  },
+  {
+   "rank": 53,
+   "id": "ingame.iron_efficiency",
+   "item": "Iron mine efficiency at the plan's other iron mine spots",
+   "detail": "In the game an iron mine gives 90% where you built your first one and 60% on the spot the plan had first (2026-12-08). The first site's second (east) mine stands 49 m east of yours: its efficiency is not read. The second heavy industry site now sits on the 60% spot; no 90% spot is known for it.",
+   "blocks": [
+    "the east iron mine of the first heavy industry site",
+    "where the second heavy industry site goes"
+   ]
   }
  ]
 }

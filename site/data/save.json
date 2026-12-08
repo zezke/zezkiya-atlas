@@ -1,7 +1,7 @@
 {
  "meta": {
   "file": "docs/game-save/26066 - Zezkiya.zip",
-  "saved": "2026-12-07",
+  "saved": "2026-12-08",
   "how": "tools/parse_save.py: my reading of the save format (not documented); positions on the atlas map",
   "shift": {
    "x": -373.7,
@@ -244,6 +244,21 @@
    "name": "Inkershta",
    "x": 16698.5,
    "y": 16421.3
+  },
+  {
+   "name": "Luhasyzk",
+   "x": 17370.2,
+   "y": 13173.2
+  },
+  {
+   "name": "Camennari",
+   "x": 15683.5,
+   "y": 13443.0
+  },
+  {
+   "name": "B\u0159elov",
+   "x": 14170.9,
+   "y": 14117.4
   }
  ],
  "buildings": [
@@ -1560,15 +1575,6 @@
   },
   {
    "ref": "sewage_switch",
-   "x": 15089.2,
-   "y": 14966.0,
-   "rot": 227.8,
-   "height": 41.6,
-   "place": "Prost\u011blov\u00e1",
-   "name": "Prost\u011blov\u00e1 Sewage switch"
-  },
-  {
-   "ref": "sewage_switch",
    "x": 15761.3,
    "y": 14841.5,
    "rot": 227.8,
@@ -1809,15 +1815,6 @@
    "height": 18.3,
    "place": "Nemyman",
    "name": "Nemyman Electric substation"
-  },
-  {
-   "ref": "field_big",
-   "x": 13218.1,
-   "y": 10325.9,
-   "rot": 177.2,
-   "height": 20.9,
-   "place": "Nemyman",
-   "name": "Nemyman Big field"
   },
   {
    "ref": "field_big",
@@ -2079,6 +2076,1302 @@
    "height": 19.0,
    "place": "Helas",
    "name": "Helas Meat storage"
+  },
+  {
+   "ref": "university_soviet_v2",
+   "x": 12504.5,
+   "y": 15107.8,
+   "rot": 174.4,
+   "height": 19.0,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Headquarters of the Communist Party"
+  },
+  {
+   "ref": "monument_statue_big",
+   "x": 12837.7,
+   "y": 14981.3,
+   "rot": 174.4,
+   "height": 21.7,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Lenin's statue in concrete"
+  },
+  {
+   "ref": "water_substation",
+   "x": 12429.0,
+   "y": 15142.8,
+   "rot": 177.2,
+   "height": 19.0,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Water substation"
+  },
+  {
+   "ref": "sewage_substation",
+   "x": 12418.8,
+   "y": 15145.1,
+   "rot": 87.2,
+   "height": 19.0,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Sewage tank"
+  },
+  {
+   "ref": "water_switch",
+   "x": 12716.4,
+   "y": 15151.9,
+   "rot": 267.2,
+   "height": 20.9,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Water switch"
+  },
+  {
+   "ref": "sewage_switch",
+   "x": 12525.7,
+   "y": 15483.6,
+   "rot": 239.1,
+   "height": 23.5,
+   "place": "Helas",
+   "name": "Helas Sewage switch"
+  },
+  {
+   "ref": "sewage_switch",
+   "x": 11824.2,
+   "y": 15429.9,
+   "rot": 168.7,
+   "height": 19.7,
+   "place": "Helas",
+   "name": "Helas Sewage switch"
+  },
+  {
+   "ref": "cwc/BusStation2",
+   "x": 12593.1,
+   "y": 14950.1,
+   "rot": 171.6,
+   "height": 19.0,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Bus platform"
+  },
+  {
+   "ref": "eletric_transformator",
+   "x": 12686.1,
+   "y": 15163.7,
+   "rot": 84.4,
+   "height": 21.6,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Power transformer"
+  },
+  {
+   "ref": "cwc/ElectricSubstationFootpath",
+   "x": 12441.8,
+   "y": 15135.5,
+   "rot": 84.4,
+   "height": 19.0,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Electric substation"
+  },
+  {
+   "ref": "technical_services",
+   "x": 12008.3,
+   "y": 14955.3,
+   "rot": 84.4,
+   "height": 19.0,
+   "place": "Helas",
+   "name": "Helas Technical services"
+  },
+  {
+   "ref": "monument_molotok1",
+   "x": 13180.7,
+   "y": 15078.2,
+   "rot": 354.4,
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Soviet symbol in concrete & copper"
+  },
+  {
+   "ref": "field_big",
+   "x": 13228.0,
+   "y": 10327.4,
+   "rot": 177.2,
+   "height": 20.5,
+   "place": "Nemyman",
+   "name": "Nemyman Big field"
+  },
+  {
+   "ref": "sewage_switch",
+   "x": 12957.7,
+   "y": 15030.9,
+   "rot": 261.6,
+   "height": 23.5,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Sewage switch"
+  },
+  {
+   "ref": "sewage_substation",
+   "x": 12948.4,
+   "y": 14649.3,
+   "rot": 267.2,
+   "height": 19.0,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Sewage tank"
+  },
+  {
+   "ref": "sewage_pump_1",
+   "x": 12818.6,
+   "y": 15186.0,
+   "rot": 351.6,
+   "height": 23.7,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Sewage pump"
+  },
+  {
+   "ref": "monument_molotok1",
+   "x": 13218.9,
+   "y": 15190.3,
+   "rot": 171.6,
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Soviet symbol in concrete & copper"
+  },
+  {
+   "ref": "iron_mine",
+   "x": 17398.3,
+   "y": 13131.3,
+   "rot": 177.2,
+   "height": 74.6,
+   "place": "Luhasyzk",
+   "name": "Luhasyzk Iron mine"
+  },
+  {
+   "ref": "storage_rumble_big",
+   "x": 17496.3,
+   "y": 13130.3,
+   "rot": 177.2,
+   "height": 86.1,
+   "place": "Luhasyzk",
+   "name": "Luhasyzk Large aggregate storage"
+  },
+  {
+   "ref": "iron_processing",
+   "x": 17561.9,
+   "y": 13041.6,
+   "rot": 177.2,
+   "height": 85.8,
+   "place": "Luhasyzk",
+   "name": "Luhasyzk Iron processing plant"
+  },
+  {
+   "ref": "residental_brick_5",
+   "x": 15706.5,
+   "y": 13405.8,
+   "rot": 174.4,
+   "height": 29.7,
+   "place": "Camennari",
+   "name": "Camennari Flats - brick"
+  },
+  {
+   "ref": "residental_brick_5",
+   "x": 15663.9,
+   "y": 13459.0,
+   "rot": 81.6,
+   "height": 30.8,
+   "place": "Camennari",
+   "name": "Camennari Flats - brick"
+  },
+  {
+   "ref": "residental_brick_5",
+   "x": 15606.8,
+   "y": 13453.4,
+   "rot": 351.6,
+   "height": 30.8,
+   "place": "Camennari",
+   "name": "Camennari Flats - brick"
+  },
+  {
+   "ref": "residental_brick_5",
+   "x": 15576.5,
+   "y": 13459.0,
+   "rot": 351.6,
+   "height": 30.6,
+   "place": "Camennari",
+   "name": "Camennari Flats - brick"
+  },
+  {
+   "ref": "residental_brick_5",
+   "x": 15547.5,
+   "y": 13463.2,
+   "rot": 351.6,
+   "height": 30.1,
+   "place": "Camennari",
+   "name": "Camennari Flats - brick"
+  },
+  {
+   "ref": "residental_brick_5",
+   "x": 15580.1,
+   "y": 13407.0,
+   "rot": 261.6,
+   "height": 30.2,
+   "place": "Camennari",
+   "name": "Camennari Flats - brick"
+  },
+  {
+   "ref": "residental_brick_5",
+   "x": 15634.4,
+   "y": 13341.8,
+   "rot": 351.6,
+   "height": 29.6,
+   "place": "Camennari",
+   "name": "Camennari Flats - brick"
+  },
+  {
+   "ref": "residental_brick_5",
+   "x": 15669.9,
+   "y": 13334.2,
+   "rot": 354.4,
+   "height": 29.4,
+   "place": "Camennari",
+   "name": "Camennari Flats - brick"
+  },
+  {
+   "ref": "residental_brick_5",
+   "x": 15551.9,
+   "y": 13368.2,
+   "rot": 81.6,
+   "height": 29.7,
+   "place": "Camennari",
+   "name": "Camennari Flats - brick"
+  },
+  {
+   "ref": "orphanage",
+   "x": 15479.0,
+   "y": 13359.2,
+   "rot": 351.6,
+   "height": 29.4,
+   "place": "Camennari",
+   "name": "Camennari Orphanage"
+  },
+  {
+   "ref": "firestation",
+   "x": 15437.7,
+   "y": 13339.5,
+   "rot": 351.6,
+   "height": 29.4,
+   "place": "Camennari",
+   "name": "Camennari Fire station"
+  },
+  {
+   "ref": "hospital_v2",
+   "x": 15440.7,
+   "y": 13379.3,
+   "rot": 261.6,
+   "height": 29.1,
+   "place": "Camennari",
+   "name": "Camennari Hospital"
+  },
+  {
+   "ref": "residental_brick_5",
+   "x": 15496.7,
+   "y": 13473.6,
+   "rot": 171.6,
+   "height": 29.2,
+   "place": "Camennari",
+   "name": "Camennari Flats - brick"
+  },
+  {
+   "ref": "residental_brick_5",
+   "x": 15464.9,
+   "y": 13477.5,
+   "rot": 171.6,
+   "height": 28.7,
+   "place": "Camennari",
+   "name": "Camennari Flats - brick"
+  },
+  {
+   "ref": "residental_brick_5",
+   "x": 15474.6,
+   "y": 13428.3,
+   "rot": 81.6,
+   "height": 29.1,
+   "place": "Camennari",
+   "name": "Camennari Flats - brick"
+  },
+  {
+   "ref": "cwc/BusStation1",
+   "x": 15394.4,
+   "y": 13530.0,
+   "rot": 261.6,
+   "height": 26.7,
+   "place": "Camennari",
+   "name": "Camennari Bus platform"
+  },
+  {
+   "ref": "residental_brick_5",
+   "x": 15417.5,
+   "y": 13469.2,
+   "rot": 171.6,
+   "height": 28.0,
+   "place": "Camennari",
+   "name": "Camennari Flats - brick"
+  },
+  {
+   "ref": "residental_brick_5",
+   "x": 15389.5,
+   "y": 13472.7,
+   "rot": 348.8,
+   "height": 27.5,
+   "place": "Camennari",
+   "name": "Camennari Flats - brick"
+  },
+  {
+   "ref": "residental_brick_5",
+   "x": 15360.4,
+   "y": 13477.4,
+   "rot": 348.8,
+   "height": 27.1,
+   "place": "Camennari",
+   "name": "Camennari Flats - brick"
+  },
+  {
+   "ref": "residental_brick_5",
+   "x": 15578.0,
+   "y": 13300.7,
+   "rot": 174.4,
+   "height": 30.7,
+   "place": "Camennari",
+   "name": "Camennari Flats - brick"
+  },
+  {
+   "ref": "residental_brick_5",
+   "x": 15641.0,
+   "y": 13285.5,
+   "rot": 84.4,
+   "height": 29.9,
+   "place": "Camennari",
+   "name": "Camennari Flats - brick"
+  },
+  {
+   "ref": "pub",
+   "x": 15470.5,
+   "y": 13263.7,
+   "rot": 168.7,
+   "height": 31.2,
+   "place": "Camennari",
+   "name": "Camennari Pub"
+  },
+  {
+   "ref": "cwc/amphitheatre",
+   "x": 15430.5,
+   "y": 13232.5,
+   "rot": 81.6,
+   "height": 30.6,
+   "place": "Camennari",
+   "name": "Camennari Amphitheatre"
+  },
+  {
+   "ref": "pub",
+   "x": 15466.2,
+   "y": 13234.4,
+   "rot": 171.6,
+   "height": 31.5,
+   "place": "Camennari",
+   "name": "Camennari Pub"
+  },
+  {
+   "ref": "cwc/Playground1",
+   "x": 15461.2,
+   "y": 13201.0,
+   "rot": 261.6,
+   "height": 31.4,
+   "place": "Camennari",
+   "name": "Camennari Basketball and volleyball court"
+  },
+  {
+   "ref": "cwc/Playground1",
+   "x": 15431.9,
+   "y": 13193.1,
+   "rot": 351.6,
+   "height": 30.9,
+   "place": "Camennari",
+   "name": "Camennari Basketball and volleyball court"
+  },
+  {
+   "ref": "residental_brick_5",
+   "x": 15567.8,
+   "y": 13225.2,
+   "rot": 351.6,
+   "height": 32.6,
+   "place": "Camennari",
+   "name": "Camennari Flats - brick"
+  },
+  {
+   "ref": "shop_prior",
+   "x": 15522.9,
+   "y": 13219.0,
+   "rot": 351.6,
+   "height": 33.0,
+   "place": "Camennari",
+   "name": "Camennari Shopping center"
+  },
+  {
+   "ref": "cwc/Playground2",
+   "x": 15695.2,
+   "y": 13279.9,
+   "rot": 354.4,
+   "height": 29.3,
+   "place": "Camennari",
+   "name": "Camennari Basketball and volleyball court"
+  },
+  {
+   "ref": "cwc/Playground2",
+   "x": 15690.4,
+   "y": 13220.7,
+   "rot": 354.4,
+   "height": 29.3,
+   "place": "Camennari",
+   "name": "Camennari Basketball and volleyball court"
+  },
+  {
+   "ref": "residental_brick_5",
+   "x": 15655.6,
+   "y": 13212.2,
+   "rot": 354.4,
+   "height": 29.8,
+   "place": "Camennari",
+   "name": "Camennari Flats - brick"
+  },
+  {
+   "ref": "residental_brick_5",
+   "x": 15611.1,
+   "y": 13216.8,
+   "rot": 354.4,
+   "height": 31.2,
+   "place": "Camennari",
+   "name": "Camennari Flats - brick"
+  },
+  {
+   "ref": "residental_brick_5",
+   "x": 15395.2,
+   "y": 13379.0,
+   "rot": 351.6,
+   "height": 29.0,
+   "place": "Camennari",
+   "name": "Camennari Flats - brick"
+  },
+  {
+   "ref": "residental_brick_5",
+   "x": 15338.9,
+   "y": 13342.2,
+   "rot": 351.6,
+   "height": 29.0,
+   "place": "Camennari",
+   "name": "Camennari Flats - brick"
+  },
+  {
+   "ref": "residental_brick_5",
+   "x": 15309.1,
+   "y": 13402.5,
+   "rot": 351.6,
+   "height": 28.3,
+   "place": "Camennari",
+   "name": "Camennari Flats - brick"
+  },
+  {
+   "ref": "residental_brick_5",
+   "x": 15279.4,
+   "y": 13407.9,
+   "rot": 351.6,
+   "height": 27.9,
+   "place": "Camennari",
+   "name": "Camennari Flats - brick"
+  },
+  {
+   "ref": "residental_brick_5",
+   "x": 15252.4,
+   "y": 13413.6,
+   "rot": 351.6,
+   "height": 27.6,
+   "place": "Camennari",
+   "name": "Camennari Flats - brick"
+  },
+  {
+   "ref": "residental_brick_5",
+   "x": 15280.2,
+   "y": 13346.4,
+   "rot": 261.6,
+   "height": 28.7,
+   "place": "Camennari",
+   "name": "Camennari Flats - brick"
+  },
+  {
+   "ref": "residental_brick_5",
+   "x": 15321.0,
+   "y": 13486.6,
+   "rot": 171.6,
+   "height": 26.4,
+   "place": "Camennari",
+   "name": "Camennari Flats - brick"
+  },
+  {
+   "ref": "residental_brick_5",
+   "x": 15271.3,
+   "y": 13485.9,
+   "rot": 351.6,
+   "height": 26.2,
+   "place": "Camennari",
+   "name": "Camennari Flats - brick"
+  },
+  {
+   "ref": "shop_prior",
+   "x": 15378.4,
+   "y": 13238.6,
+   "rot": 171.6,
+   "height": 29.6,
+   "place": "Camennari",
+   "name": "Camennari Shopping center"
+  },
+  {
+   "ref": "residental_brick_5",
+   "x": 15344.4,
+   "y": 13259.9,
+   "rot": 351.6,
+   "height": 29.2,
+   "place": "Camennari",
+   "name": "Camennari Flats - brick"
+  },
+  {
+   "ref": "residental_brick_5",
+   "x": 15311.2,
+   "y": 13263.6,
+   "rot": 351.6,
+   "height": 29.1,
+   "place": "Camennari",
+   "name": "Camennari Flats - brick"
+  },
+  {
+   "ref": "cwc/Playground2",
+   "x": 15275.7,
+   "y": 13284.4,
+   "rot": 351.6,
+   "height": 28.9,
+   "place": "Camennari",
+   "name": "Camennari Basketball and volleyball court"
+  },
+  {
+   "ref": "cwc/Playground2",
+   "x": 15234.8,
+   "y": 13292.6,
+   "rot": 351.6,
+   "height": 28.7,
+   "place": "Camennari",
+   "name": "Camennari Basketball and volleyball court"
+  },
+  {
+   "ref": "residental_brick_5",
+   "x": 15320.7,
+   "y": 13215.3,
+   "rot": 81.6,
+   "height": 29.2,
+   "place": "Camennari",
+   "name": "Camennari Flats - brick"
+  },
+  {
+   "ref": "residental_brick_5",
+   "x": 15270.1,
+   "y": 13234.5,
+   "rot": 171.6,
+   "height": 29.0,
+   "place": "Camennari",
+   "name": "Camennari Flats - brick"
+  },
+  {
+   "ref": "residental_brick_5",
+   "x": 15230.4,
+   "y": 13239.8,
+   "rot": 351.6,
+   "height": 28.7,
+   "place": "Camennari",
+   "name": "Camennari Flats - brick"
+  },
+  {
+   "ref": "orphanage",
+   "x": 15446.3,
+   "y": 13123.8,
+   "rot": 351.6,
+   "height": 31.6,
+   "place": "Camennari",
+   "name": "Camennari Orphanage"
+  },
+  {
+   "ref": "firestation",
+   "x": 15348.8,
+   "y": 13169.9,
+   "rot": 104.1,
+   "height": 29.7,
+   "place": "Camennari",
+   "name": "Camennari Fire station"
+  },
+  {
+   "ref": "residental_brick_5",
+   "x": 15210.4,
+   "y": 13165.7,
+   "rot": 351.6,
+   "height": 27.7,
+   "place": "Camennari",
+   "name": "Camennari Flats - brick"
+  },
+  {
+   "ref": "residental_brick_5",
+   "x": 15244.2,
+   "y": 13158.4,
+   "rot": 351.6,
+   "height": 28.4,
+   "place": "Camennari",
+   "name": "Camennari Flats - brick"
+  },
+  {
+   "ref": "residental_brick_5",
+   "x": 15278.2,
+   "y": 13152.9,
+   "rot": 351.6,
+   "height": 29.0,
+   "place": "Camennari",
+   "name": "Camennari Flats - brick"
+  },
+  {
+   "ref": "residental_brick_5",
+   "x": 15310.2,
+   "y": 13150.3,
+   "rot": 351.6,
+   "height": 29.4,
+   "place": "Camennari",
+   "name": "Camennari Flats - brick"
+  },
+  {
+   "ref": "residental_brick_5",
+   "x": 15500.6,
+   "y": 13135.4,
+   "rot": 351.6,
+   "height": 32.3,
+   "place": "Camennari",
+   "name": "Camennari Flats - brick"
+  },
+  {
+   "ref": "residental_brick_5",
+   "x": 15559.6,
+   "y": 13123.1,
+   "rot": 351.6,
+   "height": 31.3,
+   "place": "Camennari",
+   "name": "Camennari Flats - brick"
+  },
+  {
+   "ref": "residental_brick_5",
+   "x": 15604.4,
+   "y": 13144.1,
+   "rot": 351.6,
+   "height": 30.6,
+   "place": "Camennari",
+   "name": "Camennari Flats - brick"
+  },
+  {
+   "ref": "residental_brick_5",
+   "x": 15638.4,
+   "y": 13138.5,
+   "rot": 351.6,
+   "height": 29.7,
+   "place": "Camennari",
+   "name": "Camennari Flats - brick"
+  },
+  {
+   "ref": "residental_brick_5",
+   "x": 15675.1,
+   "y": 13136.1,
+   "rot": 351.6,
+   "height": 29.3,
+   "place": "Camennari",
+   "name": "Camennari Flats - brick"
+  },
+  {
+   "ref": "eletric_transformator",
+   "x": 15662.2,
+   "y": 13060.6,
+   "rot": 84.4,
+   "height": 29.2,
+   "place": "Camennari",
+   "name": "Camennari Power transformer"
+  },
+  {
+   "ref": "sewage_substation",
+   "x": 15519.4,
+   "y": 13345.4,
+   "rot": 171.6,
+   "height": 29.7,
+   "place": "Camennari",
+   "name": "Camennari Sewage tank"
+  },
+  {
+   "ref": "sewage_substation",
+   "x": 15373.9,
+   "y": 13418.4,
+   "rot": 81.6,
+   "height": 28.5,
+   "place": "Camennari",
+   "name": "Camennari Sewage tank"
+  },
+  {
+   "ref": "sewage_substation",
+   "x": 15574.8,
+   "y": 13103.2,
+   "rot": 81.6,
+   "height": 31.2,
+   "place": "Camennari",
+   "name": "Camennari Sewage tank"
+  },
+  {
+   "ref": "water_substation",
+   "x": 15583.6,
+   "y": 13100.9,
+   "rot": 81.6,
+   "height": 30.3,
+   "place": "Camennari",
+   "name": "Camennari Water substation"
+  },
+  {
+   "ref": "water_substation",
+   "x": 15360.0,
+   "y": 13402.6,
+   "rot": 348.8,
+   "height": 28.6,
+   "place": "Camennari",
+   "name": "Camennari Water substation"
+  },
+  {
+   "ref": "water_substation",
+   "x": 15587.4,
+   "y": 13370.1,
+   "rot": 22.5,
+   "height": 29.8,
+   "place": "Camennari",
+   "name": "Camennari Water substation"
+  },
+  {
+   "ref": "cwc/ElectricSubstationFootpath",
+   "x": 15590.7,
+   "y": 13347.7,
+   "rot": 132.2,
+   "height": 29.9,
+   "place": "Camennari",
+   "name": "Camennari Electric substation"
+  },
+  {
+   "ref": "cwc/ElectricSubstationFootpath",
+   "x": 15366.1,
+   "y": 13388.7,
+   "rot": 213.7,
+   "height": 28.8,
+   "place": "Camennari",
+   "name": "Camennari Electric substation"
+  },
+  {
+   "ref": "cwc/ElectricSubstationFootpath",
+   "x": 15595.2,
+   "y": 13096.7,
+   "rot": 84.4,
+   "height": 29.9,
+   "place": "Camennari",
+   "name": "Camennari Electric substation"
+  },
+  {
+   "ref": "water_switch",
+   "x": 15334.9,
+   "y": 13393.6,
+   "rot": 230.6,
+   "height": 28.6,
+   "place": "Camennari",
+   "name": "Camennari Water switch"
+  },
+  {
+   "ref": "sewage_switch",
+   "x": 15640.8,
+   "y": 13097.0,
+   "rot": 84.4,
+   "height": 29.4,
+   "place": "Camennari",
+   "name": "Camennari Sewage switch"
+  },
+  {
+   "ref": "cwc/BusStation1",
+   "x": 15357.7,
+   "y": 13108.1,
+   "rot": 81.6,
+   "height": 30.2,
+   "place": "Camennari",
+   "name": "Camennari Bus platform"
+  },
+  {
+   "ref": "cwc/ElectricSubstationFootpath",
+   "x": 15371.6,
+   "y": 13139.8,
+   "rot": 84.4,
+   "height": 30.2,
+   "place": "Camennari",
+   "name": "Camennari Electric substation"
+  },
+  {
+   "ref": "containerstand_big_pede",
+   "x": 15630.6,
+   "y": 13408.4,
+   "rot": 81.6,
+   "height": 30.3,
+   "place": "Camennari",
+   "name": "Camennari Stand for small garbage containers (large)"
+  },
+  {
+   "ref": "containerstand_big_pede",
+   "x": 15532.4,
+   "y": 13412.2,
+   "rot": 81.6,
+   "height": 29.8,
+   "place": "Camennari",
+   "name": "Camennari Stand for small garbage containers (large)"
+  },
+  {
+   "ref": "containerstand_big_pede",
+   "x": 15357.0,
+   "y": 13414.8,
+   "rot": 219.4,
+   "height": 28.4,
+   "place": "Camennari",
+   "name": "Camennari Stand for small garbage containers (large)"
+  },
+  {
+   "ref": "containerstand_big_pede",
+   "x": 15236.4,
+   "y": 13344.5,
+   "rot": 81.6,
+   "height": 28.4,
+   "place": "Camennari",
+   "name": "Camennari Stand for small garbage containers (large)"
+  },
+  {
+   "ref": "containerstand_big_pede",
+   "x": 15372.6,
+   "y": 13321.4,
+   "rot": 81.6,
+   "height": 29.2,
+   "place": "Camennari",
+   "name": "Camennari Stand for small garbage containers (large)"
+  },
+  {
+   "ref": "containerstand_big_pede",
+   "x": 15238.4,
+   "y": 13116.5,
+   "rot": 81.6,
+   "height": 28.5,
+   "place": "Camennari",
+   "name": "Camennari Stand for small garbage containers (large)"
+  },
+  {
+   "ref": "containerstand_big_pede",
+   "x": 15485.8,
+   "y": 13091.4,
+   "rot": 351.6,
+   "height": 31.3,
+   "place": "Camennari",
+   "name": "Camennari Stand for small garbage containers (large)"
+  },
+  {
+   "ref": "containerstand_big_pede",
+   "x": 15573.4,
+   "y": 13182.3,
+   "rot": 81.6,
+   "height": 32.4,
+   "place": "Camennari",
+   "name": "Camennari Stand for small garbage containers (large)"
+  },
+  {
+   "ref": "containerstand_big_pede",
+   "x": 15551.9,
+   "y": 13285.1,
+   "rot": 81.6,
+   "height": 30.9,
+   "place": "Camennari",
+   "name": "Camennari Stand for small garbage containers (large)"
+  },
+  {
+   "ref": "containerstand_big_pede",
+   "x": 15438.3,
+   "y": 13522.3,
+   "rot": 75.9,
+   "height": 27.7,
+   "place": "Camennari",
+   "name": "Camennari Stand for small garbage containers (large)"
+  },
+  {
+   "ref": "monument_statue_big",
+   "x": 15659.5,
+   "y": 13390.4,
+   "rot": 354.4,
+   "height": 29.8,
+   "place": "Camennari",
+   "name": "Camennari Lenin's statue in concrete"
+  },
+  {
+   "ref": "monument_molotok1",
+   "x": 15314.6,
+   "y": 13300.3,
+   "rot": 174.4,
+   "height": 29.1,
+   "place": "Camennari",
+   "name": "Camennari Soviet symbol in concrete & copper"
+  },
+  {
+   "ref": "sewage_switch",
+   "x": 15538.6,
+   "y": 13343.2,
+   "rot": 81.6,
+   "height": 29.8,
+   "place": "Camennari",
+   "name": "Camennari Sewage switch"
+  },
+  {
+   "ref": "monument_molotok1",
+   "x": 15274.2,
+   "y": 13189.0,
+   "rot": 351.6,
+   "height": 28.9,
+   "place": "Camennari",
+   "name": "Camennari Soviet symbol in concrete & copper"
+  },
+  {
+   "ref": "water_substation",
+   "x": 15286.6,
+   "y": 13115.1,
+   "rot": 2.8,
+   "height": 29.3,
+   "place": "Camennari",
+   "name": "Camennari Water substation"
+  },
+  {
+   "ref": "water_switch",
+   "x": 15410.5,
+   "y": 13068.5,
+   "rot": 315.0,
+   "height": 30.4,
+   "place": "Camennari",
+   "name": "Camennari Water switch"
+  },
+  {
+   "ref": "rail_station_passanger",
+   "x": 17387.9,
+   "y": 13208.9,
+   "rot": 0.0,
+   "height": 75.1,
+   "place": "Luhasyzk",
+   "name": "Luhasyzk Train platform"
+  },
+  {
+   "ref": "rail_station_passanger",
+   "x": 15659.3,
+   "y": 13522.1,
+   "rot": 351.6,
+   "height": 30.0,
+   "place": "Camennari",
+   "name": "Camennari Train platform"
+  },
+  {
+   "ref": "rail_depo",
+   "x": 15771.3,
+   "y": 13278.2,
+   "rot": 357.2,
+   "height": 29.2,
+   "place": "Camennari",
+   "name": "Camennari Train depot"
+  },
+  {
+   "ref": "sewage_switch",
+   "x": 15261.3,
+   "y": 13565.1,
+   "rot": 180.0,
+   "height": 25.1,
+   "place": "Camennari",
+   "name": "Camennari Sewage switch"
+  },
+  {
+   "ref": "sewage_switch",
+   "x": 15708.0,
+   "y": 13465.4,
+   "rot": 180.0,
+   "height": 30.3,
+   "place": "Camennari",
+   "name": "Camennari Sewage switch"
+  },
+  {
+   "ref": "sewage_pump_1",
+   "x": 15721.1,
+   "y": 13442.7,
+   "rot": 8.4,
+   "height": 30.0,
+   "place": "Camennari",
+   "name": "Camennari Sewage pump"
+  },
+  {
+   "ref": "sewage_switch",
+   "x": 15285.0,
+   "y": 14437.1,
+   "rot": 182.8,
+   "height": 33.6,
+   "place": "Prost\u011blov\u00e1",
+   "name": "Prost\u011blov\u00e1 Sewage switch"
+  },
+  {
+   "ref": "sewage_switch",
+   "x": 15294.9,
+   "y": 14834.0,
+   "rot": 182.8,
+   "height": 34.3,
+   "place": "Prost\u011blov\u00e1",
+   "name": "Prost\u011blov\u00e1 Sewage switch"
+  },
+  {
+   "ref": "sewage_pump_1",
+   "x": 15287.4,
+   "y": 14469.9,
+   "rot": 357.2,
+   "height": 34.2,
+   "place": "Prost\u011blov\u00e1",
+   "name": "Prost\u011blov\u00e1 Sewage pump"
+  },
+  {
+   "ref": "sewage_pump_1",
+   "x": 15265.7,
+   "y": 13879.7,
+   "rot": 357.2,
+   "height": 25.1,
+   "place": "Camennari",
+   "name": "Camennari Sewage pump"
+  },
+  {
+   "ref": "sewage_pump_1",
+   "x": 15218.3,
+   "y": 14907.5,
+   "rot": 78.8,
+   "height": 35.2,
+   "place": "Prost\u011blov\u00e1",
+   "name": "Prost\u011blov\u00e1 Sewage pump"
+  },
+  {
+   "ref": "sewage_pump_1",
+   "x": 15142.6,
+   "y": 14945.4,
+   "rot": 78.8,
+   "height": 38.3,
+   "place": "Prost\u011blov\u00e1",
+   "name": "Prost\u011blov\u00e1 Sewage pump"
+  },
+  {
+   "ref": "sewage_pump_1",
+   "x": 15108.7,
+   "y": 14953.8,
+   "rot": 87.2,
+   "height": 40.3,
+   "place": "Prost\u011blov\u00e1",
+   "name": "Prost\u011blov\u00e1 Sewage pump"
+  },
+  {
+   "ref": "sewage_switch",
+   "x": 15048.6,
+   "y": 14985.6,
+   "rot": 253.1,
+   "height": 43.5,
+   "place": "Prost\u011blov\u00e1",
+   "name": "Prost\u011blov\u00e1 Sewage switch"
+  },
+  {
+   "ref": "sewage_pump_1",
+   "x": 15029.0,
+   "y": 14962.9,
+   "rot": 323.4,
+   "height": 43.3,
+   "place": "Prost\u011blov\u00e1",
+   "name": "Prost\u011blov\u00e1 Sewage pump"
+  },
+  {
+   "ref": "eletric_substation",
+   "x": 15283.1,
+   "y": 14419.5,
+   "rot": 180.0,
+   "height": 33.5,
+   "place": "Prost\u011blov\u00e1",
+   "name": "Prost\u011blov\u00e1 Electric substation"
+  },
+  {
+   "ref": "eletric_substation",
+   "x": 15084.2,
+   "y": 14972.2,
+   "rot": 261.6,
+   "height": 42.0,
+   "place": "Prost\u011blov\u00e1",
+   "name": "Prost\u011blov\u00e1 Electric substation"
+  },
+  {
+   "ref": "eletric_switch_low",
+   "x": 15244.7,
+   "y": 14397.5,
+   "rot": 90.0,
+   "height": 32.3,
+   "place": "Prost\u011blov\u00e1",
+   "name": "Prost\u011blov\u00e1 Medium-voltage switch"
+  },
+  {
+   "ref": "eletric_switch_low",
+   "x": 15235.5,
+   "y": 13870.7,
+   "rot": 90.0,
+   "height": 25.0,
+   "place": "Camennari",
+   "name": "Camennari Medium-voltage switch"
+  },
+  {
+   "ref": "eletric_substation",
+   "x": 15239.4,
+   "y": 13924.9,
+   "rot": 0.0,
+   "height": 27.2,
+   "place": "Camennari",
+   "name": "Camennari Electric substation"
+  },
+  {
+   "ref": "eletric_switch_low_big",
+   "x": 15218.7,
+   "y": 13646.8,
+   "rot": 90.0,
+   "height": 24.2,
+   "place": "Camennari",
+   "name": "Camennari Medium-voltage switch 5x"
+  },
+  {
+   "ref": "eletric_switch_high_big",
+   "x": 16045.8,
+   "y": 13401.4,
+   "rot": 151.9,
+   "height": 36.3,
+   "place": "Camennari",
+   "name": "Camennari High-voltage switch 6x"
+  },
+  {
+   "ref": "eletric_substation",
+   "x": 17413.5,
+   "y": 13150.4,
+   "rot": 180.0,
+   "height": 74.9,
+   "place": "Luhasyzk",
+   "name": "Luhasyzk Electric substation"
+  },
+  {
+   "ref": "sewage_switch",
+   "x": 16074.3,
+   "y": 13352.6,
+   "rot": 233.4,
+   "height": 43.1,
+   "place": "Camennari",
+   "name": "Camennari Sewage switch"
+  },
+  {
+   "ref": "iron_processing",
+   "x": 17465.0,
+   "y": 13042.8,
+   "rot": 177.2,
+   "height": 85.8,
+   "place": "Luhasyzk",
+   "name": "Luhasyzk Iron processing plant"
+  },
+  {
+   "ref": "water_substation",
+   "x": 17464.2,
+   "y": 13098.1,
+   "rot": 357.2,
+   "height": 86.6,
+   "place": "Luhasyzk",
+   "name": "Luhasyzk Water substation"
+  },
+  {
+   "ref": "sewage_substation",
+   "x": 17375.0,
+   "y": 13095.7,
+   "rot": 177.2,
+   "height": 75.1,
+   "place": "Luhasyzk",
+   "name": "Luhasyzk Sewage tank"
+  },
+  {
+   "ref": "water_switch",
+   "x": 15255.2,
+   "y": 13552.5,
+   "rot": 129.4,
+   "height": 25.2,
+   "place": "Camennari",
+   "name": "Camennari Water switch"
+  },
+  {
+   "ref": "water_switch",
+   "x": 17359.3,
+   "y": 13153.6,
+   "rot": 90.0,
+   "height": 75.1,
+   "place": "Luhasyzk",
+   "name": "Luhasyzk Water switch"
+  },
+  {
+   "ref": "sewage_switch",
+   "x": 17349.3,
+   "y": 13236.3,
+   "rot": 177.2,
+   "height": 75.1,
+   "place": "Luhasyzk",
+   "name": "Luhasyzk Sewage switch"
+  },
+  {
+   "ref": "eletric_transformator",
+   "x": 17393.9,
+   "y": 13280.4,
+   "rot": 267.2,
+   "height": 75.1,
+   "place": "Luhasyzk",
+   "name": "Luhasyzk Power transformer"
+  },
+  {
+   "ref": "sewage_pump_3",
+   "x": 15292.4,
+   "y": 14389.3,
+   "rot": 2.8,
+   "height": 33.9,
+   "place": "Prost\u011blov\u00e1",
+   "name": "Prost\u011blov\u00e1 Sewage pump"
+  },
+  {
+   "ref": "monument_molotok1",
+   "x": 13183.9,
+   "y": 15179.2,
+   "rot": 171.6,
+   "height": 24.1,
+   "place": "Kol\u00e1ta",
+   "name": "Kol\u00e1ta Soviet symbol in concrete & copper"
+  },
+  {
+   "ref": "storage_rumble_big",
+   "x": 17533.8,
+   "y": 12916.6,
+   "rot": 87.2,
+   "height": 85.8,
+   "place": "Luhasyzk",
+   "name": "Luhasyzk Large aggregate storage"
+  },
+  {
+   "ref": "rail_station_rumble_loading_v2",
+   "x": 17454.3,
+   "y": 12931.5,
+   "rot": 47.8,
+   "height": 85.8,
+   "place": "Luhasyzk",
+   "name": "Luhasyzk Train aggregate loading"
   }
  ]
 }

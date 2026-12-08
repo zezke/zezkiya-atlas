@@ -44,11 +44,13 @@ test("map: districts do not overlap, stay inside the border and off the river", 
   assert.deepEqual(bad, []);
 });
 
-test("map: every mine and pumpjack stands on its deposit (traced)", () => {
-  const bad = [];
+test("map: every mine and pumpjack stands on its deposit (traced, or on a spot read in the game)", () => {
+  const bad = [], read = { iron_mine: [[fv("ingame.iron_mine_90", "x"), fv("ingame.iron_mine_90", "y")]] };
+  const covers = (r, [x, y]) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
   for (const [ref, kind] of [["coal_mine", "coal"], ["iron_mine", "iron"], ["oil_mine", "oil"]])
     for (const p of placed.filter(p => p.b.ref === ref)) {
       const c = [p.r.x + p.r.w / 2, p.r.y + p.r.h / 2];
+      if ((read[ref] || []).some(q => covers(p.r, q))) continue;
       if (Math.min(...D.map.deposits[kind].map(([x, y, r]) => Math.hypot(c[0] - x, c[1] - y) - r)) > 0) bad.push(`${p.site}: ${p.b.name}`);
     }
   assert.deepEqual(bad, []);

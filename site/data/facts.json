@@ -8320,6 +8320,44 @@
    ]
   },
   {
+   "id": "ingame.iron_mine_60",
+   "topic": "industry",
+   "subject": "iron mine",
+   "property": "efficiency at the atlas's planned position for the first heavy industry site",
+   "value": 60,
+   "unit": "%",
+   "kind": "in-game reading",
+   "source": {
+    "file": "docs/ingame/iron-mine-2026-12-08.md",
+    "section": "Readings",
+    "page": 1
+   },
+   "quote": [
+    "- An iron mine at the atlas's planned position for the first heavy industry site gives 60% efficiency."
+   ]
+  },
+  {
+   "id": "ingame.iron_mine_90",
+   "topic": "industry",
+   "subject": "iron mine",
+   "property": "position where it gives 90% efficiency (its centre on the atlas map)",
+   "value": {
+    "efficiency_pct": 90,
+    "x": 17398,
+    "y": 13131
+   },
+   "unit": "% / m",
+   "kind": "in-game reading",
+   "source": {
+    "file": "docs/ingame/iron-mine-2026-12-08.md",
+    "section": "Readings",
+    "page": 1
+   },
+   "quote": [
+    "- I built the iron mine where it gives 90% efficiency: in my save of 2026-12-08 its centre is at 17398 m east, 13131 m south on the atlas map (tools/parse_save.py, lined up on Somhasca)."
+   ]
+  },
+  {
    "id": "vehicle.distribution",
    "topic": "vehicles",
    "subject": "distribution offices",
