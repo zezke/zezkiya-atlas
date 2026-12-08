@@ -516,16 +516,16 @@ const LINE = n => ({ line: n }), CONV = (d, from, to, kind = "conveyor") => ({ l
 const CHAINS = [
   { name: "Food, meat and alcohol", end: "the shops in the microdistricts", stages: [
     { d: "farmland", refs: ["field_big", "farm_large"], to: "food processing", via: [LINE("TRUCK CROPS 1"), LINE("TRAIN CROPS 1")] },
-    { d: "food", refs: ["food_factory", "distillery"], to: "the logistics warehouses", via: [LINE("TRUCK CROPS 2"), LINE("TRUCK FOOD 1")] },
+    { d: "food", refs: ["food_factory", "distillery"], to: "the warehouse in the town supply hub", via: [LINE("TRUCK CROPS 2"), LINE("TRUCK FOOD 1")] },
     { d: "food", refs: ["animal_farm"], to: "the slaughterhouse next door", via: [LINE("TRUCK CROPS 2"), LINE("TRUCK LIVESTOCK 1")] },
-    { d: "food", refs: ["slaughterhouse"], to: "the meat storage at Somhasca", via: [LINE("TRUCK MEAT 1")] },
-    { d: "logistics", refs: ["warehouse_covered_combined", "storage_meat"], to: "the shops", via: [LINE("TRUCK SHOPS 1"), LINE("TRUCK SHOPS 3")] }] },
+    { d: "food", refs: ["slaughterhouse"], to: "the meat storage in the town supply hub", via: [LINE("TRUCK MEAT 1")] },
+    { d: "supply", refs: ["warehouse_covered_combined", "storage_meat"], to: "the shops and pubs", via: [LINE("TRUCK SHOPS 1"), LINE("TRUCK SHOPS 3")] }] },
   { name: "Clothes", end: "the shops in the microdistricts", stages: [
     { d: "light", refs: ["fabric_factory"], to: "the clothing factory next door", via: [LINE("TRUCK CROPS 3"), LINE("TRUCK CHEMICALS 2"), LINE("TRUCK FABRIC 1")] },
-    { d: "light", refs: ["clothing_factory"], to: "the logistics warehouses, then the shops", via: [LINE("TRUCK CLOTHES 1"), LINE("TRUCK SHOPS 1")] }] },
+    { d: "light", refs: ["clothing_factory"], to: "the town supply hub, then the shops", via: [LINE("TRUCK CLOTHES 1"), LINE("TRUCK SHOPS 1")] }] },
   { name: "Electronics", end: "the shops and the car plant", stages: [
     { d: "light", refs: ["eletronic_components_factory"], to: "the electronics assembly hall", via: [LINE("TRUCK PLASTICS 1"), LINE("TRUCK CHEMICALS 2"), LINE("TRUCK STEEL 1"), LINE("TRUCK PARTS 1")] },
-    { d: "light", refs: ["eletronic_factory"], to: "the logistics warehouses, then the shops", via: [LINE("TRUCK MCOMP 1"), LINE("TRUCK ELECTRONICS 1"), LINE("TRUCK SHOPS 2")] }] },
+    { d: "light", refs: ["eletronic_factory"], to: "the town supply hub, then the shops", via: [LINE("TRUCK MCOMP 1"), LINE("TRUCK ELECTRONICS 1"), LINE("TRUCK SHOPS 2")] }] },
   { name: "Iron and steel", end: "Somhasca customs (export)", stages: [
     { d: "heavy", refs: ["iron_mine", "storage_rumble_big"], to: "the processing plants", via: [CONV("heavy", "iron_mine", "storage_rumble_big|ore storage", "direct"), CONV("heavy", "storage_rumble_big|ore storage", "iron_processing")] },
     { d: "heavy", refs: ["iron_processing"], to: "the steel mills and Somhasca", via: [CONV("heavy", "iron_processing", "steel_mill_v2"), CONV("heavy", "iron_processing", "storage_rumble_big|iron storage"), CONV("heavy", "storage_rumble_big|iron storage", "rail_station_rumble_loading_v2"), LINE("TRAIN IRON 1")] },
