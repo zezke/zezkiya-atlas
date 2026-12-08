@@ -700,7 +700,7 @@ export function wrapText(text, maxW, maxH, fs) {
  *  box or label: the full name when zoomed in (upp <= 0.5), otherwise the code (further out: with `lead`, the point its leader line goes to). A box with no room gets none at this zoom. */
 export function placeLabels(items, view, upp, reserved = []) {
   const [vx, vy, vw, vh] = view, out = [], taken = [...reserved], rest = [], pad = 2 * upp;
-  const clear = (l, w, h) => !reserved.some(o => boxesHit({ x: l.x - w / 2, y: l.y - h / 2, w, h }, o));
+  const clear = (l, w, h) => !taken.some(o => boxesHit({ x: l.x - w / 2, y: l.y - h / 2, w, h }, o));      // labels already placed too: built buildings lie over planned ones
   const put = (l, w, h) => { out.push(l); taken.push({ x: l.x - w / 2, y: l.y - h / 2, w, h }); };
   const size = (lines, fs) => [Math.max(...lines.map(t => t.length)) * fs * LABEL_CHAR, lines.length * fs * LABEL_LINE];
   const seen = items.map((b, i) => {
