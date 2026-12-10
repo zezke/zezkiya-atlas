@@ -328,12 +328,12 @@ function sizedList(population, districts, p) {
       groups = groups.map(g => g.ref === "water_well_big" ? { ...g, count: Math.ceil(water / p.wellOutput), rule: "wells" }
         : g.ref === "water_treatment_big" ? { ...g, count: Math.ceil(housed / p.wtpBigPop), rule: "wtp" } : g);
     } else if (d.id === "sewage") {
+      // big plants only when the layout has no small one (decision 52: two big plants); a small one would be torn down again
+      // as the town grows, and the plan never loses a building
+      const hasSmall = groups.some(g => g.ref === "sewage_treatment_small");
       const big = Math.floor(housed / p.stpBigPop), rest = housed - big * p.stpBigPop;
-      let small = rest > 0 ? Math.ceil(rest / p.stpSmallPop) : 0, bigN = big;
+      let small = hasSmall && rest > 0 ? Math.ceil(rest / p.stpSmallPop) : 0, bigN = hasSmall ? big : Math.ceil(housed / p.stpBigPop);
       if (small > 1) { bigN += 1; small = 0; }
-      // the 50k plan may have no small plant; add it when a smaller town needs one (p.stpSmall: name and staff from the game files)
-      if (small > 0 && !groups.some(g => g.ref === "sewage_treatment_small") && p.stpSmall)
-        groups = [...groups, { ref: "sewage_treatment_small", name: p.stpSmall.name, role: "treatment", count: 0, staff: p.stpSmall.staff, capacity: 0, residents: 0, unknown: false }];
       groups = groups.map(g => g.ref === "sewage_treatment_big" ? { ...g, count: bigN, rule: "stp" }
         : g.ref === "sewage_treatment_small" ? { ...g, count: small, rule: "stp" } : g);
     } else {

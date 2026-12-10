@@ -13,7 +13,6 @@ export function planParams(F, B) {
     wellOutput: B.buildings.find(b => b.id === "water_well_big").tags["$PRODUCTION"][0][1],
     wtpBigPop: servedAt(v("water.wtp_big_pop"), guide, ours), stpBigPop: servedAt(v("water.stp_big_pop"), guide, ours), stpSmallPop: servedAt(v("water.stp_small_pop"), guide, ours),
     waterPer100: ours * 100,   // decision 52: wrcc.water
-    stpSmall: (b => ({ name: b.name, staff: b.tags["$WORKERS_NEEDED"][0][0] }))(B.buildings.find(b => b.id === "sewage_treatment_small")),
     popPerWorker: v("pop.ratio", "population") / v("pop.ratio", "workers"), workersPerJob: v("evid.workers_x3", "factor"), maxUnemployment: Math.max(...band), minUnemployment: Math.min(...band),
     separationPeople: v("sirius.separation_region", "thousand_people")[0] * 1000,
   };

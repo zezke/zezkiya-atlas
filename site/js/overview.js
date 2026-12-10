@@ -4,6 +4,7 @@ import { zoomable, detail, labels, labelText, hud, hudBoxes, NEW_COLOUR, signalM
 import { lineMaker, isStation, RAIL_STATIONS } from "./lines.js";
 import { planModel } from "./plan.js";
 import { researchModel } from "./research.js";
+import { stepModel } from "./step.js";
 import { scalePlan, neededBuildings, powerLoad, mwhPerDay, textBox, dropOverlaps, boxesHit, perWorkersPerDay, stepDiff, neededEdges, pipeSwitches, findSite, findText, foodChain, buildingYield, fieldYield, pickYield, polylineLength } from "./calc.js";
 
 const [D, F, B, V, RS] = await Promise.all([load("data/districts.json"), load("data/facts.json"), load("data/buildings.json"), load("data/vehicles.json"), load("data/research.json")]);
@@ -47,15 +48,9 @@ const LAYERS = [   // w and off in screen pixels
 const shown = new Set(["road", "droad", "power", "water", "sewage", "bus", "rail", "passenger", "path", "signal"]);
 const VIEW = { hide: false, fresh: true, dims: true, terrain: !!TERRAIN }; // hide what is not needed; outline what this microdistrict adds; district borders and sizes
 const nodeDistrict = new Map(D.nodes.map(n => [n.id, n]));
-function activeIds(s) {
-  const act = new Set(["somhasca", "west_crossing"]);
-  for (const d of D.districts) {
-    const sd = s.districts.find(x => x.id === d.id);
-    d.instances.forEach((inst, i) => { if (i < sd.drawn) act.add(inst.id); });
-  }
-  return act;
-}
+const activeIds = s => SM.activeIds(s);
 const LM = lineMaker({ D, F, V, B });
+const SM = stepModel({ D, F, B, V });
 /** A passenger stop's load (LM.stopLoad), with a chip when more workers use it a shift than it holds at once. */
 const loadShort = x => `${x.workers ? `${fmt(x.workers, 0)} workers a shift` : "no workers in the plan"}, holds ${x.holds}${x.alt ? ` (wiki: ${x.alt})` : ""}${x.workers > x.holds ? " (more than it holds)" : ""}`;
 /** Map mark for a stop used by more workers a shift than it holds: a circled "!" at its top-right corner (a shape, not a colour). */
@@ -81,12 +76,7 @@ function linesOf(s) {
   if (busCache?.s === s) return busCache;
   return busCache = linesFor(s);
 }
-function linesFor(s) {
-  const { jobsAt, needAt } = LM.busInputs(s, P);
-  const count = ref => s.districts.reduce((n, d) => n + d.copies * d.groups.filter(g => g.ref === ref).reduce((a, g) => a + g.count, 0), 0);
-  const bus = s.microdistricts ? LM.busSeries(s.microdistricts, k => scalePlan(k * MD_RES, D.districts, params()), P, JSON.stringify(params())) : [];
-  return { s, bus, ptrain: LM.passengerLines(jobsAt, activeIds(s)), truck: LM.truckLines(count, { workers: s.workers, mds: MD.instances.map(i => i.id).filter(id => activeIds(s).has(id)) }), train: LM.trainLines(count, activeIds(s)), needAt };
-}
+const linesFor = s => SM.linesFor(s);
 // ---- railway junctions (tools/design_districts.py finds them where the drawn tracks meet; signals from the Ultimate Train Guide)
 const SIGNALS = {
   junction: { label: "junction", text: "chain signal on every track into it, normal signal on every track out of it", facts: ["rail.chain_junction", "rail.chain_next_normal"] },
@@ -421,6 +411,7 @@ $("#yields").addEventListener("change", e => {
 });
 $("#yields").addEventListener("click", e => { if (e.target.id === "yreset") { corrected = {}; saveYields(); } });
 function saveYields() {
+  SM.setYields(corrected);
   try { localStorage.setItem(YKEY, JSON.stringify(corrected)); } catch { /* not kept */ }
   update();
 }
@@ -449,7 +440,7 @@ function counts(s) {
 
 $("#rules").innerHTML = `<ul>
   <li>The slider moves one microdistrict at a time: population = microdistricts × ${fmt(MD_RES, 0)} residents ${factLink("check.residents_tag", "(residents per block)")}. Your goal of ${fmt(GOAL, 0)} needs ${nMdFor(GOAL)}; Soviet Society (${fmt(v("ach.soviet_society", "pop"), 0)}) needs ${nMdFor(v("ach.soviet_society", "pop"))}.</li>
-  <li>Water per day = residents × 0.015 m³ ${factLink("wrcc.water", "(decision 52)")}; water wells = water per day ÷ ${wellOutput} m³ per big well (or your corrected yield). The Water Management guide's citizens per treatment plant assume 0.01 m³ per citizen ${factLink("water.per_100_citizens")}, so each is × 0.01 ÷ 0.015: water treatment = population ÷ ${fmt(P.wtpBigPop)} (30,000 in the guide) ${factLink("water.wtp_big_pop")}; sewage = big plants (${fmt(P.stpBigPop)}, 44,000 in the guide) plus a small one (${fmt(P.stpSmallPop)}, 16,500) ${factLink("water.stp_big_pop")}.</li>
+  <li>Water per day = residents × 0.015 m³ ${factLink("wrcc.water", "(decision 52)")}; water wells = water per day ÷ ${wellOutput} m³ per big well (or your corrected yield). The Water Management guide's citizens per treatment plant assume 0.01 m³ per citizen ${factLink("water.per_100_citizens")}, so each is × 0.01 ÷ 0.015: water treatment = population ÷ ${fmt(P.wtpBigPop)} (30,000 in the guide) ${factLink("water.wtp_big_pop")}; sewage = population ÷ ${fmt(P.stpBigPop)} big plants (44,000 in the guide) ${factLink("water.stp_big_pop")}, rounded up; the sewage site has room for two big plants and none small (decision 52), and a small one would be torn down again as the town grows.</li>
   <li>Industry and waste buildings = their count in the 50,000 plan × population ÷ ${fmt(D.summary.residents)}, rounded up, as far as there are workers: the plan is worked out in steps of 1,000 citizens up to the slider and never loses a building; each town adds jobs, in order, as long as unemployment stays at ${P.minUnemployment} % or more, and skips ahead in the order only when it would be above ${P.maxUnemployment} % ${factLink("evid.unemployment_band")}.
     Main town (food first and building materials last are my choices; universities right after food, decisions 25 and 31): food, Party headquarters, technical university, medical university, secret police, waste, clothes, wood and chemicals, recycling, refinery, plastics, electronics, vehicles, airport, car dealer, building materials. East town: steel lines one building at a time, in chain order: iron mines with the plants that process all their ore (decision 26), coal mines and processing, power, steel mills, then the components factory; a building that does not fit waits for the next microdistrict ${factLink("evid.expand_with_industry")}.</li>
   <li>Food-chain factories = city need ÷ <a href="#yields">yield</a>; chemical plants, woodcutting posts and pumpjacks = what the plants use ÷ yield; fields = both ÷ yield; rounded up.</li>
@@ -466,23 +457,8 @@ function step(s, prev, n) {
       <td class="num">${d.sites > 0 ? `+${d.sites}` : ""}</td>
       <td>${d.groups.map(g => `${g.add > 0 ? "+" : ""}${g.add} × ${esc(g.name)}${g.add > 0 && needsResearch(g.ref).length ? ` <span class="chip warn" title="needs research before it works">research: ${esc(needsResearch(g.ref).map(rName).join(", "))}</span>` : ""}`).join(", ") || "—"}</td></tr>`).join("");
   // every line, by name: new, changed (stops or vehicles) and deleted, with what to build or buy (bus lines are kept from step to step)
-  const all = x => { if (!x) return new Map(); const L = linesFor(x); return new Map([...L.bus, ...L.ptrain, ...L.train, ...L.truck].map(l => [l.name, l])); };
-  const A = all(s), Bm = all(prev), KIND = { bus: "bus", ptrain: "passenger train", train: "freight train", truck: "truck" };
-  const stopsOf = l => l.kind === "bus" ? [...l.mds.map(m => `${m} (${l.stopAt[m]})`), ...l.works] : l.kind === "ptrain" ? [...l.stations, ...l.to] : [l.from, l.to];
-  const listDiff = (now, was) => [...now.filter(x => !was.includes(x)).map(x => `+${x}`), ...was.filter(x => !now.includes(x)).map(x => `−${x}`)];
-  const acts = [];
-  for (const [name, l] of A) {
-    const o = Bm.get(name), spec = LM.spec(l);
-    if (!o) { acts.push({ k: l.kind, act: "New", name, what: `${esc(LM.route(l))}`, spec: esc(spec) }); continue; }
-    const ds = listDiff(stopsOf(l), stopsOf(o)), was = LM.spec(o);
-    if (ds.length || was !== spec) acts.push({ k: l.kind, act: "Change", name, what: ds.length ? `stops ${esc(ds.join(", "))}` : "same stops", spec: was !== spec ? `${esc(was)} → <strong>${esc(spec)}</strong>` : esc(spec) });
-  }
-  for (const [name, o] of Bm) if (!A.has(name)) {
-    const to = o.kind === "bus" ? [...A.values()].filter(l => l.kind === "bus" && l.works.some(w => o.works.includes(w)) && l.mds.some(m => o.mds.includes(m))).map(l => l.name) : [];
-    acts.push({ k: o.kind, act: "Delete", name, what: to.length ? `its riders move to ${esc(to.join(", "))}` : "no longer needed", spec: `free ${esc(LM.spec(o))}` });
-  }
-  const ORDER = { Delete: 0, Change: 1, New: 2 }, KORDER = { bus: 0, ptrain: 1, train: 2, truck: 3 };
-  acts.sort((x, y) => KORDER[x.k] - KORDER[y.k] || ORDER[x.act] - ORDER[y.act] || x.name.localeCompare(y.name));
+  const KIND = { bus: "bus", ptrain: "passenger train", train: "freight train", truck: "truck" };
+  const acts = SM.lineActions(s, prev).map(x => ({ k: x.kind, act: x.act, name: x.name, what: esc(x.what), spec: x.was ? `${esc(x.was)} → <strong>${esc(x.spec)}</strong>` : esc(x.spec) }));
   const lines = acts.length ? `<div class="table-wrap"><table class="data"><thead><tr><th>Do</th><th>Line</th><th>Stops</th><th>Vehicles</th></tr></thead><tbody>${acts.map(x =>
     `<tr><td><span class="chip${x.act === "Delete" ? " warn" : ""}">${x.act}</span></td><td><strong>${esc(x.name)}</strong><span class="sub">${KIND[x.k]}</span></td><td>${x.what}</td><td>${x.spec}</td></tr>`).join("")}</tbody></table></div>` : "";
   const d = (k, f = 0) => prev ? `${s[k] - prev[k] >= 0 ? "+" : ""}${fmt(s[k] - prev[k], f)}` : fmt(s[k], f);

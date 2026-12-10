@@ -62,6 +62,17 @@ const OURS = fact("wrcc.water").value, GUIDE = fact("water.per_100_citizens").va
 const P = { wellOutput: 215, wtpBigPop: servedAt(fact("water.wtp_big_pop").value, GUIDE, OURS), stpBigPop: servedAt(fact("water.stp_big_pop").value, GUIDE, OURS),
   stpSmallPop: servedAt(fact("water.stp_small_pop").value, GUIDE, OURS), waterPer100: OURS * 100,
   popPerWorker: fact("pop.ratio").value.population / fact("pop.ratio").value.workers, workersPerJob: fact("evid.workers_x3").value.factor };
+test("every microdistrict count gives whole numbers: sites in use, jobs, unemployment", () => {
+  const md = districts.find(d => d.id === "microdistrict"), res = md.buildings.reduce((t, b) => t + (b.residents || 0), 0);
+  for (let n = 1; n <= md.instances.length; n++) {
+    const s = scalePlan(n * res, districts, P);
+    assert.ok(Number.isFinite(s.jobs) && Number.isFinite(s.unemploymentPct), `jobs at ${n} microdistricts: ${s.jobs}`);
+    for (const d of s.districts) assert.ok(Number.isInteger(d.drawn), `${d.id} sites at ${n}: ${d.drawn}`);
+  }
+  const sw = scalePlan(res, districts, P).districts.find(d => d.id === "sewage");
+  assert.deepEqual([sw.groups.find(g => g.ref === "sewage_treatment_big").count, sw.groups.find(g => g.ref === "sewage_treatment_small")], [1, undefined]);
+  assert.equal(sw.drawn, 1);
+});
 test("scalePlan at the plan population reproduces districts.json", () => {
   const D = JSON.parse(readFileSync(new URL("../site/data/districts.json", import.meta.url)));
   const s = scalePlan(50000, districts, P);
@@ -78,9 +89,8 @@ test("scalePlan: water, wells and treatment for 50,000", () => {
   const sw = s.districts.find(d => d.id === "sewage").groups;
   assert.equal(sw.find(g => g.ref === "sewage_treatment_big").count, 2);   // 52,030: 1 × 29,333 + 22,697 left = 3 small, so a second big one
   assert.equal(sw.find(g => g.ref === "sewage_treatment_small"), undefined);
-  const s2 = scalePlan(35000, districts, { ...P, stpSmall: { name: "Sewage treatment (small)", staff: 10 } });
-  const sw2 = s2.districts.find(d => d.id === "sewage").groups;   // 37,840 housed: 1 big (29,333) + 1 small (11,000)
-  assert.deepEqual([sw2.find(g => g.ref === "sewage_treatment_big").count, sw2.find(g => g.ref === "sewage_treatment_small").count], [1, 1]);
+  const sw2 = scalePlan(35000, districts, P).districts.find(d => d.id === "sewage").groups;   // 37,840 housed: no small plant on the layout, so 2 big
+  assert.deepEqual([sw2.find(g => g.ref === "sewage_treatment_big").count, sw2.find(g => g.ref === "sewage_treatment_small")], [2, undefined]);
 });
 test("scalePlan: zero population builds nothing; small towns get one microdistrict", () => {
   const z = scalePlan(0, districts, P);
