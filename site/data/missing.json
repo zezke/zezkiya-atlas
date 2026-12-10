@@ -485,7 +485,7 @@
    "rank": 52,
    "id": "waste.composition",
    "item": "How much construction waste and aluminium scrap the city's garbage holds",
-   "detail": "Population needs gives metal, plastic, biological and mixed waste per 1,000 workers, and the general separation's extraction rates are known, but not how much construction waste and aluminium the mixed waste holds. So the gravel recycling plant's output and how often aluminium scrap must go to Somhasca are not counted.",
+   "detail": "Population needs gives metal, plastic, biological and mixed waste per 1,000 workers, and the general separation's extraction rates are known, but not how much construction waste and aluminium the mixed waste holds. So the gravel recycling plant's output and how often aluminium scrap must go to Somhasca are not counted. Partly answered (Waste tutorial, 2026-12-09): aluminium scrap comes from no factory process, only from hazardous waste imports and scrapped aircraft, so the city's garbage should hold none; construction waste comes from mines and gravel processing, not from homes (facts sirius.aluminium_source, sirius.conwaste_sources). Amounts are still not in docs/.",
    "blocks": [
     "gravel from recycling",
     "aluminium scrap exports"

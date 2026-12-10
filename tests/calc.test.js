@@ -56,10 +56,11 @@ test("plastic from separation: 1,000 workers x 12 kg x 60% = 7.2 kg/day", () => 
   assert.equal(daysToTarget(1000, 0.25), 4000);
   assert.equal(daysToTarget(1000, 0), null);
 });
-import { scalePlan, groupBuildings, perWorkersPerDay } from "../site/js/calc.js";
+import { scalePlan, groupBuildings, perWorkersPerDay, servedAt } from "../site/js/calc.js";
 const districts = JSON.parse(readFileSync(new URL("../site/data/districts.json", import.meta.url))).districts;
-const P = { wellOutput: 215, wtpBigPop: fact("water.wtp_big_pop").value, stpBigPop: fact("water.stp_big_pop").value,
-  stpSmallPop: fact("water.stp_small_pop").value, waterPer100: fact("water.per_100_citizens").value.m3_per_day,
+const OURS = fact("wrcc.water").value, GUIDE = fact("water.per_100_citizens").value.m3_per_day / fact("water.per_100_citizens").value.citizens;
+const P = { wellOutput: 215, wtpBigPop: servedAt(fact("water.wtp_big_pop").value, GUIDE, OURS), stpBigPop: servedAt(fact("water.stp_big_pop").value, GUIDE, OURS),
+  stpSmallPop: servedAt(fact("water.stp_small_pop").value, GUIDE, OURS), waterPer100: OURS * 100,
   popPerWorker: fact("pop.ratio").value.population / fact("pop.ratio").value.workers, workersPerJob: fact("evid.workers_x3").value.factor };
 test("scalePlan at the plan population reproduces districts.json", () => {
   const D = JSON.parse(readFileSync(new URL("../site/data/districts.json", import.meta.url)));
@@ -72,11 +73,14 @@ test("scalePlan at the plan population reproduces districts.json", () => {
 test("scalePlan: water, wells and treatment for 50,000", () => {
   const s = scalePlan(50000, districts, P);
   const w = s.districts.find(d => d.id === "water").groups;
-  assert.equal(w.find(g => g.ref === "water_well_big").count, Math.ceil(s.housed / 100 / 215));
-  assert.equal(w.find(g => g.ref === "water_treatment_big").count, 2);
+  assert.equal(w.find(g => g.ref === "water_well_big").count, Math.ceil(s.housed * 0.015 / 215));
+  assert.equal(w.find(g => g.ref === "water_treatment_big").count, 3);   // 52,030 ÷ 20,000
   const sw = s.districts.find(d => d.id === "sewage").groups;
-  assert.equal(sw.find(g => g.ref === "sewage_treatment_big").count, 1);
-  assert.equal(sw.find(g => g.ref === "sewage_treatment_small").count, 1);
+  assert.equal(sw.find(g => g.ref === "sewage_treatment_big").count, 2);   // 52,030: 1 × 29,333 + 22,697 left = 3 small, so a second big one
+  assert.equal(sw.find(g => g.ref === "sewage_treatment_small"), undefined);
+  const s2 = scalePlan(35000, districts, { ...P, stpSmall: { name: "Sewage treatment (small)", staff: 10 } });
+  const sw2 = s2.districts.find(d => d.id === "sewage").groups;   // 37,840 housed: 1 big (29,333) + 1 small (11,000)
+  assert.deepEqual([sw2.find(g => g.ref === "sewage_treatment_big").count, sw2.find(g => g.ref === "sewage_treatment_small").count], [1, 1]);
 });
 test("scalePlan: zero population builds nothing; small towns get one microdistrict", () => {
   const z = scalePlan(0, districts, P);
@@ -133,9 +137,10 @@ test("scalePlan: yields give the drawn plan's counts; corrected yields cascade c
   const base = run({ chem: 0.81, oil: 7 });
   assert.deepEqual(base, drawn);
   const half = run({ chem: 0.405, oil: 3.5 });
-  assert.equal(half[0], Math.ceil(6.56 / 0.405));      // chemicals used at full staff: 6.56 t/day
-  // 17 chemical plants take the workers the sawmill (built last) would need: wood is only for chemicals, 17 x 0.84 t -> 1 post
-  assert.equal(half[1], Math.ceil(17 * amount("chemical_plant", "$CONSUMPTION", "wood") / 62.5));
+  assert.equal(half[0], Math.ceil(7.31 / 0.405));      // chemicals used at full staff: 7.31 t/day (decision 52: 3 water treatment, 2 big sewage plants)
+  // 19 chemical plants; with the extra water and sewage staff (decision 52) the workers left no longer fit the sawmill
+  // (building materials come last in the growth order), so the posts feed only the chemical plants: 19 x 0.84 t -> 1 post
+  assert.equal(half[1], Math.ceil(19 * amount("chemical_plant", "$CONSUMPTION", "wood") / 62.5));
   assert.ok(half[2] > 2 * base[2] && half[3] > base[3]);
 });
 test("polylineLength and lineVehicles (N = 3600 D / (S i))", () => {
@@ -397,4 +402,30 @@ test("pipeSwitches: one switch turns one pipe into three", async () => {
   assert.equal(sw.get("centre"), 1);     // main on + 2 substations: 3 pipes
   assert.equal(sw.get("md1"), 3);        // 2 mains on + 4 substations: 6 pipes -> ceil(5 / 2)
   assert.equal(sw.get("md2"), 2);        // 4 substations
+});
+
+import { separationsNeeded, recyclingWorkers } from "../site/js/calc.js";
+test("separationsNeeded: one general separation per 30,000 people (sirius.separation_region, lower end)", () => {
+  const per = fact("sirius.separation_region").value.thousand_people[0] * 1000;
+  assert.equal(separationsNeeded(0, per), 0);
+  assert.equal(separationsNeeded(30000, per), 1);
+  assert.equal(separationsNeeded(30001, per), 2);
+  assert.equal(separationsNeeded(52030, per), 2);
+});
+test("recyclingWorkers: the plan's plastic and steel recycling staff match the formula at the slider's maximum", () => {
+  const D = JSON.parse(readFileSync(new URL("../site/data/districts.json", import.meta.url)));
+  const B = JSON.parse(readFileSync(new URL("../site/data/buildings.json", import.meta.url)));
+  const workers = Math.max(...fact("my.slider.range").value) / (fact("pop.ratio").value.population / fact("pop.ratio").value.workers);
+  const waste = D.districts.find(d => d.id === "waste");
+  for (const [ref, fid, key, res] of [["waste_plasticrecycling", "pop.waste.plastic", "plastic", "waste_plastic"], ["waste_steelrecycling", "pop.waste.metal", "metal", "waste_steel"]]) {
+    const per = (B.buildings || Object.values(B)).find(b => b.id === ref).tags["$CONSUMPTION"].find(a => a[0] === res)[1];
+    const want = recyclingWorkers(workers, fact(fid).value, fact("waste.separation_general_pct").value[key], per);
+    assert.equal(waste.buildings.find(b => b.ref === ref).staff, want);
+  }
+  assert.equal(recyclingWorkers(1e6, 12, 60, 0.5), 15);   // 1e6/1000 x 12 kg x 60% = 7.2 t / 0.5 t = 14.4 -> 15
+});
+test("servedAt: the guide's citizens per treatment plant at our water use (decision 52)", () => {
+  assert.equal(servedAt(30000, 0.01, 0.015), 20000);
+  assert.equal(Math.round(servedAt(44000, 0.01, 0.015)), 29333);
+  assert.equal(servedAt(30000, 0.01, 0), 0);
 });

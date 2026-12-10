@@ -5,6 +5,7 @@ node_modules/
 # Third-party sources: not redistributed (see docs/SOURCES.md)
 docs/*.pdf
 docs/*.xlsx
+docs/*.html
 docs/game-files/
 # In-game screenshots: not committed
 docs/ingame/*.png

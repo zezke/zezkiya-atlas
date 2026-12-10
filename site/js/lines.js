@@ -1,5 +1,5 @@
 // Bus and train lines, and which of them call at each station (maths in calc.js).
-import { fieldYield, roadGraph, busPlan, nameLines, pickBus, lineVehicles, rideSeconds, polylineLength, trainNeeds, cargoVehicles, passengerTrain, trainRoute, chainLength, availableIn, onSaleAtStart, neededBuildings, EAST_DISTRICTS } from "./calc.js";
+import { servedAt, fieldYield, roadGraph, busPlan, nameLines, pickBus, lineVehicles, rideSeconds, polylineLength, trainNeeds, cargoVehicles, passengerTrain, trainRoute, chainLength, availableIn, onSaleAtStart, neededBuildings, EAST_DISTRICTS } from "./calc.js";
 
 export const RAIL_STATIONS = { rail_station_rumble_loading_v2: "loads", rail_station_rumble_unloading_v2: "unloads", steel_mill_v2: "loads", rail_pumping_station: "loads", spaceforvehicles_big: "loads", rail_station_cargo2: "", "cwc/rail_station_passenger_big": "", warehouse_covered_combined: "" };
 export const isStation = ref => ref === "busstop" || ref === "chemical_plant" || ref === "farm_large" || ref === "food_factory" || ref === "fabric_factory" || ref === "cwc/BusStationLarge" || ref === "bus_endstation_big" || ref in RAIL_STATIONS;
@@ -8,10 +8,14 @@ export const isStation = ref => ref === "busstop" || ref === "chemical_plant" ||
 export function planParams(F, B) {
   const fact = new Map(F.facts.map(f => [f.id, f])), v = (id, k) => (k ? fact.get(id).value[k] : fact.get(id).value);
   const band = Object.values(v("evid.unemployment_band")).filter(x => typeof x === "number");
+  const ours = v("wrcc.water"), guide = v("water.per_100_citizens", "m3_per_day") / v("water.per_100_citizens", "citizens");
   return {
-    wellOutput: B.buildings.find(b => b.id === "water_well_big").tags["$PRODUCTION"][0][1], wtpBigPop: v("water.wtp_big_pop"), stpBigPop: v("water.stp_big_pop"), stpSmallPop: v("water.stp_small_pop"),
-    waterPer100: v("water.per_100_citizens", "m3_per_day") / v("water.per_100_citizens", "citizens") * 100,
+    wellOutput: B.buildings.find(b => b.id === "water_well_big").tags["$PRODUCTION"][0][1],
+    wtpBigPop: servedAt(v("water.wtp_big_pop"), guide, ours), stpBigPop: servedAt(v("water.stp_big_pop"), guide, ours), stpSmallPop: servedAt(v("water.stp_small_pop"), guide, ours),
+    waterPer100: ours * 100,   // decision 52: wrcc.water
+    stpSmall: (b => ({ name: b.name, staff: b.tags["$WORKERS_NEEDED"][0][0] }))(B.buildings.find(b => b.id === "sewage_treatment_small")),
     popPerWorker: v("pop.ratio", "population") / v("pop.ratio", "workers"), workersPerJob: v("evid.workers_x3", "factor"), maxUnemployment: Math.max(...band), minUnemployment: Math.min(...band),
+    separationPeople: v("sirius.separation_region", "thousand_people")[0] * 1000,
   };
 }
 

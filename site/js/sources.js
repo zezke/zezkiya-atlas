@@ -16,7 +16,7 @@ $("#content").innerHTML = `
   <div class="table-wrap"><table class="data"><thead><tr><th>Conflict</th><th>Facts</th><th>Status</th><th>Decision</th></tr></thead><tbody>
   ${F.conflicts.map(c => `<tr id="c-${esc(c.id)}"><td>${esc(c.question)}${c.note ? `<span class="sub">${esc(c.note)}</span>` : ""}</td>
     <td>${c.facts.map(f => `<a href="#f-${esc(f)}">${esc(f)}</a>`).join("<br>")}</td><td>${esc(c.status)}${c.superseded_by ? `<span class="sub">superseded by ${esc(c.superseded_by)}</span>` : ""}</td>
-    <td>${c.use ? `use <strong>${esc(c.use)}</strong>` : ""}${c.decided_in ? `<span class="sub">${esc(c.decided_in.file)}, row ${esc(c.decided_in.row)}</span>` : ""}</td></tr>`).join("")}
+    <td>${c.use ? `use <strong>${esc(c.use)}</strong>` : ""}${c.decided_in ? `<span class="sub">${esc(c.decided_in.file)}, ${c.decided_in.row != null ? `row ${esc(c.decided_in.row)}` : esc(c.decided_in.section)}</span>` : ""}</td></tr>`).join("")}
   </tbody></table></div>
   <h2>Facts</h2>
   <div class="controls"><input type="search" id="q" placeholder="Search facts…" aria-label="Search facts"><span class="count" id="n"></span></div>

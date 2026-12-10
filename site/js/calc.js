@@ -70,6 +70,26 @@ export function plasticFromSeparationPerDay(workers, kgPer1000Workers, recovered
   return (workers / 1000) * kgPer1000Workers * (recoveredPct / 100) / 1000;
 }
 
+/** General separation plants for a population: one per `peoplePerPlant` people, rounded up.
+ *  Fact: sirius.separation_region (one plant for 30-35 thousand people; the lower end is used). */
+export function separationsNeeded(population, peoplePerPlant) {
+  return population > 0 ? Math.ceil(population / peoplePerPlant - 1e-9) : 0;
+}
+
+/** Workers a recycling plant needs for the city's garbage, at least 1:
+ *  (workers/1000 x kg per 1,000 workers x share recovered by separation / 1000) / t one worker processes a day.
+ *  Facts: pop.waste.plastic or pop.waste.metal, waste.separation_general_pct; game file $CONSUMPTION per worker;
+ *  sirius.recycling_staff (often 1 worker is enough). Factory scrap is not counted (not in docs/). */
+export function recyclingWorkers(workers, kgPer1000Workers, recoveredPct, tPerWorker) {
+  return Math.max(1, Math.ceil(plasticFromSeparationPerDay(workers, kgPer1000Workers, recoveredPct) / tPerWorker - 1e-9));
+}
+
+/** Citizens a treatment plant serves at our water use. The guide's figure assumes its own use per citizen:
+ *  served = guide citizens × guide m³ per citizen ÷ our m³ per citizen (decision 52). */
+export function servedAt(guideCitizens, guideM3PerCitizen, m3PerCitizen) {
+  return m3PerCitizen > 0 ? guideCitizens * guideM3PerCitizen / m3PerCitizen : 0;
+}
+
 /** Days to reach a target amount at a constant daily rate. */
 export function daysToTarget(target, perDay) {
   return perDay > 0 ? Math.ceil(target / perDay) : null;
@@ -78,9 +98,9 @@ export function daysToTarget(target, perDay) {
 // ---------------------------------------------------------------- scaling the plan to a population
 // Rules (all shown on the overview page):
 //   microdistricts   = ceil(population / residents per microdistrict)
-//   wells            = ceil(water per day / output of one big well)      (decision 1, decision 13)
-//   water treatment  = ceil(population / citizens one big plant serves)   (water.wtp_big_pop)
-//   sewage treatment = big plants for whole 44,000s, small ones for the rest (water.stp_*_pop)
+//   wells            = ceil(water per day / output of one big well)      (decision 52, decision 13)
+//   water treatment  = ceil(population / citizens one big plant serves)   (water.wtp_big_pop, rescaled: servedAt)
+//   sewage treatment = big plants for whole multiples, small ones for the rest (water.stp_*_pop, rescaled: servedAt)
 //   other districts  = each building: ceil(count in the 50k plan x population / plan population)
 //   yield-sized      = food chain, chemical plants, woodcutting posts, pumpjacks, fields: ceil((city need + plant use) / yield)
 //   one-off districts (centre, customs, export point, airport, transfer) = 1 copy
@@ -311,10 +331,15 @@ function sizedList(population, districts, p) {
       const big = Math.floor(housed / p.stpBigPop), rest = housed - big * p.stpBigPop;
       let small = rest > 0 ? Math.ceil(rest / p.stpSmallPop) : 0, bigN = big;
       if (small > 1) { bigN += 1; small = 0; }
+      // the 50k plan may have no small plant; add it when a smaller town needs one (p.stpSmall: name and staff from the game files)
+      if (small > 0 && !groups.some(g => g.ref === "sewage_treatment_small") && p.stpSmall)
+        groups = [...groups, { ref: "sewage_treatment_small", name: p.stpSmall.name, role: "treatment", count: 0, staff: p.stpSmall.staff, capacity: 0, residents: 0, unknown: false }];
       groups = groups.map(g => g.ref === "sewage_treatment_big" ? { ...g, count: bigN, rule: "stp" }
         : g.ref === "sewage_treatment_small" ? { ...g, count: small, rule: "stp" } : g);
     } else {
-      groups = groups.map(g => ({ ...g, count: population > 0 ? Math.ceil(g.count * factor) : 0, rule: "proportional" }));
+      groups = groups.map(g => d.id === "waste" && g.ref === "waste_generalseparation" && p.separationPeople
+        ? { ...g, count: separationsNeeded(population, p.separationPeople), rule: "separation" }
+        : { ...g, count: population > 0 ? Math.ceil(g.count * factor) : 0, rule: "proportional" });
     }
     if (population <= 0) copies = 0;
     list.push({ id: d.id, name: d.name, copies, groups });
@@ -325,7 +350,7 @@ function sizedList(population, districts, p) {
   return { caps: sizeByYield(list, workersHoused, p), towns, nMd, mdRes, planPop, factor, housed, water, workersHoused };
 }
 
-/** Scale the 50k plan to `population`. p = {wellOutput, wtpBigPop, stpBigPop, stpSmallPop, waterPer100, popPerWorker, workersPerJob} */
+/** Scale the 50k plan to `population`. p = {wellOutput, wtpBigPop, stpBigPop, stpSmallPop, waterPer100, popPerWorker, workersPerJob, separationPeople} */
 export function scalePlan(population, districts, p) {
   const at = sizedList(population, districts, p), { nMd, planPop, factor, housed, water, workersHoused } = at;
   const st = population > 0 ? growth(population, districts, p) : null;
@@ -349,8 +374,8 @@ export function scalePlan(population, districts, p) {
     if (d.id !== "waste") return d;
     const n = ref => d.groups.filter(g => g.ref === ref).reduce((t, g) => t + g.count, 0), src = districts.find(x => x.id === "waste").buildings;
     const one = role => src.filter(b => b.role === role).length;
-    // both are medium dumps (one group): the residual dump first in the layout, then the ash dumps
-    return { ...d, groups: d.groups.map(g => g.ref === "waste_storage_basic_big" ? { ...g, count: (n("waste_generalseparation") ? one("residual dump") : 0) + (n("incinerator_big") ? one("ash dump") : 0) } : g) };
+    // all are medium dumps (one group): the input and residual dumps first in the layout, then the ash dumps
+    return { ...d, groups: d.groups.map(g => g.ref === "waste_storage_basic_big" ? { ...g, count: (n("waste_generalseparation") ? one("input dump") + one("residual dump") : 0) + (n("incinerator_big") ? one("ash dump") : 0) } : g) };
   });
   // passenger stations follow the east town and the heavy industry: two corridors per column of microdistricts, platforms per heavy site
   const heavy = list.find(d => d.id === "heavy"), heavySites = heavy ? sitesNeeded(districts.find(d => d.id === "heavy"), heavy) : 0;

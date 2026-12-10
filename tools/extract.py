@@ -4,7 +4,7 @@ Usage: tools/.venv/bin/python tools/extract.py
 Also writes tools/out/inventory.json: file, type, pages, chars of text, image count, title/metadata.
 Pages with almost no text but images are flagged as likely image-only (need OCR / visual reading).
 """
-import json, pathlib, re, sys
+import html, json, pathlib, re, sys
 import fitz  # PyMuPDF
 import openpyxl
 
@@ -56,6 +56,17 @@ for f in sorted(DOCS.iterdir()):
                             parts.append(f"{c.coordinate}\t{c.value}\n")
         entry.update(type="xlsx", sheets=sheets, text_chars=sum(len(p) for p in parts))
         write(f.stem, "".join(parts))
+    elif f.suffix.lower() == ".html":
+        # A saved web page (a calculator). PAGE 1 = the text a visitor sees; PAGE 2 = its script,
+        # where the calculator's default coefficients are written.
+        raw = f.read_text()
+        scripts = "\n".join(re.findall(r"<script[^>]*>(.*?)</script>", raw, flags=re.S))
+        body = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", raw, flags=re.S)
+        body = re.sub(r"<input[^>]*\bvalue=\"([^\"]*)\"[^>]*>", r" \1 ", body)  # inline coefficients
+        body = re.sub(r"<[^>]+>", " ", body)
+        body = "\n".join(l.strip() for l in html.unescape(body).split("\n") if l.strip())
+        entry.update(type="html", pages=2, text_chars=len(body) + len(scripts))
+        write(f.stem, f"\n===== PAGE 1 =====\n{body}\n===== PAGE 2 =====\n{scripts}")
     else:
         entry.update(type=f.suffix.lstrip(".") or "unknown")
     inventory.append(entry)
