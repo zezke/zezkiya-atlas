@@ -1,5 +1,6 @@
-"""Read my save game (docs/game-save/*.zip) and write site/data/save.json: every building in it, with its type,
-position and rotation on the atlas map. Also writes the terrain heightmap as site/data/terrain.png (shaded relief).
+"""Read my save game (docs/game-save/*.zip). Publishes only the map: the terrain heightmap as site/data/terrain.png
+(shaded relief) and site/data/terrain.json (its placement and the place names). The buildings I have built go to
+tools/out/save.json (not published: my own progress, 2026-12-10).
 
 The save format is not documented anywhere; this is my reading of it (2026-12-07), checked against the map:
 - buildings_game.bin holds one record per building. Each starts with the building type name (the game file's name,
@@ -129,7 +130,13 @@ def main():
                     "shift": {"x": dx, "y": dy, "why": "the save's Somhasca customs house moved onto the atlas's (sites are measured from it)"},
                     "terrain": {"file": "data/terrain.png", "px": [W, H], "m_per_px": 2 * HALF / W, "raw_min": lo, "raw_max": hi}},
            "places": names, "buildings": bs}
-    (DATA / "save.json").write_text(json.dumps(out, indent=1) + "\n")
+    OUT = DATA.parent.parent / "tools" / "out"
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "save.json").write_text(json.dumps(out, indent=1) + "\n")
+    pub = {"meta": {**{k: out["meta"][k] for k in ("file", "saved", "shift", "terrain")},
+                    "how": "tools/parse_save.py: the map's terrain heightmap and place names from my save (my reading of the save format, not documented). My buildings are not published."},
+           "places": names}
+    (DATA / "terrain.json").write_text(json.dumps(pub, indent=1, ensure_ascii=False) + "\n")
     own = [b for b in bs if not b.get("preplaced")]
     print(f"{len(bs)} buildings ({len(own)} built by me), terrain {W}x{H} -> site/data/terrain.png")
 

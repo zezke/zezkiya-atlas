@@ -894,38 +894,6 @@ export function findText(f, fmtM = m => `${m.toLocaleString("en-GB")} m`) {
   return parts.join("; ");
 }
 
-// ---------------------------------------------------------------- my game (save) against the plan
-/** Corners of a building's footprint on the atlas map from the save: position (x, y), rotation (degrees, clockwise from east
- *  on the map) and the model's box from the game files (min/max x and z around its origin). Game z points north, map y south. */
-export function footprint(b, size) {
-  const a = b.rot * Math.PI / 180, c = Math.cos(a), s = -Math.sin(a);
-  return [[size.min_x, size.min_z], [size.max_x, size.min_z], [size.max_x, size.max_z], [size.min_x, size.max_z]]
-    .map(([lx, lz]) => [b.x + lx * c - lz * s, b.y - (lx * s + lz * c)]);
-}
-
-/** Built buildings (save) against the plan's sites in use. sites: [{id, district, name, rect:{x,y,w,h}, planned: Map ref -> n}];
- *  built: [{ref, x, y}]. A building counts for a site when it stands within `margin` m of the site's rectangle.
- *  Returns {rows: [{site, district, name, ref, planned, built}] (only where they differ), outside: [{ref, x, y, near, m}]}. */
-export function compareBuilt(sites, built, margin = 100) {
-  const dist = (b, r) => Math.hypot(Math.max(r.x - b.x, 0, b.x - r.x - r.w), Math.max(r.y - b.y, 0, b.y - r.y - r.h));
-  const at = new Map(sites.map(s => [s.id, new Map()])), outside = [];
-  for (const b of built) {
-    const near = sites.map(s => ({ s, m: dist(b, s.rect) })).sort((p, q) => (p.s.planned.has(b.ref) ? 0 : 1) - (q.s.planned.has(b.ref) ? 0 : 1) || p.m - q.m);
-    const hit = near.find(n => n.m <= margin && n.s.planned.has(b.ref)) || near.find(n => n.m <= margin);
-    if (hit) { const c = at.get(hit.s.id); c.set(b.ref, (c.get(b.ref) || 0) + 1); }
-    else { const n = [...near].sort((p, q) => p.m - q.m)[0]; outside.push({ ref: b.ref, name: b.name, x: b.x, y: b.y, near: n?.s.id ?? null, m: n ? Math.round(n.m) : null }); }
-  }
-  const rows = [];
-  for (const s of sites) {
-    const c = at.get(s.id);
-    for (const ref of new Set([...s.planned.keys(), ...c.keys()])) {
-      const planned = s.planned.get(ref) || 0, got = c.get(ref) || 0;
-      if (planned !== got) rows.push({ site: s.id, district: s.district, name: s.name, ref, planned, built: got });
-    }
-  }
-  return { rows, outside };
-}
-
 /** Water or sewage switches each site needs (Water Management guide: a switch splits one pipe into three; sewage tanks join the
  *  sewer main through sewage switches). edges: the network [{from, to}], need: indices of the edges in use (neededEdges), root: the
  *  source (water) or sink (sewage), local: Map site -> its substations of that kind. At a site the main comes in and k pipes go on

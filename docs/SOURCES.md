@@ -31,8 +31,9 @@ printed to PDF on 2026-12-01. Search the game's Steam Community guide section fo
 | wr-city-calculator.html | City Calculator v1.1 — W&R: Soviet Republic (web calculator, github.com/HvorostenkoNV/wr-city-calculator, commit 7fc078f; saved 2026-12-10). Player-measured coefficients ("empirical, gathered through gameplay"); the facts are its default values | HvorostenkoNV | | 2026-10-25 |
 
 My save game (not committed, large): `docs/game-save/26066 - Zezkiya.zip`, saved 2026-12-07. `tools/parse_save.py` reads
-the buildings (type, position, rotation) and the terrain heightmap from it into `site/data/save.json` and `site/data/terrain.png`.
-The save format is not documented: the reading is mine and is described in the script.
+the terrain heightmap and the place names from it into `site/data/terrain.png` and `terrain.json` (published), and my
+buildings into `tools/out/save.json` (not published, 2026-12-10). The save format is not documented: the reading is mine
+and is described in the script.
 
 Committed sources written by me: `docs/my-game.md` (settings, goals, decisions) and
 `achievements.md` (Steam achievement list).

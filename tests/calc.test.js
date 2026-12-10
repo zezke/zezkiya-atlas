@@ -382,18 +382,6 @@ test("onSaleAtStart: a model first sold in the start year is not on sale at the 
   assert.equal(onSaleAtStart(1970, undefined, undefined), null);
 });
 
-test("compareBuilt: counts built buildings per site, lists what differs and what stands outside every site", async () => {
-  const { compareBuilt, footprint } = await import("../site/js/calc.js");
-  const sites = [{ id: "food", district: "food", name: "Food", rect: { x: 0, y: 0, w: 100, h: 100 }, planned: new Map([["food_factory", 1], ["distillery", 1]]) }];
-  const r = compareBuilt(sites, [{ ref: "food_factory", x: 150, y: 50 }, { ref: "pub", x: 900, y: 900 }], 100);
-  assert.deepEqual(r.rows, [{ site: "food", district: "food", name: "Food", ref: "distillery", planned: 1, built: 0 }]);
-  assert.equal(r.outside.length, 1);
-  assert.equal(r.outside[0].ref, "pub");
-  assert.equal(r.outside[0].name, undefined);
-  const f = footprint({ x: 10, y: 20, rot: 0 }, { min_x: -1, max_x: 1, min_z: -2, max_z: 2 });
-  assert.deepEqual(f, [[9, 22], [11, 22], [11, 18], [9, 18]]);
-});
-
 test("pipeSwitches: one switch turns one pipe into three", async () => {
   const { pipeSwitches } = await import("../site/js/calc.js");
   const edges = [{ from: "water", to: "centre" }, { from: "centre", to: "md1" }, { from: "md1", to: "md2" }, { from: "md1", to: "md5" }];
