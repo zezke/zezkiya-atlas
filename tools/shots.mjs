@@ -25,21 +25,21 @@ const states = {
     ["vehicles", async p => { await p.click(".tabs [data-tab=vehicles]"); }],
     ["research", async p => { await p.click(".tabs [data-tab=research]"); }],
   ],
-  "next.html": [
+  "index.html": [
     ["tick", async p => { await p.check("#build input[data-k] >> nth=0"); }],
     ["step-up", async p => { await p.click('[data-go="1"]'); }],
     ["step-7", async p => { for (let i = 0; i < 5; i++) await p.click('[data-go="1"]'); }],
   ],
-  "index.html": [
-    ["yields", async p => { await p.fill('[data-y="oil_mine:oil"]', "5"); await p.locator('[data-y="oil_mine:oil"]').blur(); await p.locator("#yields").screenshot({ path: `${OUT}yields-${p.viewportSize().width}.png` }); await p.click("#yreset"); }],
-    ["zoom-md", async p => { await p.click('[data-goto="microdistrict"]'); }],
+  "map.html": [
+    ["yields", async p => { await p.click('details.sec:has(#yields) > summary'); await p.fill('[data-y="oil_mine:oil"]', "5"); await p.locator('[data-y="oil_mine:oil"]').blur(); await p.locator("#yields").screenshot({ path: `${OUT}yields-${p.viewportSize().width}.png` }); await p.click("#yreset"); }],
+    ["zoom-md", async p => { await p.selectOption("#goto", "microdistrict"); }],
     ["zoom-close", async p => { for (let i = 0; i < 3; i++) await p.click('#map [data-zoom="in"]'); }],
-    ["zoom-heavy", async p => { await p.click('[data-goto="heavy"]'); }],
+    ["zoom-heavy", async p => { await p.selectOption("#goto", "heavy"); }],
     ["wheel", async p => { const b = await p.locator("#mapsvg").boundingBox(); await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2); const v0 = await p.getAttribute("#mapsvg", "viewBox"); for (let i = 0; i < 8; i++) await p.mouse.wheel(0, -100); await p.mouse.down(); await p.mouse.move(b.x + b.width / 2 + 80, b.y + b.height / 2 + 40, { steps: 4 }); await p.mouse.up(); if (await p.getAttribute("#mapsvg", "viewBox") === v0) throw new Error("wheel and drag did not move the map"); }],
-    ["hide-new", async p => { await p.check('[data-view="hide"]'); await p.fill("#pop", "12"); await p.dispatchEvent("#pop", "input"); await p.locator("#map").screenshot({ path: `${OUT}hide-new-${p.viewportSize().width}.png` }); await p.uncheck('[data-view="hide"]'); }],
+    ["hide-new", async p => { await p.click("details.maplegend > summary"); await p.check('[data-view="hide"]'); await p.fill("#pop", "12"); await p.dispatchEvent("#pop", "input"); await p.locator("#map").screenshot({ path: `${OUT}hide-new-${p.viewportSize().width}.png` }); await p.uncheck('[data-view="hide"]'); }],
     ["100k", async p => { await p.fill("#pop", "22"); await p.dispatchEvent("#pop", "input"); }],
     ["25k", async p => { await p.fill("#pop", "6"); await p.dispatchEvent("#pop", "input"); }],
-    ["full", async p => { await p.setViewportSize({ width: p.viewportSize().width, height: 5200 }); }],
+    ["full", async p => { await p.evaluate(() => document.querySelectorAll("details.sec").forEach(d => { d.open = true; })); await p.setViewportSize({ width: p.viewportSize().width, height: 5200 }); }],
   ],
   "districts/microdistrict.html": [
     ["hover", async p => { await p.hover("rect.bld >> nth=5"); }],

@@ -65,7 +65,7 @@ function locator(sites) {
     return [{ x: ox, y: oy, w, h }]; }), ...placed.map(([x, y]) => ({ x: x - R, y: y - R, w: 2 * R, h: 2 * R }))];
   const terrain = TERRAIN ? `<image href="data/terrain.png" x="${TERRAIN.meta.shift.x}" y="${TERRAIN.meta.shift.y}" width="${W}" height="${H}" preserveAspectRatio="none" opacity="0.45"/>` : "";
   $("#locator").innerHTML = `<svg viewBox="${vx} ${vy} ${side} ${side}" role="img" aria-label="Where to build: the numbered sites"><rect width="${W}" height="${H}" fill="#fbfaf6"/>${terrain}${river}${border}${areas}${pins}${names(vx, vy, side, upp, taken)}${hud([vx, vy, side, side], upp)}</svg>
-    <figcaption>Red: where this step builds, numbered as in the list. Grey: in use. <a href="index.html?md=${n}">Full map ›</a></figcaption>`;
+    <figcaption>Red: where this step builds, numbered as in the list. Grey: in use. <a href="map.html?md=${n}">Full map ›</a></figcaption>`;
 }
 
 // "9 × MZ-504 covered" → "10 × MZ-504 covered" reads as "+1 → 10 × MZ-504 covered" when only the number changes
@@ -116,7 +116,7 @@ function render() {
 }
 
 $("#how").innerHTML = `<ul>
-  <li>One step is one microdistrict of ${fmt(MD_RES, 0)} residents ${factLink("check.residents_tag", "[1]")}. Each step's plan comes from the same rules as the overview (<a href="index.html#rules">How it scales</a>), with the yields you corrected there.</li>
+  <li>One step is one microdistrict of ${fmt(MD_RES, 0)} residents ${factLink("check.residents_tag", "[1]")}. Each step's plan comes from the same rules as the overview (<a href="map.html#rules">How it scales</a>), with the yields you corrected there.</li>
   <li>Build lists what is needed now and was not needed one step before, site by site. The plan never loses a building as it grows.</li>
   <li>Lines: new, changed (stops or vehicles) and deleted lines against the step before. Bus lines keep their name while their riders stay.</li>
   <li>Research first: research that a building in this step needs and that no earlier step needed. The order to research in is on the <a href="research.html">Research page</a>.</li>

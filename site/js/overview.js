@@ -5,7 +5,7 @@ import { lineMaker, isStation, RAIL_STATIONS } from "./lines.js";
 import { planModel } from "./plan.js";
 import { researchModel } from "./research.js";
 import { stepModel } from "./step.js";
-import { scalePlan, neededBuildings, powerLoad, mwhPerDay, textBox, dropOverlaps, boxesHit, perWorkersPerDay, stepDiff, neededEdges, pipeSwitches, findSite, findText, foodChain, buildingYield, fieldYield, pickYield, polylineLength } from "./calc.js";
+import { scalePlan, neededBuildings, powerLoad, mwhPerDay, textBox, dropOverlaps, boxesHit, perWorkersPerDay, neededEdges, pipeSwitches, findSite, findText, foodChain, buildingYield, fieldYield, pickYield, polylineLength } from "./calc.js";
 
 const [D, F, B, V, RS] = await Promise.all([load("data/districts.json"), load("data/facts.json"), load("data/buildings.json"), load("data/vehicles.json"), load("data/research.json")]);
 const TERRAIN = await load("data/terrain.json").catch(() => null);           // the map's terrain and place names from my save (tools/parse_save.py)
@@ -255,8 +255,15 @@ function drawMap(view, upp) {
   $("#mapsvg").innerHTML = `<rect width="${M.size[0]}" height="${M.size[1]}" fill="#eef0e4"/>${terrain}${deps}${line(M.river, 4, "#6f9fd0")}${line(M.tributary, 4, "#6f9fd0")}${border}
     ${areas}${networks(s, upp, id => id === "bus")}${closeAreas}${networks(s, upp, id => id !== "bus")}${junctionMarks(s, upp)}${upp <= NAME_UPP ? switchMarks(s, upp) : ""}${netSignals(s, upp, view)}${details}${overs}${items.length ? labels(items.filter(inView), view, upp, [...hudTaken, ...shownNames.map(n => n.box)]) : ""}${nameText}${placeNames}${badges}${marks}${hud(view, upp)}`;
 }
-$("#map").innerHTML = `<div class="viewtoggle"><button type="button" data-zoom="in" aria-label="Zoom in">+</button><button type="button" data-zoom="out" aria-label="Zoom out">−</button></div>
+// quick switches over the layers: pipes and power, transport; the rest (and the legend) is folded away
+const GROUPS = { networks: ["power", "water", "sewage"], transport: ["bus", "rail", "passenger", "signal"] };
+$("#map").innerHTML = `<div class="mapbar"><div class="viewtoggle"><button type="button" data-zoom="in" aria-label="Zoom in">+</button><button type="button" data-zoom="out" aria-label="Zoom out">−</button></div>
+    <select id="goto" aria-label="Go to a district"><option value="">Go to…</option>${D.districts.map(d => `<option value="${d.id}">${esc(d.name)}</option>`).join("")}</select>
+    <label><input type="checkbox" data-group="networks" checked> power, water, sewage</label>
+    <label><input type="checkbox" data-group="transport" checked> bus and rail</label>
+    ${TERRAIN ? `<label><input type="checkbox" data-view="terrain" checked> terrain</label>` : ""}</div>
   <svg id="mapsvg" viewBox="0 0 ${M.size.join(" ")}" role="img" aria-label="Map of the republic"></svg>
+  <details class="maplegend"><summary>Legend, layers and districts</summary>
   <div class="legend">${Object.entries(DEP).map(([k, c]) => `<span><i style="background:${c};opacity:.5;height:10px"></i>${k}</span>`).join("")}
     <span><i style="background:#b3261e"></i>Soviet border</span><span><i style="background:#2457c5"></i>western border</span><span><i style="background:#6f9fd0"></i>river</span>
     <span><i style="background:${NEW_COLOUR}"></i>new with this microdistrict</span><span>dashed district: not needed at this population</span><span>dashed building: unknown size</span><span>pale building: not needed at this population</span>
@@ -265,13 +272,13 @@ $("#map").innerHTML = `<div class="viewtoggle"><button type="button" data-zoom="
   <fieldset class="layers"><legend>View</legend><label><input type="checkbox" data-view="hide"> hide what is not needed at this population</label>
     <label><input type="checkbox" data-view="fresh" checked> <i style="background:${NEW_COLOUR}"></i>outline what this microdistrict adds</label>
     <label><input type="checkbox" data-view="dims" checked> district borders and sizes (west–east × north–south, m)</label>
-    ${TERRAIN ? `<label><input type="checkbox" data-view="terrain" checked> terrain and place names (shaded hills; the river line is still my tracing)</label>` : ""}</fieldset>
+    </fieldset>
   <fieldset class="layers"><legend>Show</legend>${LAYERS.map(l => `<label><input type="checkbox" data-layer="${l.id}" ${shown.has(l.id) ? "checked" : ""}>
     <i style="${l.double ? `background:#eef0e4;border-top:2px solid ${l.colour};border-bottom:2px solid ${l.colour};height:2px` : l.id === "signal" ? "background:none;width:auto;height:auto" : `background:${l.colour}`}">${l.id === "signal" ? "▶▷" : ""}</i>${l.label}</label>`).join("")}</fieldset>
   <figcaption>Scroll, pinch or drag to zoom in on a district: first its name, then its buildings, then their labels. 1 unit = 1 m, north up, 20 × 20 km ${factLink("gamefiles.world_size", "(map size)")}. River, deposits and borders traced from my screenshots (about ±300 m).
     Roads, pipes and the river are drawn at a fixed thickness (widths are not in docs/). Networks are a sketch, drawn slightly apart; they go around the districts and arrive at each entry (a corner facing the town where possible); zoomed in, the lines and pipes inside start there. Teal: treated water to the outlets. The switches above also work inside the districts. Faded: not needed at this population.</figcaption>
   <ol class="dlegend" id="dlegend"></ol>
-  <details class="where"><summary>Where to build each site in use (measure in the game)</summary><div id="where"></div></details>`;
+  <details class="where"><summary>Where to build each site in use (measure in the game)</summary><div id="where"></div></details></details>`;
 const STATIONS = new Set(["east_station", "heavy_station", "mine_station"]);     // stations point to their district; districts to the nearest other district
 function whereList(s) {
   const act = activeIds(s), land = { customs: [M.customs.x, M.customs.y], river: M.river, deposits: M.deposits };
@@ -450,24 +457,6 @@ $("#rules").innerHTML = `<ul>
   <li>Distribution offices are drawn from the start, but need research first ${factLink("gamefiles.do_research")}: until then trucks and trains run on lines ${factLink("dist.first_trains")}.</li>
   <li>Workers = population ÷ 1.5 ${factLink("pop.ratio")}; workers needed = jobs × 3 ${factLink("evid.workers_x3")}.</li></ul>`;
 
-// ---- what one more microdistrict needs (stepDiff in calc.js)
-function step(s, prev, n) {
-  const inst = MD.instances[n - 1], town = inst.town === "east" ? "east town, by the heavy industry" : "main town, by Somhasca";
-  const rows = stepDiff(s, prev).filter(d => d.id !== "microdistrict").map(d => `<tr><td><a href="districts/${d.id}.html">${esc(d.name)}</a></td>
-      <td class="num">${d.sites > 0 ? `+${d.sites}` : ""}</td>
-      <td>${d.groups.map(g => `${g.add > 0 ? "+" : ""}${g.add} × ${esc(g.name)}${g.add > 0 && needsResearch(g.ref).length ? ` <span class="chip warn" title="needs research before it works">research: ${esc(needsResearch(g.ref).map(rName).join(", "))}</span>` : ""}`).join(", ") || "—"}</td></tr>`).join("");
-  // every line, by name: new, changed (stops or vehicles) and deleted, with what to build or buy (bus lines are kept from step to step)
-  const KIND = { bus: "bus", ptrain: "passenger train", train: "freight train", truck: "truck" };
-  const acts = SM.lineActions(s, prev).map(x => ({ k: x.kind, act: x.act, name: x.name, what: esc(x.what), spec: x.was ? `${esc(x.was)} → <strong>${esc(x.spec)}</strong>` : esc(x.spec) }));
-  const lines = acts.length ? `<div class="table-wrap"><table class="data"><thead><tr><th>Do</th><th>Line</th><th>Stops</th><th>Vehicles</th></tr></thead><tbody>${acts.map(x =>
-    `<tr><td><span class="chip${x.act === "Delete" ? " warn" : ""}">${x.act}</span></td><td><strong>${esc(x.name)}</strong><span class="sub">${KIND[x.k]}</span></td><td>${x.what}</td><td>${x.spec}</td></tr>`).join("")}</tbody></table></div>` : "";
-  const d = (k, f = 0) => prev ? `${s[k] - prev[k] >= 0 ? "+" : ""}${fmt(s[k] - prev[k], f)}` : fmt(s[k], f);
-  $("#step").innerHTML = `<p>Microdistrict ${n} is <strong>${esc(inst.id)}</strong> (${town}): ${prev ? `+${fmt(MD_RES, 0)} citizens over ${n - 1} microdistricts` : `the first ${fmt(MD_RES, 0)} citizens`}.
-      Workers ${d("workers")}, jobs per shift ${d("jobs")}, unemployment ${s.unemploymentPct === null ? "—" : fmt(s.unemploymentPct, 1) + " %"}${prev && prev.unemploymentPct !== null ? ` (was ${fmt(prev.unemploymentPct, 1)} %)` : ""}.</p>
-    ${rows ? `<div class="table-wrap"><table class="data"><thead><tr><th>District</th><th class="num">Sites in use</th><th>Buildings to add</th></tr></thead><tbody>${rows}</tbody></table></div>` : "<p>No other buildings: the jobs already there are enough.</p>"}
-    ${lines ? `<p><strong>Lines to build, change or delete</strong></p>${lines}` : "<p>No line changes.</p>"}
-    <p class="sub">On the map, what this step adds is outlined in green. Compared with the plan for ${n - 1} microdistricts, using the same rules as the rest of the page (<a href="#rules">How it scales</a>). The plan never loses a building as it grows. Bus lines keep their name, stops and buses from step to step where they still fit; a line is only changed when its riders change, and deleted when none are left. Train length = locomotive + wagons, from the game models. "research:" marks a building that needs research before it works; which research to start first is on the <a href="research.html">Research page</a>.</p>`;
-}
 // ---- research: its own page (research.html, js/research.js); here only what a building needs before it works
 const { needsResearch, rName } = researchModel({ B, RS });
 // ---- production chains: what each stage uses and makes (game files), and how it moves on (the plan's lines; gaps said plainly)
@@ -537,7 +526,7 @@ function update() {
   const s = scalePlan(pop, D.districts, params());
   now = s;
   before = n > 1 ? scalePlan((n - 1) * MD_RES, D.districts, params()) : null;
-  step(s, before, n); chains(s);
+  chains(s);
   zoomer ? zoomer.redraw() : zoomer = zoomable($("#mapsvg"), { home: TOWNS, bounds: [0, 0, ...M.size], draw: drawMap, wide: true });
   legendList(s); whereList(s); summary(s); counts(s); busLines(s); junctions(s); power(s); food(s); yields(s); exports_(s);
 }
@@ -545,18 +534,34 @@ $("#pop").addEventListener("input", update);
 $("#map").addEventListener("click", e => {
   const z = e.target.closest("button[data-zoom]")?.dataset.zoom, g = e.target.closest("button[data-goto]")?.dataset.goto;
   if (z === "in") zoomer.zoom(0.6); else if (z === "out") zoomer.zoom(1 / 0.6);
-  if (g) {
-    const d = D.districts.find(x => x.id === g), [x, y] = d.instances[0].origin, [w, h] = d.size, m = Math.max(w, h) * 0.03;
-    zoomer.go([x - m, y - m, w + 2 * m, h + 2 * m]);
-    $("#mapsvg").scrollIntoView({ block: "nearest" });
-  }
+  if (g) goTo(g);
 });
+function goTo(id) {
+  const d = D.districts.find(x => x.id === id), [x, y] = d.instances[0].origin, [w, h] = d.size, m = Math.max(w, h) * 0.03;
+  zoomer.go([x - m, y - m, w + 2 * m, h + 2 * m]);
+  $("#mapsvg").scrollIntoView({ block: "nearest" });
+}
 $("#map").addEventListener("change", e => {
+  if (e.target.id === "goto") { if (e.target.value) goTo(e.target.value); return; }
+  const grp = e.target.dataset.group;
+  if (grp) {
+    for (const l of GROUPS[grp]) { e.target.checked ? shown.add(l) : shown.delete(l); const box = $(`[data-layer="${l}"]`); if (box) box.checked = e.target.checked; }
+    update(); return;
+  }
   const vw = e.target.dataset.view;
   if (vw) { VIEW[vw] = e.target.checked; update(); return; }
   const l = e.target.dataset.layer;
   if (!l) return;
   e.target.checked ? shown.add(l) : shown.delete(l);
+  for (const [g, ls] of Object.entries(GROUPS)) $(`[data-group="${g}"]`).checked = ls.every(x => shown.has(x));
   update();
 });
+// a link to a section (#buses, #yields, ...) opens it
+function openTarget() {
+  const t = location.hash ? document.getElementById(location.hash.slice(1)) : null;
+  const d = t?.closest("details.sec");
+  if (d && !d.open) { d.open = true; t.scrollIntoView(); }
+}
+addEventListener("hashchange", openTarget);
 update();
+openTarget();

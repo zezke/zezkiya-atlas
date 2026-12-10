@@ -217,3 +217,18 @@ details.how summary { cursor: pointer; font-weight: 600; }
 details.how ul { padding-left: 1.2em; }
 @media (max-width: 900px) { .next-grid { grid-template-columns: 1fr; } .locator { position: static; } }
 @media (max-width: 520px) { dl.kpis dd { font-size: 1.05rem; } .stepper .big { font-size: 2rem; } }
+
+/* map page */
+.mapbar { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; padding: 6px 8px; border-bottom: 1px solid var(--line); font-size: 0.9rem; }
+.mapbar .viewtoggle { margin: 0; }
+.mapbar select { font: inherit; padding: 3px 6px; border: 1px solid var(--line); background: #fff; }
+.mapbar label { display: inline-flex; gap: 5px; align-items: center; cursor: pointer; }
+details.maplegend { border-top: 1px solid var(--line); }
+details.maplegend > summary { cursor: pointer; padding: 6px 8px; font-size: 0.9rem; color: var(--muted); }
+details.sec { border-top: 1px solid var(--line); }
+details.sec > summary { cursor: pointer; list-style: none; padding: 4px 0; }
+details.sec > summary::-webkit-details-marker { display: none; }
+details.sec > summary h2 { display: inline; }
+details.sec > summary::before { content: "▸ "; color: var(--muted); font-size: 1.2rem; }
+details.sec[open] > summary::before { content: "▾ "; }
+details.sec > div { margin-bottom: 14px; }
