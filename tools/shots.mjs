@@ -30,8 +30,12 @@ const states = {
     ["step-up", async p => { await p.click('[data-go="1"]'); }],
     ["step-7", async p => { for (let i = 0; i < 5; i++) await p.click('[data-go="1"]'); }],
   ],
-  "map.html": [
+  "production.html": [
     ["yields", async p => { await p.click('details.sec:has(#yields) > summary'); await p.fill('[data-y="oil_mine:oil"]', "5"); await p.locator('[data-y="oil_mine:oil"]').blur(); await p.locator("#yields").screenshot({ path: `${OUT}yields-${p.viewportSize().width}.png` }); await p.click("#yreset"); }],
+    ["step-11", async p => { for (let i = 0; i < 10; i++) await p.click('[data-go="1"]'); }],
+    ["open", async p => { await p.evaluate(() => document.querySelectorAll("details").forEach(d => { d.open = true; })); }],
+  ],
+  "map.html": [
     ["zoom-md", async p => { await p.selectOption("#goto", "microdistrict"); }],
     ["zoom-close", async p => { for (let i = 0; i < 3; i++) await p.click('#map [data-zoom="in"]'); }],
     ["zoom-heavy", async p => { await p.selectOption("#goto", "heavy"); }],

@@ -427,3 +427,28 @@ test("servedAt: the guide's citizens per treatment plant at our water use (decis
   assert.equal(Math.round(servedAt(44000, 0.01, 0.015)), 29333);
   assert.equal(servedAt(30000, 0.01, 0), 0);
 });
+
+import { goodsBalance } from "../site/js/calc.js";
+test("goodsBalance: 2 mines × 10 t ore feed 3 plants (5 t ore → 2 t iron each); citizens use 1 t iron", () => {
+  const rates = ref => ({ mine: { made: [["ore", 10]] }, plant: { made: [["iron", 2]], used: [["ore", 5]] }, car: { unknown: ["cars"] } })[ref] || null;
+  const by = rows => Object.fromEntries(rows.map(r => [r.res, r]));
+  // iron sold: the plants run flat out, the mines as far as the plants need (15 of 20 t)
+  const a = by(goodsBalance([{ ref: "mine", n: 2 }, { ref: "plant", n: 3 }, { ref: "car", n: 1 }, { ref: "none", n: 0 }], rates, { iron: 1 }, new Set(["iron"])));
+  assert.deepEqual([a.ore.made, a.ore.used, a.ore.balance, a.ore.makers[0].need], [15, 15, 0, 0.75]);
+  assert.deepEqual([a.iron.made, a.iron.used, a.iron.balance], [6, 1, 5]);
+  // iron not sold: only the citizens' 1 t is needed, so the plants work at 1/6 and the mines at 2.5 of 20 t
+  const n = by(goodsBalance([{ ref: "mine", n: 2 }, { ref: "plant", n: 3 }], rates, { iron: 1 }));
+  assert.ok(Math.abs(n.iron.made - 1) < 1e-9 && Math.abs(n.ore.made - 2.5) < 1e-9 && n.iron.balance < 1e-9);
+  assert.deepEqual(a.cars.unknown, ["car"]);
+  // one mine: 10 t for 15 t of demand, so the plants run at 2/3 and make 4 t iron
+  const b = by(goodsBalance([{ ref: "mine", n: 1 }, { ref: "plant", n: 3 }], rates, { iron: 1 }, new Set(["iron"])));
+  assert.equal(b.ore.short, 5);
+  assert.ok(Math.abs(b.iron.made - 4) < 1e-9 && Math.abs(b.iron.makers[0].u - 2 / 3) < 1e-9 && Math.abs(b.iron.balance - 3) < 1e-9);
+  // ore not made in the plan: imported in full, the plants run at full staff
+  const c = by(goodsBalance([{ ref: "plant", n: 3 }], rates, {}));
+  assert.deepEqual([c.ore.imported, c.iron.made], [15, 6]);
+  // a plant that buys its ore (decision 23 for the chemical plants' gravel) leaves the mine's ore to the others
+  const buy = ref => ref === "plant2" ? { made: [["steel", 1]], used: [["ore", 5]], bought: ["ore"] } : rates(ref);
+  const d = by(goodsBalance([{ ref: "mine", n: 1 }, { ref: "plant", n: 2 }, { ref: "plant2", n: 1 }], buy, {}, new Set(["iron", "steel"])));
+  assert.deepEqual([d.ore.used, d.ore.imported, d.iron.made, d.steel.made, d.ore.short], [10, 5, 4, 1, 0]);
+});

@@ -6,7 +6,7 @@ import json, pathlib, html, re
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
 D = json.loads((SITE / "data" / "districts.json").read_text())["districts"]
-MENU = [("index.html", "Next step"), ("map.html", "Map"), ("districts.html", "Districts"), ("reference.html", "Reference")]
+MENU = [("index.html", "Next step"), ("map.html", "Map"), ("production.html", "Production"), ("districts.html", "Districts"), ("reference.html", "Reference")]
 REFERENCE = ["wiki.html", "research.html", "achievements.html", "sources.html", "missing.html"]
 
 

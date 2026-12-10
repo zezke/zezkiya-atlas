@@ -237,3 +237,14 @@ details.sec > div { margin-bottom: 14px; }
 .hub li { background: var(--card); border: 1px solid var(--line); padding: 10px 12px; }
 .hub a { font-weight: 600; font-size: 1.05rem; }
 .hub p { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
+/* production */
+.bal-table td.who { font-size: 0.85rem; }
+.bal-table .t { color: var(--muted); font-variant-numeric: tabular-nums; }
+.bal-table .t::before { content: "· "; }
+.bal { font-weight: 700; font-variant-numeric: tabular-nums; }
+.bal.more { color: var(--green); } .bal.short { color: var(--red); } .bal.even { color: var(--muted); }
+#yields input { width: 6.5em; font: inherit; text-align: right; }
+ul.slow { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 6px; }
+ul.slow li { background: #fbf1df; border: 1px solid var(--line); border-left: 4px solid var(--amber); padding: 6px 10px; }
+ul.slow .sub { display: block; color: var(--muted); font-size: 0.85rem; }
+ul.slow.idle li { background: var(--card); border-left-color: var(--line); }
