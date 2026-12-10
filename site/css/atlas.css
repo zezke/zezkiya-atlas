@@ -232,3 +232,8 @@ details.sec > summary h2 { display: inline; }
 details.sec > summary::before { content: "▸ "; color: var(--muted); font-size: 1.2rem; }
 details.sec[open] > summary::before { content: "▾ "; }
 details.sec > div { margin-bottom: 14px; }
+.checkcount .status-out { background: var(--red-soft); color: var(--red); }
+.hub { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.hub li { background: var(--card); border: 1px solid var(--line); padding: 10px 12px; }
+.hub a { font-weight: 600; font-size: 1.05rem; }
+.hub p { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
