@@ -190,7 +190,7 @@ const JOB_ORDER = [["food", "food_factory"], ["food", "animal_farm"], ["food", "
   // building materials last: not needed with realistic mode off (woodcutting above feeds the chemical plants)
   ["materials", "brick_factory_v2"], ["materials", "sawmill"], ["materials", "gravel_processing"], ["materials", "cement_plant_v3"], ["materials", "concrete_plant_v2"],
   ["materials", "asphalt_plant"], ["materials", "panels_factory_v3"]];
-const FOLLOWS_USE = new Set(["chemical_plant", "woodcutting_post"]);      // staffed, and sized by what other plants use
+const FOLLOWS_USE = new Set(["chemical_plant", "woodcutting_post", "gravel_processing"]);      // staffed, and sized by what other plants use
 /** Districts whose workers live in the east town. */
 export const EAST_DISTRICTS = new Set(["heavy", "coal"]);
 const STEEL = "heavy|steel_mill_v2", MINE = "heavy|iron_mine", PROC = "heavy|iron_processing";

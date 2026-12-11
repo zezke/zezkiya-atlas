@@ -7827,6 +7827,27 @@
    "notes": "Prices change during the game; these are the sheet's 1960 prices."
   },
   {
+   "id": "profit.chemicals",
+   "topic": "economy",
+   "subject": "Chemical plant (small)",
+   "property": "profit for the production chain per factory and per worker, per day (1960 prices, all inputs imported)",
+   "value": {
+    "per_factory": 405.574,
+    "per_worker": 6.759566666666667
+   },
+   "unit": "rubles per day (sheet: 'Profit for production Chain')",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!AG71:AH71",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "AG71 405.574 AH71 6.759566666666667"
+   ],
+   "notes": "Prices change during the game; these are the sheet's 1960 prices. Row 71: Chemicals, Chemical plant small (decision 56)."
+  },
+  {
    "id": "ingame.brick_menu",
    "topic": "ingame",
    "subject": "Flats - brick (residental_brick_5)",

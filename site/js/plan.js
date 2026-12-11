@@ -36,7 +36,9 @@ export function planModel({ D, F, B }) {
   // Plants whose output follows what other plants use (game files, full staff), users before producers.
   const usedBy = res => Object.fromEntries([...new Set(D.districts.flatMap(d => d.buildings.map(b => b.ref)))].filter(r => r && r !== "production_vehicle" && bld.get(r).tags["$WORKERS_NEEDED"]
     && (bld.get(r).tags["$CONSUMPTION"] || []).some(x => x[0] === res)).map(r => [r, amount(r, "$CONSUMPTION", res)]));
-  const FED = [["chemical_plant:chemicals", usedBy("chemicals")], ["woodcutting_post:wood", usedBy("wood")], ["oil_mine:oil", usedBy("oil")],
+    // gravel processing: for the building materials plants only, the chemical plants buy theirs (decisions 23 and 57)
+  const gravelUse = Object.fromEntries(Object.entries(usedBy("gravel")).filter(([r]) => r !== "chemical_plant"));
+  const FED = [["chemical_plant:chemicals", usedBy("chemicals")], ["woodcutting_post:wood", usedBy("wood")], ["gravel_processing:gravel", gravelUse], ["oil_mine:oil", usedBy("oil")],
     ["field_big:plants", { chemical_plant: amount("chemical_plant", "$CONSUMPTION", "plants") }]];
   const follows = new Set([...Object.keys(SIZED), ...FED.map(f => f[0]), "water_well_big:water"]);
   const ref = key => key.split(":")[0];

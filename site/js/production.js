@@ -45,8 +45,8 @@ const GROUPS = [["Food and drink", ["plants", "livestock", "food", "meat", "alco
   ["Iron, coal and steel", ["rawiron", "iron", "rawcoal", "coal", "steel", "mcomponents"]], ["Oil and chemicals", ["oil", "fuel", "bitumen", "chemicals", "plastics"]],
   ["Electronics and cars", ["ecomponents", "eletronics", "vehicles"]], ["Building materials", ["wood", "boards", "rawgravel", "gravel", "bricks", "cement", "concrete", "prefabpanels", "asphalt"]]];
 const CITY = { food: "pop.use.food", meat: "pop.use.meat", alcohol: "pop.use.alcohol", clothes: "pop.use.clothes", eletronics: "pop.use.electronics" };
-// sold flat out: the exports (decisions 18 and 26; see Exports below). Goods nobody in the plan uses are sold or stored too.
-const SOLD = new Set(["fuel", "bitumen", "iron", "steel"]);
+// sold flat out: the exports (decisions 18, 26 and 56; see Exports below). Goods nobody in the plan uses are sold or stored too.
+const SOLD = new Set(["fuel", "bitumen", "iron", "steel", "chemicals"]);
 // goods a building with an unknown rate uses (the car plant): counted as 0, so their need is understated
 const unknownUse = plan => plan.filter(p => p.n > 0 && rates(p.ref)?.unknown).flatMap(p => (bld.get(p.ref).tags["$CONSUMPTION"] || []).map(([r]) => r));
 const bName = ref => ref === "citizens" ? "citizens" : (bld.get(ref)?.name || ref).trim();
@@ -145,7 +145,7 @@ $("#yields").addEventListener("click", e => { if (e.target.id === "yreset") { co
 
 // ---- exports (decision 18)
 const EXPORTS = [["profit.bitumen", "oil_rafinery_v2", "Oil refinery: bitumen"], ["profit.fuel", "oil_rafinery_v2", "Oil refinery: fuel"],
-  ["profit.iron_ore", "iron_mine", "Iron mine: iron ore"], ["profit.iron_processing", "iron_processing", "Iron processing: iron (from that ore)"], ["profit.steel", "steel_mill_v2", "Steel mill: steel"]];
+  ["profit.iron_ore", "iron_mine", "Iron mine: iron ore"], ["profit.iron_processing", "iron_processing", "Iron processing: iron (from that ore)"], ["profit.steel", "steel_mill_v2", "Steel mill: steel"], ["profit.chemicals", "chemical_plant", "Chemical plant: chemicals (what the town does not use, decision 56)"]];
 function exports_(s) {
   const count = ref => s.districts.reduce((n, d) => n + d.copies * d.groups.filter(g => g.ref === ref).reduce((a, g) => a + g.count, 0), 0);
   const inPlan = ([id, ref]) => count(ref) * v(id, "per_factory"), total = EXPORTS.reduce((t, e) => t + inPlan(e), 0);
@@ -219,7 +219,7 @@ function chains(s) {
 $("#how").innerHTML = `<ul>
   <li>Made and used: buildings in the plan at this step × what one makes or uses a day at full staff (game files, <a href="#yields">yields</a>). A yield you correct changes what that building makes and uses alike.</li>
   <li>Citizens: food, meat, alcohol, clothes and electronics a day = workers ÷ 1,000 × kg per 1,000 workers ${factLink("pop.use.food", "[1]")}.</li>
-  <li>Needed: a factory works only as hard as its output is needed, by the citizens and by the factories it feeds, from the shops back to the fields and mines. The exports (iron, steel, fuel, bitumen; decisions 18 and 26) and goods nobody in the plan uses (building materials) are made flat out. "Needed at 58 %" means the town uses 58 % of what it could make: the rest is spare capacity, and spare workers.</li>
+  <li>Needed: a factory works only as hard as its output is needed, by the citizens and by the factories it feeds, from the shops back to the fields and mines. The exports (iron, steel, fuel, bitumen, chemicals; decisions 18, 26 and 56) and goods nobody in the plan uses (building materials) are made flat out. "Needed at 58 %" means the town uses 58 % of what it could make: the rest is spare capacity, and spare workers.</li>
   <li>Short of input: when the plan makes less of a good than its users need, it is shared over them in proportion to their need, and each runs at the share of its scarcest input. The chemical plants buy their gravel at Somhasca (decision 23), so they do not take it from the gravel plant.</li>
   <li>Balance = made − used. Left over: goes to storage, the shops or export. A good the plan does not make at all is bought at the Somhasca customs house (decision 38).</li>
   <li>The car plant's rate is missing data ${`<a href="missing.html#m-cars.plant_rate">(missing data)</a>`}: what it uses is unknown and counted as 0, as in the plan's own counts. So the need for steel, plastics, fabric, components and electronics is understated (marked "+ car plant").</li>

@@ -990,6 +990,10 @@ CHEM_NEED = sum(n * per_day(r, "$CONSUMPTION", "chemicals") for r, n in CHEM_USE
 N_CHEM = count_for(CHEM_NEED, "chemical_plant", "chemicals")
 WOOD_NEED = per_day("sawmill", "$CONSUMPTION", "wood") + N_CHEM * per_day("chemical_plant", "$CONSUMPTION", "wood")
 N_WOOD = count_for(WOOD_NEED, "woodcutting_post", "wood")
+# gravel for the building materials plants (decision 57); the chemical plants buy theirs at Somhasca (decision 23)
+GRAVEL_USERS = ["cement_plant_v3", "concrete_plant_v2", "panels_factory_v3", "asphalt_plant"]
+GRAVEL_NEED = sum(per_day(r, "$CONSUMPTION", "gravel") for r in GRAVEL_USERS)
+N_GRAVEL = count_for(GRAVEL_NEED, "gravel_processing", "gravel")
 CHEM_CROPS = N_CHEM * per_day("chemical_plant", "$CONSUMPTION", "plants")
 CROPS_NEED = FOOD["crops_total"] + CHEM_CROPS
 N_FIELDS = math.ceil(CROPS_NEED / FIELD_T)                 # decision 19
@@ -1150,14 +1154,15 @@ DIST.append(district("farmland", "Farmland", "farm", [("farm_large", 2, "farm"),
     rail=[("warehouse_covered_combined", 1, "storage", 90)]))
 
 DIST.append(district("materials", "Building materials", "industry", [
-    ("gravel_processing", 1, "gravel"), ("cement_plant_v3", 1, "cement"), ("concrete_plant_v2", 1, "concrete"),
+    ("gravel_processing", N_GRAVEL, "gravel"), ("cement_plant_v3", 1, "cement"), ("concrete_plant_v2", 1, "concrete"),
     ("brick_factory_v2", 1, "bricks"), ("panels_factory_v3", 1, "prefab panels (later)"), ("asphalt_plant", 1, "asphalt"),
-    ("sawmill", 1, "boards"), ("woodcutting_post", N_WOOD, "wood")], 500, [CITY_E + 350, 15100],
+    ("sawmill", 1, "boards"), ("woodcutting_post", N_WOOD, "wood")], 640, [CITY_E + 350, 15100],
     [{"out": "bricks, concrete, asphalt, boards (prefab panels later)", "to": "construction offices"}],
     [{"text": "300 m standoff for sawmill and gravel.", "facts": ["poll.standoff.300"]},
      {"text": "Bricks first: the city is built of brick flats until prefab panels are available.", "facts": ["ingame.prefab_unavailable"]},
      {"text": f"{N_WOOD} woodcutting posts: the sawmill and the chemical plants use {WOOD_NEED:.1f} t of wood a day, a post gives 62.5 (game files, full staff).", "facts": []},
-     {"text": "Gravel deposits are not on the map screenshots yet; quarry position unknown.", "facts": []}]))
+     {"text": f"{N_GRAVEL} gravel processing plants (decision 57): the cement, concrete, prefab panel and asphalt plants use {GRAVEL_NEED:.1f} t of gravel a day, a plant gives {per_day('gravel_processing', '$PRODUCTION', 'gravel'):g} (game files, full staff). Each takes {per_day('gravel_processing', '$CONSUMPTION', 'rawgravel'):g} t of raw gravel a day.", "facts": []},
+     {"text": "Gravel deposits are not on the map screenshots yet; quarry position unknown, so the raw gravel is imported.", "facts": []}]))
 
 def oil_use(ref):
     return next(a[1] for a in BLD[ref]["tags"]["$CONSUMPTION"] if a[0] == "oil") * staff(ref)
@@ -1390,7 +1395,7 @@ for d in DIST:              # the site and its two passenger stations move toget
 
 # second sites for populations above the plan, up to 100,000: offset (dx, dy) from the first site
 SECOND = {"sewage_outlet": (20, -160), "centre": (0, 420), "water": (0, -400), "sewage": (0, -360), "waste": (0, None), "food": (0, None), "farmland": (0, "above"),
-          "materials": (0, 220), "oil": (0, 340), "oilfield": (0, None), "light": (0, 330), "heavy": _hd, "heavy_station": _hd, "mine_station": _hd, "coal": (0, -300)}
+          "materials": (0, -290), "oil": (0, 340), "oilfield": (0, None), "light": (0, 330), "heavy": _hd, "heavy_station": _hd, "mine_station": _hd, "coal": (0, -300)}
 for d in DIST:
     if d["id"] in SECOND:
         (x, y), (dx, dy) = d["instances"][0]["origin"], SECOND[d["id"]]
