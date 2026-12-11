@@ -32,6 +32,11 @@ WATER_SUB_HALF = fv("water.substation_range", "side")
 WORKERS_PER_JOB = fv("evid.workers_x3", "factor")     # 3
 EXTRA_MIN, EXTRA_MAX = fv("evid.workers_x3", "extra_min"), fv("evid.workers_x3", "extra_max")
 WELL_CLEAR = fv("water.well_quality", "radius_m")     # 200 m
+# decision 52: water per resident from the City Calculator; the Water Management guide's "citizens served" per
+# treatment plant assume its own 1 m³ per 100 citizens, so they are rescaled: served = guide citizens × guide rate ÷ our rate
+WATER_PER_RES = fv("wrcc.water")                                                        # 0.015 m³/day
+GUIDE_PER_RES = fv("water.per_100_citizens", "m3_per_day") / fv("water.per_100_citizens", "citizens")  # 0.01
+served = lambda fid: fv(fid) * GUIDE_PER_RES / WATER_PER_RES
 NEED = {  # per 1,000 workers (Population needs), with reserve
     "sport": (fv("pop.need.sport"), 0), "culture": (fv("pop.need.culture"), 0),
     "hospital": (fv("pop.need.hospital", "need"), fv("pop.need.hospital", "reserve_pct")),
@@ -979,12 +984,16 @@ def count_for(need, ref, res):
 
 
 # chemicals -> wood -> crops (game files, every plant at full staff); chemical plants take wood, oil and crops themselves
-CHEM_USERS = {"water_treatment_big": 2, "sewage_treatment_big": 1, "sewage_treatment_small": 1, "fabric_factory": FC["fabric_factory"],
+CHEM_USERS = {"water_treatment_big": 3, "sewage_treatment_big": 2, "fabric_factory": FC["fabric_factory"],
               "plastics_factory": 1, "eletronic_components_factory": 1}
 CHEM_NEED = sum(n * per_day(r, "$CONSUMPTION", "chemicals") for r, n in CHEM_USERS.items())
 N_CHEM = count_for(CHEM_NEED, "chemical_plant", "chemicals")
 WOOD_NEED = per_day("sawmill", "$CONSUMPTION", "wood") + N_CHEM * per_day("chemical_plant", "$CONSUMPTION", "wood")
 N_WOOD = count_for(WOOD_NEED, "woodcutting_post", "wood")
+# gravel for the building materials plants (decision 57); the chemical plants buy theirs at Somhasca (decision 23)
+GRAVEL_USERS = ["cement_plant_v3", "concrete_plant_v2", "panels_factory_v3", "asphalt_plant"]
+GRAVEL_NEED = sum(per_day(r, "$CONSUMPTION", "gravel") for r in GRAVEL_USERS)
+N_GRAVEL = count_for(GRAVEL_NEED, "gravel_processing", "gravel")
 CHEM_CROPS = N_CHEM * per_day("chemical_plant", "$CONSUMPTION", "plants")
 CROPS_NEED = FOOD["crops_total"] + CHEM_CROPS
 N_FIELDS = math.ceil(CROPS_NEED / FIELD_T)                 # decision 19
@@ -1049,7 +1058,7 @@ DIST.append(district("supply", "Town supply hub", "logistics", [
      {"text": "The distribution office runs the trucks from food processing to here and from here to the shops and pubs, once researched (Logistics Optimization, Distribution Office, at the Party headquarters). Until then the same trucks run on lines that wait until loaded / unloaded.", "facts": ["gamefiles.do_research", "my.no_distribution_at_start", "dist.wait_until_loaded"]}]))
 
 DIST.append(district("water", "Water supply", "utility", [
-    ("water_well_big", 3, "well"), ("water_pumping_station_big", 1, "pump"), ("water_treatment_big", 2, "treatment"),
+    ("water_well_big", 4, "well"), ("water_pumping_station_big", 1, "pump"), ("water_treatment_big", 3, "treatment"),   # decision 52; checked in step 9
     ("water_reservoir_big", 2, "storage")], 1200, [12700, 14700],
     [{"in": "chemicals", "from": "oil and chemicals"}, {"out": "drinking water", "to": "all districts"}],
     [{"text": "Wells -> pumping station -> water tower -> substations.", "facts": ["infra.water_chain"]},
@@ -1059,7 +1068,7 @@ DIST.append(district("water", "Water supply", "utility", [
     spread=True))
 
 DIST.append(district("sewage", "Sewage", "utility", [
-    ("sewage_treatment_big", 1, "treatment"), ("sewage_treatment_small", 1, "treatment")], 400, [11500, 16300],
+    ("sewage_treatment_big", 2, "treatment")], 400, [11500, 16300],   # 2 big: decision 52; checked in step 9
     [{"in": "sewage", "from": "all districts"}, {"out": "treated water", "to": "sewage outlet"}],
     [{"text": "Sewage treated, then piped to the outlet on the river, downstream (south) of the city.", "facts": ["infra.sewage_chain", "water.discharge_1km"]}]))
 
@@ -1089,24 +1098,38 @@ for _d in DIST:
             _b["name"] = _tname
 
 DIST.append(district("waste", "Waste processing", "waste", [
-    ("waste_storage_crane_small", 1, "collection"), ("waste_generalseparation", 2, "separation"), ("waste_storage_basic_big", 1, "residual dump"), ("incinerator_big", 1, "incinerator"),
+    ("waste_storage_crane_small", 1, "collection"), ("waste_storage_basic_big", 1, "input dump"), ("waste_generalseparation", 2, "separation"), ("waste_storage_basic_big", 1, "residual dump"), ("incinerator_big", 1, "incinerator"),
     ("waste_storage_basic_big", 2, "ash dump"), ("waste_plasticrecycling", 1, "recycling"), ("waste_steelrecycling", 1, "recycling"), ("waste_gravelrecycling", 1, "recycling"),
-    ("waste_storage_basic_small", 1, "hazard dump"), ("technical_services_big", 1, "technical")], 420, [WASTE_X, 15590],
+    ("waste_storage_basic_small", 1, "hazard dump"), ("technical_services_big", 1, "technical")], 500, [WASTE_X, 15590],
     [{"in": "mixed waste", "from": "main town: technical services' trucks, into the dump with claw here; east town: trucks from its dump with claw"}, {"in": "hazardous waste", "from": "technical services (trucks)"},
-     {"out": "gravel, steel, plastics", "to": "industry"}, {"out": "ash", "to": "ash dumps"}, {"out": "aluminium scrap", "to": "Somhasca customs (export)"}],
+     {"out": "gravel, steel, plastics", "to": "industry"}, {"out": "ash", "to": "ash dumps"}, {"out": "aluminium scrap", "to": "Somhasca customs (export), if any"}],
     [{"text": "Separation and an incinerator: waste has to go somewhere, and they also count towards Nature Lover and Waste Incinerator.", "facts": ["ach.nature_lover", "ach.waste_incinerator"]},
      {"text": "Incinerator 1,800 m and hazardous dump 1.5 km from homes (decisions 3 and 4).", "facts": ["poll.standoff.1800", "poll.hazard_incinerator"]},
-     {"text": "Hazardous waste from the hospitals goes into a dump (small, 72 t), built with the first microdistrict; the technical services take it there directly (decision 46).", "facts": ["vehicle.technical_waste", "pop.waste.hazardous"]},
+     {"text": "Hazardous waste from the hospitals goes into a dump (small, 72 t), built with the first microdistrict; the technical services take it there directly (decision 46). A one-way factory connection takes it on into the incinerator once that is built, to burn it (decision 51): dumps do not break it down, and 72 t is full in about 206 days at 30,000 workers (72 ÷ 0.35 t a day). Until then the dump holds it, as both waste guides allow. The incinerator stands at least 1,800 m from homes (decision 3), beyond the 1.5 km for burning hazardous waste.", "facts": ["vehicle.technical_waste", "pop.waste.hazardous_30k", "sirius.burn_hazmat", "leftaf.hazard_dump_first", "waste.incinerator_distance", "poll.standoff.1800"]},
      {"text": "Dump with claw machine (small, 180 t), built with the first microdistrict: the main town's office trucks unload the mixed waste here, and a factory connection takes it into the general separation once that is built (decision 47). Until then it holds about 210 days of one microdistrict's garbage (180 t ÷ 0.84 t a day).", "facts": ["waste.dumps", "pop.waste.all"]},
-     {"text": "Factory connections (decisions 46 and 47): dump with claw → general separation → residual dump → incinerator → ash dumps; separation → gravel recycling (construction waste), steel recycling (metal scrap) and plastic recycling (plastic waste). Between separation and a dump the connection must be one-way.", "facts": ["wiki.stand_default"]},
-     {"text": "Aluminium scrap has no use in the plan: a dumper truck takes it from separation to Somhasca, which takes aggregates, when its 20 t store fills. How much the city's waste holds is not in docs/.", "facts": ["gamefiles.customs_goods", "waste.separation_general_pct"]},
+     {"text": "Input dump (medium, 220 t), built with the separation and joined to the dump with claw: whatever is unloaded into one spreads into both, so the separation has 400 t in front of it while it stops for machinery replacement (decision 51).", "facts": ["sirius.separation_input", "sirius.connected_storages"]},
+     {"text": "General separation: one per 30,000 people (the guide's 30-35 thousand, lower end), so the second is built above 30,000 (decision 51). It stops when any of its 20 t output stores is full.", "facts": ["sirius.separation_region", "sirius.separation_stops"]},
+     {"text": "Factory connections (decisions 46, 47 and 51): dump with claw and input dump → general separation → residual dump → incinerator → ash dumps; hazardous waste dump → incinerator (one-way); separation → gravel recycling (construction waste), steel recycling (metal scrap) and plastic recycling (plastic waste). Between separation and a dump the connection must be one-way.", "facts": ["wiki.stand_default"]},
+     {"text": "Aluminium scrap has no use in the plan. No factory makes it, so the city's garbage should hold none; a dumper truck still takes any that turns up from separation to Somhasca, which takes aggregates, before its 20 t store fills and stops the separation.", "facts": ["gamefiles.customs_goods", "sirius.aluminium_source", "sirius.separation_stops"]},
+     {"text": "Ash dumps: set them to mixed waste in the game, or leftover scrap can turn them into scrap-only dumps once the ash has gone.", "facts": ["sirius.ash_dump_mixed"]},
      {"text": "A technical services for the workplaces east of the main town (waste processing, building materials, light industry, airport), which the centre's office cannot reach along the roads (decision 49): big container trucks for the industrial buildings.", "facts": ["tech.range", "ingame.tech_range_roads", "waste.big_truck"]},
      {"text": "Separating needs research: Waste Processing and Disposal, then Waste Separation, at the technical university. Until it is done, send the mixed waste to the incinerator instead (the line to the residual dump).", "facts": ["research.buildings"]}]))
+POP_MAX = max(fv("my.slider.range"))
+_wmax = POP_MAX / POP_PER_1000_WORKERS
 for _b in DIST[-1]["buildings"]:
     if _b["ref"] == TECH:
         _b["name"] = _tname
+    for _ref, _fid, _key, _res in (("waste_plasticrecycling", "pop.waste.plastic", "plastic", "waste_plastic"), ("waste_steelrecycling", "pop.waste.metal", "metal", "waste_steel")):
+        if _b["ref"] == _ref:
+            _per = next(a[1] for a in BLD[_ref]["tags"]["$CONSUMPTION"] if a[0] == _res)
+            _in = _wmax / 1000 * fv(_fid) * fv("waste.separation_general_pct", _key) / 100 / 1000
+            _b["staff"] = max(1, math.ceil(_in / _per - 1e-9))
+            _b["staff_note"] = (f"{_b['staff']} of {staff(_ref)} (decision 51): at {POP_MAX:,} people ({_wmax:,.0f} workers) separation recovers "
+                                f"{_wmax:,.0f}/1000 × {fv(_fid)} kg × {fv('waste.separation_general_pct', _key)}% = {_in:.2f} t a day; one worker processes {_per} t "
+                                f"(game file). Scrap from factories is not counted (not in docs/): add workers if the input store fills (sirius.recycling_staff).")
 DIST[-1]["links"] = []
-add_links(DIST[-1], [("waste_storage_crane_small", "waste_generalseparation", "direct"), ("waste_generalseparation", "waste_storage_basic_big|residual dump", "direct", {"cap": 2}), ("waste_storage_basic_big|residual dump", "incinerator_big", "direct"),
+add_links(DIST[-1], [("waste_storage_crane_small", "waste_storage_basic_big|input dump", "direct"), ("waste_storage_basic_big|input dump", "waste_generalseparation", "direct", {"cap": 1}), ("waste_storage_crane_small", "waste_generalseparation", "direct"),
+                     ("waste_storage_basic_small|hazard dump", "incinerator_big", "direct"), ("waste_generalseparation", "waste_storage_basic_big|residual dump", "direct", {"cap": 2}), ("waste_storage_basic_big|residual dump", "incinerator_big", "direct"),
                      ("waste_storage_basic_big|ash dump", "incinerator_big", "direct", {"cap": 2}), ("waste_generalseparation", "waste_gravelrecycling", "direct", {"cap": 2}),
                      ("waste_generalseparation", "waste_steelrecycling", "direct", {"cap": 2}), ("waste_generalseparation", "waste_plasticrecycling", "direct", {"cap": 2})])
 DIST[-1].pop("_l", None)
@@ -1131,14 +1154,15 @@ DIST.append(district("farmland", "Farmland", "farm", [("farm_large", 2, "farm"),
     rail=[("warehouse_covered_combined", 1, "storage", 90)]))
 
 DIST.append(district("materials", "Building materials", "industry", [
-    ("gravel_processing", 1, "gravel"), ("cement_plant_v3", 1, "cement"), ("concrete_plant_v2", 1, "concrete"),
+    ("gravel_processing", N_GRAVEL, "gravel"), ("cement_plant_v3", 1, "cement"), ("concrete_plant_v2", 1, "concrete"),
     ("brick_factory_v2", 1, "bricks"), ("panels_factory_v3", 1, "prefab panels (later)"), ("asphalt_plant", 1, "asphalt"),
-    ("sawmill", 1, "boards"), ("woodcutting_post", N_WOOD, "wood")], 500, [CITY_E + 350, 15100],
+    ("sawmill", 1, "boards"), ("woodcutting_post", N_WOOD, "wood")], 640, [CITY_E + 350, 15100],
     [{"out": "bricks, concrete, asphalt, boards (prefab panels later)", "to": "construction offices"}],
     [{"text": "300 m standoff for sawmill and gravel.", "facts": ["poll.standoff.300"]},
      {"text": "Bricks first: the city is built of brick flats until prefab panels are available.", "facts": ["ingame.prefab_unavailable"]},
      {"text": f"{N_WOOD} woodcutting posts: the sawmill and the chemical plants use {WOOD_NEED:.1f} t of wood a day, a post gives 62.5 (game files, full staff).", "facts": []},
-     {"text": "Gravel deposits are not on the map screenshots yet; quarry position unknown.", "facts": []}]))
+     {"text": f"{N_GRAVEL} gravel processing plants (decision 57): the cement, concrete, prefab panel and asphalt plants use {GRAVEL_NEED:.1f} t of gravel a day, a plant gives {per_day('gravel_processing', '$PRODUCTION', 'gravel'):g} (game files, full staff). Each takes {per_day('gravel_processing', '$CONSUMPTION', 'rawgravel'):g} t of raw gravel a day.", "facts": []},
+     {"text": "Gravel deposits are not on the map screenshots yet; quarry position unknown, so the raw gravel is imported.", "facts": []}]))
 
 def oil_use(ref):
     return next(a[1] for a in BLD[ref]["tags"]["$CONSUMPTION"] if a[0] == "oil") * staff(ref)
@@ -1370,8 +1394,8 @@ for d in DIST:              # the site and its two passenger stations move toget
 
 
 # second sites for populations above the plan, up to 100,000: offset (dx, dy) from the first site
-SECOND = {"sewage_outlet": (20, -160), "centre": (0, 420), "water": (0, -400), "sewage": (0, -300), "waste": (0, None), "food": (0, None), "farmland": (0, "above"),
-          "materials": (0, 220), "oil": (0, 340), "oilfield": (0, None), "light": (0, 330), "heavy": _hd, "heavy_station": _hd, "mine_station": _hd, "coal": (0, -300)}
+SECOND = {"sewage_outlet": (20, -160), "centre": (0, 420), "water": (0, -400), "sewage": (0, -360), "waste": (0, None), "food": (0, None), "farmland": (0, "above"),
+          "materials": (0, -290), "oil": (0, 340), "oilfield": (0, None), "light": (0, 330), "heavy": _hd, "heavy_station": _hd, "mine_station": _hd, "coal": (0, -300)}
 for d in DIST:
     if d["id"] in SECOND:
         (x, y), (dx, dy) = d["instances"][0]["origin"], SECOND[d["id"]]
@@ -2132,17 +2156,17 @@ for t, ids in TOWNS.items():
 
 # 9. water, sewage, pipe lengths
 total_res = res * len(MDS)
-need_w = total_res / fv("water.per_100_citizens", "citizens") * fv("water.per_100_citizens", "m3_per_day")
+need_w = total_res * WATER_PER_RES
 wells = sum(1 for b in W["buildings"] if b["ref"] == "water_well_big")
 well_out = tag("water_well_big", "$PRODUCTION", 1)
-check("water.supply", "wells deliver the daily water (decision 1: 1 m³ per 100 citizens)", ["water.per_100_citizens"],
+check("water.supply", "wells deliver the daily water (decision 52: 0.015 m³ per resident)", ["wrcc.water"],
       "pass" if wells * well_out >= need_w else "fail", f"{wells} × {well_out} = {wells * well_out} m³/day for {need_w:.0f} m³/day", "water")
-wtp = sum(1 for b in W["buildings"] if b["ref"] == "water_treatment_big") * fv("water.wtp_big_pop")
-check("water.treatment", "water treatment covers the population", ["water.wtp_big_pop"], "pass" if wtp >= total_res else "fail",
+wtp = round(sum(1 for b in W["buildings"] if b["ref"] == "water_treatment_big") * served("water.wtp_big_pop"))
+check("water.treatment", "water treatment covers the population (30,000 citizens per big plant at 0.01 m³ = 20,000 at 0.015 m³, decision 52)", ["water.wtp_big_pop", "water.per_100_citizens", "wrcc.water"], "pass" if wtp >= total_res else "fail",
       f"{wtp} citizens served for {total_res}", "water")
 S = next(d for d in DIST if d["id"] == "sewage")
-stp = sum(fv("water.stp_big_pop") if b["ref"] == "sewage_treatment_big" else fv("water.stp_small_pop") if b["ref"] == "sewage_treatment_small" else 0 for b in S["buildings"])
-check("sewage.treatment", "sewage treatment covers the population", ["water.stp_big_pop", "water.stp_small_pop"],
+stp = round(sum(served("water.stp_big_pop") if b["ref"] == "sewage_treatment_big" else served("water.stp_small_pop") if b["ref"] == "sewage_treatment_small" else 0 for b in S["buildings"]))
+check("sewage.treatment", "sewage treatment covers the population (44,000 per big plant at 0.01 m³ = 29,333 at 0.015 m³, decision 52)", ["water.stp_big_pop", "water.stp_small_pop", "water.per_100_citizens", "wrcc.water"],
       "pass" if stp >= total_res else "fail", f"{stp} citizens served for {total_res}", "sewage")
 SEG = fv("water.pipe_segment")
 for kind in ("water", "sewage"):

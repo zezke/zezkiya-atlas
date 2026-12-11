@@ -86,15 +86,13 @@ function info(b) {
 function capacityTable() {
   const copies = d.instances.filter(i => !i.reserve).length;
   const g = groupBuildings(d.buildings);
-  const rows = g.map(x => `<tr><td class="num">${CODE.get(x.ref || "unknown:" + x.name)}</td><td><span class="swatch" style="background:${roleColour(x.role)}"></span>${esc(x.name)}<span class="sub">${esc(x.ref || "unknown model")}</span></td>
-    <td>${esc(x.role || "")}</td><td class="num">${x.count}</td><td class="num">${x.capacity ? fmt(x.capacity) : x.residents ? fmt(x.residents) + " res." : "—"}</td>
-    <td class="num">${x.capacity ? fmt(x.capacity * x.count) : x.residents ? fmt(x.residents * x.count) : "—"}</td><td class="num">${x.staff ? fmt(x.staff * x.count) : "—"}</td></tr>`).join("");
-  const t = d.totals;
-  return `<div class="table-wrap"><table class="data"><thead><tr><th class="num">#</th><th>Building</th><th>Role</th><th class="num">Count</th><th class="num">Each</th><th class="num">Total</th><th class="num">Staff/shift</th></tr></thead>
-    <tbody>${rows}</tbody><tfoot><tr><th colspan="3">Per ${copies > 1 ? "copy" : "district"}</th><th class="num">${t.buildings}</th><th></th>
-    <th class="num">${t.residents ? fmt(t.residents) + " residents" : ""}</th><th class="num">${fmt(t.staff_per_shift)}</th></tr>
-    ${copies > 1 ? `<tr><th colspan="3">All ${copies} copies</th><th class="num">${t.buildings * copies}</th><th></th><th class="num">${t.residents ? fmt(t.residents * copies) + " residents" : ""}</th><th class="num">${fmt(t.staff_per_shift * copies)}</th></tr>` : ""}
-    </tfoot></table></div>
+  const cap = g.some(x => x.capacity || x.residents);        // the Each and Total columns only where a building holds something
+  const each = x => cap ? `<td class="num">${x.capacity ? fmt(x.capacity) : x.residents ? fmt(x.residents) + " res." : "—"}</td><td class="num">${x.capacity ? fmt(x.capacity * x.count) : x.residents ? fmt(x.residents * x.count) : "—"}</td>` : "";
+  const rows = g.map(x => `<tr><td class="num">${CODE.get(x.ref || "unknown:" + x.name)}</td><td><span class="swatch" style="background:${roleColour(x.role)}"></span>${esc(x.name)}</td>
+    <td>${esc(x.role || "")}</td><td class="num">${x.count}</td>${each(x)}<td class="num">${x.staff ? fmt(x.staff * x.count) : "—"}</td></tr>`).join("");
+  const t = d.totals, foot = (label, k) => `<tr><th colspan="3">${label}</th><th class="num">${t.buildings * k}</th>${cap ? `<th></th><th class="num">${t.residents ? fmt(t.residents * k) + " residents" : ""}</th>` : ""}<th class="num">${fmt(t.staff_per_shift * k)}</th></tr>`;
+  return `<div class="table-wrap"><table class="data"><thead><tr><th class="num">#</th><th>Building</th><th>Role</th><th class="num">Count</th>${cap ? `<th class="num">Each</th><th class="num">Total</th>` : ""}<th class="num">Staff/shift</th></tr></thead>
+    <tbody>${rows}</tbody><tfoot>${foot(`Per ${copies > 1 ? "copy" : "district"}`, 1)}${copies > 1 ? foot(`All ${copies} copies`, copies) : ""}</tfoot></table></div>
     ${t.capacity_by_role ? `<p class="sub">Capacity by role: ${Object.entries(t.capacity_by_role).map(([r, v]) => `${esc(r)} ${fmt(v)}`).join(", ")}.</p>` : ""}`;
 }
 
@@ -157,12 +155,20 @@ function transit() {
     <div class="table-wrap"><table class="data"><thead><tr><th>Line</th><th>Calls at</th><th class="num">Jobs/shift</th><th class="num">Longest ride</th><th class="num">Time</th><th class="num">Circuit</th><th>Bus (${LM.YEAR})</th><th class="num">Buses</th></tr></thead><tbody>${rows}</tbody></table></div>
     <p class="sub">Time = ${LM.INTERVAL} s wait + ride at the bus's top speed, a minimum; citizens get upset above ${facts.get("jobs.travel_5h").value.seconds} s ${factLink("jobs.travel_5h")}, and the guide advises at most 2 km ${factLink("evid.commute_2km")}. Buses = 3600 × circuit km ÷ (speed × ${LM.INTERVAL} s) ${factLink("transit.vehicles_formula", "(formula)")} + 1 for each stop ${factLink("cargo.extra_per_stop")}; bus capacity nearest jobs ÷ 3.5, at least jobs ÷ 4 ${factLink("transit.capacity_fraction")}. Routes follow the main roads on the overview map.</p>`;
   return lines + (st.length ? `<h3>Stations and lines (50,000 plan)</h3><div class="table-wrap"><table class="data"><thead><tr>${isMd || id === "east_station" ? "<th>Copy</th>" : ""}<th>Station</th><th>Lines and vehicles</th><th>Size check</th></tr></thead><tbody>${st.join("")}</tbody></table></div>
-    <p class="sub">Size check: for a rail station its length along the track against the longest train calling there. For a passenger stop: how many people it holds (game file ${factLink("gamefiles.stop_waiting")}, decision 41) and the workers a shift who use it in the 50,000 plan; at a workplace the workers are shared evenly over its bus stops (my assumption). How trains and buses are counted, for any population: <a href="${BASE}index.html#buses">overview</a>.</p>` : "");
+    <p class="sub">Size check: for a rail station its length along the track against the longest train calling there. For a passenger stop: how many people it holds (game file ${factLink("gamefiles.stop_waiting")}, decision 41) and the workers a shift who use it in the 50,000 plan; at a workplace the workers are shared evenly over its bus stops (my assumption). How trains and buses are counted, for any population: <a href="${BASE}map.html#buses">overview</a>.</p>` : "");
 }
 
+/** A folded section. */
+const sec = (title, body) => `<details class="sec"><summary><h2>${title}</h2></summary><div>${body}</div></details>`;
+function checkCount() {
+  const list = D.checks.filter(c => c.district === id), n = k => list.filter(c => c.status === k).length;
+  return list.length ? `<span class="checkcount">${[["fail", "fail"], ["unknown", "unknown"], ["pass", "pass"]].filter(([k]) => n(k)).map(([k, l]) => `<span class="chip status-${k === "pass" ? "planned" : k === "fail" ? "out" : "unclear"}">${n(k)} ${l}</span>`).join(" ")}</span>` : "";
+}
 function checks() {
   const list = D.checks.filter(c => c.district === id);
   if (!list.length) return `<p class="none">No placement checks apply to this district.</p>`;
+  const rank = { fail: 0, unknown: 1, pass: 2 };
+  list.sort((a, b) => rank[a.status] - rank[b.status]);
   return `<ul class="checks">${list.map(c => `<li class="${c.status}"><span class="chip status-${c.status === "pass" ? "planned" : c.status === "fail" ? "out" : "unclear"}">${c.status}</span>
     ${esc(c.rule)}: ${esc(c.detail)} ${c.facts.map(f => facts.has(f) ? factLink(f) : "").join(" ")}</li>`).join("")}</ul>`;
 }
@@ -175,19 +181,19 @@ const where = `<table class="data"><thead><tr><th>Site</th><th>Size</th><th>How 
   return `<tr><td>${esc(i.id)}${i.reserve ? ' <span class="sub">after the plan</span>' : ""}</td><td class="num">${fmt(n.rect.w, 0)} × ${fmt(n.rect.h, 0)} m</td><td>${esc(findText(findSite(n.rect, { ...LAND, others })))}</td></tr>`;
 }).join("")}</tbody></table>`;
 $("#content").innerHTML = `
-  <p class="lede">${esc(d.kind)} · ${fmt(d.size[0])} × ${fmt(d.size[1])} m · ${d.instances.length > 1 ? `${d.instances.filter(i => !i.reserve).length} cop${d.instances.filter(i => !i.reserve).length > 1 ? "ies" : "y"} in the 50,000 plan, ${d.instances.length} positions on the map` : "1 copy"}</p>
-  <details class="where" open><summary>Where to build it in the game</summary><div class="table-wrap">${where}</div>
-    <p class="sub">Measure with the in-game measurement tool from the Somhasca customs house (north is up, as on the map). Distances to the river are east–west, at the site's middle. The map is traced from my screenshots, so the river, deposits and borders are about ±300 m; check the terrain before you build.</p></details>
+  <p class="lede">${fmt(d.size[0], 0)} × ${fmt(d.size[1], 0)} m${d.instances.length > 1 ? ` · ${d.instances.filter(i => !i.reserve).length} of ${d.instances.length} sites used in the 50,000 plan` : ""}</p>
   <div class="district-grid"><div>${plan()}</div><aside class="info" id="info">${info(null)}</aside></div>
-  <h2>Buildings and capacities</h2>${capacityTable()}
-  <h2>Vehicles</h2>${vehicleTable(groupBuildings(d.buildings))}
-  <h2>Power, water and sewage</h2>${supply()}
-  <h2>Getting to work</h2>${transit()}
-  <h2>Flows</h2><ul>${d.flows.map(f => `<li>${f.in ? `<strong>In:</strong> ${esc(f.in)} — from ${esc(f.from)}` : `<strong>Out:</strong> ${esc(f.out)} — to ${esc(f.to)}`}</li>`).join("")}</ul>
-  <h2>Build order</h2>${buildOrder()}
-  <h2>Notes</h2><ul>${d.notes.map(n => `<li>${esc(n.text)} ${n.facts.map(f => facts.has(f) ? factLink(f) : `<span class="chip">${esc(f)}</span>`).join(" ")}</li>`).join("")}</ul>
-  ${d.dropped?.length ? `<p class="sub">${d.dropped.length} home sites were left empty because they are farther than the walking distance from a service or a bus stop.</p>` : ""}
-  <h2>Placement checks</h2>${checks()}`;
+  <h2>Buildings</h2>${capacityTable()}
+  ${sec("Where to build it", `<div class="table-wrap">${where}</div>
+    <p class="sub">Measure with the in-game measurement tool from the Somhasca customs house (north is up). Distances to the river are east–west, at the site's middle. The map is traced from screenshots (about ±300 m): check the terrain before you build.</p>`)}
+  ${sec("Build order", buildOrder())}
+  ${sec("In and out", `<ul>${d.flows.map(f => `<li>${f.in ? `<strong>In:</strong> ${esc(f.in)} — from ${esc(f.from)}` : `<strong>Out:</strong> ${esc(f.out)} — to ${esc(f.to)}`}</li>`).join("")}</ul>`)}
+  ${sec("Getting to work", transit())}
+  ${sec("Vehicles", vehicleTable(groupBuildings(d.buildings)))}
+  ${sec("Power, water and sewage", supply())}
+  ${sec("Notes", `<ul>${d.notes.map(n => `<li>${esc(n.text)} ${n.facts.map(f => facts.has(f) ? factLink(f) : `<span class="chip">${esc(f)}</span>`).join(" ")}</li>`).join("")}</ul>
+  ${d.dropped?.length ? `<p class="sub">${d.dropped.length} home sites were left empty because they are farther than the walking distance from a service or a bus stop.</p>` : ""}`)}
+  ${sec(`Placement checks ${checkCount()}`, checks())}`;
 
 const svg = $("#plan");
 const zoomer = zoomable(svg, { home: BOUNDS, bounds: BOUNDS, draw: drawPlan });

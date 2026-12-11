@@ -1,0 +1,264 @@
+{
+ "meta": {
+  "file": "docs/game-save/26066 - Zezkiya.zip",
+  "saved": "2026-12-08",
+  "how": "tools/parse_save.py: the map's terrain heightmap and place names from my save (my reading of the save format, not documented). My buildings are not published.",
+  "shift": {
+   "x": -373.7,
+   "y": 0.2,
+   "why": "the save's Somhasca customs house moved onto the atlas's (sites are measured from it)"
+  },
+  "terrain": {
+   "file": "data/terrain.png",
+   "px": [
+    512,
+    512
+   ],
+   "m_per_px": 39.0625,
+   "raw_min": 0.0,
+   "raw_max": 0.5296630859375
+  }
+ },
+ "places": [
+  {
+   "name": "Zvenyman",
+   "x": 17612.3,
+   "y": 11990.0
+  },
+  {
+   "name": "Ełnicza",
+   "x": 17648.6,
+   "y": 7078.5
+  },
+  {
+   "name": "Třiřov",
+   "x": 16602.7,
+   "y": 1958.6
+  },
+  {
+   "name": "Jawole",
+   "x": 10515.4,
+   "y": 2022.0
+  },
+  {
+   "name": "Drayory",
+   "x": 8410.0,
+   "y": 1961.7
+  },
+  {
+   "name": "Sîngriopol",
+   "x": 4998.6,
+   "y": 2032.0
+  },
+  {
+   "name": "Dnega",
+   "x": 1920.1,
+   "y": 2001.1
+  },
+  {
+   "name": "Přemo",
+   "x": 1668.2,
+   "y": 6602.9
+  },
+  {
+   "name": "Zhlopolatsk",
+   "x": 1620.6,
+   "y": 10244.8
+  },
+  {
+   "name": "Svidava",
+   "x": 8470.3,
+   "y": 18063.9
+  },
+  {
+   "name": "Șomhasca",
+   "x": 11530.3,
+   "y": 17974.1
+  },
+  {
+   "name": "Bălru",
+   "x": 13612.3,
+   "y": 18046.8
+  },
+  {
+   "name": "Litopa",
+   "x": 16856.2,
+   "y": 17958.9
+  },
+  {
+   "name": "Brapova",
+   "x": 17663.5,
+   "y": 14882.9
+  },
+  {
+   "name": "Lajodrőd",
+   "x": 18530.0,
+   "y": 15476.6
+  },
+  {
+   "name": "Carabadag",
+   "x": 18391.7,
+   "y": 12746.6
+  },
+  {
+   "name": "Baraslaw",
+   "x": 18917.5,
+   "y": 13631.6
+  },
+  {
+   "name": "Pezirica",
+   "x": 18938.1,
+   "y": 7500.7
+  },
+  {
+   "name": "Prietín",
+   "x": 16341.4,
+   "y": 783.8
+  },
+  {
+   "name": "Celldány",
+   "x": 8101.5,
+   "y": 684.7
+  },
+  {
+   "name": "Świędź",
+   "x": 1566.4,
+   "y": 983.3
+  },
+  {
+   "name": "Padonín",
+   "x": 728.0,
+   "y": 9517.8
+  },
+  {
+   "name": "Balasros",
+   "x": 9644.1,
+   "y": 19221.7
+  },
+  {
+   "name": "Lyuslaw",
+   "x": 11797.2,
+   "y": 19464.5
+  },
+  {
+   "name": "Staralenia",
+   "x": 12882.4,
+   "y": 19208.5
+  },
+  {
+   "name": "Krásjec",
+   "x": 16884.6,
+   "y": 18948.0
+  },
+  {
+   "name": "Sargrád",
+   "x": 17646.7,
+   "y": 8909.5
+  },
+  {
+   "name": "Modred",
+   "x": 17612.8,
+   "y": 5970.3
+  },
+  {
+   "name": "Piedańsk",
+   "x": 17669.2,
+   "y": 2448.2
+  },
+  {
+   "name": "Sovași",
+   "x": 1590.6,
+   "y": 4929.1
+  },
+  {
+   "name": "Sâcoi",
+   "x": 624.8,
+   "y": 6372.9
+  },
+  {
+   "name": "Smalyazawka",
+   "x": 6755.2,
+   "y": 18010.8
+  },
+  {
+   "name": "Pardubice",
+   "x": 5275.4,
+   "y": 662.8
+  },
+  {
+   "name": "Brospyne",
+   "x": 11590.6,
+   "y": 16711.4
+  },
+  {
+   "name": "Helas",
+   "x": 11948.2,
+   "y": 15582.0
+  },
+  {
+   "name": "Koláta",
+   "x": 12739.1,
+   "y": 14907.5
+  },
+  {
+   "name": "Warstok",
+   "x": 12616.9,
+   "y": 17846.6
+  },
+  {
+   "name": "Cornoe",
+   "x": 14155.3,
+   "y": 15187.0
+  },
+  {
+   "name": "Prostělová",
+   "x": 15202.3,
+   "y": 15005.7
+  },
+  {
+   "name": "Sejov",
+   "x": 16333.0,
+   "y": 14823.0
+  },
+  {
+   "name": "Hantsazino",
+   "x": 9977.6,
+   "y": 16074.3
+  },
+  {
+   "name": "Chomusek",
+   "x": 12646.9,
+   "y": 12334.5
+  },
+  {
+   "name": "Nemyman",
+   "x": 12686.2,
+   "y": 10446.7
+  },
+  {
+   "name": "Meziná",
+   "x": 12631.5,
+   "y": 13736.2
+  },
+  {
+   "name": "Inkershta",
+   "x": 16698.5,
+   "y": 16421.3
+  },
+  {
+   "name": "Luhasyzk",
+   "x": 17370.2,
+   "y": 13173.2
+  },
+  {
+   "name": "Camennari",
+   "x": 15683.5,
+   "y": 13443.0
+  },
+  {
+   "name": "Břelov",
+   "x": 14170.9,
+   "y": 14117.4
+  }
+ ]
+}

@@ -18,7 +18,7 @@ test("wrapText: wraps, and refuses what does not fit", () => {
 test("labels never touch each other or a reserved box; dropOverlaps keeps the first", () => {
   const box = { x: 0, y: 0, w: 100, h: 100 };
   assert.equal(placeLabels([{ ...box, text: "Pub" }], [0, 0, 100, 100], 1, [{ x: 40, y: 40, w: 20, h: 20 }]).length, 0);
-  // a built building over a planned one (my game on the map): the two labels do not land on each other
+  // two buildings in the same place: the two labels do not land on each other
   const two = placeLabels([{ ...box, text: "Iron mine" }, { ...box, text: "Luhasyzk Iron mine" }], [-100, -100, 300, 300], 1);
   const at = l => ({ x: l.x - 30, y: l.y - 8, w: 60, h: 16 });
   assert.ok(two.length < 2 || !(Math.abs(two[0].x - two[1].x) < 1 && Math.abs(two[0].y - two[1].y) < 1) && two.every((l, k) => two.every((m, j) => j === k || l.lead || m.lead || !boxesHitT(at(l), at(m)))));

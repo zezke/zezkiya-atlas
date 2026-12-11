@@ -1,5 +1,5 @@
 // Bus and train lines, and which of them call at each station (maths in calc.js).
-import { fieldYield, roadGraph, busPlan, nameLines, pickBus, lineVehicles, rideSeconds, polylineLength, trainNeeds, cargoVehicles, passengerTrain, trainRoute, chainLength, availableIn, onSaleAtStart, neededBuildings, EAST_DISTRICTS } from "./calc.js";
+import { servedAt, fieldYield, roadGraph, busPlan, nameLines, pickBus, lineVehicles, rideSeconds, polylineLength, trainNeeds, cargoVehicles, passengerTrain, trainRoute, chainLength, availableIn, onSaleAtStart, neededBuildings, EAST_DISTRICTS } from "./calc.js";
 
 export const RAIL_STATIONS = { rail_station_rumble_loading_v2: "loads", rail_station_rumble_unloading_v2: "unloads", steel_mill_v2: "loads", rail_pumping_station: "loads", spaceforvehicles_big: "loads", rail_station_cargo2: "", "cwc/rail_station_passenger_big": "", warehouse_covered_combined: "" };
 export const isStation = ref => ref === "busstop" || ref === "chemical_plant" || ref === "farm_large" || ref === "food_factory" || ref === "fabric_factory" || ref === "cwc/BusStationLarge" || ref === "bus_endstation_big" || ref in RAIL_STATIONS;
@@ -8,10 +8,13 @@ export const isStation = ref => ref === "busstop" || ref === "chemical_plant" ||
 export function planParams(F, B) {
   const fact = new Map(F.facts.map(f => [f.id, f])), v = (id, k) => (k ? fact.get(id).value[k] : fact.get(id).value);
   const band = Object.values(v("evid.unemployment_band")).filter(x => typeof x === "number");
+  const ours = v("wrcc.water"), guide = v("water.per_100_citizens", "m3_per_day") / v("water.per_100_citizens", "citizens");
   return {
-    wellOutput: B.buildings.find(b => b.id === "water_well_big").tags["$PRODUCTION"][0][1], wtpBigPop: v("water.wtp_big_pop"), stpBigPop: v("water.stp_big_pop"), stpSmallPop: v("water.stp_small_pop"),
-    waterPer100: v("water.per_100_citizens", "m3_per_day") / v("water.per_100_citizens", "citizens") * 100,
+    wellOutput: B.buildings.find(b => b.id === "water_well_big").tags["$PRODUCTION"][0][1],
+    wtpBigPop: servedAt(v("water.wtp_big_pop"), guide, ours), stpBigPop: servedAt(v("water.stp_big_pop"), guide, ours), stpSmallPop: servedAt(v("water.stp_small_pop"), guide, ours),
+    waterPer100: ours * 100,   // decision 52: wrcc.water
     popPerWorker: v("pop.ratio", "population") / v("pop.ratio", "workers"), workersPerJob: v("evid.workers_x3", "factor"), maxUnemployment: Math.max(...band), minUnemployment: Math.min(...band),
+    separationPeople: v("sirius.separation_region", "thousand_people")[0] * 1000,
   };
 }
 
@@ -155,7 +158,7 @@ export function lineMaker({ D, F, V, B }) {
   // staff (the smaller); a good whose plant is not built yet is imported at Somhasca and comes from the logistics district.
   const best = type => V.vehicles.filter(x => tag(x, "$TYPE")[0] === "VEHICLETYPE_ROAD" && tag(x, "$RESOURCE_TRANSPORT_TYPE")[0] === type && x.tags["$COST_RUB"] && onSaleAtStart(YEAR, tag(x, "$AVAILABLE")[0], tag(x, "$AVAILABLE")[1]))
     .sort((a, b) => tag(b, "$MOVEMENT_SPEED")[0] * tag(b, "$RESOURCE_CAPACITY")[0] - tag(a, "$MOVEMENT_SPEED")[0] * tag(a, "$RESOURCE_CAPACITY")[0])[0];
-  const TRUCK = { gravel: best("RESOURCE_TRANSPORT_GRAVEL"), covered: best("RESOURCE_TRANSPORT_COVERED"), open: best("RESOURCE_TRANSPORT_OPEN"), cooler: best("RESOURCE_TRANSPORT_COOLER"), oil: best("RESOURCE_TRANSPORT_OIL") };
+  const TRUCK = { gravel: best("RESOURCE_TRANSPORT_GRAVEL"), covered: best("RESOURCE_TRANSPORT_COVERED"), open: best("RESOURCE_TRANSPORT_OPEN"), cement: best("RESOURCE_TRANSPORT_CEMENT"), cooler: best("RESOURCE_TRANSPORT_COOLER"), oil: best("RESOURCE_TRANSPORT_OIL") };
   // garbage: big garbage container trucks, the only ones that empty the big (industrial) stands and load quickly at a transfer station
   // (waste.big_truck, waste.stand_compare, evid.industry_stands_residential); the rouble model of the start year that moves the most
   TRUCK.garbageBig = V.vehicles.filter(x => "$SKILL_WASTE_CONTAINER_BIG" in x.tags && x.tags["$COST_RUB"] && onSaleAtStart(YEAR, tag(x, "$AVAILABLE")[0], tag(x, "$AVAILABLE")[1]))
@@ -217,6 +220,19 @@ export function lineMaker({ D, F, V, B }) {
     go(src(["chemical_plant"], "oil"), "oil", use("plastics_factory", "chemicals"), "TRUCK CHEMICALS 1", "chemicals", "chemicals", "covered", { oil: "plastics_factory" }, 1 + chem + countOf("plastics_factory"), ["chemical_plant"], ["plastics_factory"]);
     go(src(["chemical_plant"], "oil"), "light", fabricT * per("fabric_factory", "chemicals", "fabric") + ecompT * per("eletronic_components_factory", "chemicals", "ecomponents"), "TRUCK CHEMICALS 2", "chemicals", "chemicals", "covered", { light: ["fabric_factory", "eletronic_components_factory"] }, 1 + n(["fabric_factory", "eletronic_components_factory"]));
     go(src(["chemical_plant"], "oil"), "water", use("water_treatment_big", "chemicals"), "TRUCK CHEMICALS 3", "chemicals", "chemicals", "covered", { water: "water_treatment_big" }, 1 + countOf("water_treatment_big"));
+    go(src(["chemical_plant"], "oil"), "sewage", use("sewage_treatment_big", "chemicals"), "TRUCK CHEMICALS 4", "chemicals", "chemicals", "covered", { sewage: "sewage_treatment_big" }, 1 + countOf("sewage_treatment_big"));
+    // exports at Somhasca (decisions 56 and 58): what the plants make at full staff, less what the plan's own lines take
+    const chemHome = use("plastics_factory", "chemicals") + fabricT * per("fabric_factory", "chemicals", "fabric") + ecompT * per("eletronic_components_factory", "chemicals", "ecomponents")
+      + use("water_treatment_big", "chemicals") + use("sewage_treatment_big", "chemicals");
+    if (chem) add("TRUCK CHEMICALS 5", "chemicals (export)", "chemicals", "covered", "oil", "somhasca", prod("chemical_plant", "chemicals") - chemHome, road("oil", "somhasca"), { oil: "chemical_plant" }, 1 + chem);
+    // building materials (decision 58): exported until construction uses them; concrete cannot be (no customs house takes it)
+    go(src(["oil_rafinery_v2"], "oil"), "materials", use("asphalt_plant", "bitumen"), "TRUCK BITUMEN 1", "bitumen", "bitumen", "oil", { materials: "asphalt_plant", oil: "oil_rafinery_v2" }, 1 + countOf("asphalt_plant"));
+    const exportOf = (name, ref, res, kind, home = 0) => { if (countOf(ref)) add(name, `${res === "prefabpanels" ? "prefab panels" : res} (export)`, res, kind, "materials", "somhasca", prod(ref, res) - home, road("materials", "somhasca"), { materials: ref }, 1 + countOf(ref)); };
+    exportOf("TRUCK CEMENT 1", "cement_plant_v3", "cement", "cement", use("concrete_plant_v2", "cement") + use("panels_factory_v3", "cement"));
+    exportOf("TRUCK BRICKS 1", "brick_factory_v2", "bricks", "open");
+    exportOf("TRUCK BOARDS 1", "sawmill", "boards", "open");
+    exportOf("TRUCK PANELS 1", "panels_factory_v3", "prefabpanels", "open");
+    exportOf("TRUCK ASPHALT 1", "asphalt_plant", "asphalt", "gravel");
     go(src(["woodcutting_post"], "materials"), "oil", use("chemical_plant", "wood"), "TRUCK WOOD 1", "wood", "wood", "open", { oil: "chemical_plant", materials: "woodcutting_post" }, 1 + chem);
     go(src(["plastics_factory"], "oil"), "light", ecompT * per("eletronic_components_factory", "plastics", "ecomponents") + elT * per("eletronic_factory", "plastics", "eletronics"), "TRUCK PLASTICS 1", "plastics", "plastics", "covered", { light: ["eletronic_components_factory", "eletronic_factory"], oil: "plastics_factory" }, 1 + n(["eletronic_components_factory", "eletronic_factory"]));
     // light industry

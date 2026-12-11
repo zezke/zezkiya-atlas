@@ -188,6 +188,31 @@
    "author": "me",
    "kind": "in-game reading",
    "evidence": "Read in my game (build 26898154) and told to Claude in chat 2026-12-01."
+  },
+  {
+   "id": "wastesc",
+   "file": "docs/Waste tutorial - EVERYTHING about the waste.pdf",
+   "title": "Waste tutorial - EVERYTHING about the waste",
+   "author": "Sirius Czech",
+   "kind": "Steam guide — player experience (vanilla, several large games); updated with comments in 2025",
+   "evidence": "Observed in-game behaviour and advice; no measurements or config values. Some sections dated February 2025."
+  },
+  {
+   "id": "wastelr",
+   "file": "docs/Waste Management Guide for Workers & Resources- Realistic Mode.pdf",
+   "title": "Waste Management Guide for Workers & Resources: Realistic Mode",
+   "author": "Leftaf",
+   "kind": "Steam guide — build order for one layout",
+   "evidence": "Step-by-step layout and advice; no measurements."
+  },
+  {
+   "id": "wrcc",
+   "file": "docs/wr-city-calculator.html",
+   "title": "City Calculator v1.1 — W&R: Soviet Republic (web page, saved 2026-12-10)",
+   "author": "HvorostenkoNV (github.com/HvorostenkoNV/wr-city-calculator, commit 7fc078f, 2026-10-25)",
+   "posted": "2026-10-25",
+   "kind": "Web calculator — player measurement",
+   "evidence": "The repository README says: 'Coefficients are empirical, gathered through gameplay.' Its input is industrial workplaces only: service jobs (shops, schools, kindergartens, hospitals and other services in the calculator) are not counted; heating plants, service stations and fire stations are. No game version, settings or test size are given. The values are the calculator's editable defaults."
   }
  ],
  "facts": [
@@ -7802,6 +7827,111 @@
    "notes": "Prices change during the game; these are the sheet's 1960 prices."
   },
   {
+   "id": "profit.chemicals",
+   "topic": "economy",
+   "subject": "Chemical plant (small)",
+   "property": "profit for the production chain per factory and per worker, per day (1960 prices, all inputs imported)",
+   "value": {
+    "per_factory": 405.574,
+    "per_worker": 6.759566666666667
+   },
+   "unit": "rubles per day (sheet: 'Profit for production Chain')",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!AG71:AH71",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "AG71 405.574 AH71 6.759566666666667"
+   ],
+   "notes": "Prices change during the game; these are the sheet's 1960 prices. Row 71: Chemicals, Chemical plant small (decision 56)."
+  },
+  {
+   "id": "profit.cement",
+   "topic": "economy",
+   "subject": "Cement plant (small)",
+   "property": "profit for the production chain per factory and per worker, per day (1960 prices, all inputs imported)",
+   "value": {
+    "per_factory": 313.44000000000005,
+    "per_worker": 10.448000000000002
+   },
+   "unit": "rubles per day (sheet: 'Profit for production Chain')",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!AG27:AH27",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "AG27 313.44000000000005 AH27 10.448000000000002"
+   ],
+   "notes": "Prices change during the game; these are the sheet's 1960 prices. Row 27: building materials exported (decision 58)."
+  },
+  {
+   "id": "profit.bricks",
+   "topic": "economy",
+   "subject": "Brick factory",
+   "property": "profit for the production chain per factory and per worker, per day (1960 prices, all inputs imported)",
+   "value": {
+    "per_factory": 605.97,
+    "per_worker": 8.079600000000001
+   },
+   "unit": "rubles per day (sheet: 'Profit for production Chain')",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!AG33:AH33",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "AG33 605.97 AH33 8.079600000000001"
+   ],
+   "notes": "Prices change during the game; these are the sheet's 1960 prices. Row 33: building materials exported (decision 58)."
+  },
+  {
+   "id": "profit.boards",
+   "topic": "economy",
+   "subject": "Sawmill",
+   "property": "profit for the production chain per factory and per worker, per day (1960 prices, all inputs imported)",
+   "value": {
+    "per_factory": 17.34400000000028,
+    "per_worker": 0.867200000000014
+   },
+   "unit": "rubles per day (sheet: 'Profit for production Chain')",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!AG36:AH36",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "AG36 17.34400000000028 AH36 0.867200000000014"
+   ],
+   "notes": "Prices change during the game; these are the sheet's 1960 prices. Row 36: building materials exported (decision 58)."
+  },
+  {
+   "id": "profit.prefab_panels",
+   "topic": "economy",
+   "subject": "Prefab panels factory",
+   "property": "profit for the production chain per factory and per worker, per day (1960 prices, all inputs imported)",
+   "value": {
+    "per_factory": 576.4820000000001,
+    "per_worker": 8.868953846153847
+   },
+   "unit": "rubles per day (sheet: 'Profit for production Chain')",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!AG24:AH24",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "AG24 576.4820000000001 AH24 8.868953846153847"
+   ],
+   "notes": "Prices change during the game; these are the sheet's 1960 prices. Row 24: building materials exported (decision 58)."
+  },
+  {
    "id": "ingame.brick_menu",
    "topic": "ingame",
    "subject": "Flats - brick (residental_brick_5)",
@@ -8421,7 +8551,7 @@
    "id": "gamefiles.customs_goods",
    "topic": "gamefiles",
    "subject": "customs houses",
-   "property": "goods handled: aggregates, open, covered, liquids, refrigerated (and more); the small, medium and large house list the same",
+   "property": "goods handled: aggregates, open, covered, liquids, dry bulk (cement), refrigerated (and more), but not concrete; the small, medium and large house list the same",
    "value": null,
    "unit": null,
    "kind": "game config file",
@@ -8435,9 +8565,10 @@
     "$STORAGE RESOURCE_TRANSPORT_OPEN 1",
     "$STORAGE RESOURCE_TRANSPORT_COVERED 1",
     "$STORAGE RESOURCE_TRANSPORT_OIL 1",
+    "$STORAGE RESOURCE_TRANSPORT_CEMENT 1",
     "$STORAGE RESOURCE_TRANSPORT_COOLER 1"
    ],
-   "notes": "Which model Somhasca is: probably the large one (3 tracks, see my.somhasca_tracks)."
+   "notes": "Which model Somhasca is: probably the large one (3 tracks, see my.somhasca_tracks). There is no $STORAGE RESOURCE_TRANSPORT_CONCRETE line, so concrete cannot be sold at a customs house (decision 58)."
   },
   {
    "id": "ind.refinery_trains",
@@ -8944,7 +9075,7 @@
    "id": "density.goods",
    "topic": "logistics",
    "subject": "density of goods",
-   "property": "share of a vehicle's generic tonnage each good fills (covered unless noted)",
+   "property": "share of a vehicle's generic tonnage each good fills (covered unless noted; building materials: their own cargo type)",
    "value": {
     "meat": 50,
     "fabric": 70,
@@ -8954,7 +9085,13 @@
     "mcomponents": 50,
     "wood": 100,
     "livestock": 75,
-    "livestock_covered": 35
+    "livestock_covered": 35,
+    "bricks": 80,
+    "boards": 100,
+    "prefabpanels": 90,
+    "cement": 100,
+    "asphalt": 100,
+    "concrete": 100
    },
    "unit": "%",
    "kind": "config",
@@ -8971,7 +9108,13 @@
     "Electric Comp. 35% Covered-Hull",
     "Mechanical Comp. 50% Covered-Hull",
     "Wood 100% Open-Hull",
-    "Livestock 75% (35%) Livestock** (Covered-Hull)"
+    "Livestock 75% (35%) Livestock** (Covered-Hull)",
+    "Boards 100% Open-Hull",
+    "Bricks 80% Open-Hull",
+    "Cement 100% (45%) Dry Bulk (Other*)",
+    "Prefab Panels 90% Open-Hull",
+    "Concrete 100% Concrete",
+    "Asphalt 100% Aggregate"
    ]
   },
   {
@@ -9380,6 +9523,906 @@
    ],
    "value_is_derived_from_quote": true,
    "notes": "The numbers are the game's building type codes; which building each means is read from the research descriptions (e.g. Air Traffic Study: 'construct and operate control towers for our airports'). Inferred, not stated."
+  },
+  {
+   "id": "sirius.stand_reach",
+   "topic": "waste",
+   "subject": "garbage stands",
+   "property": "an external stand takes waste from every building within 125 m, counted along roads and footpaths",
+   "value": 125,
+   "unit": "m",
+   "kind": "guide statement",
+   "source": {
+    "file": "docs/Waste tutorial - EVERYTHING about the waste.pdf",
+    "section": "1) Waste collection - stand types and basics",
+    "page": 1
+   },
+   "quote": "The limiting distance is 125 m counted by road/ path length"
+  },
+  {
+   "id": "sirius.pickup_trigger",
+   "topic": "waste",
+   "subject": "garbage stands",
+   "property": "a small stand calls the technical services at 50% full, a big stand at one full 6.5 t container",
+   "value": {
+    "small_pct": 50,
+    "big_t": 6.5
+   },
+   "kind": "guide statement",
+   "source": {
+    "file": "docs/Waste tutorial - EVERYTHING about the waste.pdf",
+    "section": "2) Waste collection - technical services",
+    "page": 2
+   },
+   "quote": "whenever a small stand is filled to 50% or big stand to 1 full 6,5t container, it sends a signal to TS in range to arrange a pickup"
+  },
+  {
+   "id": "sirius.small_truck",
+   "topic": "waste",
+   "subject": "small garbage trucks",
+   "property": "carry up to 10 t, more than a 6.5 t container",
+   "value": 10,
+   "unit": "t",
+   "kind": "guide statement",
+   "source": {
+    "file": "docs/Waste tutorial - EVERYTHING about the waste.pdf",
+    "section": "2) Waste collection - technical services",
+    "page": 2
+   },
+   "quote": "those trucks can carry up to 10 t of waste, so are more suitable for intra-city collection then skids"
+  },
+  {
+   "id": "sirius.ts_not_waste_plants",
+   "topic": "waste",
+   "subject": "technical services",
+   "property": "cannot serve the composting plant, general separation, small and big incinerators or hazardous waste treatment; only lines and distribution offices can",
+   "value": null,
+   "kind": "guide statement",
+   "source": {
+    "file": "docs/Waste tutorial - EVERYTHING about the waste.pdf",
+    "section": "1) Waste collection - stand types and basics",
+    "page": 2
+   },
+   "quote": "buildings dealing with waste in their processing CANNOT be served by TS; currently it is composting plant (biowaste), general separation (mixed waste), small and big incinerator and a hazmat treatment and collection via lines/DOs is the only way"
+  },
+  {
+   "id": "sirius.transfer_not_ts",
+   "topic": "waste",
+   "subject": "waste container transfers",
+   "property": "have factory connections and are not served by the technical services; only lines and distribution offices go there",
+   "value": null,
+   "kind": "guide statement",
+   "source": {
+    "file": "docs/Waste tutorial - EVERYTHING about the waste.pdf",
+    "section": "1) Waste collection - stand types and basics",
+    "page": 2
+   },
+   "quote": "most importantly ARE NOT SERVED by technical services"
+  },
+  {
+   "id": "sirius.replan_nodes",
+   "topic": "waste",
+   "subject": "service vehicles",
+   "property": "garbage trucks, distribution office trucks and emergency vehicles change route only at road nodes; footpath-only housing makes the trucks less efficient",
+   "value": null,
+   "kind": "player observation",
+   "source": {
+    "file": "docs/Waste tutorial - EVERYTHING about the waste.pdf",
+    "section": "2) Waste collection - technical services",
+    "page": 3
+   },
+   "quote": "ONLY ON ROAD NODES - it can be an intersection with a path or road to road crossroad, but it needs to be a node"
+  },
+  {
+   "id": "sirius.yard",
+   "topic": "waste",
+   "subject": "waste collection yard",
+   "property": "a large container transfer at the town edge where small trucks unload; a small distribution office sends full 6.5 t loads on; 200 m from homes is fine unless kept full",
+   "value": 200,
+   "unit": "m",
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Waste tutorial - EVERYTHING about the waste.pdf",
+    "section": "3) \"Waste collection yard\" - a tip from real life",
+    "page": 3
+   },
+   "quote": [
+    "Use a waste-containers transfer (big one for 30 containers) as a dropoff for your TS with small waste trucks.",
+    "200 m is a perfectly ok distance unless you fill this up to a brim and keep it that way"
+   ]
+  },
+  {
+   "id": "sirius.open_skids_pollute",
+   "topic": "pollution",
+   "subject": "open containers",
+   "property": "open containers (in transfers and stands) pollute from one half-full container; closed bins do not",
+   "value": null,
+   "kind": "player observation",
+   "source": {
+    "file": "docs/Waste tutorial - EVERYTHING about the waste.pdf",
+    "section": "3) \"Waste collection yard\" - a tip from real life",
+    "page": 3
+   },
+   "quote": "Full open skids (in BOTH transfers AND open external points) emit small pollution with even one half-full container, while closed bins do not."
+  },
+  {
+   "id": "sirius.transfer_notify",
+   "topic": "waste",
+   "subject": "waste container transfers",
+   "property": "the 'notify when full' tickbox of transfers practically never fires; that of open dumps works",
+   "value": null,
+   "kind": "player observation",
+   "source": {
+    "file": "docs/Waste tutorial - EVERYTHING about the waste.pdf",
+    "section": "3) \"Waste collection yard\" - a tip from real life",
+    "page": 3
+   },
+   "quote": "while container transfers do have tickbox for \"notify when full\", they basically never send one for some reason"
+  },
+  {
+   "id": "sirius.ash_open_dumps",
+   "topic": "waste",
+   "subject": "ash",
+   "property": "dissipates over time in open dumps, not in containers",
+   "value": null,
+   "kind": "guide statement",
+   "source": {
+    "file": "docs/Waste tutorial - EVERYTHING about the waste.pdf",
+    "section": "4) Waste types and origins",
+    "page": 3
+   },
+   "quote": "Ash is special as it will dissipate on open dumps (not in containers) over time."
+  },
+  {
+   "id": "sirius.unburnable",
+   "topic": "waste",
+   "subject": "incinerators",
+   "property": "metal scrap, aluminium scrap and construction waste pass through unburnt and clog ash dumps",
+   "value": null,
+   "kind": "guide statement",
+   "source": {
+    "file": "docs/Waste tutorial - EVERYTHING about the waste.pdf",
+    "section": "5.3 Waste processing buildings 3 - The Incinerator gang",
+    "page": 7
+   },
+   "quote": [
+    "There are also 3 things that cannot be burned (outside ash) - metal and aluminum scrap and construction waste.",
+    "they will sooner or later clogg any ash dissipation yard you create"
+   ]
+  },
+  {
+   "id": "sirius.hazmat_mixing",
+   "topic": "waste",
+   "subject": "hazardous waste",
+   "property": "hazardous waste mixed into mixed waste turns the whole load hazardous; treating turns it into mixed waste, burning turns it to ash",
+   "value": null,
+   "kind": "guide statement",
+   "source": {
+    "file": "docs/Waste tutorial - EVERYTHING about the waste.pdf",
+    "section": "4) Waste types and origins",
+    "page": 4
+   },
+   "quote": "If you mix hazardous waste into mixed waste, all the amount will turn into hazardous waste."
+  },
+  {
+   "id": "sirius.burn_hazmat",
+   "topic": "waste",
+   "subject": "hazardous waste",
+   "property": "burn it rather than treat it: the hazardous waste treatment plant handles little and uses many chemicals",
+   "value": null,
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Waste tutorial - EVERYTHING about the waste.pdf",
+    "section": "5.3 Waste processing buildings 3 - The Incinerator gang",
+    "page": 9
+   },
+   "quote": [
+    "burn hazmat unless rare cases",
+    "It can process a very limited amount of hazmat per day and that processing costs a lot of chemicals."
+   ]
+  },
+  {
+   "id": "sirius.hazmat_burn_distance",
+   "topic": "pollution",
+   "subject": "incinerators burning hazardous waste",
+   "property": "not closer to the town than 1,000–1,500 m",
+   "value": [
+    1000,
+    1500
+   ],
+   "unit": "m",
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Waste tutorial - EVERYTHING about the waste.pdf",
+    "section": "5.3 Waste processing buildings 3 - The Incinerator gang",
+    "page": 8
+   },
+   "quote": "you do not have it closer to the city than 1000-1500 m"
+  },
+  {
+   "id": "sirius.aluminium_source",
+   "topic": "waste",
+   "subject": "aluminium scrap",
+   "property": "no factory process produces it; only hazardous waste imports and scrapped aircraft",
+   "value": null,
+   "kind": "guide statement",
+   "source": {
+    "file": "docs/Waste tutorial - EVERYTHING about the waste.pdf",
+    "section": "4) Waste types and origins",
+    "page": 4
+   },
+   "quote": "nowhere in factory processes it appears, you can obtain this one only via hazmat imports (random consist on each customs) or via plane/helicopters scrapping"
+  },
+  {
+   "id": "sirius.conwaste_sources",
+   "topic": "waste",
+   "subject": "construction waste",
+   "property": "comes from mines and gravel processing: gravel quarry, gravel plant, prefab plant, chemical plant, coal/iron/bauxite/uranium mines",
+   "value": null,
+   "kind": "guide statement",
+   "source": {
+    "file": "docs/Waste tutorial - EVERYTHING about the waste.pdf",
+    "section": "4) Waste types and origins",
+    "page": 4
+   },
+   "quote": "This then emerges at every mining site AND gravel processings: gravel quarry, gravel plant, prefabs plant, chemical plant + coal/iron/ bauxite/uranium mines."
+  },
+  {
+   "id": "sirius.metal_sources",
+   "topic": "waste",
+   "subject": "metal scrap",
+   "property": "comes from iron and steel processing, vehicle manufacturing, mechanical/electrical components and electronics factories",
+   "value": null,
+   "kind": "guide statement",
+   "source": {
+    "file": "docs/Waste tutorial - EVERYTHING about the waste.pdf",
+    "section": "4) Waste types and origins",
+    "page": 4
+   },
+   "quote": "metal scrap emerges from iron and steel processing: iron mill and steel mill, vehicle manufacturing, mech+el. components and electronics factories."
+  },
+  {
+   "id": "sirius.hazmat_sources",
+   "topic": "waste",
+   "subject": "hazardous waste",
+   "property": "comes from refinery, chemical plant, UF6 and nuclear fuel processing, plastics and electronics factories, and hospitals",
+   "value": null,
+   "kind": "guide statement",
+   "source": {
+    "file": "docs/Waste tutorial - EVERYTHING about the waste.pdf",
+    "section": "4) Waste types and origins",
+    "page": 4
+   },
+   "quote": "refinery, chemical plant, UF6 + nuclear fuel processing, plastics and electronics factory and hospitals"
+  },
+  {
+   "id": "sirius.worker_waste",
+   "topic": "waste",
+   "subject": "workers",
+   "property": "produce biological waste where they work, plus some metal scrap and plastic",
+   "value": null,
+   "kind": "guide statement",
+   "source": {
+    "file": "docs/Waste tutorial - EVERYTHING about the waste.pdf",
+    "section": "4) Waste types and origins",
+    "page": 4
+   },
+   "quote": "People (workers) will produce biowaste wherever they work (from their food+clothing consumption) as well as some metal scrap and plastics from electronics consumption."
+  },
+  {
+   "id": "sirius.bio_at_source",
+   "topic": "waste",
+   "subject": "biological waste",
+   "property": "can only be sorted at the source (a stand set for it); separation cannot take it out",
+   "value": null,
+   "kind": "guide statement",
+   "source": {
+    "file": "docs/Waste tutorial - EVERYTHING about the waste.pdf",
+    "section": "4) Waste types and origins",
+    "page": 4
+   },
+   "quote": "biowaste is the most common one and as told, can be only sorted out on source"
+  },
+  {
+   "id": "sirius.overflow_mixed",
+   "topic": "waste",
+   "subject": "garbage stands",
+   "property": "when a sorted container is full, the rest overflows into the mixed waste bins",
+   "value": null,
+   "kind": "player observation",
+   "source": {
+    "file": "docs/Waste tutorial - EVERYTHING about the waste.pdf",
+    "section": "4) Waste types and origins",
+    "page": 5
+   },
+   "quote": "whenever there is not free space in a specialised container at a stand, the rest of the trash will overflow into mixed waste bins"
+  },
+  {
+   "id": "sirius.separation_region",
+   "topic": "waste",
+   "subject": "general separation",
+   "property": "one plant sorts the waste of a region of 30–35 thousand people when staffed and maintained",
+   "value": {
+    "thousand_people": [
+     30,
+     35
+    ]
+   },
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Waste tutorial - EVERYTHING about the waste.pdf",
+    "section": "5.1 Waste processing buildings 1 - separation",
+    "page": 6
+   },
+   "quote": "A single general separation can comfortably sort a waste from a region of 30-35k people when manned and maintained well."
+  },
+  {
+   "id": "sirius.separation_input",
+   "topic": "waste",
+   "subject": "general separation",
+   "property": "needs at least a medium dump as input: it stops entirely during machinery replacement",
+   "value": null,
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Waste tutorial - EVERYTHING about the waste.pdf",
+    "section": "5.1 Waste processing buildings 1 - separation",
+    "page": 6
+   },
+   "quote": [
+    "it is REALLY ADVISABLE to use at least a mid-sized dump as an input building for it",
+    "so you need a place for the waste to pile up"
+   ]
+  },
+  {
+   "id": "sirius.separation_stops",
+   "topic": "waste",
+   "subject": "general separation",
+   "property": "stops as soon as any of its export stores is full",
+   "value": null,
+   "kind": "player observation",
+   "source": {
+    "file": "docs/Waste tutorial - EVERYTHING about the waste.pdf",
+    "section": "5.1 Waste processing buildings 1 - separation",
+    "page": 6
+   },
+   "quote": "as soon as ANY internal export storage fills up, separation stops working."
+  },
+  {
+   "id": "sirius.separation_unsorted",
+   "topic": "waste",
+   "subject": "general separation",
+   "property": "the share it does not sort out becomes 'other waste' (for construction waste: 65 t sorted, 35 t other waste per 100 t)",
+   "value": {
+    "sorted": 65,
+    "other": 35
+   },
+   "unit": "t per 100 t",
+   "kind": "guide statement",
+   "source": {
+    "file": "docs/Waste tutorial - EVERYTHING about the waste.pdf",
+    "section": "5.1 Waste processing buildings 1 - separation",
+    "page": 6
+   },
+   "quote": "it gets sorted out as 65 t of construction waste (that is put in export aggregate storage) and remaining 35 t are turned into “other waste”"
+  },
+  {
+   "id": "sirius.separation_trucks",
+   "topic": "waste",
+   "subject": "general separation",
+   "property": "sorted construction waste and scrap need dumper trucks; plastic waste an open-bed truck",
+   "value": null,
+   "kind": "guide statement",
+   "source": {
+    "file": "docs/Waste tutorial - EVERYTHING about the waste.pdf",
+    "section": "5.1 Waste processing buildings 1 - separation",
+    "page": 6
+   },
+   "quote": "in a distribution office you need a dumper to truck away ConWaste, or both types of scraps. For sorted out plastics waste you need an open hull."
+  },
+  {
+   "id": "sirius.separation_bins",
+   "topic": "waste",
+   "subject": "general separation",
+   "property": "has internal garbage bins for its workers, which overflow into its output dump",
+   "value": null,
+   "kind": "player observation",
+   "conflict": "separation_worker_waste",
+   "source": {
+    "file": "docs/Waste tutorial - EVERYTHING about the waste.pdf",
+    "section": "5.2 Waste processing buildings 2 - recycling facilities",
+    "page": 7
+   },
+   "quote": "general separation has internal garbage bins for workers, but it will overflow to OUTdump after filling itself"
+  },
+  {
+   "id": "sirius.incinerator_worker_waste",
+   "topic": "waste",
+   "subject": "small and big incinerators",
+   "property": "produce waste from their workers, which the ash trucks then carry to the ash dumps; garbage stands outside fix it",
+   "value": null,
+   "kind": "player observation",
+   "conflict": "incinerator_worker_waste",
+   "source": {
+    "file": "docs/Waste tutorial - EVERYTHING about the waste.pdf",
+    "section": "5.3 Waste processing buildings 3 - The Incinerator gang",
+    "page": 8
+   },
+   "quote": [
+    "small/big standard incinerator; cheapest ones, but unlike others these for some reason produce waste from workers.",
+    "The only counter to this is placing container stands outside and letting TS handle it."
+   ]
+  },
+  {
+   "id": "sirius.recycling_staff",
+   "topic": "waste",
+   "subject": "recycling plants",
+   "property": "rarely need as many workers as their capacity; often 1 worker is enough",
+   "value": 1,
+   "unit": "worker",
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Waste tutorial - EVERYTHING about the waste.pdf",
+    "section": "5.2 Waste processing buildings 2 - recycling facilities",
+    "page": 7
+   },
+   "quote": "you hardly need as many people there as the capacity is (often 1 worker is enough)"
+  },
+  {
+   "id": "sirius.plastic_recycling_350",
+   "topic": "pollution",
+   "subject": "plastic recycling plant",
+   "property": "350 m from the closest house is enough",
+   "value": 350,
+   "unit": "m",
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Waste tutorial - EVERYTHING about the waste.pdf",
+    "section": "5.2 Waste processing buildings 2 - recycling facilities",
+    "page": 7
+   },
+   "quote": "350 m from the closest house is enough"
+  },
+  {
+   "id": "sirius.ash_rate_area",
+   "topic": "waste",
+   "subject": "ash in dumps",
+   "property": "dissipation rate depends on the dump's area, not the amount of ash; several medium dumps beat one huge one",
+   "value": null,
+   "kind": "player observation",
+   "source": {
+    "file": "docs/Waste tutorial - EVERYTHING about the waste.pdf",
+    "section": "5) Known bugs and issues; Mods, summary and key points",
+    "page": 11
+   },
+   "quote": [
+    "(rate is based on area of the dump, not ash amount)",
+    "it is much better (and easier to place) few medium sized dumps then one humongous"
+   ]
+  },
+  {
+   "id": "sirius.connected_storages",
+   "topic": "waste",
+   "subject": "dumps and storages",
+   "property": "what is unloaded into one spreads equally into all directly connected storages, so one drop-off serves up to 4 dumps",
+   "value": 4,
+   "kind": "player observation",
+   "source": {
+    "file": "docs/Waste tutorial - EVERYTHING about the waste.pdf",
+    "section": "5.3 Waste processing buildings 3 - The Incinerator gang",
+    "page": 9
+   },
+   "quote": "when you unload in one, the thing you unload will spread equally into the one you unload in and all directly connected storages as well. This means that you can serve up to 4 dumps from one of them"
+  },
+  {
+   "id": "sirius.ash_dump_mixed",
+   "topic": "waste",
+   "subject": "ash dumps",
+   "property": "set them to mixed waste, or leftover scrap can turn them into scrap-only dumps once the ash has gone",
+   "value": null,
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Waste tutorial - EVERYTHING about the waste.pdf",
+    "section": "5) Known bugs and issues",
+    "page": 11
+   },
+   "quote": "ALWAYS set your dumps to mixed waste when dealing with ash."
+  },
+  {
+   "id": "sirius.no_rail_do",
+   "topic": "waste",
+   "subject": "rail distribution offices",
+   "property": "do not use them for waste: loading is very slow; use a train on a line",
+   "value": null,
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Waste tutorial - EVERYTHING about the waste.pdf",
+    "section": "Additional tips, troubleshooting and comment answers",
+    "page": 10
+   },
+   "quote": "Do not use RDO (rail DO) to handle waste."
+  },
+  {
+   "id": "sirius.spare_capacity",
+   "topic": "waste",
+   "subject": "waste plants",
+   "property": "plan so they need not run above 85% of capacity",
+   "value": 85,
+   "unit": "%",
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Waste tutorial - EVERYTHING about the waste.pdf",
+    "section": "Golden rule are the end",
+    "page": 11
+   },
+   "quote": "You want waste facilities to NOT NEED to run on 85%+ capacity"
+  },
+  {
+   "id": "leftaf.hazard_dump_first",
+   "topic": "waste",
+   "subject": "hazardous waste",
+   "property": "hospital and clinic hazardous waste can be dumped at first",
+   "value": null,
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Waste Management Guide for Workers & Resources- Realistic Mode.pdf",
+    "section": "The Basics",
+    "page": 1
+   },
+   "quote": "Hazardous waste from hospitals and clinics can be safely dumped initially."
+  },
+  {
+   "id": "leftaf.claw_first",
+   "topic": "waste",
+   "subject": "dump with claw machine (small)",
+   "property": "the first dump, assigned to the technical services; later emptied into the separation by one distribution office truck",
+   "value": null,
+   "kind": "guide advice",
+   "source": {
+    "file": "docs/Waste Management Guide for Workers & Resources- Realistic Mode.pdf",
+    "section": "Step Zero; Operate this Waste Managment",
+    "page": 1
+   },
+   "quote": [
+    "Build a Dump with Claw Machine (small) for initial mixed waste collection and assign it to your technical services buildings.",
+    "1 waste truck in a distribution centre how will empty the dump with claw into the general separation plant"
+   ]
+  },
+  {
+   "id": "leftaf.incinerator_bins_comment",
+   "topic": "waste",
+   "subject": "incinerators",
+   "property": "need garbage stands outside, or non-ash waste builds up in their export bins (a bug, according to a commenter)",
+   "value": null,
+   "kind": "player comment",
+   "conflict": "incinerator_worker_waste",
+   "source": {
+    "file": "docs/Waste Management Guide for Workers & Resources- Realistic Mode.pdf",
+    "section": "Comments",
+    "page": 4
+   },
+   "quote": "Pretty sure the incinerator needs exterior garbage bins because of a bug that causes non-ash waste to build up inside it's export bins"
+  },
+  {
+   "id": "wrcc.housing",
+   "topic": "population",
+   "subject": "flats and population per industrial workplace",
+   "property": "flats = workplaces × 5.5; population = flats × 1.6",
+   "value": {
+    "flats_per_workplace": 5.5,
+    "population_per_flat": 1.6
+   },
+   "kind": "player measurement (calculator default)",
+   "conflict": "wrcc_population",
+   "source": {
+    "file": "docs/wr-city-calculator.html",
+    "section": "Housing & Population",
+    "page": 1
+   },
+   "quote": [
+    "workplaces + utility staff × 5.5 = flats × 1.6 = population",
+    "Flats required 3 shifts + city-support staff (shops, kindergartens, schools)",
+    "~160% of flats: children, students, non-working residents"
+   ],
+   "notes": "Workplaces = industrial jobs plus water and heating plant staff; service jobs are not counted (README)."
+  },
+  {
+   "id": "wrcc.water",
+   "topic": "water",
+   "subject": "residents",
+   "property": "drinking water per resident per day",
+   "value": 0.015,
+   "unit": "m3/day",
+   "kind": "player measurement (calculator default)",
+   "conflict": "wrcc_water",
+   "source": {
+    "file": "docs/wr-city-calculator.html",
+    "section": "Water Supply",
+    "page": 1
+   },
+   "quote": [
+    "Water Supply population × = daily demand",
+    "water: supplySection('waterBlock', {coef: 0.015, mode: 'multiply', base: 'pop'"
+   ]
+  },
+  {
+   "id": "wrcc.service.shop",
+   "topic": "services",
+   "subject": "shops",
+   "property": "flats served per unit of building capacity (capacity needed = flats ÷ value)",
+   "value": 15,
+   "kind": "player measurement (calculator default)",
+   "conflict": "wrcc_services",
+   "source": {
+    "file": "docs/wr-city-calculator.html",
+    "section": "service blocks (script defaults)",
+    "page": 2
+   },
+   "quote": [
+    "shop: supplySection('shopBlock', {coef: 15, mode: 'divide', base: 'flats'"
+   ],
+   "notes": "The page writes the rule as 'flats ÷ coefficient = demand' and the input's tooltip says 'Flats served per capacity unit'. The page does not say what a capacity unit is, but its building sizes are the game's capacities ($CITIZEN_ABLE_SERVE × $WORKERS_NEEDED, fact check.capacity_rule): shop_prior 9 × 45 = 405, Kindergarten1–3 10 × 12/18/27 = 120/180/270, School1/School3 12 × 13/45 = 156/540, village_school 12 × 7 = 84, hospital_v2 3 × 30 = 90, prison 3 × 70 = 210, orphanage 4 × 40 = 160. So a unit is one person the building can serve."
+  },
+  {
+   "id": "wrcc.service.alco",
+   "topic": "services",
+   "subject": "pubs (alcohol)",
+   "property": "flats served per unit of building capacity (capacity needed = flats ÷ value)",
+   "value": 200,
+   "kind": "player measurement (calculator default)",
+   "conflict": "wrcc_services",
+   "source": {
+    "file": "docs/wr-city-calculator.html",
+    "section": "service blocks (script defaults)",
+    "page": 2
+   },
+   "quote": [
+    "alco: supplySection('alcoBlock', {coef: 200, mode: 'divide', base: 'flats'"
+   ],
+   "notes": "The page writes the rule as 'flats ÷ coefficient = demand' and the input's tooltip says 'Flats served per capacity unit'. The page does not say what a capacity unit is, but its building sizes are the game's capacities ($CITIZEN_ABLE_SERVE × $WORKERS_NEEDED, fact check.capacity_rule): shop_prior 9 × 45 = 405, Kindergarten1–3 10 × 12/18/27 = 120/180/270, School1/School3 12 × 13/45 = 156/540, village_school 12 × 7 = 84, hospital_v2 3 × 30 = 90, prison 3 × 70 = 210, orphanage 4 × 40 = 160. So a unit is one person the building can serve."
+  },
+  {
+   "id": "wrcc.service.sport",
+   "topic": "services",
+   "subject": "sport",
+   "property": "flats served per unit of building capacity (capacity needed = flats ÷ value)",
+   "value": 80,
+   "kind": "player measurement (calculator default)",
+   "conflict": "wrcc_services",
+   "source": {
+    "file": "docs/wr-city-calculator.html",
+    "section": "service blocks (script defaults)",
+    "page": 2
+   },
+   "quote": [
+    "sport: supplySection('sportBlock', {coef: 80, mode: 'divide', base: 'flats'"
+   ],
+   "notes": "The page writes the rule as 'flats ÷ coefficient = demand' and the input's tooltip says 'Flats served per capacity unit'. The page does not say what a capacity unit is, but its building sizes are the game's capacities ($CITIZEN_ABLE_SERVE × $WORKERS_NEEDED, fact check.capacity_rule): shop_prior 9 × 45 = 405, Kindergarten1–3 10 × 12/18/27 = 120/180/270, School1/School3 12 × 13/45 = 156/540, village_school 12 × 7 = 84, hospital_v2 3 × 30 = 90, prison 3 × 70 = 210, orphanage 4 × 40 = 160. So a unit is one person the building can serve."
+  },
+  {
+   "id": "wrcc.service.hosp",
+   "topic": "services",
+   "subject": "hospitals",
+   "property": "flats served per unit of building capacity (capacity needed = flats ÷ value)",
+   "value": 100,
+   "kind": "player measurement (calculator default)",
+   "conflict": "wrcc_services",
+   "source": {
+    "file": "docs/wr-city-calculator.html",
+    "section": "service blocks (script defaults)",
+    "page": 2
+   },
+   "quote": [
+    "hosp: supplySection('hospBlock', {coef: 100, mode: 'divide', base: 'flats'"
+   ],
+   "notes": "The page writes the rule as 'flats ÷ coefficient = demand' and the input's tooltip says 'Flats served per capacity unit'. The page does not say what a capacity unit is, but its building sizes are the game's capacities ($CITIZEN_ABLE_SERVE × $WORKERS_NEEDED, fact check.capacity_rule): shop_prior 9 × 45 = 405, Kindergarten1–3 10 × 12/18/27 = 120/180/270, School1/School3 12 × 13/45 = 156/540, village_school 12 × 7 = 84, hospital_v2 3 × 30 = 90, prison 3 × 70 = 210, orphanage 4 × 40 = 160. So a unit is one person the building can serve."
+  },
+  {
+   "id": "wrcc.service.kinder",
+   "topic": "services",
+   "subject": "kindergartens",
+   "property": "flats served per unit of building capacity (capacity needed = flats ÷ value)",
+   "value": 10,
+   "kind": "player measurement (calculator default)",
+   "conflict": "wrcc_services",
+   "source": {
+    "file": "docs/wr-city-calculator.html",
+    "section": "service blocks (script defaults)",
+    "page": 2
+   },
+   "quote": [
+    "kinder: supplySection('kinderBlock', {coef: 10, mode: 'divide', base: 'flats'"
+   ],
+   "notes": "The page writes the rule as 'flats ÷ coefficient = demand' and the input's tooltip says 'Flats served per capacity unit'. The page does not say what a capacity unit is, but its building sizes are the game's capacities ($CITIZEN_ABLE_SERVE × $WORKERS_NEEDED, fact check.capacity_rule): shop_prior 9 × 45 = 405, Kindergarten1–3 10 × 12/18/27 = 120/180/270, School1/School3 12 × 13/45 = 156/540, village_school 12 × 7 = 84, hospital_v2 3 × 30 = 90, prison 3 × 70 = 210, orphanage 4 × 40 = 160. So a unit is one person the building can serve."
+  },
+  {
+   "id": "wrcc.service.school",
+   "topic": "services",
+   "subject": "schools",
+   "property": "flats served per unit of building capacity (capacity needed = flats ÷ value)",
+   "value": 20,
+   "kind": "player measurement (calculator default)",
+   "conflict": "wrcc_services",
+   "source": {
+    "file": "docs/wr-city-calculator.html",
+    "section": "service blocks (script defaults)",
+    "page": 2
+   },
+   "quote": [
+    "school: supplySection('schoolBlock', {coef: 20, mode: 'divide', base: 'flats'"
+   ],
+   "notes": "The page writes the rule as 'flats ÷ coefficient = demand' and the input's tooltip says 'Flats served per capacity unit'. The page does not say what a capacity unit is, but its building sizes are the game's capacities ($CITIZEN_ABLE_SERVE × $WORKERS_NEEDED, fact check.capacity_rule): shop_prior 9 × 45 = 405, Kindergarten1–3 10 × 12/18/27 = 120/180/270, School1/School3 12 × 13/45 = 156/540, village_school 12 × 7 = 84, hospital_v2 3 × 30 = 90, prison 3 × 70 = 210, orphanage 4 × 40 = 160. So a unit is one person the building can serve."
+  },
+  {
+   "id": "wrcc.service.jail",
+   "topic": "services",
+   "subject": "prisons",
+   "property": "flats served per unit of building capacity (capacity needed = flats ÷ value)",
+   "value": 75,
+   "kind": "player measurement (calculator default)",
+   "conflict": "wrcc_services",
+   "source": {
+    "file": "docs/wr-city-calculator.html",
+    "section": "service blocks (script defaults)",
+    "page": 2
+   },
+   "quote": [
+    "jail: supplySection('jailBlock', {coef: 75, mode: 'divide', base: 'flats'"
+   ],
+   "notes": "The page writes the rule as 'flats ÷ coefficient = demand' and the input's tooltip says 'Flats served per capacity unit'. The page does not say what a capacity unit is, but its building sizes are the game's capacities ($CITIZEN_ABLE_SERVE × $WORKERS_NEEDED, fact check.capacity_rule): shop_prior 9 × 45 = 405, Kindergarten1–3 10 × 12/18/27 = 120/180/270, School1/School3 12 × 13/45 = 156/540, village_school 12 × 7 = 84, hospital_v2 3 × 30 = 90, prison 3 × 70 = 210, orphanage 4 × 40 = 160. So a unit is one person the building can serve."
+  },
+  {
+   "id": "wrcc.service.shelter",
+   "topic": "services",
+   "subject": "children's shelters",
+   "property": "flats served per unit of building capacity (capacity needed = flats ÷ value)",
+   "value": 20,
+   "kind": "player measurement (calculator default)",
+   "conflict": "wrcc_services",
+   "source": {
+    "file": "docs/wr-city-calculator.html",
+    "section": "service blocks (script defaults)",
+    "page": 2
+   },
+   "quote": [
+    "shelter: supplySection('shelterBlock', {coef: 20, mode: 'divide', base: 'flats'"
+   ],
+   "notes": "The page writes the rule as 'flats ÷ coefficient = demand' and the input's tooltip says 'Flats served per capacity unit'. The page does not say what a capacity unit is, but its building sizes are the game's capacities ($CITIZEN_ABLE_SERVE × $WORKERS_NEEDED, fact check.capacity_rule): shop_prior 9 × 45 = 405, Kindergarten1–3 10 × 12/18/27 = 120/180/270, School1/School3 12 × 13/45 = 156/540, village_school 12 × 7 = 84, hospital_v2 3 × 30 = 90, prison 3 × 70 = 210, orphanage 4 × 40 = 160. So a unit is one person the building can serve."
+  },
+  {
+   "id": "wrcc.heating",
+   "topic": "heat",
+   "subject": "heating network",
+   "property": "hot-water tank per flat; extra for services; underground pipe loss per km; large plant",
+   "value": {
+    "tank_m3_per_flat": 0.068,
+    "services_pct": 20,
+    "pipe_keep_per_km": 0.85,
+    "loss_pct_per_km": 15,
+    "large_plant_m3": 1050,
+    "large_plant_staff": 30
+   },
+   "kind": "player measurement (calculator default)",
+   "source": {
+    "file": "docs/wr-city-calculator.html",
+    "section": "Heating",
+    "page": 1
+   },
+   "quote": [
+    "0.068 hot water tank, m³ per flat — measured on prefab blocks and khrushchyovkas",
+    "(1 + services 20 %)",
+    "underground pipes lose ~15% per km",
+    "const PIPE_LOSS = 0.85; // per km, underground pipes",
+    "[{cap: 1050, staff: 30}], true, {1050: 30}"
+   ],
+   "notes": "Formula on the page: tank volume = flats × 0.068 × (1 + services %) ÷ 0.85^km. The 1,050 m³ large plant matches heat.large30. Seasons are off in my game (heat.only_with_seasons), so heating is not used by the plan."
+  },
+  {
+   "id": "wrcc.bus_line",
+   "topic": "transport",
+   "subject": "bus line for workers",
+   "property": "buses = workplaces × round trip (s) ÷ (300 × seats); 300 = 60 s day ÷ 0.2 flow; defaults 195 s round trip, 80 seats",
+   "value": {
+    "k": 300,
+    "day_s": 60,
+    "flow": 0.2,
+    "round_trip_s": 195,
+    "seats": 80
+   },
+   "kind": "player measurement (calculator default)",
+   "source": {
+    "file": "docs/wr-city-calculator.html",
+    "section": "Bus Line Calculator",
+    "page": 1
+   },
+   "quote": [
+    "N = workplaces × round trip ÷ ( K × capacity)",
+    "const BUS_K = 300; // day ÷ flow coefficient (60 / 0.2), calibrated on real routes",
+    "const T = parseCoef(tripT, 195);",
+    "const C = parseCoef(busCap, 80);"
+   ],
+   "notes": "60 s a day agrees with time.day_seconds."
+  },
+  {
+   "id": "wrcc.worker_patience",
+   "topic": "transport",
+   "subject": "workers at a stop",
+   "property": "leave after 60 game minutes ≈ 20 real seconds",
+   "value": {
+    "game_minutes": 60,
+    "seconds": 20
+   },
+   "kind": "player measurement (calculator default)",
+   "conflict": "wrcc_patience",
+   "source": {
+    "file": "docs/wr-city-calculator.html",
+    "section": "Bus Line Calculator",
+    "page": 1
+   },
+   "quote": [
+    "workers leave after 60 game min ≈ 20 s — stay well under"
+   ]
+  },
+  {
+   "id": "reddit.wait_one_minute",
+   "topic": "transport",
+   "subject": "citizens at a station",
+   "property": "wait 1 minute (1 hour in-game) at a bus stop, then go home",
+   "value": {
+    "minutes": 1,
+    "game_hours": 1
+   },
+   "unit": null,
+   "kind": "player comments (screenshot I pasted)",
+   "source": {
+    "file": "docs/ingame/reddit-station-wait-2026-12-10.md",
+    "section": "Screenshot 1 (thread: how far can workers commute)",
+    "page": 1
+   },
+   "quote": "Citizens will wait for 1 minute (1 hour in-game) at a bus stop and if there is no building of interest, after that minute, the citizens will teleport home."
+  },
+  {
+   "id": "reddit.wait_one_day",
+   "topic": "transport",
+   "subject": "citizens at a station",
+   "property": "waiting at a station: \"1 hour\" is one day = 60 s at slow speed; 60 s is the longest a citizen waits",
+   "value": {
+    "seconds": 60
+   },
+   "unit": null,
+   "kind": "player comments (screenshot I pasted)",
+   "source": {
+    "file": "docs/ingame/reddit-station-wait-2026-12-10.md",
+    "section": "Screenshot 2 (u/TheRedContinues, \"Top 1% Commenter\")",
+    "page": 1
+   },
+   "quote": [
+    "\"Hours\" for citizens don't relate to actual time, except for waiting at a station, in which \"1 hour\" always lasts for one day, which is 60 seconds at slow speed.",
+    "If you allow for 60 seconds of waiting time (the most time a citizen will spend waiting at a station)"
+   ]
+  },
+  {
+   "id": "reddit.ride_timers",
+   "topic": "transport",
+   "subject": "citizens riding",
+   "property": "\"4 hour\" ride timer ≈ 380 s (teleport home); \"5 hour\" total travel ≈ 450 s (happiness debuff); keep under ≈ 360 s",
+   "value": {
+    "ride_s": 380,
+    "total_s": 450,
+    "keep_under_s": 360
+   },
+   "unit": null,
+   "kind": "player comments (screenshot I pasted)",
+   "source": {
+    "file": "docs/ingame/reddit-station-wait-2026-12-10.md",
+    "section": "Screenshot 2 (u/TheRedContinues, \"Top 1% Commenter\")",
+    "page": 1
+   },
+   "quote": [
+    "The \"4 hour\" ride timer is actually closer to ~380 seconds (6.333 days)",
+    "The \"five hour\" total time traveled timer is closer to 450 seconds",
+    "(six days or 360 IRL seconds at slow speed)"
+   ],
+   "notes": "Exceptions per the comment: foreigners, workers in construction-office vehicles and ferry riders have longer timers."
   }
  ],
  "conflicts": [
@@ -9397,7 +10440,9 @@
     "file": "docs/my-game.md",
     "section": "Decisions on conflicting sources",
     "row": 1
-   }
+   },
+   "superseded_by": "wrcc_water",
+   "note": "Superseded 2026-12-10 by row 52: the City Calculator's 0.015 m³ per resident is used."
   },
   {
    "id": "shops",
@@ -9685,6 +10730,131 @@
     "section": "Plan changes (2026-12-02)",
     "row": 41
    }
+  },
+  {
+   "id": "incinerator_worker_waste",
+   "topic": "waste",
+   "question": "Do incinerators make garbage from their workers? Waste tutorial (Sirius Czech): small and big incinerators do, and their ash trucks carry it into the ash dumps unless garbage stands are put outside; a commenter on Leftaf's guide says the incinerator needs garbage stands outside. Game files: every incinerator has $WASTE_WORKERS_DISABLE and $WASTE_PRODUCTION_DISABLE.",
+   "facts": [
+    "sirius.incinerator_worker_waste",
+    "leftaf.incinerator_bins_comment"
+   ],
+   "gamefile": {
+    "file": "docs/game-files/media_soviet/buildings_types/incinerator_big.ini",
+    "section": "$WASTE_WORKERS_DISABLE, $WASTE_PRODUCTION_DISABLE"
+   },
+   "status": "resolved",
+   "use": "gamefile",
+   "note": "Game files win (standing rule): the flags are set on all four incinerators, including the small and big ones the guide names. The plan has no garbage stand by the incinerator. If the ash dumps fill with other waste in the game, this is the first thing to check.",
+   "decided_in": {
+    "file": "docs/my-game.md",
+    "section": "Standing rule (2026-12-01)"
+   }
+  },
+  {
+   "id": "separation_worker_waste",
+   "topic": "waste",
+   "question": "Does the general separation make garbage from its workers? Waste tutorial: it has internal bins for its workers that overflow into its output dump. Game files: waste_generalseparation.ini has $WASTE_DISABLE.",
+   "facts": [
+    "sirius.separation_bins"
+   ],
+   "gamefile": {
+    "file": "docs/game-files/media_soviet/buildings_types/waste_generalseparation.ini",
+    "section": "$WASTE_DISABLE"
+   },
+   "status": "resolved",
+   "use": "gamefile",
+   "note": "Game files win (standing rule). Either way nothing in the plan changes: the guide says the bins empty into the separation's own output.",
+   "decided_in": {
+    "file": "docs/my-game.md",
+    "section": "Standing rule (2026-12-01)"
+   }
+  },
+  {
+   "id": "wrcc_population",
+   "topic": "population",
+   "question": "People per job: Population needs has 1,500 people per 1,000 workers (all workers, services included). The City Calculator has 1,000 industrial workplaces × 5.5 = 5,500 flats × 1.6 = 8,800 people.",
+   "facts": [
+    "pop.ratio",
+    "wrcc.housing",
+    "evid.workers_x3"
+   ],
+   "status": "resolved",
+   "note": "Calculated: 1,000 × 5.5 × 1.6 = 8,800 (wrcc.housing). The two count different things: 'workers' (Population needs, measured average) vs industrial workplaces with 3 shifts, services not counted (City Calculator). Neither source says how to convert one into the other, so the two numbers are not directly comparable. Decided 2026-12-10 (row 55): keep pop.ratio with 3 workers per job (evid.workers_x3). Calculated for the plan: current rule 10,605 jobs × 3 × 1.5 = 47,723 people; City Calculator 5,260 industrial and utility jobs × 5.5 = 28,930 flats (× 1.6 = 46,288 people).",
+   "use": "pop.ratio",
+   "decided_in": {
+    "file": "docs/my-game.md",
+    "section": "Decisions on conflicting sources",
+    "row": 55
+   }
+  },
+  {
+   "id": "wrcc_water",
+   "topic": "water",
+   "question": "Water per person: 1 m³ per 100 citizens a day = 0.01 m³ (decision 1, Water Management guide) vs 0.015 m³ per resident a day (City Calculator).",
+   "facts": [
+    "water.per_100_citizens",
+    "wrcc.water"
+   ],
+   "status": "resolved",
+   "note": "Calculated: 1 m³ ÷ 100 = 0.01 m³ per citizen (water.per_100_citizens). The City Calculator value is 50% higher. Decision 1 in docs/my-game.md predates this source. Decided 2026-12-10 (row 52): 0.015 m³. Treatment plants rescaled: citizens served = guide citizens × 0.01 ÷ 0.015 (servedAt in calc.js).",
+   "use": "wrcc.water",
+   "decided_in": {
+    "file": "docs/my-game.md",
+    "section": "Decisions on conflicting sources",
+    "row": 52
+   }
+  },
+  {
+   "id": "wrcc_services",
+   "topic": "services",
+   "question": "Services per 1,000 industrial workplaces (City Calculator, capacity = 5,500 flats ÷ coefficient) vs per 1,000 workers (Population needs, need + reserve): shops 367 vs 75, kindergartens 550 vs 50, schools 275 vs 37.5, hospitals 55 vs 20, sport 69 vs 30, prisons 74 vs 15, children's shelters / orphanage 275 vs 31.",
+   "facts": [
+    "wrcc.housing",
+    "wrcc.service.shop",
+    "wrcc.service.kinder",
+    "wrcc.service.school",
+    "wrcc.service.hosp",
+    "wrcc.service.sport",
+    "wrcc.service.jail",
+    "wrcc.service.shelter",
+    "pop.need.shops",
+    "pop.need.kindergarten",
+    "pop.need.school",
+    "pop.need.hospital",
+    "pop.need.sport",
+    "pop.need.prison",
+    "pop.need.orphanage",
+    "check.capacity_rule"
+   ],
+   "status": "resolved",
+   "note": "Calculated: City Calculator capacity = 1,000 × 5.5 ÷ coefficient, rounded up (shop 15, kindergarten 10, school 20, hospital 100, sport 80, prison 75, shelter 20). Population needs = need × (1 + reserve %): shops 60 × 1.25, school 30 × 1.25, hospital 10 × 2, prison 10 × 1.5, orphanage 25 × 1.25; kindergarten 50 and sport 30 have no reserve. Not like for like: the bases differ (see wrcc_population), 'children's shelter' = orphanage is my reading of the name (its sizes 45 and 160 match SmallOrphanage 3 × 15 and orphanage 4 × 40). Both sides count people served: the calculator's sizes are game capacities (check.capacity_rule). The plan uses Population needs. Decided 2026-12-10 (row 53): keep the plan. Calculated check of one microdistrict (4,730 residents, taken as the calculator's flats) against the calculator: shops 810 for 316 (4,730 ÷ 15), pubs 120 for 24 (÷ 200), sport 234 for 60 (÷ 80), hospitals 180 for 48 (÷ 100), orphanages 320 for 237 (÷ 20). No schools, kindergartens or prisons (education is simple in my game).",
+   "use": "pop.need.shops",
+   "decided_in": {
+    "file": "docs/my-game.md",
+    "section": "Decisions on conflicting sources",
+    "row": 53
+   }
+  },
+  {
+   "id": "wrcc_patience",
+   "topic": "transport",
+   "question": "How long people wait at a stop: one calendar day = 60 s (Stats handbook) vs 60 game minutes ≈ 20 s (City Calculator).",
+   "facts": [
+    "jobs.wait_one_day",
+    "time.day_seconds",
+    "wrcc.worker_patience",
+    "reddit.wait_one_minute",
+    "reddit.wait_one_day"
+   ],
+   "status": "resolved",
+   "use": "jobs.wait_one_day",
+   "decided_in": {
+    "file": "docs/my-game.md",
+    "section": "Decisions on conflicting sources",
+    "row": 54
+   },
+   "note": "Decided 2026-12-10 (row 54): one calendar day = 60 s. Two Reddit comments agree (reddit.wait_one_minute, reddit.wait_one_day)."
   }
  ],
  "conflict_rule": {

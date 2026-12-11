@@ -4,10 +4,11 @@ import { zoomable, detail, labels, labelText, hud, hudBoxes, NEW_COLOUR, signalM
 import { lineMaker, isStation, RAIL_STATIONS } from "./lines.js";
 import { planModel } from "./plan.js";
 import { researchModel } from "./research.js";
-import { scalePlan, neededBuildings, powerLoad, mwhPerDay, textBox, dropOverlaps, boxesHit, perWorkersPerDay, stepDiff, neededEdges, pipeSwitches, footprint, findSite, findText, foodChain, buildingYield, fieldYield, pickYield, polylineLength } from "./calc.js";
+import { stepModel } from "./step.js";
+import { scalePlan, neededBuildings, powerLoad, mwhPerDay, textBox, dropOverlaps, boxesHit, perWorkersPerDay, neededEdges, pipeSwitches, findSite, findText, foodChain, buildingYield, fieldYield, pickYield, polylineLength } from "./calc.js";
 
 const [D, F, B, V, RS] = await Promise.all([load("data/districts.json"), load("data/facts.json"), load("data/buildings.json"), load("data/vehicles.json"), load("data/research.json")]);
-const SAVE = await load("data/save.json").catch(() => null);                 // my save game (tools/parse_save.py), if there is one
+const TERRAIN = await load("data/terrain.json").catch(() => null);           // the map's terrain and place names from my save (tools/parse_save.py)
 const fact = new Map(F.facts.map(f => [f.id, f]));
 const v = (id, k) => (k ? fact.get(id).value[k] : fact.get(id).value);
 const bld = new Map(B.buildings.map(b => [b.id, b]));
@@ -45,17 +46,11 @@ const LAYERS = [   // w and off in screen pixels
   { id: "signal", label: "train signals (zoom in)", colour: "#1f1d1a", inside: true },
 ];
 const shown = new Set(["road", "droad", "power", "water", "sewage", "bus", "rail", "passenger", "path", "signal"]);
-const VIEW = { hide: false, fresh: true, dims: true, terrain: !!SAVE, built: !!SAVE }; // hide what is not needed; outline what this microdistrict adds; district borders and sizes
+const VIEW = { hide: false, fresh: true, dims: true, terrain: !!TERRAIN }; // hide what is not needed; outline what this microdistrict adds; district borders and sizes
 const nodeDistrict = new Map(D.nodes.map(n => [n.id, n]));
-function activeIds(s) {
-  const act = new Set(["somhasca", "west_crossing"]);
-  for (const d of D.districts) {
-    const sd = s.districts.find(x => x.id === d.id);
-    d.instances.forEach((inst, i) => { if (i < sd.drawn) act.add(inst.id); });
-  }
-  return act;
-}
+const activeIds = s => SM.activeIds(s);
 const LM = lineMaker({ D, F, V, B });
+const SM = stepModel({ D, F, B, V });
 /** A passenger stop's load (LM.stopLoad), with a chip when more workers use it a shift than it holds at once. */
 const loadShort = x => `${x.workers ? `${fmt(x.workers, 0)} workers a shift` : "no workers in the plan"}, holds ${x.holds}${x.alt ? ` (wiki: ${x.alt})` : ""}${x.workers > x.holds ? " (more than it holds)" : ""}`;
 /** Map mark for a stop used by more workers a shift than it holds: a circled "!" at its top-right corner (a shape, not a colour). */
@@ -81,12 +76,7 @@ function linesOf(s) {
   if (busCache?.s === s) return busCache;
   return busCache = linesFor(s);
 }
-function linesFor(s) {
-  const { jobsAt, needAt } = LM.busInputs(s, P);
-  const count = ref => s.districts.reduce((n, d) => n + d.copies * d.groups.filter(g => g.ref === ref).reduce((a, g) => a + g.count, 0), 0);
-  const bus = s.microdistricts ? LM.busSeries(s.microdistricts, k => scalePlan(k * MD_RES, D.districts, params()), P, JSON.stringify(params())) : [];
-  return { s, bus, ptrain: LM.passengerLines(jobsAt, activeIds(s)), truck: LM.truckLines(count, { workers: s.workers, mds: MD.instances.map(i => i.id).filter(id => activeIds(s).has(id)) }), train: LM.trainLines(count, activeIds(s)), needAt };
-}
+const linesFor = s => SM.linesFor(s);
 // ---- railway junctions (tools/design_districts.py finds them where the drawn tracks meet; signals from the Ultimate Train Guide)
 const SIGNALS = {
   junction: { label: "junction", text: "chain signal on every track into it, normal signal on every track out of it", facts: ["rail.chain_junction", "rail.chain_next_normal"] },
@@ -244,14 +234,7 @@ function drawMap(view, upp) {
       else if (i === (VIEW.hide ? d.instances.findIndex((_, k) => k < copies) : 0)) badges += `<circle cx="${x + w / 2}" cy="${y + h / 2}" r="${9 * upp}" fill="#fff" stroke="#1f1d1a" stroke-width="${upp}"/><text x="${x + w / 2}" y="${y + h / 2 + 4 * upp}" font-size="${11 * upp}" text-anchor="middle">${n + 1}</text>`;
     });
   });
-  // my save: zoomed in, each built building gets its name in the game (place + type) as a label, like the plan's buildings
-  if (VIEW.built && SAVE && upp <= DETAIL_UPP) for (const b of SAVE.buildings) {
-    if (b.preplaced || !bld.get(b.ref)) continue;
-    const f = footprint(b, bld.get(b.ref).size), xs = f.map(p => p[0]), ys = f.map(p => p[1]);
-    const r = { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) };
-    if (inView(r)) items.push({ ...r, text: b.name, code: bld.get(b.ref).name.trim() });
-  }
-  const placeNames = VIEW.built && SAVE && upp <= 3 * NAME_UPP ? SAVE.places.filter(p => inView({ x: p.x - 1, y: p.y - 1, w: 2, h: 2 }))
+  const placeNames = VIEW.terrain && TERRAIN && upp <= 3 * NAME_UPP ? TERRAIN.places.filter(p => inView({ x: p.x - 1, y: p.y - 1, w: 2, h: 2 }))
     .map(p => `<text class="lab place" x="${p.x}" y="${p.y}" font-size="${13 * upp}" stroke-width="${3 * upp}" text-anchor="middle" font-style="italic">${esc(p.name)}</text>`).join("") : "";
   const c = M.customs, wc = M.western_crossing, t = 14 * upp;
   const marks = `<g font-size="${12 * upp}"><path d="M${c.x} ${c.y - t} l${-t * 0.62} ${t} h${t * 1.24}z" fill="#b3261e"><title>${esc(c.name)} customs (Soviet)</title></path>
@@ -267,20 +250,20 @@ function drawMap(view, upp) {
   });
   const hudTaken = hudBoxes(view, upp), shownNames = dropOverlaps(placed, hudTaken);
   const nameText = shownNames.map(n => `<text class="lab dname" x="${n.x}" y="${n.y}" font-size="${12 * upp}" stroke-width="${3 * upp}">${n.text}</text>`).join("");
-  // my save: its terrain (shaded relief) under everything, its buildings over the plan as dark outlines
-  const terrain = VIEW.terrain && SAVE ? `<image href="data/terrain.png" x="${SAVE.meta.shift.x}" y="${SAVE.meta.shift.y}" width="${M.size[0]}" height="${M.size[1]}" preserveAspectRatio="none" opacity="0.55"/>` : "";
-  // a building smaller than a few pixels also gets a dot, so what is built shows when zoomed out
-  const built = VIEW.built && SAVE ? `<g class="built">${SAVE.buildings.filter(b => !b.preplaced && bld.get(b.ref)).map(b => {
-    const f = footprint(b, bld.get(b.ref).size), tip = `<title>built in my game: ${esc(b.name || bld.get(b.ref).name.trim())}</title>`;
-    const big = Math.max(...f.map(p => p[0])) - Math.min(...f.map(p => p[0])) >= 8 * upp;
-    return `<polygon points="${f.map(p => p.map(v => Math.round(v * 10) / 10).join(",")).join(" ")}" fill="#1f1d1a" fill-opacity="0.35" stroke="#1f1d1a" stroke-width="${2 * upp}">${tip}</polygon>` +
-      (big ? "" : `<circle cx="${Math.round(b.x)}" cy="${Math.round(b.y)}" r="${3.5 * upp}" fill="#1f1d1a" stroke="#fff" stroke-width="${upp}">${tip}</circle>`);
-  }).join("")}</g>` : "";
+  // the terrain from my save (shaded relief) under everything
+  const terrain = VIEW.terrain && TERRAIN ? `<image href="data/terrain.png" x="${TERRAIN.meta.shift.x}" y="${TERRAIN.meta.shift.y}" width="${M.size[0]}" height="${M.size[1]}" preserveAspectRatio="none" opacity="0.55"/>` : "";
   $("#mapsvg").innerHTML = `<rect width="${M.size[0]}" height="${M.size[1]}" fill="#eef0e4"/>${terrain}${deps}${line(M.river, 4, "#6f9fd0")}${line(M.tributary, 4, "#6f9fd0")}${border}
-    ${areas}${networks(s, upp, id => id === "bus")}${closeAreas}${networks(s, upp, id => id !== "bus")}${junctionMarks(s, upp)}${upp <= NAME_UPP ? switchMarks(s, upp) : ""}${netSignals(s, upp, view)}${details}${built}${overs}${items.length ? labels(items.filter(inView), view, upp, [...hudTaken, ...shownNames.map(n => n.box)]) : ""}${nameText}${placeNames}${badges}${marks}${hud(view, upp)}`;
+    ${areas}${networks(s, upp, id => id === "bus")}${closeAreas}${networks(s, upp, id => id !== "bus")}${junctionMarks(s, upp)}${upp <= NAME_UPP ? switchMarks(s, upp) : ""}${netSignals(s, upp, view)}${details}${overs}${items.length ? labels(items.filter(inView), view, upp, [...hudTaken, ...shownNames.map(n => n.box)]) : ""}${nameText}${placeNames}${badges}${marks}${hud(view, upp)}`;
 }
-$("#map").innerHTML = `<div class="viewtoggle"><button type="button" data-zoom="in" aria-label="Zoom in">+</button><button type="button" data-zoom="out" aria-label="Zoom out">−</button></div>
+// quick switches over the layers: pipes and power, transport; the rest (and the legend) is folded away
+const GROUPS = { networks: ["power", "water", "sewage"], transport: ["bus", "rail", "passenger", "signal"] };
+$("#map").innerHTML = `<div class="mapbar"><div class="viewtoggle"><button type="button" data-zoom="in" aria-label="Zoom in">+</button><button type="button" data-zoom="out" aria-label="Zoom out">−</button></div>
+    <select id="goto" aria-label="Go to a district"><option value="">Go to…</option>${D.districts.map(d => `<option value="${d.id}">${esc(d.name)}</option>`).join("")}</select>
+    <label><input type="checkbox" data-group="networks" checked> power, water, sewage</label>
+    <label><input type="checkbox" data-group="transport" checked> bus and rail</label>
+    ${TERRAIN ? `<label><input type="checkbox" data-view="terrain" checked> terrain</label>` : ""}</div>
   <svg id="mapsvg" viewBox="0 0 ${M.size.join(" ")}" role="img" aria-label="Map of the republic"></svg>
+  <details class="maplegend"><summary>Legend, layers and districts</summary>
   <div class="legend">${Object.entries(DEP).map(([k, c]) => `<span><i style="background:${c};opacity:.5;height:10px"></i>${k}</span>`).join("")}
     <span><i style="background:#b3261e"></i>Soviet border</span><span><i style="background:#2457c5"></i>western border</span><span><i style="background:#6f9fd0"></i>river</span>
     <span><i style="background:${NEW_COLOUR}"></i>new with this microdistrict</span><span>dashed district: not needed at this population</span><span>dashed building: unknown size</span><span>pale building: not needed at this population</span>
@@ -289,14 +272,13 @@ $("#map").innerHTML = `<div class="viewtoggle"><button type="button" data-zoom="
   <fieldset class="layers"><legend>View</legend><label><input type="checkbox" data-view="hide"> hide what is not needed at this population</label>
     <label><input type="checkbox" data-view="fresh" checked> <i style="background:${NEW_COLOUR}"></i>outline what this microdistrict adds</label>
     <label><input type="checkbox" data-view="dims" checked> district borders and sizes (west–east × north–south, m)</label>
-    ${SAVE ? `<label><input type="checkbox" data-view="built" checked> <i style="background:#1f1d1a;opacity:.5;height:10px"></i>my game: what is built (a dot when zoomed out), with the game\u2019s names and place names (save of ${esc(SAVE.meta.saved)}, <a href="mygame.html">compared</a>)</label>
-    <label><input type="checkbox" data-view="terrain" checked> terrain from my save (shaded hills; the river line is still my tracing)</label>` : ""}</fieldset>
+    </fieldset>
   <fieldset class="layers"><legend>Show</legend>${LAYERS.map(l => `<label><input type="checkbox" data-layer="${l.id}" ${shown.has(l.id) ? "checked" : ""}>
     <i style="${l.double ? `background:#eef0e4;border-top:2px solid ${l.colour};border-bottom:2px solid ${l.colour};height:2px` : l.id === "signal" ? "background:none;width:auto;height:auto" : `background:${l.colour}`}">${l.id === "signal" ? "▶▷" : ""}</i>${l.label}</label>`).join("")}</fieldset>
   <figcaption>Scroll, pinch or drag to zoom in on a district: first its name, then its buildings, then their labels. 1 unit = 1 m, north up, 20 × 20 km ${factLink("gamefiles.world_size", "(map size)")}. River, deposits and borders traced from my screenshots (about ±300 m).
     Roads, pipes and the river are drawn at a fixed thickness (widths are not in docs/). Networks are a sketch, drawn slightly apart; they go around the districts and arrive at each entry (a corner facing the town where possible); zoomed in, the lines and pipes inside start there. Teal: treated water to the outlets. The switches above also work inside the districts. Faded: not needed at this population.</figcaption>
   <ol class="dlegend" id="dlegend"></ol>
-  <details class="where"><summary>Where to build each site in use (measure in the game)</summary><div id="where"></div></details>`;
+  <details class="where"><summary>Where to build each site in use (measure in the game)</summary><div id="where"></div></details></details>`;
 const STATIONS = new Set(["east_station", "heavy_station", "mine_station"]);     // stations point to their district; districts to the nearest other district
 function whereList(s) {
   const act = activeIds(s), land = { customs: [M.customs.x, M.customs.y], river: M.river, deposits: M.deposits };
@@ -324,7 +306,7 @@ function summary(s) {
     ${row("Workers needed", fmt(s.workersNeeded, 0), "", factHref("evid.workers_x3"), "jobs × 3")}
     ${row("Unemployment", s.unemploymentPct === null ? "—" : fmt(s.unemploymentPct, 1) + " %", "", factHref("evid.unemployment_band"), "aim for 5–20 %")}
     ${goods.map(([l, id]) => row(l, fmt(perWorkersPerDay(workers, v(id)), 2), "t/day", factHref(id), `${v(id)} kg per 1,000 workers`)).join("")}
-    ${row("Water", fmt(s.water, 0), "m³/day", factHref("water.per_100_citizens"), "1 m³ per 100 citizens (decision 1)")}
+    ${row("Water", fmt(s.water, 0), "m³/day", factHref("wrcc.water"), "0.015 m³ per resident a day (decision 52)")}
     ${row("Sewage", fmt(s.sewage, 0), "m³/day", factHref("pop.wastewater"), "same as water used")}
     ${row("Garbage", fmt(perWorkersPerDay(workers, v("pop.waste.all")), 1), "t/day", factHref("pop.waste.all"), "265 kg per 1,000 workers")}
     ${(() => { const e = powerLoad(s, D.power_mw, D.districts); return row("Electricity", fmt(e.total, 1), "MW known", factHref("check.eletric_mw"), `${fmt(mwhPerDay(e.total, v("elec.mwh_60")), 0)} MWh a day at full use; ${e.unknown} staffed buildings without a value; without night load`); })()}
@@ -390,71 +372,12 @@ function power(s) {
     Two kinds of source on one grid can cause “ghost power”, which can halve what a switch carries: see the Ultimate Electrical Guide. A node carries at most 19 MW ${factLink("elec.node_limits")}, so each coal plant has a switch and a line of its own; what a switch cannot pass is used in the heavy industry itself.</p>`;
 }
 
-// ---- food: crops behind the city's food, meat, alcohol and clothes (recipes from the game files)
-function food(s) {
-  const f = foodChain(s.workers, USE, R);
-  const fields = s.districts.find(d => d.id === "farmland").groups.find(g => g.ref === "field_big")?.count ?? 0;
-  const chem = s.districts.find(d => d.id === "oil").groups.find(g => g.ref === "chemical_plant")?.count ?? 0;
-  const chemCrops = chem * amount("chemical_plant", "$CONSUMPTION", "plants");
-  const row = (l, amt, crops, ids) => `<tr><td>${l}</td><td class="num">${fmt(amt, 2)} t</td><td class="num">${fmt(crops, 1)} t</td><td>${ids.map(id => factLink(id)).join(" ")}</td></tr>`;
-  $("#food").innerHTML = `<div class="table-wrap"><table class="data"><thead><tr><th>Need</th><th class="num">Per day</th><th class="num">Crops per day</th><th>Sources</th></tr></thead><tbody>
-    ${row("Food", f.food, f.crops.food, ["pop.use.food"])}
-    ${row("Meat (via livestock)", f.meat, f.crops.meat, ["pop.use.meat"])}
-    ${row("Alcohol", f.alcohol, f.crops.alcohol, ["pop.use.alcohol"])}
-    ${row("Clothes (via fabric)", f.clothes, f.crops.clothes, ["pop.use.clothes"])}
-    <tr><td>Chemicals (${chem} plants, full staff)</td><td class="num">—</td><td class="num">${fmt(chemCrops, 1)} t</td><td><a href="#yields">yields</a></td></tr>
-    </tbody><tfoot><tr><th>Crops</th><th></th><th class="num">${fmt(f.cropsTotal + chemCrops, 1)} t</th><th></th></tr></tfoot></table></div>
-    <p><strong>${fields} big fields</strong> at ${fmt(Y("field_big:plants"), 2)} t per field a day (see <a href="#yields">yields</a>). Stats Handbook (decision 19): ${v("farm.yield_noseasons")} t/ha per harvest × ${v("farm.field_sizes", "big")} ha ÷ ${v("farm.xls_constants", "growth_days")} days
-    ${factLink("farm.yield_noseasons")} ${factLink("farm.field_sizes")} ${factLink("farm.xls_constants")}. Best case: 100% fertility, machines, no days lost between harvests.
-    The Factory Guide's 300 t a year per big field would need ${Math.ceil((f.cropsTotal + chemCrops) / R.field_big.output)} ${factLink("fg.field_big")}. Fields worked with machines need no workers ${factLink("ind.farms_no_workers")}.</p>
-    <p class="sub">Crops = need ÷ recipe output × crops in the recipe, game files (meat: livestock first, clothes: fabric first). Fields = crops per day ÷ yield per field, rounded up.</p>`;
-}
-
 // ---- yields per resource: defaults from the game files and facts, correctable (kept in this browser only)
 const YKEY = "zezkiya-yields";
 let corrected = {};
 try { corrected = JSON.parse(localStorage.getItem(YKEY)) || {}; } catch { /* unreadable: use the defaults */ }
 const Y = key => pickYield(corrected[key], YDEF.get(key));
 function params() { return PM.params(Y); }
-function yields(s) {
-  const count = r => s.districts.reduce((n, d) => n + d.copies * d.groups.filter(g => g.ref === r).reduce((a, g) => a + g.count, 0), 0);
-  $("#yields").innerHTML = `<div class="table-wrap"><table class="data"><thead><tr><th>Resource</th><th>Building</th><th class="num">Yield per building a day</th><th class="num">Default</th><th class="num">In plan</th><th class="num">Total a day</th><th>Where the default comes from</th></tr></thead><tbody>
-    ${YROWS.map(r => { const n = count(r.ref), ch = Y(r.key) !== r.def; return `<tr class="${ch ? "changed" : ""}"><td>${esc(r.res)}</td><td>${esc(r.name)}<span class="sub">${follows.has(r.key) ? "count follows the yield" : ""}</span></td>
-      <td class="num"><input type="number" min="0" step="any" data-y="${esc(r.key)}" value="${+Y(r.key).toFixed(3)}" aria-label="${esc(r.res)} per ${esc(r.name)} a day"> ${r.unit}</td>
-      <td class="num">${fmt(r.def, 2)}</td><td class="num">${n}</td><td class="num">${fmt(n * Y(r.key), 1)} ${r.unit}</td><td class="sub">${r.how} ${r.facts.map(f => factLink(f)).join(" ")}</td></tr>`; }).join("")}
-    </tbody></table></div>
-    <p><button type="button" id="yreset" ${Object.keys(corrected).length ? "" : "disabled"}>Reset all to defaults</button></p>
-    <p class="sub">Type over a yield to correct it; an empty or zero value goes back to the default. Corrections stay in this browser. Where the count follows the yield (fields, food chain, chemical plants, woodcutting posts, pumpjacks, wells) the numbers on this page change;
-    so does the map, as far as a district has room; the district pages keep the defaults. Everything is at full staff. Power and vehicles are left out: their units are not in docs/.</p>`;
-}
-$("#yields").addEventListener("change", e => {
-  const key = e.target.dataset.y;
-  if (!key) return;
-  const val = parseFloat(e.target.value);
-  if (pickYield(val, null) === null || val === +YDEF.get(key).toFixed(3)) delete corrected[key]; else corrected[key] = val;
-  saveYields();
-});
-$("#yields").addEventListener("click", e => { if (e.target.id === "yreset") { corrected = {}; saveYields(); } });
-function saveYields() {
-  try { localStorage.setItem(YKEY, JSON.stringify(corrected)); } catch { /* not kept */ }
-  update();
-}
-
-// ---- exports (decision 18)
-const EXPORTS = [["profit.bitumen", "oil_rafinery_v2", "Oil refinery: bitumen"], ["profit.fuel", "oil_rafinery_v2", "Oil refinery: fuel"],
-  ["profit.iron_ore", "iron_mine", "Iron mine: iron ore"], ["profit.iron_processing", "iron_processing", "Iron processing: iron (from that ore)"], ["profit.steel", "steel_mill_v2", "Steel mill: steel"]];
-function exports_(s) {
-  const count = ref => s.districts.reduce((n, d) => n + d.copies * d.groups.filter(g => g.ref === ref).reduce((a, g) => a + g.count, 0), 0);
-  const inPlan = ([id, ref]) => count(ref) * v(id, "per_factory"), total = EXPORTS.reduce((t, e) => t + inPlan(e), 0);
-  $("#exports").innerHTML = `<div class="table-wrap"><table class="data"><thead><tr><th>Export</th><th class="num">Factories in the plan</th><th class="num">Profit per factory a day</th><th class="num">Per worker</th><th class="num">Profit a day in the plan</th></tr></thead><tbody>
-    ${EXPORTS.map(e => { const [id, ref, l] = e; return `<tr><td>${l}</td><td class="num">${count(ref)}</td><td class="num"><a href="${factHref(id)}">${fmt(v(id, "per_factory"), 0)}</a></td><td class="num">${fmt(v(id, "per_worker"), 1)}</td><td class="num">${fmt(inPlan(e), 0)}</td></tr>`; }).join("")}
-    <tr><th colspan="4">Total</th><td class="num"><strong>${fmt(total, 0)}</strong></td></tr>
-    </tbody></table></div>
-    <p class="sub">Profit a day in the plan = factories in the plan × profit per factory a day, in roubles. The two refinery rows are one refinery: the sheet splits its workers between fuel and bitumen (profit ÷ per worker gives ${fmt(v("profit.fuel", "per_factory") / v("profit.fuel", "per_worker"), 1)} + ${fmt(v("profit.bitumen", "per_factory") / v("profit.bitumen", "per_worker"), 1)} workers), so the rows add up. The mine and processing rows are one chain: the ore is processed into iron and the iron exported (decision 26). It is an upper bound for what is sold: part of the iron goes to the plan's own steel mills, and some fuel and bitumen are used at home.</p>
-    <p class="sub">Factory Guide, 1960 prices, all inputs imported; the plan also uses some of these itself, and prices in a 1970 game differ, so this ranks the options rather than predicting income.
-    Fuel and bitumen come from the same refinery. Exports go by rail through Somhasca (decision 18). How much to sell is open ${`<a href="missing.html#m-export.amounts">(missing data)</a>`}.</p>`;
-}
-
 function counts(s) {
   $("#counts").innerHTML = `<div class="table-wrap"><table class="data"><thead><tr><th>District</th><th class="num">Copies</th><th>Buildings (per copy)</th><th class="num">Staff/shift</th></tr></thead><tbody>
     ${s.districts.map(d => `<tr class="${d.copies ? "" : "muted"}"><td><a href="districts/${d.id}.html">${esc(d.name)}</a></td><td class="num">${d.copies}</td>
@@ -464,107 +387,18 @@ function counts(s) {
 
 $("#rules").innerHTML = `<ul>
   <li>The slider moves one microdistrict at a time: population = microdistricts × ${fmt(MD_RES, 0)} residents ${factLink("check.residents_tag", "(residents per block)")}. Your goal of ${fmt(GOAL, 0)} needs ${nMdFor(GOAL)}; Soviet Society (${fmt(v("ach.soviet_society", "pop"), 0)}) needs ${nMdFor(v("ach.soviet_society", "pop"))}.</li>
-  <li>Water wells = water per day ÷ ${wellOutput} m³ per big well (or your corrected yield) ${factLink("water.per_100_citizens", "(decision 1)")}; water treatment = population ÷ ${fmt(P.wtpBigPop)} ${factLink("water.wtp_big_pop")}; sewage = big plants (${fmt(P.stpBigPop)}) plus a small one (${fmt(P.stpSmallPop)}) ${factLink("water.stp_big_pop")}.</li>
+  <li>Water per day = residents × 0.015 m³ ${factLink("wrcc.water", "(decision 52)")}; water wells = water per day ÷ ${wellOutput} m³ per big well (or your corrected yield). The Water Management guide's citizens per treatment plant assume 0.01 m³ per citizen ${factLink("water.per_100_citizens")}, so each is × 0.01 ÷ 0.015: water treatment = population ÷ ${fmt(P.wtpBigPop)} (30,000 in the guide) ${factLink("water.wtp_big_pop")}; sewage = population ÷ ${fmt(P.stpBigPop)} big plants (44,000 in the guide) ${factLink("water.stp_big_pop")}, rounded up; the sewage site has room for two big plants and none small (decision 52), and a small one would be torn down again as the town grows.</li>
   <li>Industry and waste buildings = their count in the 50,000 plan × population ÷ ${fmt(D.summary.residents)}, rounded up, as far as there are workers: the plan is worked out in steps of 1,000 citizens up to the slider and never loses a building; each town adds jobs, in order, as long as unemployment stays at ${P.minUnemployment} % or more, and skips ahead in the order only when it would be above ${P.maxUnemployment} % ${factLink("evid.unemployment_band")}.
     Main town (food first and building materials last are my choices; universities right after food, decisions 25 and 31): food, Party headquarters, technical university, medical university, secret police, waste, clothes, wood and chemicals, recycling, refinery, plastics, electronics, vehicles, airport, car dealer, building materials. East town: steel lines one building at a time, in chain order: iron mines with the plants that process all their ore (decision 26), coal mines and processing, power, steel mills, then the components factory; a building that does not fit waits for the next microdistrict ${factLink("evid.expand_with_industry")}.</li>
-  <li>Food-chain factories = city need ÷ <a href="#yields">yield</a>; chemical plants, woodcutting posts and pumpjacks = what the plants use ÷ yield; fields = both ÷ yield; rounded up.</li>
+  <li>Food-chain factories = city need ÷ <a href="production.html#yields">yield</a>; chemical plants, woodcutting posts and pumpjacks = what the plants use ÷ yield; fields = both ÷ yield; rounded up.</li>
   <li>Above the plan a second site of each growing district comes into use, with only the buildings that are needed; pumps, water towers and outlets come once per site.</li>
   <li>Town centre, customs, export point, airport and waste transfer: one each; secret police in the centre scale with the population (7 per 1,000 workers ${factLink("pop.need.secret_police")}).</li>
   <li>Two towns (decision 15): ${D.summary.towns.main} microdistricts by Somhasca and ${D.summary.towns.east} by the heavy industry, so heavy-industry workers live near it; rides are in <a href="#buses">Getting to work</a>. Both grow together.</li>
   <li>Distribution offices are drawn from the start, but need research first ${factLink("gamefiles.do_research")}: until then trucks and trains run on lines ${factLink("dist.first_trains")}.</li>
   <li>Workers = population ÷ 1.5 ${factLink("pop.ratio")}; workers needed = jobs × 3 ${factLink("evid.workers_x3")}.</li></ul>`;
 
-// ---- what one more microdistrict needs (stepDiff in calc.js)
-function step(s, prev, n) {
-  const inst = MD.instances[n - 1], town = inst.town === "east" ? "east town, by the heavy industry" : "main town, by Somhasca";
-  const rows = stepDiff(s, prev).filter(d => d.id !== "microdistrict").map(d => `<tr><td><a href="districts/${d.id}.html">${esc(d.name)}</a></td>
-      <td class="num">${d.sites > 0 ? `+${d.sites}` : ""}</td>
-      <td>${d.groups.map(g => `${g.add > 0 ? "+" : ""}${g.add} × ${esc(g.name)}${g.add > 0 && needsResearch(g.ref).length ? ` <span class="chip warn" title="needs research before it works">research: ${esc(needsResearch(g.ref).map(rName).join(", "))}</span>` : ""}`).join(", ") || "—"}</td></tr>`).join("");
-  // every line, by name: new, changed (stops or vehicles) and deleted, with what to build or buy (bus lines are kept from step to step)
-  const all = x => { if (!x) return new Map(); const L = linesFor(x); return new Map([...L.bus, ...L.ptrain, ...L.train, ...L.truck].map(l => [l.name, l])); };
-  const A = all(s), Bm = all(prev), KIND = { bus: "bus", ptrain: "passenger train", train: "freight train", truck: "truck" };
-  const stopsOf = l => l.kind === "bus" ? [...l.mds.map(m => `${m} (${l.stopAt[m]})`), ...l.works] : l.kind === "ptrain" ? [...l.stations, ...l.to] : [l.from, l.to];
-  const listDiff = (now, was) => [...now.filter(x => !was.includes(x)).map(x => `+${x}`), ...was.filter(x => !now.includes(x)).map(x => `−${x}`)];
-  const acts = [];
-  for (const [name, l] of A) {
-    const o = Bm.get(name), spec = LM.spec(l);
-    if (!o) { acts.push({ k: l.kind, act: "New", name, what: `${esc(LM.route(l))}`, spec: esc(spec) }); continue; }
-    const ds = listDiff(stopsOf(l), stopsOf(o)), was = LM.spec(o);
-    if (ds.length || was !== spec) acts.push({ k: l.kind, act: "Change", name, what: ds.length ? `stops ${esc(ds.join(", "))}` : "same stops", spec: was !== spec ? `${esc(was)} → <strong>${esc(spec)}</strong>` : esc(spec) });
-  }
-  for (const [name, o] of Bm) if (!A.has(name)) {
-    const to = o.kind === "bus" ? [...A.values()].filter(l => l.kind === "bus" && l.works.some(w => o.works.includes(w)) && l.mds.some(m => o.mds.includes(m))).map(l => l.name) : [];
-    acts.push({ k: o.kind, act: "Delete", name, what: to.length ? `its riders move to ${esc(to.join(", "))}` : "no longer needed", spec: `free ${esc(LM.spec(o))}` });
-  }
-  const ORDER = { Delete: 0, Change: 1, New: 2 }, KORDER = { bus: 0, ptrain: 1, train: 2, truck: 3 };
-  acts.sort((x, y) => KORDER[x.k] - KORDER[y.k] || ORDER[x.act] - ORDER[y.act] || x.name.localeCompare(y.name));
-  const lines = acts.length ? `<div class="table-wrap"><table class="data"><thead><tr><th>Do</th><th>Line</th><th>Stops</th><th>Vehicles</th></tr></thead><tbody>${acts.map(x =>
-    `<tr><td><span class="chip${x.act === "Delete" ? " warn" : ""}">${x.act}</span></td><td><strong>${esc(x.name)}</strong><span class="sub">${KIND[x.k]}</span></td><td>${x.what}</td><td>${x.spec}</td></tr>`).join("")}</tbody></table></div>` : "";
-  const d = (k, f = 0) => prev ? `${s[k] - prev[k] >= 0 ? "+" : ""}${fmt(s[k] - prev[k], f)}` : fmt(s[k], f);
-  $("#step").innerHTML = `<p>Microdistrict ${n} is <strong>${esc(inst.id)}</strong> (${town}): ${prev ? `+${fmt(MD_RES, 0)} citizens over ${n - 1} microdistricts` : `the first ${fmt(MD_RES, 0)} citizens`}.
-      Workers ${d("workers")}, jobs per shift ${d("jobs")}, unemployment ${s.unemploymentPct === null ? "—" : fmt(s.unemploymentPct, 1) + " %"}${prev && prev.unemploymentPct !== null ? ` (was ${fmt(prev.unemploymentPct, 1)} %)` : ""}.</p>
-    ${rows ? `<div class="table-wrap"><table class="data"><thead><tr><th>District</th><th class="num">Sites in use</th><th>Buildings to add</th></tr></thead><tbody>${rows}</tbody></table></div>` : "<p>No other buildings: the jobs already there are enough.</p>"}
-    ${lines ? `<p><strong>Lines to build, change or delete</strong></p>${lines}` : "<p>No line changes.</p>"}
-    <p class="sub">On the map, what this step adds is outlined in green. Compared with the plan for ${n - 1} microdistricts, using the same rules as the rest of the page (<a href="#rules">How it scales</a>). The plan never loses a building as it grows. Bus lines keep their name, stops and buses from step to step where they still fit; a line is only changed when its riders change, and deleted when none are left. Train length = locomotive + wagons, from the game models. "research:" marks a building that needs research before it works; which research to start first is on the <a href="research.html">Research page</a>.</p>`;
-}
 // ---- research: its own page (research.html, js/research.js); here only what a building needs before it works
 const { needsResearch, rName } = researchModel({ B, RS });
-// ---- production chains: what each stage uses and makes (game files), and how it moves on (the plan's lines; gaps said plainly)
-const GOODS = { rawcoal: "raw coal", plants: "crops", rawiron: "iron ore", rawgravel: "raw gravel", ecomponents: "electrical components", mcomponents: "mechanical components", eletronics: "electronics", eletric: "electricity", prefabpanels: "prefab panels", vehicles: "cars" };
-const goodsName = id => GOODS[id] || id;
-const LINE = n => ({ line: n }), CONV = (d, from, to, kind = "conveyor") => ({ link: kind, d, from, to }), UNKNOWN = t => ({ unknown: t });
-const CHAINS = [
-  { name: "Food, meat and alcohol", end: "the shops in the microdistricts", stages: [
-    { d: "farmland", refs: ["field_big", "farm_large"], to: "food processing", via: [LINE("TRUCK CROPS 1"), LINE("TRAIN CROPS 1")] },
-    { d: "food", refs: ["food_factory", "distillery"], to: "the warehouse in the town supply hub", via: [LINE("TRUCK CROPS 2"), LINE("TRUCK FOOD 1")] },
-    { d: "food", refs: ["animal_farm"], to: "the slaughterhouse next door", via: [LINE("TRUCK CROPS 2"), LINE("TRUCK LIVESTOCK 1")] },
-    { d: "food", refs: ["slaughterhouse"], to: "the meat storage in the town supply hub", via: [LINE("TRUCK MEAT 1")] },
-    { d: "supply", refs: ["warehouse_covered_combined", "storage_meat"], to: "the shops and pubs", via: [LINE("TRUCK SHOPS 1"), LINE("TRUCK SHOPS 3")] }] },
-  { name: "Clothes", end: "the shops in the microdistricts", stages: [
-    { d: "light", refs: ["fabric_factory"], to: "the clothing factory next door", via: [LINE("TRUCK CROPS 3"), LINE("TRUCK CHEMICALS 2"), LINE("TRUCK FABRIC 1")] },
-    { d: "light", refs: ["clothing_factory"], to: "the town supply hub, then the shops", via: [LINE("TRUCK CLOTHES 1"), LINE("TRUCK SHOPS 1")] }] },
-  { name: "Electronics", end: "the shops and the car plant", stages: [
-    { d: "light", refs: ["eletronic_components_factory"], to: "the electronics assembly hall", via: [LINE("TRUCK PLASTICS 1"), LINE("TRUCK CHEMICALS 2"), LINE("TRUCK STEEL 1"), LINE("TRUCK PARTS 1")] },
-    { d: "light", refs: ["eletronic_factory"], to: "the town supply hub, then the shops", via: [LINE("TRUCK MCOMP 1"), LINE("TRUCK ELECTRONICS 1"), LINE("TRUCK SHOPS 2")] }] },
-  { name: "Iron and steel", end: "Somhasca customs (export)", stages: [
-    { d: "heavy", refs: ["iron_mine", "storage_rumble_big"], to: "the processing plants", via: [CONV("heavy", "iron_mine", "storage_rumble_big|ore storage", "direct"), CONV("heavy", "storage_rumble_big|ore storage", "iron_processing")] },
-    { d: "heavy", refs: ["iron_processing"], to: "the steel mills and Somhasca", via: [CONV("heavy", "iron_processing", "steel_mill_v2"), CONV("heavy", "iron_processing", "storage_rumble_big|iron storage"), CONV("heavy", "storage_rumble_big|iron storage", "rail_station_rumble_loading_v2"), LINE("TRAIN IRON 1")] },
-    { d: "coal", refs: ["coal_mine", "coal_processing"], to: "the heavy industry", via: [CONV("coal", "coal_mine", "storage_rumble_big|ore storage", "direct"), CONV("coal", "storage_rumble_big|ore storage", "coal_processing"), CONV("coal", "coal_processing", "storage_rumble_big|coal storage"), CONV("coal", "storage_rumble_big|coal storage", "rail_station_rumble_loading_v2"), LINE("TRAIN COAL 1")] },
-    { d: "heavy", refs: ["powerplant_coal_v2"], to: "the power grid", via: [CONV("heavy", "powerplant_coal_v2", "rail_station_rumble_unloading_v2")] },
-    { d: "heavy", refs: ["steel_mill_v2"], to: "Somhasca and the light industry", via: [CONV("heavy", "steel_mill_v2", "rail_station_rumble_unloading_v2"), LINE("TRAIN STEEL 1"), LINE("TRUCK STEEL 1")] },
-    { d: "heavy", refs: ["mechanical_components_factory"], to: "the light industry", via: [LINE("TRUCK MCOMP 1")] }] },
-  { name: "Oil: fuel, bitumen, plastics and chemicals", end: "Somhasca customs (fuel, bitumen); the light industry, water treatment (chemicals, plastics)", stages: [
-    { d: "oilfield", refs: ["oil_mine"], to: "the oil district", via: [CONV("oilfield", "oil_storage", "rail_pumping_station", "pipe"), LINE("TRAIN OIL 1")] },
-    { d: "oil", refs: ["oil_rafinery_v2"], to: "Somhasca", via: [CONV("oil", "oil_storage", "oil_rafinery_v2", "pipe"), LINE("TRAIN FUEL 1"), LINE("TRAIN BITUMEN 1")] },
-    { d: "oil", refs: ["chemical_plant"], to: "the fabric factory, plastics factory and water treatment", via: [LINE("TRUCK CRUDE 1"), LINE("TRUCK GRAVEL 1"), LINE("TRUCK CROPS 4"), LINE("TRUCK WOOD 1"), LINE("TRUCK CHEMICALS 1"), LINE("TRUCK CHEMICALS 2"), LINE("TRUCK CHEMICALS 3")] },
-    { d: "oil", refs: ["plastics_factory"], to: "the light industry", via: [LINE("TRUCK CRUDE 1"), LINE("TRUCK CHEMICALS 1"), LINE("TRUCK PLASTICS 1")] }] },
-  { name: "Cars (Trabi)", end: "the western border (export)", stages: [
-    { d: "light", refs: ["production_vehicle"], to: "the western customs house", via: [UNKNOWN("steel, plastics, fabric, components and electronics in"), CONV("light", "production_vehicle", "spaceforvehicles_big", "direct"), LINE("TRAIN CARS 1")] }] },
-];
-function chains(s) {
-  const L = linesOf(s), lines = new Map([...L.train, ...L.truck].map(l => [l.name, l]));
-  const count = (did, ref) => { const d = s.districts.find(x => x.id === did); return d ? d.copies * d.groups.filter(g => g.ref === ref).reduce((a, g) => a + g.count, 0) : 0; };
-  const dName = id => D.districts.find(d => d.id === id)?.name || id;
-  const tags = (ref, k) => (bld.get(ref)?.tags[k] || []).map(x => x[0]).filter(x => x !== "water" && (k === "$PRODUCTION" || x !== "eletric"));
-  // a, b: "ref" or "ref|role" (the large aggregate storages are told apart by their role: ore, iron or coal storage)
-  const end = (l, k, spec) => { const [r, role] = spec.split("|"); return l.ends[k] === r && (!role || l.roles?.[k] === role); };
-  const linkCount = (did, a, b, kind) => (D.districts.find(d => d.id === did)?.links || []).filter(l => l.kind === kind && ((end(l, 0, a) && end(l, 1, b)) || (end(l, 0, b) && end(l, 1, a)))).reduce((t, l) => t + (l.n || 1), 0);
-  const refName = x => { const [r, role] = x.split("|"); return role || (bld.get(r)?.name || r).trim().toLowerCase(); };
-  const via = x => x.line ? (lines.has(x.line) ? `<strong>${esc(x.line)}</strong>: ${esc(LM.spec(lines.get(x.line)))}${lines.get(x.line).kind === "truck" ? ` <span class="sub">${esc(lines.get(x.line).goods)}, ${fmt(lines.get(x.line).tonnes, 1)} t a day</span>` : ""}` : `<span class="sub">${esc(x.line)}: not at this population</span>`)
-    : x.link ? `${linkCount(x.d, x.from, x.to, x.link)} × ${x.link === "direct" ? "direct connection" : x.link}: ${esc(refName(x.from))} – ${esc(refName(x.to))} <span class="sub">(drawn in the district, per site)</span>`
-    : `${esc(x.unknown)}: trucks, number unknown <a href="missing.html#m-cars.plant_rate">(missing data)</a>`;
-  const out = CHAINS.map(c => {
-    const rows = c.stages.map(st => {
-      const n = st.refs.map(r => [r, count(st.d, r)]), on = n.some(([, k]) => k > 0);
-      const uses = [...new Set(st.refs.flatMap(r => tags(r, "$CONSUMPTION")))].map(goodsName), makes = [...new Set(st.refs.flatMap(r => tags(r, "$PRODUCTION")))].map(goodsName);
-      return `<tr class="${on ? "" : "off"}"><td><a href="districts/${st.d}.html">${esc(dName(st.d))}</a></td><td>${n.map(([r, k]) => `${k} × ${esc((bld.get(r)?.name || r).trim())}`).join("<br>")}</td>
-        <td>${esc(uses.join(", ") || "—")}</td><td>${esc(makes.join(", ") || "stores")}</td><td>${on ? `${st.via.map(via).join("<br>")}<span class="sub">to ${esc(st.to)}</span>` : `<span class="sub">not built yet: imported</span>`}</td></tr>`;
-    }).join("");
-    return `<h3>${esc(c.name)} <span class="sub">ends at ${esc(c.end)}</span></h3><div class="table-wrap"><table class="data"><thead><tr><th>Where</th><th>Buildings</th><th>Uses</th><th>Makes</th><th>How it moves on</th></tr></thead><tbody>${rows}</tbody></table></div>`;
-  }).join("");
-  $("#chains").innerHTML = `<p>For ${s.microdistricts} microdistricts: each stage with its buildings in the plan, what they use and make (game files; water and power used left out), and how the goods move on: the plan's train and truck lines, conveyors and pipes drawn in the districts, or the distribution offices. Faded: not built yet at this population, so what it makes is imported.</p>${out}
-    <p class="sub">Every step has a line, a conveyor, a pipe or a direct connection (decision 36); the truck lines are in <a href="#buses">Getting to work → Trucks</a> with their formula. Run them on lines set to wait until loaded / unloaded ${factLink("dist.wait_until_loaded")}; once the distribution offices are researched ${factLink("gamefiles.do_research")} they can take these trucks over. A good whose plant is not built yet is bought at the Somhasca customs house and taken straight to its users (decision 38).</p>`;
-}
 function s0() { return scalePlan(nMdFor(GOAL) * MD_RES, D.districts, P); }
 let zoomer = null;
 function update() {
@@ -576,26 +410,54 @@ function update() {
   const s = scalePlan(pop, D.districts, params());
   now = s;
   before = n > 1 ? scalePlan((n - 1) * MD_RES, D.districts, params()) : null;
-  step(s, before, n); chains(s);
   zoomer ? zoomer.redraw() : zoomer = zoomable($("#mapsvg"), { home: TOWNS, bounds: [0, 0, ...M.size], draw: drawMap, wide: true });
-  legendList(s); whereList(s); summary(s); counts(s); busLines(s); junctions(s); power(s); food(s); yields(s); exports_(s);
+  legendList(s); whereList(s); summary(s); counts(s); busLines(s); junctions(s); power(s);
+  foldHow();
 }
 $("#pop").addEventListener("input", update);
 $("#map").addEventListener("click", e => {
   const z = e.target.closest("button[data-zoom]")?.dataset.zoom, g = e.target.closest("button[data-goto]")?.dataset.goto;
   if (z === "in") zoomer.zoom(0.6); else if (z === "out") zoomer.zoom(1 / 0.6);
-  if (g) {
-    const d = D.districts.find(x => x.id === g), [x, y] = d.instances[0].origin, [w, h] = d.size, m = Math.max(w, h) * 0.03;
-    zoomer.go([x - m, y - m, w + 2 * m, h + 2 * m]);
-    $("#mapsvg").scrollIntoView({ block: "nearest" });
-  }
+  if (g) goTo(g);
 });
+function goTo(id) {
+  const d = D.districts.find(x => x.id === id), [x, y] = d.instances[0].origin, [w, h] = d.size, m = Math.max(w, h) * 0.03;
+  zoomer.go([x - m, y - m, w + 2 * m, h + 2 * m]);
+  $("#mapsvg").scrollIntoView({ block: "nearest" });
+}
 $("#map").addEventListener("change", e => {
+  if (e.target.id === "goto") { if (e.target.value) goTo(e.target.value); return; }
+  const grp = e.target.dataset.group;
+  if (grp) {
+    for (const l of GROUPS[grp]) { e.target.checked ? shown.add(l) : shown.delete(l); const box = $(`[data-layer="${l}"]`); if (box) box.checked = e.target.checked; }
+    update(); return;
+  }
   const vw = e.target.dataset.view;
   if (vw) { VIEW[vw] = e.target.checked; update(); return; }
   const l = e.target.dataset.layer;
   if (!l) return;
   e.target.checked ? shown.add(l) : shown.delete(l);
+  for (const [g, ls] of Object.entries(GROUPS)) $(`[data-group="${g}"]`).checked = ls.every(x => shown.has(x));
   update();
 });
+// long explanations under the tables go into one folded box per section; paragraphs with something to act on (bold) stay
+function foldHow() {
+  for (const box of document.querySelectorAll("details.sec > div")) {
+    const ps = [...box.querySelectorAll(":scope p, :scope > div > p")].filter(p => !p.closest("details.how") && !p.querySelector("strong") && p.textContent.length > 250);
+    if (!ps.length) continue;
+    const how = document.createElement("details");
+    how.className = "how";
+    how.innerHTML = "<summary>How this is counted</summary>";
+    for (const p of ps) how.append(p);
+    box.append(how);
+  }
+}
+// a link to a section (#buses, #yields, ...) opens it
+function openTarget() {
+  const t = location.hash ? document.getElementById(location.hash.slice(1)) : null;
+  const d = t?.closest("details.sec");
+  if (d && !d.open) { d.open = true; t.scrollIntoView(); }
+}
+addEventListener("hashchange", openTarget);
 update();
+openTarget();

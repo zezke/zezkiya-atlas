@@ -70,6 +70,26 @@ export function plasticFromSeparationPerDay(workers, kgPer1000Workers, recovered
   return (workers / 1000) * kgPer1000Workers * (recoveredPct / 100) / 1000;
 }
 
+/** General separation plants for a population: one per `peoplePerPlant` people, rounded up.
+ *  Fact: sirius.separation_region (one plant for 30-35 thousand people; the lower end is used). */
+export function separationsNeeded(population, peoplePerPlant) {
+  return population > 0 ? Math.ceil(population / peoplePerPlant - 1e-9) : 0;
+}
+
+/** Workers a recycling plant needs for the city's garbage, at least 1:
+ *  (workers/1000 x kg per 1,000 workers x share recovered by separation / 1000) / t one worker processes a day.
+ *  Facts: pop.waste.plastic or pop.waste.metal, waste.separation_general_pct; game file $CONSUMPTION per worker;
+ *  sirius.recycling_staff (often 1 worker is enough). Factory scrap is not counted (not in docs/). */
+export function recyclingWorkers(workers, kgPer1000Workers, recoveredPct, tPerWorker) {
+  return Math.max(1, Math.ceil(plasticFromSeparationPerDay(workers, kgPer1000Workers, recoveredPct) / tPerWorker - 1e-9));
+}
+
+/** Citizens a treatment plant serves at our water use. The guide's figure assumes its own use per citizen:
+ *  served = guide citizens × guide m³ per citizen ÷ our m³ per citizen (decision 52). */
+export function servedAt(guideCitizens, guideM3PerCitizen, m3PerCitizen) {
+  return m3PerCitizen > 0 ? guideCitizens * guideM3PerCitizen / m3PerCitizen : 0;
+}
+
 /** Days to reach a target amount at a constant daily rate. */
 export function daysToTarget(target, perDay) {
   return perDay > 0 ? Math.ceil(target / perDay) : null;
@@ -78,9 +98,9 @@ export function daysToTarget(target, perDay) {
 // ---------------------------------------------------------------- scaling the plan to a population
 // Rules (all shown on the overview page):
 //   microdistricts   = ceil(population / residents per microdistrict)
-//   wells            = ceil(water per day / output of one big well)      (decision 1, decision 13)
-//   water treatment  = ceil(population / citizens one big plant serves)   (water.wtp_big_pop)
-//   sewage treatment = big plants for whole 44,000s, small ones for the rest (water.stp_*_pop)
+//   wells            = ceil(water per day / output of one big well)      (decision 52, decision 13)
+//   water treatment  = ceil(population / citizens one big plant serves)   (water.wtp_big_pop, rescaled: servedAt)
+//   sewage treatment = big plants for whole multiples, small ones for the rest (water.stp_*_pop, rescaled: servedAt)
 //   other districts  = each building: ceil(count in the 50k plan x population / plan population)
 //   yield-sized      = food chain, chemical plants, woodcutting posts, pumpjacks, fields: ceil((city need + plant use) / yield)
 //   one-off districts (centre, customs, export point, airport, transfer) = 1 copy
@@ -170,7 +190,7 @@ const JOB_ORDER = [["food", "food_factory"], ["food", "animal_farm"], ["food", "
   // building materials last: not needed with realistic mode off (woodcutting above feeds the chemical plants)
   ["materials", "brick_factory_v2"], ["materials", "sawmill"], ["materials", "gravel_processing"], ["materials", "cement_plant_v3"], ["materials", "concrete_plant_v2"],
   ["materials", "asphalt_plant"], ["materials", "panels_factory_v3"]];
-const FOLLOWS_USE = new Set(["chemical_plant", "woodcutting_post"]);      // staffed, and sized by what other plants use
+const FOLLOWS_USE = new Set(["chemical_plant", "woodcutting_post", "gravel_processing"]);      // staffed, and sized by what other plants use
 /** Districts whose workers live in the east town. */
 export const EAST_DISTRICTS = new Set(["heavy", "coal"]);
 const STEEL = "heavy|steel_mill_v2", MINE = "heavy|iron_mine", PROC = "heavy|iron_processing";
@@ -308,13 +328,18 @@ function sizedList(population, districts, p) {
       groups = groups.map(g => g.ref === "water_well_big" ? { ...g, count: Math.ceil(water / p.wellOutput), rule: "wells" }
         : g.ref === "water_treatment_big" ? { ...g, count: Math.ceil(housed / p.wtpBigPop), rule: "wtp" } : g);
     } else if (d.id === "sewage") {
+      // big plants only when the layout has no small one (decision 52: two big plants); a small one would be torn down again
+      // as the town grows, and the plan never loses a building
+      const hasSmall = groups.some(g => g.ref === "sewage_treatment_small");
       const big = Math.floor(housed / p.stpBigPop), rest = housed - big * p.stpBigPop;
-      let small = rest > 0 ? Math.ceil(rest / p.stpSmallPop) : 0, bigN = big;
+      let small = hasSmall && rest > 0 ? Math.ceil(rest / p.stpSmallPop) : 0, bigN = hasSmall ? big : Math.ceil(housed / p.stpBigPop);
       if (small > 1) { bigN += 1; small = 0; }
       groups = groups.map(g => g.ref === "sewage_treatment_big" ? { ...g, count: bigN, rule: "stp" }
         : g.ref === "sewage_treatment_small" ? { ...g, count: small, rule: "stp" } : g);
     } else {
-      groups = groups.map(g => ({ ...g, count: population > 0 ? Math.ceil(g.count * factor) : 0, rule: "proportional" }));
+      groups = groups.map(g => d.id === "waste" && g.ref === "waste_generalseparation" && p.separationPeople
+        ? { ...g, count: separationsNeeded(population, p.separationPeople), rule: "separation" }
+        : { ...g, count: population > 0 ? Math.ceil(g.count * factor) : 0, rule: "proportional" });
     }
     if (population <= 0) copies = 0;
     list.push({ id: d.id, name: d.name, copies, groups });
@@ -325,7 +350,7 @@ function sizedList(population, districts, p) {
   return { caps: sizeByYield(list, workersHoused, p), towns, nMd, mdRes, planPop, factor, housed, water, workersHoused };
 }
 
-/** Scale the 50k plan to `population`. p = {wellOutput, wtpBigPop, stpBigPop, stpSmallPop, waterPer100, popPerWorker, workersPerJob} */
+/** Scale the 50k plan to `population`. p = {wellOutput, wtpBigPop, stpBigPop, stpSmallPop, waterPer100, popPerWorker, workersPerJob, separationPeople} */
 export function scalePlan(population, districts, p) {
   const at = sizedList(population, districts, p), { nMd, planPop, factor, housed, water, workersHoused } = at;
   const st = population > 0 ? growth(population, districts, p) : null;
@@ -349,8 +374,8 @@ export function scalePlan(population, districts, p) {
     if (d.id !== "waste") return d;
     const n = ref => d.groups.filter(g => g.ref === ref).reduce((t, g) => t + g.count, 0), src = districts.find(x => x.id === "waste").buildings;
     const one = role => src.filter(b => b.role === role).length;
-    // both are medium dumps (one group): the residual dump first in the layout, then the ash dumps
-    return { ...d, groups: d.groups.map(g => g.ref === "waste_storage_basic_big" ? { ...g, count: (n("waste_generalseparation") ? one("residual dump") : 0) + (n("incinerator_big") ? one("ash dump") : 0) } : g) };
+    // all are medium dumps (one group): the input and residual dumps first in the layout, then the ash dumps
+    return { ...d, groups: d.groups.map(g => g.ref === "waste_storage_basic_big" ? { ...g, count: (n("waste_generalseparation") ? one("input dump") + one("residual dump") : 0) + (n("incinerator_big") ? one("ash dump") : 0) } : g) };
   });
   // passenger stations follow the east town and the heavy industry: two corridors per column of microdistricts, platforms per heavy site
   const heavy = list.find(d => d.id === "heavy"), heavySites = heavy ? sitesNeeded(districts.find(d => d.id === "heavy"), heavy) : 0;
@@ -869,38 +894,6 @@ export function findText(f, fmtM = m => `${m.toLocaleString("en-GB")} m`) {
   return parts.join("; ");
 }
 
-// ---------------------------------------------------------------- my game (save) against the plan
-/** Corners of a building's footprint on the atlas map from the save: position (x, y), rotation (degrees, clockwise from east
- *  on the map) and the model's box from the game files (min/max x and z around its origin). Game z points north, map y south. */
-export function footprint(b, size) {
-  const a = b.rot * Math.PI / 180, c = Math.cos(a), s = -Math.sin(a);
-  return [[size.min_x, size.min_z], [size.max_x, size.min_z], [size.max_x, size.max_z], [size.min_x, size.max_z]]
-    .map(([lx, lz]) => [b.x + lx * c - lz * s, b.y - (lx * s + lz * c)]);
-}
-
-/** Built buildings (save) against the plan's sites in use. sites: [{id, district, name, rect:{x,y,w,h}, planned: Map ref -> n}];
- *  built: [{ref, x, y}]. A building counts for a site when it stands within `margin` m of the site's rectangle.
- *  Returns {rows: [{site, district, name, ref, planned, built}] (only where they differ), outside: [{ref, x, y, near, m}]}. */
-export function compareBuilt(sites, built, margin = 100) {
-  const dist = (b, r) => Math.hypot(Math.max(r.x - b.x, 0, b.x - r.x - r.w), Math.max(r.y - b.y, 0, b.y - r.y - r.h));
-  const at = new Map(sites.map(s => [s.id, new Map()])), outside = [];
-  for (const b of built) {
-    const near = sites.map(s => ({ s, m: dist(b, s.rect) })).sort((p, q) => (p.s.planned.has(b.ref) ? 0 : 1) - (q.s.planned.has(b.ref) ? 0 : 1) || p.m - q.m);
-    const hit = near.find(n => n.m <= margin && n.s.planned.has(b.ref)) || near.find(n => n.m <= margin);
-    if (hit) { const c = at.get(hit.s.id); c.set(b.ref, (c.get(b.ref) || 0) + 1); }
-    else { const n = [...near].sort((p, q) => p.m - q.m)[0]; outside.push({ ref: b.ref, name: b.name, x: b.x, y: b.y, near: n?.s.id ?? null, m: n ? Math.round(n.m) : null }); }
-  }
-  const rows = [];
-  for (const s of sites) {
-    const c = at.get(s.id);
-    for (const ref of new Set([...s.planned.keys(), ...c.keys()])) {
-      const planned = s.planned.get(ref) || 0, got = c.get(ref) || 0;
-      if (planned !== got) rows.push({ site: s.id, district: s.district, name: s.name, ref, planned, built: got });
-    }
-  }
-  return { rows, outside };
-}
-
 /** Water or sewage switches each site needs (Water Management guide: a switch splits one pipe into three; sewage tanks join the
  *  sewer main through sewage switches). edges: the network [{from, to}], need: indices of the edges in use (neededEdges), root: the
  *  source (water) or sink (sewage), local: Map site -> its substations of that kind. At a site the main comes in and k pipes go on
@@ -918,4 +911,78 @@ export function pipeSwitches(edges, need, root, local, base = x => x) {
     if (k > 1) out.set(s, Math.ceil((k - 1) / 2));
   }
   return out;
+}
+
+// ---------------------------------------------------------------- production: goods made and used a day
+/** What the plan makes and uses a day. plan: [{ref, n}]; rates: ref -> {made: [[res, t]], used: [[res, t]], unknown: [res]}
+ *  per building a day at full staff, bought: [res] inputs it gets from imports instead (null: left out); city: {res: t a day}
+ *  the citizens use; sold: goods whose makers always run flat out (exports). Three steps, repeated until nothing moves:
+ *  1. need: a factory works only as hard as its output is needed (citizens, the factories it feeds); a sold good is made
+ *     flat out, and one nobody in the plan uses is not made at all (its storage fills and the factory stops). need = the share of full staff that is needed (0..1).
+ *  2. want: what a user asks of one input = its need, cut to what its other inputs allow (a factory short of iron
+ *     cannot burn all the coal it would at full staff, so the coal mine needs to make less).
+ *  3. supply: a good not made in the plan is imported in full; one that is made is shared over its users in proportion to
+ *     what each wants, and a factory runs at the share of its scarcest input (u ≤ need).
+ *  Returns per good {res, made, capacity, used (what the users burn, at u), demand (what they want), balance (made − used),
+ *  short (demand − what they get), imported, makers: [{ref, n, t, cap, u, need}], users: [{ref, n, t, full, want, got, u}], unknown: [ref]}. */
+export function goodsBalance(plan, rates, city = {}, sold = new Set()) {
+  const items = plan.filter(p => p.n > 0).map(p => ({ ...p, r: rates(p.ref) })).filter(p => p.r);
+  const amt = (list, res) => (list || []).filter(x => x[0] === res).reduce((t, x) => t + x[1], 0);
+  const goods = new Set(Object.keys(city));
+  for (const it of items) for (const [res] of [...(it.r.made || []), ...(it.r.used || []), ...(it.r.unknown || []).map(x => [x])]) goods.add(res);
+  const buys = (it, res) => (it.r.bought || []).includes(res);
+  const makers = res => items.filter(it => amt(it.r.made, res) > 0), users = res => items.filter(it => amt(it.r.used, res) > 0 && !buys(it, res));
+  const buyers = res => items.filter(it => amt(it.r.used, res) > 0 && buys(it, res));
+  const need = new Map(items.map(it => [it, 1]));
+  let ratio = new Map(), u = new Map();
+  // how hard `it` can run on `res`: its need, cut by every other input that is short (from the last pass)
+  const lim = (it, res) => Math.min(need.get(it), ...(it.r.used || []).filter(([r]) => r !== res && !buys(it, r)).map(([r]) => (ratio.get(r) ?? 1) * need.get(it)));
+  const want = res => users(res).reduce((t, x) => t + x.n * amt(x.r.used, res) * lim(x, res), 0) + (city[res] || 0);
+  for (let pass = 0; pass < 50; pass++) {
+    // 1. need, from the citizens back to the raw goods (only falls, so it settles)
+    for (let k = 0, moved = true; moved && k < 100; k++) {
+      moved = false;
+      for (const it of items) {
+        const outs = (it.r.made || []).map(([res]) => res);
+        if (!outs.length) continue;                                                 // makes nothing counted here (treatment plants): runs
+        const level = Math.max(...outs.map(res => {
+          if (sold.has(res)) return 1;
+          if (!users(res).length && !(city[res] > 0)) return 0;
+          const cap = makers(res).reduce((t, x) => t + x.n * amt(x.r.made, res), 0);
+          return Math.min(1, want(res) / cap);
+        }));
+        if (level < need.get(it) - 1e-12) { need.set(it, level); moved = true; }
+      }
+    }
+    // 2 and 3. supply, from the raw goods up
+    const next = new Map();
+    u = new Map();
+    for (let progress = true; progress;) {
+      progress = false;
+      for (const it of items) if (!u.has(it) && (it.r.used || []).every(([res]) => buys(it, res) || next.has(res))) {
+        u.set(it, Math.min(need.get(it), ...(it.r.used || []).map(([res]) => (buys(it, res) ? 1 : next.get(res)) * need.get(it)))); progress = true;
+      }
+      for (const res of goods) if (!next.has(res) && makers(res).every(it => u.has(it))) {
+        const ms = makers(res), supply = ms.reduce((t, it) => t + it.n * amt(it.r.made, res) * u.get(it), 0), demand = want(res);
+        next.set(res, !ms.length || demand <= 0 ? 1 : Math.min(1, supply / demand)); progress = true;
+      }
+    }
+    for (const it of items) if (!u.has(it)) u.set(it, need.get(it));
+    const settled = [...goods].every(res => Math.abs((next.get(res) ?? 1) - (ratio.get(res) ?? 1)) < 1e-9);
+    ratio = next;
+    if (settled) break;
+  }
+  return [...goods].map(res => {
+    const r = ratio.get(res) ?? 1, ms = makers(res);
+    const mk = ms.map(it => ({ ref: it.ref, n: it.n, cap: it.n * amt(it.r.made, res), t: it.n * amt(it.r.made, res) * u.get(it), u: u.get(it), need: need.get(it) }));
+    const us = users(res).map(it => { const one = it.n * amt(it.r.used, res), w = one * lim(it, res);
+      return { ref: it.ref, n: it.n, full: one * need.get(it), want: w, got: w * r, t: one * u.get(it), u: u.get(it), need: need.get(it) }; });
+    if (city[res] > 0) us.push({ ref: "citizens", n: 0, full: city[res], want: city[res], got: city[res] * r, t: city[res] * r, u: r });
+    const bought = buyers(res).map(it => { const one = it.n * amt(it.r.used, res);
+      return { ref: it.ref, n: it.n, full: one * need.get(it), want: one * need.get(it), got: one * u.get(it), t: one * u.get(it), u: u.get(it), need: need.get(it), bought: true }; });
+    const made = mk.reduce((t, x) => t + x.t, 0), used = us.reduce((t, x) => t + x.t, 0), demand = us.reduce((t, x) => t + x.want, 0), got = us.reduce((t, x) => t + x.got, 0);
+    const unknown = items.filter(it => (it.r.unknown || []).includes(res)).map(it => it.ref);
+    return { res, made, capacity: mk.reduce((t, x) => t + x.cap, 0), used, demand, balance: ms.length ? made - used : 0, short: demand - got,
+      imported: (ms.length ? 0 : demand) + bought.reduce((t, x) => t + x.t, 0), makers: mk, users: [...us, ...bought], unknown };
+  });
 }

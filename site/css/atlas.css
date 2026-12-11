@@ -177,3 +177,80 @@ tr.off { opacity: 0.55; }
 #step .chip { white-space: normal; }
 .legend .sig { font-weight: normal; margin-right: 4px; }
 .legend .over { display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px; border: 1.5px solid #1f1d1a; border-radius: 50%; font-size: 0.7rem; line-height: 1; }
+
+/* next step */
+main.next { max-width: 1200px; }
+.stepper { display: flex; align-items: center; gap: 12px; margin: 6px 0 10px; }
+.stepper button { font: inherit; font-size: 1.8rem; line-height: 1; width: 52px; height: 52px; border: 1px solid var(--ink); background: var(--card); border-radius: 6px; cursor: pointer; flex: none; }
+.stepper button:disabled { opacity: 0.3; cursor: default; }
+.stepper .now { flex: 1; text-align: center; font-size: 1.05rem; }
+.stepper .big { font-size: 2.4rem; font-weight: 700; font-variant-numeric: tabular-nums; margin-right: 6px; vertical-align: -4px; }
+.stepper .sub { display: block; color: var(--muted); font-size: 0.9rem; }
+dl.kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 0 12px; }
+dl.kpis > div { background: var(--card); border: 1px solid var(--line); padding: 6px 10px; }
+dl.kpis dt { color: var(--muted); font-size: 0.8rem; }
+dl.kpis dd { margin: 0; font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+dl.kpis .d { font-size: 0.85rem; font-weight: 400; color: var(--muted); }
+.next-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 16px; align-items: start; }
+.locator { position: sticky; top: 10px; }
+.locator svg { max-height: none; }
+.next h2 { display: flex; justify-content: space-between; align-items: baseline; margin-top: 0.4em; }
+.next h2 .progress { font-size: 0.85rem; font-weight: 400; color: var(--muted); }
+ol.todo, ul.todo { list-style: none; margin: 0; padding: 0; }
+.todo > li { background: var(--card); border: 1px solid var(--line); padding: 8px 10px; margin-bottom: 6px; }
+.todo .where { display: flex; align-items: baseline; gap: 8px; font-weight: 600; margin-bottom: 4px; flex-wrap: wrap; }
+.todo .where .sub { font-weight: 400; color: var(--muted); font-size: 0.85rem; }
+.todo .site { font-family: var(--mono); font-weight: 400; font-size: 0.85rem; color: var(--muted); }
+.todo .pin { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border: 2px solid var(--red); border-radius: 50%; font-size: 0.8rem; flex: none; }
+.todo .plan-link { margin-left: auto; font-weight: 400; font-size: 0.9rem; }
+label.tick { display: flex; gap: 10px; align-items: flex-start; padding: 5px 0; cursor: pointer; }
+label.tick input { width: 20px; height: 20px; margin: 1px 0 0; flex: none; accent-color: var(--green); }
+label.tick:has(input:checked) > span { color: var(--muted); text-decoration: line-through; }
+label.tick .sub { display: block; color: var(--muted); font-size: 0.85rem; }
+label.tick .spec { display: block; font-size: 0.85rem; }
+.act { font-family: var(--mono); font-size: 0.75rem; padding: 0 5px; border-radius: 3px; background: #e6dfd1; }
+.act-new { background: #dcebd6; } .act-delete { background: #f6e2bf; }
+.todo li.none, .todo li.noroom p { color: var(--muted); margin: 2px 0; }
+ul.plain { margin: 0; padding-left: 1.1em; }
+details.how { margin: 20px 0; background: var(--card); border: 1px solid var(--line); padding: 8px 12px; }
+details.how summary { cursor: pointer; font-weight: 600; }
+details.how ul { padding-left: 1.2em; }
+@media (max-width: 900px) { .next-grid { grid-template-columns: 1fr; } .locator { position: static; } }
+@media (max-width: 520px) { dl.kpis dd { font-size: 1.05rem; } .stepper .big { font-size: 2rem; } }
+
+/* map page */
+.mapbar { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; padding: 6px 8px; border-bottom: 1px solid var(--line); font-size: 0.9rem; }
+.mapbar .viewtoggle { margin: 0; }
+.mapbar select { font: inherit; padding: 3px 6px; border: 1px solid var(--line); background: #fff; }
+.mapbar label { display: inline-flex; gap: 5px; align-items: center; cursor: pointer; }
+details.maplegend { border-top: 1px solid var(--line); }
+details.maplegend > summary { cursor: pointer; padding: 6px 8px; font-size: 0.9rem; color: var(--muted); }
+details.sec { border-top: 1px solid var(--line); }
+details.sec > summary { cursor: pointer; list-style: none; padding: 4px 0; }
+details.sec > summary::-webkit-details-marker { display: none; }
+details.sec > summary h2 { display: inline; }
+details.sec > summary::before { content: "▸ "; color: var(--muted); font-size: 1.2rem; }
+details.sec[open] > summary::before { content: "▾ "; }
+details.sec > div { margin-bottom: 14px; }
+.checkcount .status-out { background: var(--red-soft); color: var(--red); }
+.hub { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.hub li { background: var(--card); border: 1px solid var(--line); padding: 10px 12px; }
+.hub a { font-weight: 600; font-size: 1.05rem; }
+.hub p { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
+/* production */
+.bal-table td.who { font-size: 0.85rem; }
+.bal-table .t { color: var(--muted); font-variant-numeric: tabular-nums; }
+.bal-table .t::before { content: "· "; }
+.bal { font-weight: 700; font-variant-numeric: tabular-nums; }
+.bal.more { color: var(--green); } .bal.short { color: var(--red); } .bal.even { color: var(--muted); }
+#yields input { width: 6.5em; font: inherit; text-align: right; }
+ul.slow { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 6px; }
+ul.slow li { background: #fbf1df; border: 1px solid var(--line); border-left: 4px solid var(--amber); padding: 6px 10px; }
+ul.slow .sub { display: block; color: var(--muted); font-size: 0.85rem; }
+sup.fn { font-size: 0.68em; line-height: 0; margin-left: 1px; }
+sup.fn a.fact { text-decoration: none; padding: 0 2px; border-radius: 3px; background: #e9eef4; font-size: 1em; }
+sup.fn + sup.fn { margin-left: 2px; }
+ol.missing details summary { cursor: pointer; }
+ol.missing details summary .sub { display: block; color: var(--muted); font-size: 0.85rem; margin-left: 1.1em; }
+ol.missing li { margin-bottom: 6px; }
+details.conf summary { cursor: pointer; color: var(--muted); font-size: 0.85rem; margin-top: 6px; }

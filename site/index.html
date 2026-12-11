@@ -3,44 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Overview — Zezkiya Republic Atlas</title>
+<title>Next step — Zezkiya Republic Atlas</title>
 <link rel="stylesheet" href="css/atlas.css">
 </head>
 <body>
 <header class="site-head"><div class="inner">
   <a class="brand" href="index.html">ZEZKIYA <span>REPUBLIC ATLAS</span></a>
-  <nav><a href="index.html" aria-current="page">Overview</a><a href="wiki.html">Wiki</a><a href="research.html">Research</a><a href="mygame.html">My game</a><a href="achievements.html">Achievements</a><a href="sources.html">Sources</a><a href="missing.html">Missing data</a></nav>
+  <nav><a href="index.html" aria-current="page">Next step</a><a href="map.html">Map</a><a href="production.html">Production</a><a href="districts.html">Districts</a><a href="reference.html">Reference</a></nav>
 </div></header>
-<main>
-  <h1>People's Republic of Zezkiya</h1>
-  <p class="lede">The whole republic on the 20 × 20 km map, scaled to a number of microdistricts. Move the slider one microdistrict at a time: the map, the building counts and the totals are recalculated with <code>calc.js</code>. Every number links to its source. Zoom in on the map to see each district's buildings.</p>
-  <div class="pop-control" id="control"></div>
-  <div class="overview-grid">
-    <figure class="plan map" id="map"></figure>
-    <div id="summary"></div>
+<main class="next">
+  <div class="stepper" id="stepper"></div>
+  <dl class="kpis" id="kpis"></dl>
+  <div class="next-grid">
+    <figure class="plan locator" id="locator"></figure>
+    <div>
+      <section><h2>Build <span class="progress" id="prog-build"></span></h2><ol class="todo" id="build"></ol></section>
+      <section><h2>Lines <span class="progress" id="prog-lines"></span></h2><ul class="todo" id="lines"></ul></section>
+      <section id="research-sec"><h2>Research first</h2><ul class="plain" id="research"></ul></section>
+    </div>
   </div>
-  <h2>What this microdistrict adds</h2>
-  <div id="step"></div>
-  <h2>Production chains</h2>
-  <div id="chains"></div>
-  <h2>Getting to work</h2>
-  <div id="buses"></div>
-  <h2>Railway junctions and signals</h2>
-  <div id="junctions"></div>
-  <h2>Electricity</h2>
-  <div id="power"></div>
-  <h2>Food and fields</h2>
-  <div id="food"></div>
-  <h2>Yields per resource</h2>
-  <div id="yields"></div>
-  <h2>Exports</h2>
-  <div id="exports"></div>
-  <h2>Buildings needed</h2>
-  <div id="counts"></div>
-  <h2>How it scales</h2>
-  <div class="notes" id="rules"></div>
+  <details class="how"><summary>How this is worked out</summary><div id="how"></div></details>
 </main>
-<footer>Data: <code>site/data/districts.json</code>, <code>facts.json</code>, <code>buildings.json</code>. Map traced from my in-game screenshots (about ±300 m).</footer>
-<script type="module" src="js/overview.js"></script>
+<script type="module" src="js/next.js"></script>
 </body>
 </html>

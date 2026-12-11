@@ -12,7 +12,13 @@ export function fmt(v, digits = 1) {
 }
 /** A link to a fact on the sources page. */
 export const factHref = id => `${BASE}sources.html#f-${encodeURIComponent(id)}`;
-export const factLink = (id, text) => `<a class="fact" href="${factHref(id)}" title="Source: fact ${esc(id)}">${text ?? esc(id)}</a>`;
+// Without a text, a numbered footnote marker: the same fact keeps its number on the page.
+const FOOT = new Map();
+export const factLink = (id, text) => {
+  if (text !== undefined) return `<a class="fact" href="${factHref(id)}" title="Source: fact ${esc(id)}">${text}</a>`;
+  if (!FOOT.has(id)) FOOT.set(id, FOOT.size + 1);
+  return `<sup class="fn"><a class="fact" href="${factHref(id)}" title="Source: fact ${esc(id)}">${FOOT.get(id)}</a></sup>`;
+};
 export const ROLE_COLOURS = {
   home: "#d9c9a3", shop: "#e07a5f", culture: "#81b29a", sport: "#5b8fc7", pub: "#f2cc8f", transit: "#6b6b6b",
   hospital: "#c0392b", orphanage: "#9b59b6", fire: "#e67e22", garbage: "#8d969b", heliport: "#2c3e50",

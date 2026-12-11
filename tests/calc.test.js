@@ -56,11 +56,23 @@ test("plastic from separation: 1,000 workers x 12 kg x 60% = 7.2 kg/day", () => 
   assert.equal(daysToTarget(1000, 0.25), 4000);
   assert.equal(daysToTarget(1000, 0), null);
 });
-import { scalePlan, groupBuildings, perWorkersPerDay } from "../site/js/calc.js";
+import { scalePlan, groupBuildings, perWorkersPerDay, servedAt } from "../site/js/calc.js";
 const districts = JSON.parse(readFileSync(new URL("../site/data/districts.json", import.meta.url))).districts;
-const P = { wellOutput: 215, wtpBigPop: fact("water.wtp_big_pop").value, stpBigPop: fact("water.stp_big_pop").value,
-  stpSmallPop: fact("water.stp_small_pop").value, waterPer100: fact("water.per_100_citizens").value.m3_per_day,
+const OURS = fact("wrcc.water").value, GUIDE = fact("water.per_100_citizens").value.m3_per_day / fact("water.per_100_citizens").value.citizens;
+const P = { wellOutput: 215, wtpBigPop: servedAt(fact("water.wtp_big_pop").value, GUIDE, OURS), stpBigPop: servedAt(fact("water.stp_big_pop").value, GUIDE, OURS),
+  stpSmallPop: servedAt(fact("water.stp_small_pop").value, GUIDE, OURS), waterPer100: OURS * 100,
   popPerWorker: fact("pop.ratio").value.population / fact("pop.ratio").value.workers, workersPerJob: fact("evid.workers_x3").value.factor };
+test("every microdistrict count gives whole numbers: sites in use, jobs, unemployment", () => {
+  const md = districts.find(d => d.id === "microdistrict"), res = md.buildings.reduce((t, b) => t + (b.residents || 0), 0);
+  for (let n = 1; n <= md.instances.length; n++) {
+    const s = scalePlan(n * res, districts, P);
+    assert.ok(Number.isFinite(s.jobs) && Number.isFinite(s.unemploymentPct), `jobs at ${n} microdistricts: ${s.jobs}`);
+    for (const d of s.districts) assert.ok(Number.isInteger(d.drawn), `${d.id} sites at ${n}: ${d.drawn}`);
+  }
+  const sw = scalePlan(res, districts, P).districts.find(d => d.id === "sewage");
+  assert.deepEqual([sw.groups.find(g => g.ref === "sewage_treatment_big").count, sw.groups.find(g => g.ref === "sewage_treatment_small")], [1, undefined]);
+  assert.equal(sw.drawn, 1);
+});
 test("scalePlan at the plan population reproduces districts.json", () => {
   const D = JSON.parse(readFileSync(new URL("../site/data/districts.json", import.meta.url)));
   const s = scalePlan(50000, districts, P);
@@ -72,11 +84,13 @@ test("scalePlan at the plan population reproduces districts.json", () => {
 test("scalePlan: water, wells and treatment for 50,000", () => {
   const s = scalePlan(50000, districts, P);
   const w = s.districts.find(d => d.id === "water").groups;
-  assert.equal(w.find(g => g.ref === "water_well_big").count, Math.ceil(s.housed / 100 / 215));
-  assert.equal(w.find(g => g.ref === "water_treatment_big").count, 2);
+  assert.equal(w.find(g => g.ref === "water_well_big").count, Math.ceil(s.housed * 0.015 / 215));
+  assert.equal(w.find(g => g.ref === "water_treatment_big").count, 3);   // 52,030 ÷ 20,000
   const sw = s.districts.find(d => d.id === "sewage").groups;
-  assert.equal(sw.find(g => g.ref === "sewage_treatment_big").count, 1);
-  assert.equal(sw.find(g => g.ref === "sewage_treatment_small").count, 1);
+  assert.equal(sw.find(g => g.ref === "sewage_treatment_big").count, 2);   // 52,030: 1 × 29,333 + 22,697 left = 3 small, so a second big one
+  assert.equal(sw.find(g => g.ref === "sewage_treatment_small"), undefined);
+  const sw2 = scalePlan(35000, districts, P).districts.find(d => d.id === "sewage").groups;   // 37,840 housed: no small plant on the layout, so 2 big
+  assert.deepEqual([sw2.find(g => g.ref === "sewage_treatment_big").count, sw2.find(g => g.ref === "sewage_treatment_small")], [2, undefined]);
 });
 test("scalePlan: zero population builds nothing; small towns get one microdistrict", () => {
   const z = scalePlan(0, districts, P);
@@ -133,9 +147,10 @@ test("scalePlan: yields give the drawn plan's counts; corrected yields cascade c
   const base = run({ chem: 0.81, oil: 7 });
   assert.deepEqual(base, drawn);
   const half = run({ chem: 0.405, oil: 3.5 });
-  assert.equal(half[0], Math.ceil(6.56 / 0.405));      // chemicals used at full staff: 6.56 t/day
-  // 17 chemical plants take the workers the sawmill (built last) would need: wood is only for chemicals, 17 x 0.84 t -> 1 post
-  assert.equal(half[1], Math.ceil(17 * amount("chemical_plant", "$CONSUMPTION", "wood") / 62.5));
+  assert.equal(half[0], Math.ceil(7.31 / 0.405));      // chemicals used at full staff: 7.31 t/day (decision 52: 3 water treatment, 2 big sewage plants)
+  // 19 chemical plants; with the extra water and sewage staff (decision 52) the workers left no longer fit the sawmill
+  // (building materials come last in the growth order), so the posts feed only the chemical plants: 19 x 0.84 t -> 1 post
+  assert.equal(half[1], Math.ceil(19 * amount("chemical_plant", "$CONSUMPTION", "wood") / 62.5));
   assert.ok(half[2] > 2 * base[2] && half[3] > base[3]);
 });
 test("polylineLength and lineVehicles (N = 3600 D / (S i))", () => {
@@ -377,18 +392,6 @@ test("onSaleAtStart: a model first sold in the start year is not on sale at the 
   assert.equal(onSaleAtStart(1970, undefined, undefined), null);
 });
 
-test("compareBuilt: counts built buildings per site, lists what differs and what stands outside every site", async () => {
-  const { compareBuilt, footprint } = await import("../site/js/calc.js");
-  const sites = [{ id: "food", district: "food", name: "Food", rect: { x: 0, y: 0, w: 100, h: 100 }, planned: new Map([["food_factory", 1], ["distillery", 1]]) }];
-  const r = compareBuilt(sites, [{ ref: "food_factory", x: 150, y: 50 }, { ref: "pub", x: 900, y: 900 }], 100);
-  assert.deepEqual(r.rows, [{ site: "food", district: "food", name: "Food", ref: "distillery", planned: 1, built: 0 }]);
-  assert.equal(r.outside.length, 1);
-  assert.equal(r.outside[0].ref, "pub");
-  assert.equal(r.outside[0].name, undefined);
-  const f = footprint({ x: 10, y: 20, rot: 0 }, { min_x: -1, max_x: 1, min_z: -2, max_z: 2 });
-  assert.deepEqual(f, [[9, 22], [11, 22], [11, 18], [9, 18]]);
-});
-
 test("pipeSwitches: one switch turns one pipe into three", async () => {
   const { pipeSwitches } = await import("../site/js/calc.js");
   const edges = [{ from: "water", to: "centre" }, { from: "centre", to: "md1" }, { from: "md1", to: "md2" }, { from: "md1", to: "md5" }];
@@ -397,4 +400,68 @@ test("pipeSwitches: one switch turns one pipe into three", async () => {
   assert.equal(sw.get("centre"), 1);     // main on + 2 substations: 3 pipes
   assert.equal(sw.get("md1"), 3);        // 2 mains on + 4 substations: 6 pipes -> ceil(5 / 2)
   assert.equal(sw.get("md2"), 2);        // 4 substations
+});
+
+import { separationsNeeded, recyclingWorkers } from "../site/js/calc.js";
+test("separationsNeeded: one general separation per 30,000 people (sirius.separation_region, lower end)", () => {
+  const per = fact("sirius.separation_region").value.thousand_people[0] * 1000;
+  assert.equal(separationsNeeded(0, per), 0);
+  assert.equal(separationsNeeded(30000, per), 1);
+  assert.equal(separationsNeeded(30001, per), 2);
+  assert.equal(separationsNeeded(52030, per), 2);
+});
+test("recyclingWorkers: the plan's plastic and steel recycling staff match the formula at the slider's maximum", () => {
+  const D = JSON.parse(readFileSync(new URL("../site/data/districts.json", import.meta.url)));
+  const B = JSON.parse(readFileSync(new URL("../site/data/buildings.json", import.meta.url)));
+  const workers = Math.max(...fact("my.slider.range").value) / (fact("pop.ratio").value.population / fact("pop.ratio").value.workers);
+  const waste = D.districts.find(d => d.id === "waste");
+  for (const [ref, fid, key, res] of [["waste_plasticrecycling", "pop.waste.plastic", "plastic", "waste_plastic"], ["waste_steelrecycling", "pop.waste.metal", "metal", "waste_steel"]]) {
+    const per = (B.buildings || Object.values(B)).find(b => b.id === ref).tags["$CONSUMPTION"].find(a => a[0] === res)[1];
+    const want = recyclingWorkers(workers, fact(fid).value, fact("waste.separation_general_pct").value[key], per);
+    assert.equal(waste.buildings.find(b => b.ref === ref).staff, want);
+  }
+  assert.equal(recyclingWorkers(1e6, 12, 60, 0.5), 15);   // 1e6/1000 x 12 kg x 60% = 7.2 t / 0.5 t = 14.4 -> 15
+});
+test("servedAt: the guide's citizens per treatment plant at our water use (decision 52)", () => {
+  assert.equal(servedAt(30000, 0.01, 0.015), 20000);
+  assert.equal(Math.round(servedAt(44000, 0.01, 0.015)), 29333);
+  assert.equal(servedAt(30000, 0.01, 0), 0);
+});
+
+import { goodsBalance } from "../site/js/calc.js";
+test("goodsBalance: 2 mines × 10 t ore feed 3 plants (5 t ore → 2 t iron each); citizens use 1 t iron", () => {
+  const rates = ref => ({ mine: { made: [["ore", 10]] }, plant: { made: [["iron", 2]], used: [["ore", 5]] }, car: { unknown: ["cars"] } })[ref] || null;
+  const by = rows => Object.fromEntries(rows.map(r => [r.res, r]));
+  // iron sold: the plants run flat out, the mines as far as the plants need (15 of 20 t)
+  const a = by(goodsBalance([{ ref: "mine", n: 2 }, { ref: "plant", n: 3 }, { ref: "car", n: 1 }, { ref: "none", n: 0 }], rates, { iron: 1 }, new Set(["iron"])));
+  assert.deepEqual([a.ore.made, a.ore.used, a.ore.balance, a.ore.makers[0].need], [15, 15, 0, 0.75]);
+  assert.deepEqual([a.iron.made, a.iron.used, a.iron.balance], [6, 1, 5]);
+  // iron not sold: only the citizens' 1 t is needed, so the plants work at 1/6 and the mines at 2.5 of 20 t
+  const n = by(goodsBalance([{ ref: "mine", n: 2 }, { ref: "plant", n: 3 }], rates, { iron: 1 }));
+  assert.ok(Math.abs(n.iron.made - 1) < 1e-9 && Math.abs(n.ore.made - 2.5) < 1e-9 && n.iron.balance < 1e-9);
+  assert.deepEqual(a.cars.unknown, ["car"]);
+  // one mine: 10 t for 15 t of demand, so the plants run at 2/3 and make 4 t iron
+  const b = by(goodsBalance([{ ref: "mine", n: 1 }, { ref: "plant", n: 3 }], rates, { iron: 1 }, new Set(["iron"])));
+  assert.equal(b.ore.short, 5);
+  assert.ok(Math.abs(b.iron.made - 4) < 1e-9 && Math.abs(b.iron.makers[0].u - 2 / 3) < 1e-9 && Math.abs(b.iron.balance - 3) < 1e-9);
+  // ore not made in the plan: imported in full, the plants run at full staff
+  const c = by(goodsBalance([{ ref: "plant", n: 3 }], rates, {}, new Set(["iron"])));
+  assert.deepEqual([c.ore.imported, c.iron.made], [15, 6]);
+  // iron neither used nor sold: the plants stand still, and the mines with them
+  const e = by(goodsBalance([{ ref: "mine", n: 2 }, { ref: "plant", n: 3 }], rates, {}));
+  assert.deepEqual([e.iron.made, e.ore.made, e.iron.makers[0].need], [0, 0, 0]);
+  // a plant that buys its ore (decision 23 for the chemical plants' gravel) leaves the mine's ore to the others
+  const buy = ref => ref === "plant2" ? { made: [["steel", 1]], used: [["ore", 5]], bought: ["ore"] } : rates(ref);
+  const d = by(goodsBalance([{ ref: "mine", n: 1 }, { ref: "plant", n: 2 }, { ref: "plant2", n: 1 }], buy, {}, new Set(["iron", "steel"])));
+  assert.deepEqual([d.ore.used, d.ore.imported, d.iron.made, d.steel.made, d.ore.short], [10, 5, 4, 1, 0]);
+});
+
+test("goodsBalance: a mill short of iron burns only the coal it can use; the coal pit makes no more than that", () => {
+  // 1 iron mine (100 t) for a mill that needs 200 t iron and 300 t coal; the coal pit could make 500 t; steel sold
+  const R = { mine: { made: [["iron", 100]] }, pit: { made: [["coal", 500]] }, mill: { made: [["steel", 10]], used: [["iron", 200], ["coal", 300]] } };
+  const by = Object.fromEntries(goodsBalance([{ ref: "mine", n: 1 }, { ref: "pit", n: 1 }, { ref: "mill", n: 1 }], x => R[x], {}, new Set(["steel"])).map(r => [r.res, r]));
+  assert.ok(Math.abs(by.steel.made - 5) < 1e-9, "the mill runs at half");
+  assert.ok(Math.abs(by.iron.short - 100) < 1e-9 && Math.abs(by.iron.used - 100) < 1e-9);
+  assert.ok(Math.abs(by.coal.used - 150) < 1e-9 && Math.abs(by.coal.made - 150) < 1e-9 && by.coal.short < 1e-9 && Math.abs(by.coal.balance) < 1e-9);
+  assert.ok(Math.abs(by.coal.makers[0].need - 0.3) < 1e-9);
 });

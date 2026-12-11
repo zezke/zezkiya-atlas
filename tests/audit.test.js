@@ -123,6 +123,7 @@ test("numbers: residents and jobs of the plan agree with the game files", () => 
   let jobs = 0;
   for (const d of D.districts) for (const b of d.buildings) if (b.ref && !b.later) jobs += (b.staff || 0) * d.instances.filter(i => !i.reserve).length;   // later: drawn, in use after the plan (decision 26)
   assert.equal(jobs, D.summary.jobs_per_shift);
-  for (const d of D.districts) for (const b of d.buildings) if (b.ref && b.staff && b.ref !== "field_big")
+  // field_big (worked by machines) and the plastic and steel recycling (staffed for the city's garbage, decision 51) carry a staff_note instead
+  for (const d of D.districts) for (const b of d.buildings) if (b.ref && b.staff && b.ref !== "field_big" && !b.staff_note)
     assert.equal(b.staff, workers(b.ref) + (tags(b.ref, "$PROFESORS_NEEDED")[0]?.[0] || 0), `${d.id}: ${b.name}`);
 });
