@@ -116,11 +116,11 @@ function render() {
 }
 
 $("#how").innerHTML = `<ul>
-  <li>One step is one microdistrict of ${fmt(MD_RES, 0)} residents ${factLink("check.residents_tag", "[1]")}. Each step's plan comes from the same rules as the overview (<a href="map.html#rules">How it scales</a>), with the yields you corrected there.</li>
+  <li>One step is one microdistrict of ${fmt(MD_RES, 0)} residents ${factLink("check.residents_tag")}. Each step's plan comes from the same rules as the overview (<a href="map.html#rules">How it scales</a>), with the yields you corrected there.</li>
   <li>Build lists what is needed now and was not needed one step before, site by site. The plan never loses a building as it grows.</li>
   <li>Lines: new, changed (stops or vehicles) and deleted lines against the step before. Bus lines keep their name while their riders stay.</li>
   <li>Research first: research that a building in this step needs and that no earlier step needed. The order to research in is on the <a href="research.html">Research page</a>.</li>
-  <li>Workers = citizens ÷ 1.5 ${factLink("pop.ratio", "[2]")}; workers needed = jobs × 3 ${factLink("evid.workers_x3", "[3]")}.</li>
+  <li>Workers = citizens ÷ 1.5 ${factLink("pop.ratio")}; workers needed = jobs × 3 ${factLink("evid.workers_x3")}.</li>
   <li>Ticks are kept in this browser only.</li></ul>`;
 
 $("#stepper").addEventListener("click", e => { const g = e.target.closest("button[data-go]"); if (g) { n = clamp(n + +g.dataset.go); render(); } });

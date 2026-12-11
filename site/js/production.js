@@ -218,7 +218,7 @@ function chains(s) {
 
 $("#how").innerHTML = `<ul>
   <li>Made and used: buildings in the plan at this step × what one makes or uses a day at full staff (game files, <a href="#yields">yields</a>). A yield you correct changes what that building makes and uses alike.</li>
-  <li>Citizens: food, meat, alcohol, clothes and electronics a day = workers ÷ 1,000 × kg per 1,000 workers ${factLink("pop.use.food", "[1]")}.</li>
+  <li>Citizens: food, meat, alcohol, clothes and electronics a day = workers ÷ 1,000 × kg per 1,000 workers ${factLink("pop.use.food")}.</li>
   <li>Needed: a factory works only as hard as its output is needed, by the citizens and by the factories it feeds, from the shops back to the fields and mines. The exports (iron, steel, fuel, bitumen, chemicals; decisions 18, 26 and 56) and goods nobody in the plan uses (building materials) are made flat out. "Needed at 58 %" means the town uses 58 % of what it could make: the rest is spare capacity, and spare workers.</li>
   <li>Short of input: when the plan makes less of a good than its users need, it is shared over them in proportion to their need, and each runs at the share of its scarcest input. The chemical plants buy their gravel at Somhasca (decision 23), so they do not take it from the gravel plant.</li>
   <li>Balance = made − used. Left over: goes to storage, the shops or export. A good the plan does not make at all is bought at the Somhasca customs house (decision 38).</li>

@@ -412,6 +412,7 @@ function update() {
   before = n > 1 ? scalePlan((n - 1) * MD_RES, D.districts, params()) : null;
   zoomer ? zoomer.redraw() : zoomer = zoomable($("#mapsvg"), { home: TOWNS, bounds: [0, 0, ...M.size], draw: drawMap, wide: true });
   legendList(s); whereList(s); summary(s); counts(s); busLines(s); junctions(s); power(s);
+  foldHow();
 }
 $("#pop").addEventListener("input", update);
 $("#map").addEventListener("click", e => {
@@ -439,6 +440,18 @@ $("#map").addEventListener("change", e => {
   for (const [g, ls] of Object.entries(GROUPS)) $(`[data-group="${g}"]`).checked = ls.every(x => shown.has(x));
   update();
 });
+// long explanations under the tables go into one folded box per section; paragraphs with something to act on (bold) stay
+function foldHow() {
+  for (const box of document.querySelectorAll("details.sec > div")) {
+    const ps = [...box.querySelectorAll(":scope p, :scope > div > p")].filter(p => !p.closest("details.how") && !p.querySelector("strong") && p.textContent.length > 250);
+    if (!ps.length) continue;
+    const how = document.createElement("details");
+    how.className = "how";
+    how.innerHTML = "<summary>How this is counted</summary>";
+    for (const p of ps) how.append(p);
+    box.append(how);
+  }
+}
 // a link to a section (#buses, #yields, ...) opens it
 function openTarget() {
   const t = location.hash ? document.getElementById(location.hash.slice(1)) : null;

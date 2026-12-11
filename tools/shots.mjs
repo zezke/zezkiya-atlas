@@ -55,7 +55,7 @@ const states = {
     ["ranges", async p => { await p.check("#ranges"); }],
   ],
   "achievements.html": [
-    ["districts", async p => { await p.locator("#districts").scrollIntoViewIfNeeded(); }],
+    ["conflicts", async p => { await p.click("#a-SovietParadise details.conf > summary"); }],
   ],
 };
 const sizes = { desktop: { width: 1366, height: 900 }, phone: { width: 390, height: 844 } };

@@ -1,5 +1,6 @@
 // Achievements page: data/achievements.json + districts, buildings, research and facts it points at.
 import { plasticFromSeparationPerDay, daysToTarget } from "./calc.js";
+import { factLink as footnote } from "./common.js";
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -15,12 +16,7 @@ const LABEL = { planned: "Planned", allowed: "Allowed", separate: "Separate miss
 const KEY = "zezkiya.achievements.done";
 const done = new Set(JSON.parse(localStorage.getItem(KEY) || "[]"));
 
-const factLink = id => {
-  const f = fact.get(id);
-  if (!f) return "";
-  const src = f.source ? `${f.source.file}${f.source.page ? ", p. " + f.source.page : ""}` : "";
-  return `<span class="chip" title="${esc(f.property)} — ${esc(src)}">${esc(id)}</span>`;
-};
+const factLink = id => fact.has(id) ? footnote(id) : "";
 
 function calcLine(a) {
   if (!a.calc || a.calc.rate !== "plastic_from_separation") return "";
@@ -30,7 +26,7 @@ function calcLine(a) {
   const days = daysToTarget(a.calc.target_t, perDay);
   return `<p class="calc"><strong>Time to ${a.calc.target_t.toLocaleString("en-GB")} t:</strong> about ${days.toLocaleString("en-GB")} game days.
     <span class="sub">${workers.toLocaleString("en-GB")} workers ÷ 1,000 × ${kg} kg plastic waste × ${pct}% recovered = ${(perDay * 1000).toFixed(0)} kg/day
-    (facts ${a.calc.facts.map(factLink).join(" ")}; workers from districts.json summary)</span></p>`;
+    ${a.calc.facts.map(id => factLink(id)).join("")}</span></p>`;
 }
 
 function card(a) {
@@ -45,14 +41,13 @@ function card(a) {
   }
   if (a.settings.length) items.push(`<dt>Settings</dt><dd>${a.settings.map(id => { const f = fact.get(id); const v = typeof f?.value === "number" ? (f.value >= 10000 ? f.value.toLocaleString("en-GB") : String(f.value)) : typeof f?.value === "object" ? JSON.stringify(f.value) : f?.value;
     return `${esc(f?.subject || id)}: <strong>${esc(v)}</strong>`; }).join("; ")}</dd>`);
-  const conflicts = a.conflicts.map(c => `<li>${esc(c.text)} ${c.facts.map(factLink).join(" ")}${c.missing ? ` <span class="chip warn" title="${esc(miss.get(c.missing)?.item || "")}">missing: ${esc(c.missing)}</span>` : ""}</li>`).join("");
+  const conflicts = a.conflicts.map(c => `<li>${esc(c.text)} ${c.facts.map(id => factLink(id)).join("")}${c.missing ? ` <a href="missing.html#m-${esc(c.missing)}" title="${esc(miss.get(c.missing)?.item || "")}">(missing data)</a>` : ""}</li>`).join("");
   return `<article class="ach ${a.status}${done.has(a.id) ? " done" : ""}" id="a-${esc(a.id)}">
     <header><label><input type="checkbox" data-id="${esc(a.id)}" ${done.has(a.id) ? "checked" : ""}> <strong>${esc(a.name)}</strong></label>
       <span class="chip status-${a.status}">${LABEL[a.status]}</span></header>
-    <p class="req">${esc(ach ? ach.property : "Enter into the gameplay.")}</p>
     <p>${esc(a.needs)}</p>${calcLine(a)}
     ${items.length ? `<dl>${items.join("")}</dl>` : ""}
-    ${conflicts ? `<p class="sub" style="margin:6px 0 2px">Conflicts and gaps</p><ul class="conf">${conflicts}</ul>` : ""}
+    ${conflicts ? `<details class="conf"><summary>Conflicts and gaps (${a.conflicts.length})</summary><ul class="conf">${conflicts}</ul></details>` : ""}
   </article>`;
 }
 
@@ -69,7 +64,3 @@ $("#list").addEventListener("change", e => {
   localStorage.setItem(KEY, JSON.stringify([...done])); render();
 });
 render();
-
-$("#dtable tbody").innerHTML = D.districts.map(d => `<tr id="d-${esc(d.id)}"><td><a href="districts/${esc(d.id)}.html"><strong>${esc(d.name)}</strong></a><span class="sub">${esc(d.id)}</span></td>
-  <td>${esc(d.kind)}</td><td class="num">${d.size[0]} × ${d.size[1]}</td><td class="num">${d.instances.filter(i => !i.reserve).length}</td>
-  <td class="num">${d.totals.buildings}</td><td class="num">${d.totals.staff_per_shift}</td><td class="num">${d.totals.residents || "—"}</td></tr>`).join("");
