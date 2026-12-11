@@ -917,8 +917,8 @@ export function pipeSwitches(edges, need, root, local, base = x => x) {
 /** What the plan makes and uses a day. plan: [{ref, n}]; rates: ref -> {made: [[res, t]], used: [[res, t]], unknown: [res]}
  *  per building a day at full staff, bought: [res] inputs it gets from imports instead (null: left out); city: {res: t a day}
  *  the citizens use; sold: goods whose makers always run flat out (exports). Three steps, repeated until nothing moves:
- *  1. need: a factory works only as hard as its output is needed (citizens, the factories it feeds); a good nobody in the
- *     plan uses, or a sold one, is made flat out. need = the share of full staff that is needed (0..1).
+ *  1. need: a factory works only as hard as its output is needed (citizens, the factories it feeds); a sold good is made
+ *     flat out, and one nobody in the plan uses is not made at all (its storage fills and the factory stops). need = the share of full staff that is needed (0..1).
  *  2. want: what a user asks of one input = its need, cut to what its other inputs allow (a factory short of iron
  *     cannot burn all the coal it would at full staff, so the coal mine needs to make less).
  *  3. supply: a good not made in the plan is imported in full; one that is made is shared over its users in proportion to
@@ -946,7 +946,8 @@ export function goodsBalance(plan, rates, city = {}, sold = new Set()) {
         const outs = (it.r.made || []).map(([res]) => res);
         if (!outs.length) continue;                                                 // makes nothing counted here (treatment plants): runs
         const level = Math.max(...outs.map(res => {
-          if (sold.has(res) || (!users(res).length && !(city[res] > 0))) return 1;
+          if (sold.has(res)) return 1;
+          if (!users(res).length && !(city[res] > 0)) return 0;
           const cap = makers(res).reduce((t, x) => t + x.n * amt(x.r.made, res), 0);
           return Math.min(1, want(res) / cap);
         }));

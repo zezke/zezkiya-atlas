@@ -56,11 +56,11 @@ const GROUPS = [["Food and drink", ["plants", "livestock", "food", "meat", "alco
   ["Iron, coal and steel", ["rawiron", "iron", "rawcoal", "coal", "steel", "mcomponents"]], ["Oil and chemicals", ["oil", "fuel", "bitumen", "chemicals", "plastics"]],
   ["Electronics and cars", ["ecomponents", "eletronics", "vehicles"]], ["Building materials", ["wood", "boards", "rawgravel", "gravel", "bricks", "cement", "concrete", "prefabpanels", "asphalt"]]];
 const CITY = { food: "pop.use.food", meat: "pop.use.meat", alcohol: "pop.use.alcohol", clothes: "pop.use.clothes", eletronics: "pop.use.electronics" };
-// sold flat out: the exports (decisions 18, 26, 56 and 58; see Exports below). Goods nobody in the plan uses are made flat out too.
+// sold flat out: the exports (decisions 18, 26, 56 and 58; see Exports below). A good nobody in the plan uses yet is not made.
 const SOLD = new Set(["fuel", "bitumen", "iron", "steel", "chemicals", "cement", "bricks", "boards", "prefabpanels", "asphalt"]);
 // a remark on a good's row
 const NOTE = { gravel: "Gravel recycling not counted: it runs on construction waste the plan does not count (decisions 51, 57).",
-  concrete: "No customs house takes concrete (game files), so it has nowhere to go until construction uses it." };
+  concrete: "No customs house takes concrete (game files), so the plant stands still until construction uses it." };
 // goods a building with an unknown rate uses (the car plant): counted as 0, so their need is understated
 const unknownUse = plan => plan.filter(p => p.n > 0 && rates(p.ref)?.unknown).flatMap(p => (bld.get(p.ref).tags["$CONSUMPTION"] || []).map(([r]) => r));
 const bName = ref => ref === "citizens" ? "citizens" : (bld.get(ref)?.name || ref).trim();
@@ -70,13 +70,14 @@ function balance(s) {
   const use = Object.fromEntries(Object.entries(CITY).map(([r, id]) => [r, perWorkersPerDay(s.workers, v(id))]));
   const rows = new Map(goodsBalance(plan, rates, use, SOLD).map(r => [r.res, r]));
   const pct = u => `${Math.round(u * 100)} %`;
-  const madeBy = list => list.map(x => `${x.n} × ${esc(bName(x.ref))} <span class="t">${fmt(x.t, x.cap < 1 ? 2 : 1)}${x.u < 0.995 ? ` of ${fmt(x.cap, x.cap < 1 ? 2 : 1)}` : ""}</span>${x.u < x.need - 0.005 ? ` <span class="chip warn">short of input: ${pct(x.u)}</span>` : x.need < 0.95 ? ` <span class="chip">needed: ${pct(x.need)}</span>` : ""}`).join("<br>");
-  const usedBy = list => list.map(x => `${x.ref === "citizens" ? "" : `${x.n} × `}${esc(bName(x.ref))} <span class="t">${fmt(x.t, x.full < 1 ? 2 : 1)}${x.t < x.full - 0.05 ? ` of ${fmt(x.full, 1)}` : ""}</span>${x.bought ? ` <span class="chip">imported</span>` : ""}`).join("<br>");
+  const madeBy = list => list.map(x => `${x.n} × ${esc(bName(x.ref))} <span class="t">${fmt(x.t, x.cap < 1 ? 2 : 1)}${x.u < 0.995 ? ` of ${fmt(x.cap, x.cap < 1 ? 2 : 1)}` : ""}</span>${x.u < x.need - 0.005 ? ` <span class="chip warn">short of input: ${pct(x.u)}</span>` : x.need < 0.005 ? "" : x.need < 0.95 ? ` <span class="chip">needed: ${pct(x.need)}</span>` : ""}`).join("<br>");
+  const usedBy = list => list.filter(x => x.full > 1e-9 || x.bought).map(x => `${x.ref === "citizens" ? "" : `${x.n} × `}${esc(bName(x.ref))} <span class="t">${fmt(x.t, x.full < 1 ? 2 : 1)}${x.t < x.full - 0.05 ? ` of ${fmt(x.full, 1)}` : ""}</span>${x.bought ? ` <span class="chip">imported</span>` : ""}`).join("<br>");
   const note = res => NOTE[res] ? `<span class="sub">${NOTE[res]}</span>` : "";
   const cell = r => {
     if (r.unknown.length && !r.made && !r.used) return `<span class="sub">rate unknown <a href="missing.html#m-cars.plant_rate">(missing data)</a></span>`;
     if (r.imported > 0.05 && !r.makers.length) return `<span class="bal short">${fmt(r.imported, 1)}</span><span class="sub">not made in the plan: import</span>`;
     if (r.short > 0.05) return `<span class="bal short">−${fmt(r.short, 1)}</span><span class="sub">short: its users run below capacity</span>`;
+    if (r.makers.length && !r.users.length && r.made < 0.05) return `<span class="bal even">0</span><span class="sub">no user yet: the plant stands still</span>`;
     if (r.balance > 0.05) return `<span class="bal more">+${fmt(r.balance, 1)}</span><span class="sub">${SOLD.has(r.res) ? "exported" : "left over"}</span>`;
     return `<span class="bal even">0</span>`;
   };
@@ -93,11 +94,11 @@ function balance(s) {
   const forCars = new Set(unknownUse(plan)), feedsCars = ref => (bld.get(ref)?.tags["$PRODUCTION"] || []).some(([r]) => forCars.has(r));
   $("#slow").innerHTML = lacking.length ? `<h2>Short of input</h2><ul class="slow">${lacking.map(([ref, l]) => `<li><strong>${l.n} × ${esc(bName(ref))}</strong> gets ${pct(l.share)} of the ${esc(goodsName(l.res))} it needs</li>`).join("")}</ul>` : "";
   $("#idle").innerHTML = idle.length ? `<div class="table-wrap"><table class="data"><thead><tr><th>Buildings</th><th class="num">Needed</th><th class="num">t a day</th></tr></thead><tbody>
-    ${idle.map(([ref, x]) => `<tr><td>${x.n} × ${esc(bName(ref))}${feedsCars(ref) ? ` <span class="sub">and the car plant, amount unknown</span>` : ""}</td><td class="num">${pct(x.need)}</td><td class="num">${fmt(x.t, x.cap < 1 ? 2 : 1)} of ${fmt(x.cap, x.cap < 1 ? 2 : 1)}</td></tr>`).join("")}</tbody></table></div>
+    ${idle.map(([ref, x]) => `<tr><td>${x.n} × ${esc(bName(ref))}${feedsCars(ref) ? ` <span class="sub">and the car plant, amount unknown</span>` : ""}</td><td class="num">${x.need < 0.005 ? "no user yet" : pct(x.need)}</td><td class="num">${fmt(x.t, x.cap < 1 ? 2 : 1)} of ${fmt(x.cap, x.cap < 1 ? 2 : 1)}</td></tr>`).join("")}</tbody></table></div>
     <p class="sub">One factory makes more than the town uses. Give it fewer workers, or sell the rest.</p>` : `<p>None at this step.</p>`;
   $("#idle-n").textContent = idle.length ? `(${idle.length})` : "";
   $("#balance").innerHTML = GROUPS.map(([title, goods]) => {
-    const list = goods.map(g => rows.get(g)).filter(r => r && (r.made || r.used || r.imported || r.unknown.length));
+    const list = goods.map(g => rows.get(g)).filter(r => r && (r.made || r.used || r.imported || r.unknown.length || r.makers.length));
     if (!list.length) return "";
     return `<h2>${title}</h2><div class="table-wrap"><table class="data bal-table"><thead><tr><th>Good</th><th class="num">Made</th><th class="num">Used</th><th class="num">Balance</th><th>Made by</th><th>Used by</th></tr></thead><tbody>
       ${list.map(r => `<tr><td><strong>${esc(goodsName(r.res))}</strong></td><td class="num">${r.made ? fmt(r.made, 1) : "—"}</td><td class="num">${r.used ? fmt(r.used, 1) : "—"}</td><td class="num">${cell(r)}</td>
@@ -242,7 +243,7 @@ function chains(s) {
 $("#how").innerHTML = `<ul>
   <li>Made and used: buildings in the plan × what one makes or uses a day at full staff (game files, <a href="#yields">yields</a>).</li>
   <li>Citizens: workers ÷ 1,000 × kg per 1,000 workers ${factLink("pop.use.food")}.</li>
-  <li>Exports run at full staff: iron, steel, fuel, bitumen, chemicals and building materials (decisions 18, 26, 56, 58). So do goods nobody uses. Every other factory runs only as hard as its output is needed.</li>
+  <li>Exports run at full staff: iron, steel, fuel, bitumen, chemicals and building materials (decisions 18, 26, 56, 58). Every other factory runs only as hard as its output is needed; one whose output nobody uses yet stands still (its storage fills).</li>
   <li>Short of input: a good the plan makes too little of is shared over its users; each runs at the share of its scarcest input and takes less of its other inputs. The chemical plants buy their gravel at Somhasca (decision 23).</li>
   <li>Recycling: steel and plastics from what the separation recovers of the city's garbage ${factLink("pop.waste.metal")} ${factLink("waste.separation_general_pct")}; gravel recycling is not counted (decisions 51, 57).</li>
   <li>The car plant's rate is <a href="missing.html#m-cars.plant_rate">missing data</a>: what it uses is counted as 0.</li>
