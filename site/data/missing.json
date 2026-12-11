@@ -87,6 +87,14 @@
    "rank": 8
   },
   {
+   "id": "profit.asphalt",
+   "item": "Profit of exported asphalt",
+   "detail": "The Factory Guide's profit columns are empty ('-') for the asphalt plant (row 10), so the Production page's export table cannot rank asphalt (decision 58).",
+   "blocks": [
+    "asphalt row of the export table"
+   ]
+  },
+  {
    "rank": 9,
    "id": "ranges.services",
    "item": "Service ranges of road-based services",

@@ -452,3 +452,13 @@ test("goodsBalance: 2 mines × 10 t ore feed 3 plants (5 t ore → 2 t iron each
   const d = by(goodsBalance([{ ref: "mine", n: 1 }, { ref: "plant", n: 2 }, { ref: "plant2", n: 1 }], buy, {}, new Set(["iron", "steel"])));
   assert.deepEqual([d.ore.used, d.ore.imported, d.iron.made, d.steel.made, d.ore.short], [10, 5, 4, 1, 0]);
 });
+
+test("goodsBalance: a mill short of iron burns only the coal it can use; the coal pit makes no more than that", () => {
+  // 1 iron mine (100 t) for a mill that needs 200 t iron and 300 t coal; the coal pit could make 500 t; steel sold
+  const R = { mine: { made: [["iron", 100]] }, pit: { made: [["coal", 500]] }, mill: { made: [["steel", 10]], used: [["iron", 200], ["coal", 300]] } };
+  const by = Object.fromEntries(goodsBalance([{ ref: "mine", n: 1 }, { ref: "pit", n: 1 }, { ref: "mill", n: 1 }], x => R[x], {}, new Set(["steel"])).map(r => [r.res, r]));
+  assert.ok(Math.abs(by.steel.made - 5) < 1e-9, "the mill runs at half");
+  assert.ok(Math.abs(by.iron.short - 100) < 1e-9 && Math.abs(by.iron.used - 100) < 1e-9);
+  assert.ok(Math.abs(by.coal.used - 150) < 1e-9 && Math.abs(by.coal.made - 150) < 1e-9 && by.coal.short < 1e-9 && Math.abs(by.coal.balance) < 1e-9);
+  assert.ok(Math.abs(by.coal.makers[0].need - 0.3) < 1e-9);
+});

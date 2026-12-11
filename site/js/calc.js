@@ -916,13 +916,15 @@ export function pipeSwitches(edges, need, root, local, base = x => x) {
 // ---------------------------------------------------------------- production: goods made and used a day
 /** What the plan makes and uses a day. plan: [{ref, n}]; rates: ref -> {made: [[res, t]], used: [[res, t]], unknown: [res]}
  *  per building a day at full staff, bought: [res] inputs it gets from imports instead (null: left out); city: {res: t a day}
- *  the citizens use; sold: goods whose makers always run flat out (exports). Two steps:
+ *  the citizens use; sold: goods whose makers always run flat out (exports). Three steps, repeated until nothing moves:
  *  1. need: a factory works only as hard as its output is needed (citizens, the factories it feeds); a good nobody in the
  *     plan uses, or a sold one, is made flat out. need = the share of full staff that is needed (0..1).
- *  2. supply: a good not made in the plan is imported in full; one that is made is shared over its users in proportion to
- *     what each needs, and a factory runs at the share of its scarcest input (u ≤ need).
- *  Returns per good {res, made, capacity, used, demand, balance (made − used), short (demand − used), imported,
- *  makers: [{ref, n, t, cap, u, need}], users: [{ref, n, t, full, u}], unknown: [ref]}. */
+ *  2. want: what a user asks of one input = its need, cut to what its other inputs allow (a factory short of iron
+ *     cannot burn all the coal it would at full staff, so the coal mine needs to make less).
+ *  3. supply: a good not made in the plan is imported in full; one that is made is shared over its users in proportion to
+ *     what each wants, and a factory runs at the share of its scarcest input (u ≤ need).
+ *  Returns per good {res, made, capacity, used (what the users burn, at u), demand (what they want), balance (made − used),
+ *  short (demand − what they get), imported, makers: [{ref, n, t, cap, u, need}], users: [{ref, n, t, full, want, got, u}], unknown: [ref]}. */
 export function goodsBalance(plan, rates, city = {}, sold = new Set()) {
   const items = plan.filter(p => p.n > 0).map(p => ({ ...p, r: rates(p.ref) })).filter(p => p.r);
   const amt = (list, res) => (list || []).filter(x => x[0] === res).reduce((t, x) => t + x[1], 0);
@@ -931,46 +933,55 @@ export function goodsBalance(plan, rates, city = {}, sold = new Set()) {
   const buys = (it, res) => (it.r.bought || []).includes(res);
   const makers = res => items.filter(it => amt(it.r.made, res) > 0), users = res => items.filter(it => amt(it.r.used, res) > 0 && !buys(it, res));
   const buyers = res => items.filter(it => amt(it.r.used, res) > 0 && buys(it, res));
-  // 1. need, from the citizens back to the raw goods (only falls, so it settles)
   const need = new Map(items.map(it => [it, 1]));
-  for (let k = 0, moved = true; moved && k < 100; k++) {
-    moved = false;
-    for (const it of items) {
-      const outs = (it.r.made || []).map(([res]) => res);
-      if (!outs.length) continue;                                                   // makes nothing counted here (treatment plants): runs
-      const level = Math.max(...outs.map(res => {
-        const us = users(res);
-        if (sold.has(res) || (!us.length && !(city[res] > 0))) return 1;
-        const want = us.reduce((t, x) => t + x.n * amt(x.r.used, res) * need.get(x), 0) + (city[res] || 0);
-        const cap = makers(res).reduce((t, x) => t + x.n * amt(x.r.made, res), 0);
-        return Math.min(1, want / cap);
-      }));
-      if (level < need.get(it) - 1e-12) { need.set(it, level); moved = true; }
+  let ratio = new Map(), u = new Map();
+  // how hard `it` can run on `res`: its need, cut by every other input that is short (from the last pass)
+  const lim = (it, res) => Math.min(need.get(it), ...(it.r.used || []).filter(([r]) => r !== res && !buys(it, r)).map(([r]) => (ratio.get(r) ?? 1) * need.get(it)));
+  const want = res => users(res).reduce((t, x) => t + x.n * amt(x.r.used, res) * lim(x, res), 0) + (city[res] || 0);
+  for (let pass = 0; pass < 50; pass++) {
+    // 1. need, from the citizens back to the raw goods (only falls, so it settles)
+    for (let k = 0, moved = true; moved && k < 100; k++) {
+      moved = false;
+      for (const it of items) {
+        const outs = (it.r.made || []).map(([res]) => res);
+        if (!outs.length) continue;                                                 // makes nothing counted here (treatment plants): runs
+        const level = Math.max(...outs.map(res => {
+          if (sold.has(res) || (!users(res).length && !(city[res] > 0))) return 1;
+          const cap = makers(res).reduce((t, x) => t + x.n * amt(x.r.made, res), 0);
+          return Math.min(1, want(res) / cap);
+        }));
+        if (level < need.get(it) - 1e-12) { need.set(it, level); moved = true; }
+      }
     }
+    // 2 and 3. supply, from the raw goods up
+    const next = new Map();
+    u = new Map();
+    for (let progress = true; progress;) {
+      progress = false;
+      for (const it of items) if (!u.has(it) && (it.r.used || []).every(([res]) => buys(it, res) || next.has(res))) {
+        u.set(it, Math.min(need.get(it), ...(it.r.used || []).map(([res]) => (buys(it, res) ? 1 : next.get(res)) * need.get(it)))); progress = true;
+      }
+      for (const res of goods) if (!next.has(res) && makers(res).every(it => u.has(it))) {
+        const ms = makers(res), supply = ms.reduce((t, it) => t + it.n * amt(it.r.made, res) * u.get(it), 0), demand = want(res);
+        next.set(res, !ms.length || demand <= 0 ? 1 : Math.min(1, supply / demand)); progress = true;
+      }
+    }
+    for (const it of items) if (!u.has(it)) u.set(it, need.get(it));
+    const settled = [...goods].every(res => Math.abs((next.get(res) ?? 1) - (ratio.get(res) ?? 1)) < 1e-9);
+    ratio = next;
+    if (settled) break;
   }
-  // 2. supply, from the raw goods up
-  const u = new Map(), ratio = new Map();
-  for (let progress = true; progress;) {
-    progress = false;
-    for (const it of items) if (!u.has(it) && (it.r.used || []).every(([res]) => buys(it, res) || ratio.has(res))) {
-      u.set(it, Math.min(need.get(it), ...(it.r.used || []).map(([res]) => (buys(it, res) ? 1 : ratio.get(res)) * need.get(it)))); progress = true;
-    }
-    for (const res of goods) if (!ratio.has(res) && makers(res).every(it => u.has(it))) {
-      const ms = makers(res), supply = ms.reduce((t, it) => t + it.n * amt(it.r.made, res) * u.get(it), 0);
-      const demand = users(res).reduce((t, it) => t + it.n * amt(it.r.used, res) * need.get(it), 0) + (city[res] || 0);
-      ratio.set(res, !ms.length || demand <= 0 ? 1 : Math.min(1, supply / demand)); progress = true;
-    }
-  }
-  for (const it of items) if (!u.has(it)) u.set(it, need.get(it));
   return [...goods].map(res => {
     const r = ratio.get(res) ?? 1, ms = makers(res);
     const mk = ms.map(it => ({ ref: it.ref, n: it.n, cap: it.n * amt(it.r.made, res), t: it.n * amt(it.r.made, res) * u.get(it), u: u.get(it), need: need.get(it) }));
-    const us = users(res).map(it => ({ ref: it.ref, n: it.n, full: it.n * amt(it.r.used, res) * need.get(it), t: it.n * amt(it.r.used, res) * need.get(it) * r, u: u.get(it), need: need.get(it) }));
-    if (city[res] > 0) us.push({ ref: "citizens", n: 0, full: city[res], t: city[res] * r, u: r });
-    const bought = buyers(res).map(it => ({ ref: it.ref, n: it.n, full: it.n * amt(it.r.used, res) * need.get(it), t: it.n * amt(it.r.used, res) * u.get(it), u: u.get(it), need: need.get(it), bought: true }));
-    const made = mk.reduce((t, x) => t + x.t, 0), used = us.reduce((t, x) => t + x.t, 0), demand = us.reduce((t, x) => t + x.full, 0);
+    const us = users(res).map(it => { const one = it.n * amt(it.r.used, res), w = one * lim(it, res);
+      return { ref: it.ref, n: it.n, full: one * need.get(it), want: w, got: w * r, t: one * u.get(it), u: u.get(it), need: need.get(it) }; });
+    if (city[res] > 0) us.push({ ref: "citizens", n: 0, full: city[res], want: city[res], got: city[res] * r, t: city[res] * r, u: r });
+    const bought = buyers(res).map(it => { const one = it.n * amt(it.r.used, res);
+      return { ref: it.ref, n: it.n, full: one * need.get(it), want: one * need.get(it), got: one * u.get(it), t: one * u.get(it), u: u.get(it), need: need.get(it), bought: true }; });
+    const made = mk.reduce((t, x) => t + x.t, 0), used = us.reduce((t, x) => t + x.t, 0), demand = us.reduce((t, x) => t + x.want, 0), got = us.reduce((t, x) => t + x.got, 0);
     const unknown = items.filter(it => (it.r.unknown || []).includes(res)).map(it => it.ref);
-    return { res, made, capacity: mk.reduce((t, x) => t + x.cap, 0), used, demand, balance: ms.length ? made - used : 0, short: demand - used,
+    return { res, made, capacity: mk.reduce((t, x) => t + x.cap, 0), used, demand, balance: ms.length ? made - used : 0, short: demand - got,
       imported: (ms.length ? 0 : demand) + bought.reduce((t, x) => t + x.t, 0), makers: mk, users: [...us, ...bought], unknown };
   });
 }

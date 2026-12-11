@@ -20,6 +20,8 @@ const saveTicks = () => { try { localStorage.setItem(TKEY, JSON.stringify(ticks)
 
 const KIND = { bus: "bus", ptrain: "passenger train", train: "freight train", truck: "truck" };
 const townOf = inst => inst.town === "east" ? "east town" : inst.town === "main" ? "main town" : "";
+// substations, switches and transformers: one tick per site, so the list shows what is particular to it
+const UTIL = new Set(["eletric_substation", "water_substation", "sewage_substation", "eletric_switch_high_big", "eletric_transformator"]);
 const box = (key, label) => `<label class="tick"><input type="checkbox" data-k="${esc(key)}" ${ticks[key] ? "checked" : ""}><span>${label}</span></label>`;
 
 // place names from the save's map, as on the overview: the ones in view that hit no pin, marked site, other name or the scale bar and arrow
@@ -96,7 +98,8 @@ function render() {
     const id = x.inst.id, where = `${esc(x.district.name)}${x.district.instances.length > 1 ? ` <span class="site">${esc(id)}</span>` : ""}`;
     const tag = x.whole ? "the whole block" : x.newSite ? "new site" : "";
     const body = x.whole ? box(`${n}|${id}|all`, `Lay out the block as on its plan`)
-      : x.items.map(it => box(`${n}|${id}|${it.ref || it.name}`, `<b>${it.n} ×</b> ${esc(it.name)}${needsResearch(it.ref).length ? ` <span class="chip warn">research</span>` : ""}`)).join("");
+      : x.items.filter(it => !UTIL.has(it.ref)).map(it => box(`${n}|${id}|${it.ref || it.name}`, `<b>${it.n} ×</b> ${esc(it.name)}${needsResearch(it.ref).length ? ` <span class="chip warn">research</span>` : ""}`)).join("")
+        + (x.items.some(it => UTIL.has(it.ref)) ? box(`${n}|${id}|utilities`, `Power, water and sewage: <span class="sub">${x.items.filter(it => UTIL.has(it.ref)).map(it => `${it.n} × ${esc(it.name.toLowerCase())}`).join(", ")}</span>`) : "");
     return `<li><div class="where"><span class="pin">${k + 1}</span>${where}${tag ? ` <span class="sub">${tag}</span>` : ""}<a class="plan-link" href="districts/${x.district.id}.html">plan ›</a></div>${body}</li>`;
   }).join("") + (noRoom.length ? `<li class="noroom"><div class="where">No room on the drawn sites</div>${noRoom.map(r => `<p>${r.n} × ${esc(r.building)} (${esc(r.name)})</p>`).join("")}</li>` : "");
 

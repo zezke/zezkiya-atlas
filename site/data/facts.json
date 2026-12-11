@@ -7848,6 +7848,90 @@
    "notes": "Prices change during the game; these are the sheet's 1960 prices. Row 71: Chemicals, Chemical plant small (decision 56)."
   },
   {
+   "id": "profit.cement",
+   "topic": "economy",
+   "subject": "Cement plant (small)",
+   "property": "profit for the production chain per factory and per worker, per day (1960 prices, all inputs imported)",
+   "value": {
+    "per_factory": 313.44000000000005,
+    "per_worker": 10.448000000000002
+   },
+   "unit": "rubles per day (sheet: 'Profit for production Chain')",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!AG27:AH27",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "AG27 313.44000000000005 AH27 10.448000000000002"
+   ],
+   "notes": "Prices change during the game; these are the sheet's 1960 prices. Row 27: building materials exported (decision 58)."
+  },
+  {
+   "id": "profit.bricks",
+   "topic": "economy",
+   "subject": "Brick factory",
+   "property": "profit for the production chain per factory and per worker, per day (1960 prices, all inputs imported)",
+   "value": {
+    "per_factory": 605.97,
+    "per_worker": 8.079600000000001
+   },
+   "unit": "rubles per day (sheet: 'Profit for production Chain')",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!AG33:AH33",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "AG33 605.97 AH33 8.079600000000001"
+   ],
+   "notes": "Prices change during the game; these are the sheet's 1960 prices. Row 33: building materials exported (decision 58)."
+  },
+  {
+   "id": "profit.boards",
+   "topic": "economy",
+   "subject": "Sawmill",
+   "property": "profit for the production chain per factory and per worker, per day (1960 prices, all inputs imported)",
+   "value": {
+    "per_factory": 17.34400000000028,
+    "per_worker": 0.867200000000014
+   },
+   "unit": "rubles per day (sheet: 'Profit for production Chain')",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!AG36:AH36",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "AG36 17.34400000000028 AH36 0.867200000000014"
+   ],
+   "notes": "Prices change during the game; these are the sheet's 1960 prices. Row 36: building materials exported (decision 58)."
+  },
+  {
+   "id": "profit.prefab_panels",
+   "topic": "economy",
+   "subject": "Prefab panels factory",
+   "property": "profit for the production chain per factory and per worker, per day (1960 prices, all inputs imported)",
+   "value": {
+    "per_factory": 576.4820000000001,
+    "per_worker": 8.868953846153847
+   },
+   "unit": "rubles per day (sheet: 'Profit for production Chain')",
+   "kind": "spreadsheet (DocMartn & PhilippErbauer, v2.0; prices 1960 from v0.8.9.12)",
+   "source": {
+    "file": "docs/FactoryGuide_v2.0.xlsx",
+    "section": "Factory Guide!AG24:AH24",
+    "page": "Factory Guide (values)"
+   },
+   "quote": [
+    "AG24 576.4820000000001 AH24 8.868953846153847"
+   ],
+   "notes": "Prices change during the game; these are the sheet's 1960 prices. Row 24: building materials exported (decision 58)."
+  },
+  {
    "id": "ingame.brick_menu",
    "topic": "ingame",
    "subject": "Flats - brick (residental_brick_5)",
@@ -8467,7 +8551,7 @@
    "id": "gamefiles.customs_goods",
    "topic": "gamefiles",
    "subject": "customs houses",
-   "property": "goods handled: aggregates, open, covered, liquids, refrigerated (and more); the small, medium and large house list the same",
+   "property": "goods handled: aggregates, open, covered, liquids, dry bulk (cement), refrigerated (and more), but not concrete; the small, medium and large house list the same",
    "value": null,
    "unit": null,
    "kind": "game config file",
@@ -8481,9 +8565,10 @@
     "$STORAGE RESOURCE_TRANSPORT_OPEN 1",
     "$STORAGE RESOURCE_TRANSPORT_COVERED 1",
     "$STORAGE RESOURCE_TRANSPORT_OIL 1",
+    "$STORAGE RESOURCE_TRANSPORT_CEMENT 1",
     "$STORAGE RESOURCE_TRANSPORT_COOLER 1"
    ],
-   "notes": "Which model Somhasca is: probably the large one (3 tracks, see my.somhasca_tracks)."
+   "notes": "Which model Somhasca is: probably the large one (3 tracks, see my.somhasca_tracks). There is no $STORAGE RESOURCE_TRANSPORT_CONCRETE line, so concrete cannot be sold at a customs house (decision 58)."
   },
   {
    "id": "ind.refinery_trains",
@@ -8990,7 +9075,7 @@
    "id": "density.goods",
    "topic": "logistics",
    "subject": "density of goods",
-   "property": "share of a vehicle's generic tonnage each good fills (covered unless noted)",
+   "property": "share of a vehicle's generic tonnage each good fills (covered unless noted; building materials: their own cargo type)",
    "value": {
     "meat": 50,
     "fabric": 70,
@@ -9000,7 +9085,13 @@
     "mcomponents": 50,
     "wood": 100,
     "livestock": 75,
-    "livestock_covered": 35
+    "livestock_covered": 35,
+    "bricks": 80,
+    "boards": 100,
+    "prefabpanels": 90,
+    "cement": 100,
+    "asphalt": 100,
+    "concrete": 100
    },
    "unit": "%",
    "kind": "config",
@@ -9017,7 +9108,13 @@
     "Electric Comp. 35% Covered-Hull",
     "Mechanical Comp. 50% Covered-Hull",
     "Wood 100% Open-Hull",
-    "Livestock 75% (35%) Livestock** (Covered-Hull)"
+    "Livestock 75% (35%) Livestock** (Covered-Hull)",
+    "Boards 100% Open-Hull",
+    "Bricks 80% Open-Hull",
+    "Cement 100% (45%) Dry Bulk (Other*)",
+    "Prefab Panels 90% Open-Hull",
+    "Concrete 100% Concrete",
+    "Asphalt 100% Aggregate"
    ]
   },
   {

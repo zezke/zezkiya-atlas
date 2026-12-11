@@ -247,7 +247,6 @@ details.sec > div { margin-bottom: 14px; }
 ul.slow { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 6px; }
 ul.slow li { background: #fbf1df; border: 1px solid var(--line); border-left: 4px solid var(--amber); padding: 6px 10px; }
 ul.slow .sub { display: block; color: var(--muted); font-size: 0.85rem; }
-ul.slow.idle li { background: var(--card); border-left-color: var(--line); }
 sup.fn { font-size: 0.68em; line-height: 0; margin-left: 1px; }
 sup.fn a.fact { text-decoration: none; padding: 0 2px; border-radius: 3px; background: #e9eef4; font-size: 1em; }
 sup.fn + sup.fn { margin-left: 2px; }
